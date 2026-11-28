@@ -3,6 +3,7 @@ import { buildSummaries, sortSummaries, effectivePromises } from "./summaries";
 const now = new Date("2026-11-28T03:00:00Z");
 const customers = ["Lan", "Tuấn"].map((name, i) => ({
   id: String(i),
+  role: "customer" as const,
   name,
   phone: null,
   note: null,

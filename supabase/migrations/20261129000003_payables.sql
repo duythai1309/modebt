@@ -45,3 +45,31 @@ from public.customers c
 left join public.entries e on e.customer_id = c.id and e.shop_id = c.shop_id
 group by c.id, c.shop_id;
 grant select on public.customer_balances to authenticated;
+
+-- Keep direct PostgREST writes and atomic corrections consistent with the API.
+create or replace function public.party_role_guard() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.role is distinct from old.role then
+    raise exception 'party role is immutable' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+create trigger party_role_guard before update of role on public.customers
+for each row execute function public.party_role_guard();
+
+create or replace function public.entry_role_guard() returns trigger
+language plpgsql set search_path = public as $$
+declare party_role text;
+begin
+  select role into party_role from public.customers
+    where id = new.customer_id and shop_id = new.shop_id for share;
+  if not found or
+     (party_role = 'customer' and new.kind not in ('credit','payment')) or
+     (party_role = 'supplier' and new.kind not in ('purchase','payout')) then
+    raise exception 'entry kind does not match party role' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+create trigger entry_role_guard before insert on public.entries
+for each row execute function public.entry_role_guard();

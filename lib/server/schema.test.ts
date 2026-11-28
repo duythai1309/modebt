@@ -36,3 +36,9 @@ it("adds payable roles, due dates and preserves due dates on corrections", () =>
   expect(sql).toContain("Tạp hóa Phú Lộc");
   expect(sql).toContain("replacement->>'dueDate'");
 });
+
+it("protects role consistency at the database boundary", () => {
+ const sql=readFileSync("supabase/migrations/20261129000003_payables.sql","utf8");
+ expect(sql).toContain("function public.entry_role_guard");
+ expect(sql).toContain("function public.party_role_guard");
+});
