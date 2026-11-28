@@ -17,7 +17,8 @@ a{color:#A50064}a:hover{color:#7A004A}
 *{box-sizing:border-box}x-dc{display:block;font-family:"Be Vietnam Pro",system-ui,sans-serif}helmet{display:none}
 :focus-visible{outline:3px solid #733580;outline-offset:2px}button,summary{cursor:pointer}img{max-width:100%}
 @media(max-width:840px){aside{flex-basis:100%!important}aside nav{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}aside{gap:12px!important}}
-@media(max-width:600px){header nav{flex-direction:column;gap:4px!important}header nav a{display:flex;align-items:center;min-height:44px}}@media(max-width:700px){.hero-art{height:auto!important;display:flex;flex-direction:column;align-items:center;gap:8px}.hero-art>div,.hero-art>img{position:static!important;transform:none!important}.hero-art>img{order:1}.feature-art{flex-direction:column!important;align-items:center!important;gap:12px!important;padding:18px!important}.feature-art>div{margin:0!important;width:100%!important}.feature-art>img{width:65%!important}.hero-art>div{align-self:stretch}}
+@media(max-width:600px){header nav{flex-direction:column;gap:4px!important}header nav a{display:flex;align-items:center;min-height:44px}}@media(max-width:700px){.feature-art{flex-direction:column!important;align-items:center!important;gap:12px!important;padding:18px!important}.feature-art>div{margin:0!important;width:100%!important}.feature-art>img{width:65%!important}.hero-art>div{align-self:stretch}}
+@media(max-width:700px){header nav[aria-label="Điều hướng chính"]{display:none!important}.landing-menu{display:block!important}header>div{gap:8px!important;padding:8px 12px!important}}
 </style>
 </helmet>
 <div style="width: 100%; max-width: 1600px; margin: 0 auto; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1F1F23; background: #FFFFFF; width: 100%">
@@ -32,36 +33,43 @@ a{color:#A50064}a:hover{color:#7A004A}
 </a>
 <nav aria-label="Điều hướng chính" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 500">
 <a href="#tinh-nang" style="color: #3F3F48; text-decoration: none">Tính năng</a>
-<a href="#may-tinh" style="color: #3F3F48; text-decoration: none">Bản máy tính</a>
+<a href="App-Reports.dc.html" style="color: #3F3F48; text-decoration: none">Báo cáo mẫu</a>
 <a href="#cach-dung" style="color: #3F3F48; text-decoration: none">Cách dùng</a>
 </nav>
+<details class="landing-menu" style="display: none"><summary style="min-height: 44px; padding: 12px 0; color: #790049; font-weight: 700">Menu</summary><nav aria-label="Điều hướng trên điện thoại" style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px; font-weight: 500">
+<a href="#tinh-nang" style="color: #3F3F48; text-decoration: none">Tính năng</a>
+<a href="App-Reports.dc.html" style="color: #3F3F48; text-decoration: none">Báo cáo mẫu</a>
+<a href="#cach-dung" style="color: #3F3F48; text-decoration: none">Cách dùng</a>
+</nav></details>
 <a href="App-Welcome.dc.html" style="display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 999px; background: #A50064; color: #FFFFFF; font-weight: 700; text-decoration: none">Mở sổ miễn phí</a>
 </div>
 </header>
 
 <section style="background: #FDF2F8; overflow: hidden">
-<div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 40px">
-<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding-bottom: clamp(0px, 4vw, 56px)">
-<p style="margin: 0; align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; color: #A50064; font-weight: 700; font-size: 16px">Sổ ghi nợ cho tiệm tạp hóa · sạp chợ</p>
-<h1 style="margin: 0; font-size: clamp(36px, 4.5vw, 58px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em">Bỏ cuốn sổ giấy.<br />Ghi nợ bằng <span style="color: #A50064">một câu nói</span>.</h1>
-<p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4A4A55; max-width: 520px">Biết ngay ai nợ bao nhiêu, nợ từ bao giờ. Gửi khách link xem sổ có mã VietQR, nhắc nợ khéo qua Zalo mà vẫn giữ tình quen.</p>
+<div style="max-width: 1240px; margin: 0 auto; padding: clamp(32px, 5vw, 70px) 24px; display: flex; flex-wrap: wrap; align-items: center; gap: clamp(24px, 5vw, 72px)">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 22px; padding: 0">
+<p style="margin: 0; align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: #FFFFFF; color: #A50064; font-weight: 700; font-size: 16px">Sổ công nợ cho cửa hàng và doanh nghiệp nhỏ</p>
+<h1 style="margin: 0; font-size: clamp(36px, 4.5vw, 58px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em">Rõ từng khoản nợ.<br /><span style="color: #A50064">Biết ai đến hẹn.</span></h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4A4A55; max-width: 520px">Khi bán, ghi nhanh số tiền khách còn thiếu. Cuối ngày, xem ai đến hẹn và gửi từng khách bản đối chiếu kèm VietQR.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
 <a href="App-Welcome.dc.html" style="display: inline-flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 30px; border-radius: 999px; background: #A50064; color: #FFFFFF; font-weight: 800; font-size: 18px; text-decoration: none">Mở sổ ngay
 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
-<a href="App-Overview.dc.html" style="display: inline-flex; align-items: center; min-height: 58px; padding: 0 26px; border-radius: 999px; background: #FFFFFF; color: #1F1F23; font-weight: 700; font-size: 18px; text-decoration: none; border: 1px solid #EBD2E0">Xem bản demo</a>
+<a href="App-Overview.dc.html" style="display: inline-flex; align-items: center; min-height: 58px; padding: 0 26px; border-radius: 999px; background: #FFFFFF; color: #1F1F23; font-weight: 700; font-size: 18px; text-decoration: none; border: 1px solid #EBD2E0">Xem sổ mẫu</a>
 </div>
 <p style="margin: 0; font-size: 16px; color: #5F5F6B">Miễn phí · Không cần tài khoản · Dùng trên điện thoại và máy tính</p>
 </div>
 
-<div class="hero-art" style="flex: 1 1 600px; min-width: 0; position: relative; height: clamp(355px, 42vw, 520px)">
-<img src="/_blob/6953f8df7374ac111b4f3e7d2901c603" alt="Anh chủ tiệm tạp hóa mặc áo hồng tím, một tay cầm điện thoại mở sổ nợ, tay kia cầm xấp tiền, cười tươi" style="position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: 640px; height: auto; display: block" />
-<div style="position: absolute; left: 4%; top: 24px; padding: 12px 16px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 14px 34px rgba(31, 31, 35, 0.14); display: flex; align-items: center; gap: 12px">
-<span style="width: 36px; height: 36px; border-radius: 50%; background: #DCFCE7; color: #15803D; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg></span>
-<span><span style="display: block; font-weight: 800">Chị Lan đã trả</span><span style="display: block; font-size: 16px; color: #5F5F6B">25/11 · Nhận 10.000đ</span></span>
+<div style="flex: 1 1 400px; min-width: 0; padding: clamp(6px, 2vw, 28px); background: #F4D7E7; border-radius: 26px">
+<article aria-label="Sổ mẫu Tạp hóa Cô Ba" style="background: #FFFFFF; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 32px rgba(90, 18, 62, 0.1)">
+<div style="position: relative; background: #730044; color: #FFFFFF; padding: 20px; min-height: 135px">
+<div style="position: relative; z-index: 1; width: 58%"><strong>Tạp hóa Cô Ba</strong><p style="margin: 14px 0 2px; color: #FCE7F3">Tổng phải thu</p><strong style="font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.04em">730.000đ</strong></div>
+<img src="/_blob/6953f8df7374ac111b4f3e7d2901c603" alt="Chủ cửa hàng đang cầm sổ trên điện thoại" style="position: absolute; right: 0; bottom: 0; width: 42%; height: 95%; object-fit: contain; object-position: bottom" />
 </div>
-<div style="position: absolute; right: 2%; top: 88px; padding: 10px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 14px 34px rgba(31, 31, 35, 0.14); font-size: 16px">
-<span style="display: block; color: #5F5F6B">Cần thu hôm nay</span><span style="display: block; font-weight: 800; color: #B42318">3 khách · 620.000đ</span>
-</div>
+<div style="padding: 16px 20px 8px"><h2 style="font-size: 18px; margin: 0">Ưu tiên liên hệ hôm nay</h2><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #EEE7EC"><span><strong>Chú Bảy</strong><span style="display: block; color: #5F5F6B">Lỡ hẹn 2 lần</span></span><strong style="font-variant-numeric: tabular-nums">330.000đ</strong></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #EEE7EC"><span><strong>Anh Tuấn</strong><span style="display: block; color: #5F5F6B">Nợ 45 ngày</span></span><strong style="font-variant-numeric: tabular-nums">220.000đ</strong></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #EEE7EC"><span><strong>Chị Lan</strong><span style="display: block; color: #5F5F6B">Hẹn trả hôm nay</span></span><strong style="font-variant-numeric: tabular-nums">70.000đ</strong></div>
+<a href="App-Reports.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #A50064">Xem báo cáo công nợ</a></div>
+</article>
 </div>
 </div>
 </section>
@@ -79,7 +87,7 @@ a{color:#A50064}a:hover{color:#7A004A}
 <div style="max-width: 1240px; margin: 0 auto; padding: clamp(48px, 6vw, 96px) 24px; display: flex; flex-direction: column; gap: clamp(48px, 6vw, 96px)">
 <div style="text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center">
 <p style="margin: 0; color: #A50064; font-weight: 700; letter-spacing: 0.06em; font-size: 16px">TÍNH NĂNG</p>
-<h2 id="tn-title" style="margin: 0; font-size: 40px; line-height: 1.2; font-weight: 800; max-width: 720px">Mọi việc của cuốn sổ nợ, nhanh hơn và rõ ràng hơn</h2>
+<h2 id="tn-title" style="margin: 0; font-size: 40px; line-height: 1.2; font-weight: 800; max-width: 720px">Từ lúc bán chịu đến khi nhận tiền</h2>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: clamp(24px, 4vw, 64px)">
@@ -109,7 +117,7 @@ a{color:#A50064}a:hover{color:#7A004A}
 <div style="display: flex; flex-wrap: wrap-reverse; align-items: center; gap: clamp(24px, 4vw, 64px)">
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <p style="margin: 0; font-size: 16px; font-weight: 700; color: #A50064">Nhắc nợ khéo</p>
-<h3 style="margin: 0; font-size: 32px; line-height: 1.25; font-weight: 800">Đòi nợ mà không ngại, không mất lòng</h3>
+<h3 style="margin: 0; font-size: 32px; line-height: 1.25; font-weight: 800">Nhắc khách theo đúng lời hẹn</h3>
 <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #4A4A55">Chọn giọng Nhẹ nhàng, Rõ ràng hay Nghiêm túc. AI soạn câu chữ, còn số tiền và ngày tháng do sổ tính nên luôn khớp. Bạn bấm gửi qua Zalo hoặc SMS từ chính máy mình.</p>
 <a href="App-Remind.dc.html" style="align-self: flex-start; font-weight: 700; text-decoration: none">Xem màn nhắc nợ →</a>
 </div>

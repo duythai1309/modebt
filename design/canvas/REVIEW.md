@@ -22,3 +22,18 @@
 - Chrome qua Playwright đã mở 9 màn ở mỗi bề ngang 390, 1024, 1280 và 1440px với Be Vietnam Pro. Cả 36 lượt đều vừa bề ngang trang. Ở màn hẹp, bảng cuộn trong khung riêng. Năm URL ảnh gốc được ánh xạ sang WebP cục bộ khi xem trước.
 - Thư mục review-shots có ảnh toàn trang ở 390px và 1440px cho từng artboard. Lượt xem cục bộ dùng HTML trực tiếp. Việc kiểm tra hiển thị bằng runtime support.js của canvas thuộc bước bàn giao cho lead.
 - VietQR và các nút lưu ảnh, sao chép, gửi nhắc thể hiện giao diện mẫu. Mã QR trong bản thiết kế chỉ chứa nội dung minh họa.
+
+## Lượt review cho doanh nghiệp nhỏ
+
+Lấy bản chốt v18 làm mốc. Tình huống chính là cửa hàng bán chịu có một người phụ trách sổ. Các ngữ cảnh thiết kế gồm ghi khoản tại quầy, rà khoản phải thu cuối ngày và gửi khách bản đối chiếu. Đây là đánh giá thiết kế nội bộ.
+
+| Màn | Mức độ | Điểm vướng | Thay đổi trong bản thiết kế |
+|---|---|---|---|
+| Landing | Vừa | Thông điệp tập trung vào giọng nói. Người xem phải xuống sâu mới thấy sổ giúp quyết định thu tiền thế nào. | Đưa ngay sổ mẫu, số phải thu và ba khách ưu tiên vào hero. Liên kết dẫn thẳng tới báo cáo mẫu. |
+| Tổng quan, Báo cáo | Cao | Ba thanh tuổi nợ so với nhóm lớn nhất, dễ đọc nhầm thành tỷ trọng trong tổng nợ. | Dùng một thanh chia theo số tiền thực. Nhãn phần trăm đã làm tròn đi kèm số tiền. Chủ sổ có thể mở lời nhắc cho đúng khách từ báo cáo. |
+| Khách hàng, Ghi khoản | Cao | Khó kiểm tra tác động của việc ghi nợ so với nhận tiền. | Dùng hai lựa chọn trong cùng hộp thoại, trình bày phép cộng hoặc trừ, số dư sau giao dịch và hành động xác nhận tương ứng với ví dụ. |
+| Các màn quản lý | Vừa | Menu chiếm phần đầu màn điện thoại. Tên cửa hàng ở cuối sidebar trên máy tính. | Đưa cửa hàng lên đầu sidebar, giữ một nút ghi khoản chính, thu gọn menu trên màn hẹp. |
+| Nhắc nợ | Vừa | Nhãn gửi dễ tạo kỳ vọng ứng dụng tự gửi. | Ghi rõ thao tác mở Zalo hoặc ứng dụng tin nhắn, tách phần soạn và bản xem trước của khách. |
+| Bắt đầu, Cài đặt, Trang khách | Cao | Người mới thấy cả biểu mẫu ngay khi chưa chọn mở sổ. Trên trang khách, QR xuất hiện trước số tiền ở màn hẹp. | Mở thiết lập sau lựa chọn đầu tiên, thu gọn phần ngân hàng tùy chọn. Đưa số dư và tên tiệm lên đầu trang đối chiếu. |
+
+Đã kiểm tra 9 artboard ở 390, 1024, 1280 và 1440px bằng Chrome/Playwright. Đã thử chuyển loại giao dịch, mở nhắc đúng Anh Tuấn từ báo cáo, dùng menu điện thoại và mở sổ với tên cửa hàng khi bỏ qua ngân hàng. Ảnh ở review-shots là bản sau lượt sửa này. Các phép tính trên artboard minh họa theo dữ liệu mẫu.

@@ -19,6 +19,7 @@ a{color:#A50064}a:hover{color:#7A004A}
 @media(max-width:840px){aside{flex-basis:100%!important}aside nav{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}aside{gap:12px!important}}
 @media(max-width:600px){header nav{flex-direction:column;gap:4px!important}header nav a{display:flex;align-items:center;min-height:44px}}
 #so-moi:not(:target){display:none}main:has(#so-moi:target) form,main:has(#so-moi:target) section:first-child:not(:target){display:none}
+#thiet-lap:not(:target){display:none!important}@media(max-width:840px){aside{display:none!important}}
 </style>
 </helmet>
 <div style="width: 100%; max-width: 1600px; margin: 0 auto; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #1F1F23; background: #F6F4F7; min-height: 900px; display: flex; flex-wrap: wrap">
@@ -49,16 +50,16 @@ a{color:#A50064}a:hover{color:#7A004A}
 </header>
 <div style="max-width: 1180px; margin: auto; padding: clamp(16px, 3vw, 36px); display: grid; gap: 20px">
 <section style="background: #FFFFFF; border: 1px solid #E9E1E7; border-radius: 20px; padding: clamp(18px, 2vw, 30px); display: flex; flex-direction: column; gap: 16px; min-width: 0; background: #FDF2F8">
-<h2 style="margin: 0; font-size: 22px; letter-spacing: -0.02em">Sổ của tiệm đang trống</h2>
+<h2 style="margin: 0; font-size: 22px; letter-spacing: -0.02em">Mở sổ riêng hay xem sổ mẫu?</h2>
 <p style="margin: 0; color: #5F5F6B; line-height: 1.55">Bắt đầu bằng tên tiệm, hoặc mở sổ mẫu để xem cách ghi nợ và nhận tiền.</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><a href="#thiet-lap" style="display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; border-radius: 12px; padding: 10px 16px; min-height: 46px; text-decoration: none; font: inherit; font-weight: 700; background: #A50064; color: white; border: 1px solid #A50064">Bắt đầu sổ mới</a><a href="App-Overview.dc.html" style="display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; border-radius: 12px; padding: 10px 16px; min-height: 46px; text-decoration: none; font: inherit; font-weight: 700; background: white; color: #A50064; border: 1px solid #DBC9D5">Xem thử với dữ liệu mẫu</a>
 </div>
 </section>
 <form id="thiet-lap" action="#so-moi" style="background: #FFFFFF; border: 1px solid #E9E1E7; border-radius: 20px; padding: clamp(18px, 2vw, 30px); display: flex; flex-direction: column; gap: 16px; min-width: 0">
 <h2 style="margin: 0; font-size: 22px; letter-spacing: -0.02em">Thiết lập sổ mới</h2>
-<label style="display: grid; gap: 6px; font-weight: 600">Tên tiệm (bắt buộc)<input type="text" value="" placeholder="Ví dụ: Tạp hóa Cô Ba" required="required" style="width: 100%; min-height: 46px; border: 1px solid #BDAFBA; border-radius: 10px; padding: 9px 12px; font: inherit; color: #1F1F23" />
+<label style="display: grid; gap: 6px; font-weight: 600">Tên cửa hàng hoặc doanh nghiệp (bắt buộc)<input type="text" value="" placeholder="Ví dụ: Tạp hóa Cô Ba" required="required" style="width: 100%; min-height: 46px; border: 1px solid #BDAFBA; border-radius: 10px; padding: 9px 12px; font: inherit; color: #1F1F23" />
 </label>
-<p style="margin: 0; color: #5F5F6B; line-height: 1.55">Thêm ngân hàng để khách quét VietQR trả tiền. Bạn có thể bổ sung sau trong Cài đặt.</p>
+<details style="border: 1px solid #E9E1E7; border-radius: 12px; padding: 10px 16px"><summary style="font-weight: 700; min-height: 44px; padding: 10px 0">Thêm ngân hàng nhận tiền (tùy chọn)</summary><p style="margin: 0; color: #5F5F6B; line-height: 1.55">Thêm ngân hàng để khách quét VietQR trả tiền. Bạn có thể bổ sung sau trong Cài đặt.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: start">
 <label style="display: grid; gap: 6px; font-weight: 600">Ngân hàng<input type="text" value="" placeholder="Tên ngân hàng" style="width: 100%; min-height: 46px; border: 1px solid #BDAFBA; border-radius: 10px; padding: 9px 12px; font: inherit; color: #1F1F23" />
 </label>
@@ -67,6 +68,7 @@ a{color:#A50064}a:hover{color:#7A004A}
 <label style="display: grid; gap: 6px; font-weight: 600">Tên chủ tài khoản<input type="text" value="" placeholder="" style="width: 100%; min-height: 46px; border: 1px solid #BDAFBA; border-radius: 10px; padding: 9px 12px; font: inherit; color: #1F1F23" />
 </label>
 </div>
+</details>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
 <button type="submit" style="min-height: 46px; border: 0; border-radius: 12px; background: #A50064; color: white; font: inherit; font-weight: 700; padding: 10px 18px">Tạo sổ</button>
 <button type="submit" style="min-height: 46px; background: white; border: 1px solid #DBC9D5; color: #A50064; border-radius: 12px; padding: 10px 18px; font: inherit">Để sau · bổ sung ngân hàng</button>
