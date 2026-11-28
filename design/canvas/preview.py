@@ -14,5 +14,6 @@ for f in (root / "project").glob("*.dc.html"):
     s = re.sub(r"/_blob/([0-9a-f]{32})", lambda m: "../assets/" + BLOBS.get(m.group(1), m.group(0)), s)
     s = s.replace('<script src="./support.js"></script>', "")
     s = re.sub(r'href="([A-Za-z-]+)\.dc\.html"', r'href="\1.html"', s)
+    s = re.sub(r'href="(SME-[A-Za-z-]+)\.dc\.html(#[^"]+)"', r'href="\1.html\2"', s)
     (out / (f.name.replace(".dc.html", ".html"))).write_text(s)
 print("preview/: " + ", ".join(sorted(p.name for p in out.glob("*.html"))))

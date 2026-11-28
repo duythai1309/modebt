@@ -89,6 +89,78 @@
       "w": 1440,
       "x": 1560,
       "y": 2420
+    },
+    "SME-Overview.dc.html": {
+      "expand": "fill",
+      "h": 1270,
+      "title": "Modebt SME · Sổ cuối ngày",
+      "w": 1440,
+      "x": 5040,
+      "y": 0
+    },
+    "SME-Customers.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "title": "Modebt SME · Sổ khách hàng",
+      "w": 1440,
+      "x": 5040,
+      "y": 1390
+    },
+    "SME-Suppliers.dc.html": {
+      "expand": "fill",
+      "h": 970,
+      "title": "Modebt SME · Sổ nhà cung cấp",
+      "w": 1440,
+      "x": 5040,
+      "y": 2470
+    },
+    "SME-Entry.dc.html": {
+      "expand": "fill",
+      "h": 970,
+      "title": "Modebt SME · Ghi giao dịch",
+      "w": 1440,
+      "x": 5040,
+      "y": 3560
+    },
+    "SME-Remind.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Modebt SME · Nhắc thanh toán",
+      "w": 1440,
+      "x": 5040,
+      "y": 4650
+    },
+    "SME-Reports.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "title": "Modebt SME · Báo cáo thu và trả",
+      "w": 1440,
+      "x": 5040,
+      "y": 5670
+    },
+    "SME-Settings.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Modebt SME · Thông tin cửa hàng",
+      "w": 1440,
+      "x": 5040,
+      "y": 7090
+    },
+    "SME-Welcome.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Modebt SME · Mở sổ",
+      "w": 1440,
+      "x": 5040,
+      "y": 8110
+    },
+    "SME-Statement.dc.html": {
+      "expand": "fill",
+      "h": 910,
+      "title": "Modebt SME · Bản đối chiếu của khách",
+      "w": 1440,
+      "x": 5040,
+      "y": 9130
     }
   },
   "createdOnFiles": {
@@ -103,7 +175,8 @@
     "t-landing",
     "t-app",
     "t-final",
-    "t-logo"
+    "t-logo",
+    "t-sme"
   ],
   "notes": {
     "t-app": {
@@ -136,6 +209,13 @@
       "text": "Logo",
       "x": 3600,
       "y": -300
+    },
+    "t-sme": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Webapp SME · bản mới (Codex)",
+      "x": 5040,
+      "y": -300
     }
   },
   "order": [
@@ -149,7 +229,16 @@
     "App-Settings.dc.html",
     "App-Welcome.dc.html",
     "Statement.dc.html",
-    "Logo.dc.html"
+    "Logo.dc.html",
+    "SME-Overview.dc.html",
+    "SME-Customers.dc.html",
+    "SME-Suppliers.dc.html",
+    "SME-Entry.dc.html",
+    "SME-Remind.dc.html",
+    "SME-Reports.dc.html",
+    "SME-Settings.dc.html",
+    "SME-Welcome.dc.html",
+    "SME-Statement.dc.html"
   ],
   "pages": [],
   "title": "Modebt — Webapp máy tính & Landing page"
