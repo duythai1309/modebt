@@ -42,5 +42,5 @@ Bản thiết kế đang ở canvas https://claude.ai/artifact/NQn683T27Ebxb5d7F
 ## Từ ngữ (đã chốt 28/11)
 Tránh "nợ", "trả nợ", "đòi nợ" vì nghe nặng nề. Dùng:
 - Phía chủ tiệm: "chưa thu" (số tiền khách còn lại), "mua chịu" (một lần bán chịu), "ghi sổ" (hành động ghi), "nhận tiền", "nhắc thanh toán", "thời gian chưa thu", "báo cáo bán chịu".
-- Phía khách: "cần thanh toán", "thanh toán", "đã thanh toán đủ", "hẹn thanh toán".
+- Phía khách: "cần thanh toán", "thanh toán", "đã thanh toán đủ", "hẹn thanh toán". Kênh thanh toán gọi là "mã thanh toán MoMo" / "quét mã bằng MoMo" (không dùng chữ VietQR).
 - Tên sản phẩm: **Modebt** (đã đổi 28/11, thay cho "Sổ Nợ"). Không dùng chữ "MoMo" trong tên hay logo; giữ dòng chân trang dự thi.
