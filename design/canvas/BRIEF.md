@@ -44,3 +44,10 @@ Tránh "nợ", "trả nợ", "đòi nợ" vì nghe nặng nề. Dùng:
 - Phía chủ tiệm: "chưa thu" (số tiền khách còn lại), "mua chịu" (một lần bán chịu), "ghi sổ" (hành động ghi), "nhận tiền", "nhắc thanh toán", "thời gian chưa thu", "báo cáo bán chịu".
 - Phía khách: "cần thanh toán", "thanh toán", "đã thanh toán đủ", "hẹn thanh toán". Kênh thanh toán gọi là "mã thanh toán MoMo" / "quét mã bằng MoMo" (không dùng chữ VietQR).
 - Tên sản phẩm: **Modebt** (đã đổi 28/11, thay cho "Sổ Nợ"). Không dùng chữ "MoMo" trong tên hay logo; giữ dòng chân trang dự thi.
+
+## Phải trả (thêm 28/11)
+Modebt quản lý công nợ cho SME gồm phải thu (khách mua chịu) và phải trả (nhập hàng chịu từ nhà cung cấp).
+- Từ ngữ phía phải trả: "cần trả", "hạn trả", "nhập hàng chịu", "đã trả nhà cung cấp". Không nhắn tin cho nhà cung cấp; chỉ nhắc chủ cửa hàng trước hạn.
+- Dữ liệu mẫu nhà cung cấp: Đại lý nước giải khát Thành Công 1.200.000đ (600.000đ hạn 01/12, 600.000đ hạn 13/12), Nhà phân phối mì Sao Mai 850.000đ (hạn 05/12), Gạo Đồng Xanh 600.000đ (hạn 12/12), Dầu ăn Phương Nam 0đ. Tổng cần trả 2.650.000đ; đến hạn trong 7 ngày 1.450.000đ; cần trả nhiều hơn chưa thu 1.920.000đ.
+- Màu cho số tiền cần trả: #93370D (cam đất), khác màu chưa thu.
+- Artboard: App-Suppliers.dc.html (Nhà cung cấp); hộp thoại ghi sổ có lựa chọn thứ ba "Nhập hàng chịu".
