@@ -78,7 +78,14 @@ create table public.share_links (
 -- Entries are append-only for clients: only voiding is allowed.
 create or replace function public.entries_guard() returns trigger language plpgsql as $$
 begin
-  if tg_op = 'DELETE' then raise exception 'entries cannot be deleted'; end if;
+  if tg_op = 'DELETE' then
+    if auth.role() = 'service_role'
+       and current_setting('so_no.seed_reset', true) = old.shop_id::text
+       and exists (select 1 from public.shops where id = old.shop_id and name = 'Tạp hóa Cô Ba') then
+      return old;
+    end if;
+    raise exception 'entries cannot be deleted';
+  end if;
   if old.voided_at is not null or new.voided_at is null or nullif(trim(new.void_reason), '') is null
      or (to_jsonb(new) - 'voided_at' - 'void_reason') is distinct from
         (to_jsonb(old) - 'voided_at' - 'void_reason') then
@@ -135,3 +142,17 @@ begin
 end $$;
 revoke all on function public.void_entry(uuid, text, jsonb) from public, anon;
 grant execute on function public.void_entry(uuid, text, jsonb) to authenticated;
+
+-- Explicit, service-role-only reset for the documented demo shop.
+create or replace function public.reset_seed_shop(sid uuid) returns void
+language plpgsql security invoker set search_path = public as $$
+begin
+  if auth.role() is distinct from 'service_role' then raise exception 'seed reset forbidden'; end if;
+  perform 1 from public.shops where id = sid and name = 'Tạp hóa Cô Ba' for update;
+  if not found then raise exception 'not the seed shop'; end if;
+  perform set_config('so_no.seed_reset', sid::text, true);
+  delete from public.customers where shop_id = sid;
+  perform set_config('so_no.seed_reset', '', true);
+end $$;
+revoke all on function public.reset_seed_shop(uuid) from public, anon, authenticated;
+grant execute on function public.reset_seed_shop(uuid) to service_role;
