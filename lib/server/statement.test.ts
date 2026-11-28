@@ -70,5 +70,7 @@ it("omits QR with no bank, zero or overpaid balance", () => {
 });
 
 it("refuses supplier statements", () => {
- expect(() => buildStatement(shop,{...customer,role:"supplier"},[],new Date())).toThrow();
+  expect(() =>
+    buildStatement(shop, { ...customer, role: "supplier" }, [], new Date()),
+  ).toThrow();
 });

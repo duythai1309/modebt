@@ -6,7 +6,10 @@ export const DEMO_SHOP: Omit<Shop, "id"> = {
   bankAccount: "0123456789",
   bankAccountName: "NGUYEN THI BA",
 };
-export type DemoCustomer = Pick<Customer, "name" | "phone" | "note" | "role"> & {
+export type DemoCustomer = Pick<
+  Customer,
+  "name" | "phone" | "note" | "role"
+> & {
   entries: Omit<Entry, "id" | "customerId">[];
   promises: Pick<Promise_, "amount" | "dueDate" | "status">[];
 };
@@ -31,7 +34,12 @@ export function demoCustomers(now: Date): DemoCustomer[] {
       payments: [],
       missed: 2,
     },
-    { name: "Tiệm bánh Ngọt Ngào", credits: [[2, 60000]], payments: [], missed: 0 },
+    {
+      name: "Tiệm bánh Ngọt Ngào",
+      credits: [[2, 60000]],
+      payments: [],
+      missed: 0,
+    },
     {
       name: "Nhà sách Tri Thức",
       credits: [[5, 50000]],
@@ -89,20 +97,57 @@ export function demoCustomers(now: Date): DemoCustomer[] {
       status: "missed",
     })),
   }));
-  const future = (day: number) => todayVietnam(new Date(now.getTime() + day * 86400000));
-  const supplier = (name: string, lots: [number, number, number][], paid: number): DemoCustomer => ({
-    role: "supplier", name, phone: null, note: "Dữ liệu mẫu", promises: [],
+  const future = (day: number) =>
+    todayVietnam(new Date(now.getTime() + day * 86400000));
+  const supplier = (
+    name: string,
+    lots: [number, number, number][],
+    paid: number,
+  ): DemoCustomer => ({
+    role: "supplier",
+    name,
+    phone: null,
+    note: "Dữ liệu mẫu",
+    promises: [],
     entries: [
       ...lots.map(([day, amount, due]) => ({
-        kind: "purchase" as const, amount, occurredAt: ago(day), dueDate: future(due),
+        kind: "purchase" as const,
+        amount,
+        occurredAt: ago(day),
+        dueDate: future(due),
       })),
-      ...(paid ? [{kind: "payout" as const, amount: paid, occurredAt: ago(8), dueDate: null}] : []),
-    ].map(e => ({...e, items: [], note: null, source: "manual", voidedAt: null, voidReason: null, replacesEntryId: null})),
+      ...(paid
+        ? [
+            {
+              kind: "payout" as const,
+              amount: paid,
+              occurredAt: ago(8),
+              dueDate: null,
+            },
+          ]
+        : []),
+    ].map((e) => ({
+      ...e,
+      items: [],
+      note: null,
+      source: "manual",
+      voidedAt: null,
+      voidReason: null,
+      replacesEntryId: null,
+    })),
   });
-  return [...customers,
-    supplier("Đại lý nước giải khát Thành Công", [[12,1000000,3],[0,600000,15]],400000),
-    supplier("Nhà phân phối mì Sao Mai", [[8,850000,7]],0),
-    supplier("Gạo Đồng Xanh", [[4,600000,14]],0),
-    supplier("Dầu ăn Phương Nam", [[10,400000,2]],400000),
+  return [
+    ...customers,
+    supplier(
+      "Đại lý nước giải khát Thành Công",
+      [
+        [12, 1000000, 3],
+        [0, 600000, 15],
+      ],
+      400000,
+    ),
+    supplier("Nhà phân phối mì Sao Mai", [[8, 850000, 7]], 0),
+    supplier("Gạo Đồng Xanh", [[4, 600000, 14]], 0),
+    supplier("Dầu ăn Phương Nam", [[10, 400000, 2]], 400000),
   ];
 }

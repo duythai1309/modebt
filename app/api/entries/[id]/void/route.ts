@@ -1,7 +1,12 @@
 import { requireShop } from "@/lib/server/auth";
 import { route, dbResult } from "@/lib/server/http";
 import { VoidEntry } from "@/lib/contracts";
-import { idSchema, type IdContext, requireCustomer, validateEntryRole } from "@/lib/server/store";
+import {
+  idSchema,
+  type IdContext,
+  requireCustomer,
+  validateEntryRole,
+} from "@/lib/server/store";
 import { toEntry } from "@/lib/server/rows";
 import { HttpError } from "@/lib/server/http";
 export const POST = route(async (request: Request, { params }: IdContext) => {

@@ -24,7 +24,8 @@ export const PATCH = route(async (request: Request, { params }: IdContext) => {
   const id = (await params).id;
   const customer = await requireCustomer(ctx, id);
   const body = UpdateCustomer.parse(await request.json());
-  if (body.role && body.role !== customer.role) throw new HttpError(400, "Không thể đổi loại đối tác; hãy tạo sổ riêng");
+  if (body.role && body.role !== customer.role)
+    throw new HttpError(400, "Không thể đổi loại đối tác; hãy tạo sổ riêng");
   if (!Object.keys(body).length) return customer;
   const patch = body.name
     ? {

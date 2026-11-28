@@ -25,18 +25,34 @@ const AiParsed = z.object({
   amount: z.number().nullable(),
   confidence: z.number(),
 });
-export function fallbackParse(text: string, now = new Date()): ParsedEntry & { dueDate?: string } {
+export function fallbackParse(
+  text: string,
+  now = new Date(),
+): ParsedEntry & { dueDate?: string } {
   const words = text.trim().split(/\s+/);
   const normalizedText = normalizeVi(text);
-  const supplier = /\b(nhap|lay hang cua|tra (dai ly|nha cung cap))\b/.test(normalizedText);
+  const supplier = /\b(nhap|lay hang cua|tra (dai ly|nha cung cap))\b/.test(
+    normalizedText,
+  );
   if (supplier) {
     const marker = /(?:cua\s+)?(?:dai ly|nha cung cap)\s+/.exec(normalizedText);
     const rest = marker ? text.slice(marker.index + marker[0].length) : "";
     const name = rest.split(/\s+\d/)[0].trim() || null;
     const relative = /hen\s+(\d+)\s+ngay/.exec(normalizedText);
     const kind = /^tra\b/.test(normalizedText) ? "payout" : "purchase";
-    return { customerName: name, kind, items: [], amount: parseAmountVi(text), confidence: 0.3,
-      ...(kind === "purchase" && relative ? { dueDate: todayVietnam(new Date(now.getTime() + Number(relative[1]) * 86400000)) } : {}),
+    return {
+      customerName: name,
+      kind,
+      items: [],
+      amount: parseAmountVi(text),
+      confidence: 0.3,
+      ...(kind === "purchase" && relative
+        ? {
+            dueDate: todayVietnam(
+              new Date(now.getTime() + Number(relative[1]) * 86400000),
+            ),
+          }
+        : {}),
     };
   }
   const normalized = words.map(normalizeVi);
@@ -76,7 +92,8 @@ function itemTotal(items: ParsedEntry["items"]): number | null {
 }
 export async function parseEntry(
   text: string,
-  customers: (Pick<Customer, "id" | "name"> & Partial<Pick<Customer, "role">>)[],
+  customers: (Pick<Customer, "id" | "name"> &
+    Partial<Pick<Customer, "role">>)[],
   ai: Ai | null = getAi(),
 ): Promise<ParseEntryResponse> {
   let parsed = fallbackParse(text);
@@ -97,7 +114,10 @@ export async function parseEntry(
           ...item,
           unitPrice: item.unitPrice === null ? undefined : item.unitPrice,
         }));
-      parsed = { ...ParsedEntry.parse(value), ...(parsed.dueDate ? { dueDate: parsed.dueDate } : {}) };
+      parsed = {
+        ...ParsedEntry.parse(value),
+        ...(parsed.dueDate ? { dueDate: parsed.dueDate } : {}),
+      };
       usedAi = true;
     } catch {
       /* Unavailable/invalid AI leaves the deterministic draft untouched. */
@@ -122,9 +142,16 @@ export async function parseEntry(
   }
   return {
     parsed,
-    candidates: matchCustomer(parsed.customerName ?? "", customers.filter(c => (c.role ?? "customer") === (["purchase","payout"].includes(parsed.kind) ? "supplier" : "customer"))).map(
-      ({ id, name }) => ({ id, name }),
-    ),
+    candidates: matchCustomer(
+      parsed.customerName ?? "",
+      customers.filter(
+        (c) =>
+          (c.role ?? "customer") ===
+          (["purchase", "payout"].includes(parsed.kind)
+            ? "supplier"
+            : "customer"),
+      ),
+    ).map(({ id, name }) => ({ id, name })),
     warnings,
     usedAi,
   };

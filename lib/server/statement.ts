@@ -9,7 +9,8 @@ export function buildStatement(
   entries: Entry[],
   now: Date,
 ): Statement {
-  if (customer.role === "supplier") throw new HttpError(404, "Không tìm thấy sổ");
+  if (customer.role === "supplier")
+    throw new HttpError(404, "Không tìm thấy sổ");
   const visible = entries
     .filter((e) => e.customerId === customer.id && !e.voidedAt)
     .sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));

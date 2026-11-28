@@ -1,15 +1,24 @@
-import type { Entry, Aging, Risk, RiskReason, Promise_, DueItem } from "@/lib/contracts";
+import type {
+  Entry,
+  Aging,
+  Risk,
+  RiskReason,
+  Promise_,
+  DueItem,
+} from "@/lib/contracts";
 export type LedgerEntry = Pick<
   Entry,
   "kind" | "amount" | "occurredAt" | "voidedAt"
-> & Partial<Pick<Entry, "dueDate">>;
+> &
+  Partial<Pick<Entry, "dueDate">>;
 const DAY = 86_400_000;
 const days = (now: Date, iso: string) =>
   Math.max(0, Math.floor((now.getTime() - Date.parse(iso)) / DAY));
 const live = (entries: LedgerEntry[]) => entries.filter((e) => !e.voidedAt);
 export function balance(entries: LedgerEntry[]): number {
   return live(entries).reduce(
-    (n, e) => n + ((e.kind === "credit" || e.kind === "purchase") ? e.amount : -e.amount),
+    (n, e) =>
+      n + (e.kind === "credit" || e.kind === "purchase" ? e.amount : -e.amount),
     0,
   );
 }
@@ -121,14 +130,27 @@ export function explainRisk(reasons: RiskReason[], name: string): string {
 
 export function dueSchedule(entries: LedgerEntry[], now: Date): DueItem[] {
   const active = live(entries);
-  let paid = active.filter(e => e.kind === "payout").reduce((n,e) => n + e.amount, 0);
+  let paid = active
+    .filter((e) => e.kind === "payout")
+    .reduce((n, e) => n + e.amount, 0);
   const buckets = new Map<string, number>();
-  const date = (e: LedgerEntry) => e.dueDate ?? new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(e.occurredAt || now));
-  for (const e of active.filter(e => e.kind === "purchase").sort((a,b) => date(a).localeCompare(date(b)) || a.occurredAt.localeCompare(b.occurredAt))) {
+  const date = (e: LedgerEntry) =>
+    e.dueDate ??
+    new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(
+      new Date(e.occurredAt || now),
+    );
+  for (const e of active
+    .filter((e) => e.kind === "purchase")
+    .sort(
+      (a, b) =>
+        date(a).localeCompare(date(b)) ||
+        a.occurredAt.localeCompare(b.occurredAt),
+    )) {
     const used = Math.min(paid, e.amount);
     paid -= used;
     const remaining = e.amount - used;
-    if (remaining) buckets.set(date(e), (buckets.get(date(e)) ?? 0) + remaining);
+    if (remaining)
+      buckets.set(date(e), (buckets.get(date(e)) ?? 0) + remaining);
   }
   return [...buckets].map(([dueDate, amount]) => ({ dueDate, amount }));
 }

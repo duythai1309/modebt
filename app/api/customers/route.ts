@@ -23,7 +23,7 @@ export const GET = route(async (request: Request) => {
   ]);
   const q = (params.get("q") || "").trim().slice(0, 200);
   const role = PartyRole.parse(params.get("role") || "customer");
-  const customers = cs.map(toCustomer).filter(c => c.role === role);
+  const customers = cs.map(toCustomer).filter((c) => c.role === role);
   const filtered = q
     ? matchCustomer(q, customers, customers.length)
     : customers;

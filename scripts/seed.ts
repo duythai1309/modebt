@@ -105,7 +105,9 @@ async function main() {
       );
     }
   }
-  console.log(`Đã tạo 6 khách và 4 nhà cung cấp mẫu. Link mẫu: /s/${shareToken}`);
+  console.log(
+    `Đã tạo 6 khách và 4 nhà cung cấp mẫu. Link mẫu: /s/${shareToken}`,
+  );
 }
 main().catch(() => {
   console.error(

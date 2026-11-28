@@ -23,10 +23,23 @@ export const GET = route(async () => {
     effectivePromises(ps.map(toPromise), now),
     now,
   );
-  const suppliers = summaries.filter(c => c.role === "supplier");
-  const customers = summaries.filter(c => c.role !== "supplier");
-  const payableSchedule = suppliers.flatMap(c => dueSchedule(entries.filter(e => e.customerId === c.id), now).map(d => ({ ...d, supplierId:c.id, supplierName:c.name }))).sort((a,b) => a.dueDate.localeCompare(b.dueDate) || a.supplierId.localeCompare(b.supplierId));
-  const until = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(now.getTime() + 7 * 86400000));
+  const suppliers = summaries.filter((c) => c.role === "supplier");
+  const customers = summaries.filter((c) => c.role !== "supplier");
+  const payableSchedule = suppliers
+    .flatMap((c) =>
+      dueSchedule(
+        entries.filter((e) => e.customerId === c.id),
+        now,
+      ).map((d) => ({ ...d, supplierId: c.id, supplierName: c.name })),
+    )
+    .sort(
+      (a, b) =>
+        a.dueDate.localeCompare(b.dueDate) ||
+        a.supplierId.localeCompare(b.supplierId),
+    );
+  const until = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date(now.getTime() + 7 * 86400000));
   const buckets = customers.reduce(
     (sum, c) => {
       const a = aging(
@@ -44,8 +57,10 @@ export const GET = route(async () => {
   return {
     totalOutstanding: customers.reduce((n, c) => n + Math.max(0, c.balance), 0),
     aging: buckets,
-    totalPayable: suppliers.reduce((n,c) => n + Math.max(0,c.balance),0),
-    dueWithin7Days: payableSchedule.filter(d => d.dueDate <= until).reduce((n,d) => n + d.amount,0),
+    totalPayable: suppliers.reduce((n, c) => n + Math.max(0, c.balance), 0),
+    dueWithin7Days: payableSchedule
+      .filter((d) => d.dueDate <= until)
+      .reduce((n, d) => n + d.amount, 0),
     payableSchedule,
     collectFirst: sortSummaries(
       customers.filter((c) => c.balance > 0),

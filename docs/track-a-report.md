@@ -105,3 +105,36 @@ Theo `docs/briefs/2026-11-28-no-login-momo-ui.md`, hoàn thành phần Track A.
 Các batch ghi customers, entries, promises và cập nhật shop là các request PostgREST riêng. Nếu một batch sau thất bại, các batch trước đó có thể đã được ghi; API trả lỗi và lần seed tiếp theo sẽ 409 vì đã có khách. Không tự rollback bằng xóa theo ràng buộc của brief. Muốn toàn bộ seed atomic trên nhiều bảng cần một RPC transaction mới được lead duyệt và apply trong đợt sau. Test/live check lần này xác nhận luồng thành công và từ chối lặp, chưa giả lập lỗi mạng giữa các batch trên Supabase thật.
 
 Contract không cần thay đổi. Không sửa migration, file Track B, `.env.local` hoặc `lib/contracts.ts`.
+
+## Modebt SME backend — 29/11/2026
+
+Đã thực hiện phần Track A trong worktree so-no-a, branch track-a. Các mục logic có test fail trước khi triển khai và pass sau khi sửa.
+
+### Thay đổi
+
+- Migration 20261129000003_payables.sql thêm role, purchase/payout, due_date, cập nhật customer_balances và reset_seed_shop cho tên tiệm mới và cũ. void_entry giữ dueDate khi ghi thay thế. Trigger kiểm tra loại giao dịch theo role và giữ role cố định để sổ cũ không bị đổi nghĩa.
+- Balance cộng credit/purchase và trừ payment/payout. dueSchedule trừ payout vào ngày hạn sớm nhất, rồi theo ngày giao dịch. Các lô cùng hạn gộp lại. Purchase thiếu hạn dùng ngày ghi theo giờ Việt Nam, xem như đến hạn ngay ngày đó.
+- API map role/dueDate, kiểm tra role/kind và ngày thực, lọc role, sort due, nextDue. Reports tách số phải thu và phải trả, chia kỳ phải trả và cộng phần đến hạn trong 7 ngày, bao gồm phần đã quá hạn. Supplier không dùng nhắc khách, lời hẹn, chia sẻ hay bản đối chiếu công khai. Đổi role qua PATCH trả 400.
+- Demo dùng Tạp hóa Phú Lộc, 6 khách doanh nghiệp và 4 nhà cung cấp. Tổng phải thu 730.000đ, tuổi khoản phải thu 190.000 / 240.000 / 300.000đ. Tổng phải trả 2.650.000đ, đến hạn trong 7 ngày 1.450.000đ. Ngày tương đối theo now.
+- AI và fallback nhận purchase/payout, lọc ứng viên theo role. Fallback nhận hẹn N ngày và trả thêm dueDate theo ngày Việt Nam. Cả seed script và API seed ghi role và due_date.
+
+### Contract cần lead xem xét
+
+ParsedEntry chưa khai báo dueDate dù brief yêu cầu AI parse hạn trả. Đề xuất bổ sung dueDate nullable vào ParsedEntry và schema structured output. Hiện dueDate là trường bổ sung trong kết quả fallback và được giữ khi AI parse thành công. AI chưa tự hiểu được các cách mô tả ngày ngoài mẫu hẹn N ngày. Contract giữ nguyên.
+
+### Kiểm tra
+
+- npm test đạt 93/93 test trong 25 file.
+- npm run lint đạt.
+- npx tsc --noEmit còn 9 lỗi thuộc Track B, tại components/customer/EntrySheet.tsx, lib/client/mock.ts, lib/client/mock.test.ts và lib/client/collection.test.ts. Các lỗi do thiếu role, dueDate, nextDue sau mở rộng contract. Backend, core, scripts và API không còn lỗi TypeScript trong lần chạy cuối. Đã cài dependencies từ package hiện có để giải quyết lucide-react bị thiếu trong node_modules.
+- Supabase thật bằng user ẩn danh trên cổng 3102 trả 200 cho /api/shop, /api/customers?role=supplier&sort=due và /api/reports trên sổ mới trống.
+- Probe cột customers.role trả 42703, xác nhận database chưa có migration phải trả. Vì vậy chưa chạy live seed hay ghi purchase/payout. Chưa apply migration.
+- User thử được giữ lại với ID 416aab00-fe06-4ff3-832b-bcf1fa9cf77b, shop 160a2eff-f83e-4e09-ba88-e0f6ebcf19dc.
+- SQL được kiểm tra cấu trúc bằng test đọc migration. Chưa xác nhận runtime PostgreSQL cho migration và trigger mới.
+- Demo seed vẫn dùng nhiều request PostgREST. Nếu lỗi sau batch tạo đối tác, dữ liệu có thể ở trạng thái một phần và lần thử tiếp trả 409. Để atomic hoàn toàn cần RPC riêng được lead duyệt.
+
+### Commit
+
+e424160 thêm migration. 3e9a4ed thêm ledger phải trả. 34e4eb8 thêm API. 2d4b08d thêm demo SME. b7de4fb thêm AI parse. 6ba7988 bổ sung kiểm thử và ràng buộc role. Commit báo cáo cuối cùng chứa phần trình bày mã và tổng hợp kiểm tra.
+
+Cần lead apply migration và kiểm database thật. Track B cần hoàn thiện dữ liệu mock và các trường contract mới để TypeScript toàn repo đạt.
