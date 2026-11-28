@@ -69,7 +69,7 @@ export function statementUrl(token: string) {
   return new URL(`/s/${token}`, appBaseUrl()).toString();
 }
 export async function getShareLink(ctx: ShopContext, customerId: string) {
-  await requireCustomer(ctx, customerId);
+  receivableOnly(await requireCustomer(ctx, customerId));
   const find = async () =>
     dbResult(
       await ctx.supabase
@@ -92,4 +92,27 @@ export async function getShareLink(ctx: ShopContext, customerId: string) {
   }
   if (!row) throw new HttpError(409, "Link vừa thay đổi, vui lòng thử lại");
   return { token: row.token as string, url: statementUrl(row.token as string) };
+}
+
+export function validateEntryRole(
+  role: "customer" | "supplier",
+  entry: { kind: string; dueDate?: string | null },
+) {
+  const allowed =
+    role === "supplier" ? ["purchase", "payout"] : ["credit", "payment"];
+  if (!allowed.includes(entry.kind))
+    throw new HttpError(400, "Loại giao dịch không phù hợp đối tác");
+  if (entry.dueDate != null) {
+    const date = new Date(entry.dueDate + "T00:00:00Z");
+    if (
+      entry.kind !== "purchase" ||
+      !Number.isFinite(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== entry.dueDate
+    )
+      throw new HttpError(400, "Hạn trả không hợp lệ");
+  }
+}
+export function receivableOnly(customer: { role: string }) {
+  if (customer.role === "supplier")
+    throw new HttpError(400, "Chức năng chỉ dành cho khách hàng");
 }

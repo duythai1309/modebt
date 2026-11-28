@@ -40,7 +40,7 @@ export async function loadStatement(token: string): Promise<Statement> {
       .is("revoked_at", null)
       .maybeSingle(),
   );
-  if (!s || !c || !stillActive)
+  if (!s || !c || c.role === "supplier" || !stillActive)
     throw new HttpError(404, "Link không còn hiệu lực");
   return buildStatement(
     toShop(s),

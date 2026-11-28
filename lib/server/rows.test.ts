@@ -18,6 +18,7 @@ it("maps bigint strings, defaults items and exposes only contract fields", () =>
 it("maps customer snake case", () =>
   expect(toCustomer({ id: "1", name: "Lan", created_at: "today" })).toEqual({
     id: "1",
+    role: "customer",
     name: "Lan",
     phone: null,
     note: null,

@@ -1,7 +1,7 @@
 import { requireShop } from "@/lib/server/auth";
 import { route, dbRow } from "@/lib/server/http";
 import { z } from "zod";
-import { CreateCustomer } from "@/lib/contracts";
+import { CreateCustomer, PartyRole } from "@/lib/contracts";
 import { normalizeVi, stripHonorific, matchCustomer } from "@/lib/core/vi";
 import { toCustomer, toEntry, toPromise } from "@/lib/server/rows";
 import { rowsFor } from "@/lib/server/store";
@@ -14,7 +14,7 @@ export const GET = route(async (request: Request) => {
   const ctx = await requireShop();
   const params = new URL(request.url).searchParams;
   const sort = z
-    .enum(["balance", "overdue", "risk"])
+    .enum(["balance", "overdue", "risk", "due"])
     .parse(params.get("sort") || "balance");
   const [cs, es, ps] = await Promise.all([
     rowsFor(ctx.supabase, "customers", ctx.shop.id),
@@ -22,7 +22,8 @@ export const GET = route(async (request: Request) => {
     rowsFor(ctx.supabase, "promises", ctx.shop.id),
   ]);
   const q = (params.get("q") || "").trim().slice(0, 200);
-  const customers = cs.map(toCustomer);
+  const role = PartyRole.parse(params.get("role") || "customer");
+  const customers = cs.map(toCustomer).filter((c) => c.role === role);
   const filtered = q
     ? matchCustomer(q, customers, customers.length)
     : customers;

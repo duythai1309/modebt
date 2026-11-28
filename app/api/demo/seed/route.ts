@@ -30,6 +30,7 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
   const customers = fixtures.map((c, index) => ({
     id: customerId(shop.id, index),
     shop_id: shop.id,
+    role: c.role,
     name: c.name,
     phone: c.phone,
     note: c.note,
@@ -47,6 +48,7 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
           shop_id: shop.id,
           customer_id: customers[index].id,
           kind: e.kind,
+          due_date: e.dueDate,
           amount: e.amount,
           items: e.items,
           note: e.note,

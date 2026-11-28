@@ -44,25 +44,25 @@ console.log("PASS public pages and 401 for unauthenticated APIs");
 const owner = await anonymousSession();
 const first = await api("/api/demo/seed", owner.headers, "POST");
 assert.equal(first.status, 200, "First demo seed must succeed");
-assert.deepEqual(await first.json(), { created: 6 });
+assert.deepEqual(await first.json(), { created: 10 });
 const customersResponse = await api("/api/customers", owner.headers);
 assert.equal(customersResponse.status, 200);
 const customers = await customersResponse.json();
 assert.equal(customers.length, 6);
 const levels = {
-  "Chị Lan": "medium",
-  "Anh Tuấn": "high",
-  "Cô Hoa": "low",
-  "Em Minh": "low",
-  "Chú Bảy": "high",
-  "Bác Năm": "low",
+  "Quán cơm Bình Dân": "medium",
+  "Tiệm sửa xe 24h": "high",
+  "Tiệm bánh Ngọt Ngào": "low",
+  "Nhà sách Tri Thức": "low",
+  "Quán cà phê Góc Phố": "high",
+  "Văn phòng phẩm Sao Việt": "low",
 };
 for (const c of customers)
   assert.equal(c.risk.level, levels[c.name], `Risk for ${c.name}`);
-assert.equal(customers.find((c) => c.name === "Em Minh").balance, 0);
+assert.equal(customers.find((c) => c.name === "Nhà sách Tri Thức").balance, 0);
 const shopResponse = await api("/api/shop", owner.headers);
 const shop = await shopResponse.json();
-assert.equal(shop.name, "Tạp hóa Cô Ba");
+assert.equal(shop.name, "Tạp hóa Phú Lộc");
 assert.equal(shop.bankBin, "970422");
 assert.equal(shop.bankAccount, "0123456789");
 const second = await api("/api/demo/seed", owner.headers, "POST");

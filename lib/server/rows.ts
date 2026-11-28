@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   Item,
+  PartyRole,
   EntryKind,
   type Shop,
   type Customer,
@@ -29,6 +30,7 @@ export function toShop(r: Row): Shop {
 export function toCustomer(r: Row): Customer {
   return {
     id: str(r.id),
+    role: PartyRole.parse(r.role ?? "customer"),
     name: str(r.name),
     phone: nullable(r.phone),
     note: nullable(r.note),
@@ -40,6 +42,7 @@ export function toEntry(r: Row): Entry {
     id: str(r.id),
     customerId: str(r.customer_id),
     kind: EntryKind.parse(r.kind),
+    dueDate: nullable(r.due_date),
     amount: toMoney(r.amount),
     items: z.array(Item).parse(r.items ?? []),
     note: nullable(r.note),

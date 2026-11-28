@@ -9,6 +9,7 @@ const shop: Shop = {
   bankAccountName: "NGUYEN THI BA",
 };
 const customer: Customer = {
+  role: "customer",
   id: "c",
   name: "Chị Lan",
   phone: "0901234567",
@@ -31,6 +32,7 @@ const entry = (
   voidedAt: null,
   voidReason: null,
   replacesEntryId: null,
+  dueDate: null,
 });
 it("projects only public fields, excludes voided and other customers, orders newest first", () => {
   const result = buildStatement(
@@ -65,4 +67,10 @@ it("omits QR with no bank, zero or overpaid balance", () => {
     buildStatement(shop, customer, [entry("01", 100, "payment")], new Date())
       .vietqr,
   ).toBeNull();
+});
+
+it("refuses supplier statements", () => {
+  expect(() =>
+    buildStatement(shop, { ...customer, role: "supplier" }, [], new Date()),
+  ).toThrow();
 });

@@ -1,7 +1,7 @@
 import { requireShop } from "@/lib/server/auth";
 import { route, dbRow } from "@/lib/server/http";
 import { CreatePromise } from "@/lib/contracts";
-import { requireCustomer } from "@/lib/server/store";
+import { requireCustomer, receivableOnly } from "@/lib/server/store";
 import { toPromise } from "@/lib/server/rows";
 import { HttpError } from "@/lib/server/http";
 export const POST = route(async (request: Request) => {
@@ -13,7 +13,7 @@ export const POST = route(async (request: Request) => {
     date.toISOString().slice(0, 10) !== b.dueDate
   )
     throw new HttpError(400, "Ngày hẹn không hợp lệ");
-  await requireCustomer(ctx, b.customerId);
+  receivableOnly(await requireCustomer(ctx, b.customerId));
   return toPromise(
     dbRow(
       await ctx.supabase
