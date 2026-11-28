@@ -69,7 +69,7 @@ export function ShopSetupSheet({
             name="name"
             required
             maxLength={60}
-            placeholder="Ví dụ: Tạp hóa Cô Ba"
+            placeholder="Ví dụ: Tạp hóa Phú Lộc"
             autoFocus
           />
         </label>

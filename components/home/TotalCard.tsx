@@ -16,7 +16,7 @@ export function TotalCard({
       <p className="hero-kicker">Hôm nay bán hàng an tâm nhé!</p>
       <h1>{shopName}</h1>
       <div className="row total-label">
-        <span>Đang cho nợ</span>
+        <span>Đang cho chưa thu</span>
         <button
           className="icon-button"
           aria-label={hidden ? "Hiện số tiền" : "Ẩn số tiền"}
@@ -34,7 +34,7 @@ export function TotalCard({
             )}
       </div>
       <p className="hero-meta">
-        {customers.filter((c) => c.balance > 0).length} khách còn nợ{" "}
+        {customers.filter((c) => c.balance > 0).length} khách còn chưa thu{" "}
         <span>·</span> <ShieldAlert size={17} aria-hidden="true" />{" "}
         {customers.filter((c) => c.risk.level === "high").length} cần lưu ý
       </p>

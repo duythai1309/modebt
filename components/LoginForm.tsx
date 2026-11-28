@@ -33,7 +33,7 @@ export function LoginForm() {
       {sent && <label>Mã xác nhận (nếu có)<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={token} onChange={e => setToken(e.target.value)}/></label>}
       {error && <p role="alert" className="error">{error}</p>}
       {!sent && <button disabled={busy} className="primary">{busy ? 'Đang gửi…' : 'Gửi link đăng nhập'}</button>}
-      {sent && token.length === 6 && <button disabled={busy} className="primary">{busy ? 'Đang xử lý…' : 'Vào sổ nợ'}</button>}
+      {sent && token.length === 6 && <button disabled={busy} className="primary">{busy ? 'Đang xử lý…' : 'Vào sổ chưa thu'}</button>}
       {sent && <button type="button" onClick={() => { setSent(false); setToken(''); }}>Đổi email / gửi lại</button>}
     </form>
   );

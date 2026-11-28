@@ -1,100 +1,23 @@
-"use client";
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import type { Tone } from "@/lib/contracts";
-import { BankSetupHint } from "@/components/BankSetupHint";
-import { api } from "@/lib/client/api";
-import { useLoad } from "@/lib/client/useLoad";
-import { ToneTabs } from "./ToneTabs";
-import { SendButtons } from "./SendButtons";
-export function ReminderComposer({ id }: { id: string }) {
-  const [tone, setTone] = useState<Tone>("gentle");
-  const [message, setMessage] = useState("");
-  const [usedAi, setUsedAi] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const shop = useLoad(useCallback(() => api.getShop(), []));
-  const detail = useLoad(useCallback(() => api.getCustomer(id), [id]));
-  useEffect(() => {
-    let active = true;
-    api
-      .draftReminder(id, tone)
-      .then((r) => {
-        if (active) {
-          setMessage(r.message);
-          setUsedAi(r.usedAi);
-          setLoading(false);
-        }
-      })
-      .catch((e) => {
-        if (active) {
-          setError(e.message);
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, tone]);
-  return (
-    <>
-      <Link className="back" href={`/customers/${id}`}>
-        ← Về sổ khách
-      </Link>
-      <h1>Nhắc {detail.data?.customer.name ?? "khách"}</h1>
-      <p className="muted">Một lời nhắc khéo, giữ tình quen.</p>
-      {detail.data?.customer.risk.level === "high" && (
-        <p className="notice" data-testid="tone-suggestion">
-          Khoản này cần lưu ý. Bạn có thể chọn giọng “Rõ ràng” để nhắc cụ thể
-          hơn.
-        </p>
-      )}
-      {shop.data && (!shop.data.bankBin || !shop.data.bankAccount) && (
-        <BankSetupHint />
-      )}
-      <ToneTabs
-        value={tone}
-        onChange={(t) => {
-          if (t !== tone) {
-            setTone(t);
-            setLoading(true);
-            setError("");
-          }
-        }}
-      />
-      {loading ? (
-        <div className="skeleton" role="status">
-          Đang soạn lời nhắc…
-        </div>
-      ) : (
-        <div className="chat-preview">
-          <span className="chat-caption">TIỆM NHẮN KHÁCH QUEN</span>
-          <label>
-            Lời nhắc
-            <textarea
-              aria-label="Lời nhắc"
-              rows={5}
-              maxLength={1000}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-          </label>
-        </div>
-      )}
-      {usedAi && <p className="muted">Do AI soạn, bạn có thể sửa</p>}
-      {(error || detail.error) && (
-        <p className="error" role="alert">
-          {error || detail.error}
-        </p>
-      )}
-      <SendButtons
-        id={id}
-        phone={detail.data?.customer.phone ?? null}
-        customerName={detail.data?.customer.name ?? "khách"}
-        tone={tone}
-        message={message}
-        disabled={loading || !!error || !detail.data}
-      />
-    </>
-  );
+'use client';
+import {useCallback,useState} from 'react';
+import Link from 'next/link';
+import {ChevronLeft} from 'lucide-react';
+import type {Tone} from '@/lib/contracts';
+import {api} from '@/lib/client/api';
+import {useLedgerLoad} from '@/lib/client/useLedgerLoad';
+import {useLastReminder,lastReminderLabel} from '@/lib/client/reminders';
+import {formatVnd} from '@/lib/core/format';
+import {initials,contactReason} from '@/lib/client/display';
+import {ToneTabs} from './ToneTabs';
+import {SendButtons} from './SendButtons';
+import {BankSetupHint} from '@/components/BankSetupHint';
+export function ReminderComposer({id}:{id:string}){
+ const[tone,setTone]=useState<Tone>('gentle');const[edited,setEdited]=useState<{tone:Tone;value:string}>();const last=useLastReminder(id);
+ const data=useLedgerLoad(useCallback(async()=>{const[detail,shop]=await Promise.all([api.getCustomer(id),api.getShop()]);if(detail.customer.role!=='customer')throw Error('Chỉ khách hàng có lời nhắc thanh toán.');const draft=await api.draftReminder(id,tone);return {...detail,shop,draft,tone};},[id,tone]));
+ const ready=data.data?.tone===tone;const message=edited?.tone===tone?edited.value:ready?data.data?.draft.message??'':'';
+ if(data.error)return <div className="page-content"><p className="error" role="alert">{data.error}</p></div>;
+ const c=data.data?.customer;
+ return <><header className="page-header"><div className="row"><Link className="icon-button button" href={`/customers/${id}`} aria-label="Về sổ khách"><ChevronLeft size={20}/></Link><div><h1>Nhắc {c?.name??'khách hàng'}</h1><p>Chưa thu {formatVnd(c?.balance??0)}{c?` · ${contactReason(c)}`:''}</p></div></div></header><div className="remind-layout"><section className="card composer-card"><h3>Kiểm tra trước khi nhắc</h3><ToneTabs value={tone} onChange={t=>{setTone(t);setEdited(undefined);}}/>{c?.risk.level==='high'&&<p className="warning" data-testid="tone-suggestion">{contactReason(c)}. Bạn có thể thử giọng “Rõ ràng”.</p>}{data.data&&(!data.data.shop.bankBin||!data.data.shop.bankAccount)&&<BankSetupHint/>}
+ <label>Lời nhắc{ready?<textarea aria-label="Lời nhắc" rows={5} maxLength={1000} value={message} onChange={e=>setEdited({tone,value:e.target.value})}/>:<span className="skeleton" role="status">Đang soạn lời nhắc…</span>}</label>{data.data?.draft.usedAi&&<p className="muted">AI soạn, bạn sửa được</p>}<p className="muted">Số tiền trong tin do sổ tính. Link xem sổ có mã thanh toán MoMo điền sẵn {formatVnd(c?.balance??0)}.</p><SendButtons id={id} phone={c?.phone??null} customerName={c?.name??'quý khách'} tone={tone} message={message} disabled={!ready}/><div style={{borderTop:'1px solid var(--line)',paddingTop:14}}><h3>Lịch sử liên hệ</h3><p className="muted">{last?lastReminderLabel(last):'Chưa ghi nhận lần nhắc nào trên trình duyệt này.'}</p></div></section>
+ <section className="phone-preview" aria-label="Nội dung khách sẽ nhận"><strong className="muted">Nội dung khách sẽ nhận</strong><div className="phone-frame"><div className="phone-bar"><span className="avatar">{initials(data.data?.shop.name??'Modebt')}</span>{data.data?.shop.name??'Cửa hàng'}</div><div className="phone-body"><p className="chat-bubble">{message.replace(/https?:\/\/\S+/g,'').trim()}</p><div className="chat-link"><strong>Sổ của {c?.name??'khách hàng'}</strong><p>Cần thanh toán {formatVnd(c?.balance??0)} · Quét mã bằng MoMo để thanh toán</p></div></div></div></section></div></>;
 }

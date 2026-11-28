@@ -70,8 +70,8 @@ export function SendButtons({
       <div className="send-actions">
         {(
           [
-            ["zalo", "Zalo"],
-            ["sms", "SMS"],
+            ["zalo", "Mở Zalo để gửi"],
+            ["sms", "Mở tin nhắn"],
             ["copy", "Sao chép"],
           ] as const
         ).map(([channel, label]) => (

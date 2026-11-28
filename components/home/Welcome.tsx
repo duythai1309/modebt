@@ -7,7 +7,7 @@ export function Welcome({ onStart, onDemo }: { onStart: () => void; onDemo: () =
   return <section className="welcome card">
     <div className="ledger-art" aria-hidden="true"><span>📒</span><i>✓</i></div>
     <p className="eyebrow">SỔ NHỎ · AN TÂM LỚN</p>
-    <h1>Bán hàng quen,<br/>ghi nợ nhẹ tênh.</h1>
+    <h1>Bán hàng quen,<br/>ghi chưa thu nhẹ tênh.</h1>
     <p className="muted">Một cuốn sổ riêng cho tiệm bạn.<br/>Mở là dùng, không cần tài khoản.</p>
     <div className="stack">
       <button className="primary" disabled={busy} onClick={onStart}>Bắt đầu sổ mới</button>
