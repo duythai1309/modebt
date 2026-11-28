@@ -1,7 +1,11 @@
 import { Copy, MessageCircle, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import type { Tone, Channel } from "@/lib/contracts";
-import {readLastReminder,rememberReminder,within24Hours} from "@/lib/client/reminders";
+import {
+  readLastReminder,
+  rememberReminder,
+  within24Hours,
+} from "@/lib/client/reminders";
 import { api } from "@/lib/client/api";
 export function SendButtons({
   id,
@@ -13,7 +17,7 @@ export function SendButtons({
 }: {
   id: string;
   phone: string | null;
-  customerName:string;
+  customerName: string;
   tone: Tone;
   message: string;
   disabled: boolean;
@@ -21,7 +25,11 @@ export function SendButtons({
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   async function send(channel: Channel) {
-    if(within24Hours(readLastReminder(id))&&!window.confirm(`Bạn vừa nhắc ${customerName} hôm nay, vẫn gửi?`))return;
+    if (
+      within24Hours(readLastReminder(id)) &&
+      !window.confirm(`Bạn vừa nhắc ${customerName} hôm nay, vẫn gửi?`)
+    )
+      return;
     setBusy(true);
     try {
       if (channel === "copy" || channel === "zalo") {
@@ -41,8 +49,14 @@ export function SendButtons({
         );
         setStatus("Đã mở trình soạn SMS");
       }
-      rememberReminder(id,channel);
-      try{await api.logReminder({customerId:id,tone,channel,message});}catch{setStatus(previous=>`${previous}. Chưa lưu được nhật ký trên máy chủ.`);}
+      rememberReminder(id, channel);
+      try {
+        await api.logReminder({ customerId: id, tone, channel, message });
+      } catch {
+        setStatus(
+          (previous) => `${previous}. Chưa lưu được nhật ký trên máy chủ.`,
+        );
+      }
     } catch {
       setStatus(
         "Chưa chia sẻ được. Bạn có thể chọn và sao chép nội dung phía trên.",

@@ -52,7 +52,11 @@ export function LedgerActionsProvider({
   const [toast, setToast] = useState<{ entry: Entry; name?: string }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(()=>{if(!toast||busy)return;const timer=setTimeout(()=>setToast(undefined),6000);return ()=>clearTimeout(timer);},[toast,busy]);
+  useEffect(() => {
+    if (!toast || busy) return;
+    const timer = setTimeout(() => setToast(undefined), 6000);
+    return () => clearTimeout(timer);
+  }, [toast, busy]);
   const notify = (entry: Entry, name?: string) => {
     setToast({ entry, name });
     setError("");
@@ -72,7 +76,7 @@ export function LedgerActionsProvider({
         <EntrySheet
           kind={kind}
           onClose={() => setKind(undefined)}
-          onSaved={(entry,name) => notify(entry,name)}
+          onSaved={(entry, name) => notify(entry, name)}
         />
       )}
       {remind && <ReminderPicker onClose={() => setRemind(false)} />}

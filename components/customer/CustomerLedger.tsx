@@ -12,7 +12,7 @@ import type { Entry, EntryKind } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { formatVnd, formatDay } from "@/lib/core/format";
-import {LastReminderNote} from "./LastReminderNote";
+import { LastReminderNote } from "./LastReminderNote";
 import { Header } from "./Header";
 import { Timeline } from "./Timeline";
 import { EntrySheet } from "./EntrySheet";
@@ -63,7 +63,7 @@ export function CustomerLedger({ id }: { id: string }) {
           Hẹn trả
         </button>
       </div>
-      <LastReminderNote id={id}/>
+      <LastReminderNote id={id} />
       {data.promises.map((p) => (
         <p className="notice" key={p.id}>
           Hẹn {formatDay(p.dueDate)}: {formatVnd(p.amount)} ·{" "}
@@ -102,7 +102,10 @@ export function CustomerLedger({ id }: { id: string }) {
         <VoidSheet
           entry={voided}
           onClose={() => setVoided(undefined)}
-          onSaved={(replacement)=>{if(replacement)notify(replacement,data.customer.name);void refresh();}}
+          onSaved={(replacement) => {
+            if (replacement) notify(replacement, data.customer.name);
+            void refresh();
+          }}
         />
       )}{" "}
       {promise && (

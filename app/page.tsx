@@ -10,19 +10,19 @@ import {
   Search,
   UsersRound,
 } from "lucide-react";
-import {aging} from "@/lib/core/ledger";
-import {CollectToday} from "@/components/home/CollectToday";
+import { aging } from "@/lib/core/ledger";
+import { CollectToday } from "@/components/home/CollectToday";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
-import {ShopSetupSheet} from "@/components/home/ShopSetupSheet";
+import { ShopSetupSheet } from "@/components/home/ShopSetupSheet";
 import { Welcome } from "@/components/home/Welcome";
 import { TotalCard } from "@/components/home/TotalCard";
 import { CustomerList } from "@/components/home/CustomerList";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 
 export default function Page() {
-  const [setup,setSetup]=useState(false);
+  const [setup, setSetup] = useState(false);
   const [started, setStarted] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"balance" | "overdue" | "risk">("risk");
@@ -33,9 +33,22 @@ export default function Page() {
   const list = useLoad(
     useCallback(() => api.listCustomers({ q, sort }), [q, sort]),
   );
-  const details=useLoad(useCallback(async()=>Promise.all((await api.listCustomers()).map(c=>api.getCustomer(c.id))),[]));
-  const refreshDetails=details.refresh;
-  const agingById=Object.fromEntries((details.data??[]).map(d=>[d.customer.id,aging(d.entries,new Date())]));
+  const details = useLoad(
+    useCallback(
+      async () =>
+        Promise.all(
+          (await api.listCustomers()).map((c) => api.getCustomer(c.id)),
+        ),
+      [],
+    ),
+  );
+  const refreshDetails = details.refresh;
+  const agingById = Object.fromEntries(
+    (details.data ?? []).map((d) => [
+      d.customer.id,
+      aging(d.entries, new Date()),
+    ]),
+  );
   const refreshList = list.refresh;
   const refreshAll = all.refresh;
   useEffect(() => {
@@ -46,7 +59,7 @@ export default function Page() {
     };
     window.addEventListener("ledger-updated", update);
     return () => window.removeEventListener("ledger-updated", update);
-  }, [refreshList, refreshAll,refreshDetails]);
+  }, [refreshList, refreshAll, refreshDetails]);
   const refresh = () => {
     void refreshList();
     void refreshAll();
@@ -79,10 +92,31 @@ export default function Page() {
     );
   if (all.data.length === 0 && !started)
     return (
-      <><Welcome
-        onStart={()=>setSetup(true)}
-        onDemo={async()=>{await api.seedDemo();await Promise.all([all.refresh(),list.refresh(),shop.refresh(),details.refresh()]);}}
-      />{setup&&<ShopSetupSheet onClose={()=>setSetup(false)} onSaved={async()=>{await shop.refresh();setSetup(false);setStarted(true);setAdd(true);}}/>}</>
+      <>
+        <Welcome
+          onStart={() => setSetup(true)}
+          onDemo={async () => {
+            await api.seedDemo();
+            await Promise.all([
+              all.refresh(),
+              list.refresh(),
+              shop.refresh(),
+              details.refresh(),
+            ]);
+          }}
+        />
+        {setup && (
+          <ShopSetupSheet
+            onClose={() => setSetup(false)}
+            onSaved={async () => {
+              await shop.refresh();
+              setSetup(false);
+              setStarted(true);
+              setAdd(true);
+            }}
+          />
+        )}
+      </>
     );
   return (
     <>
@@ -121,7 +155,7 @@ export default function Page() {
           Báo cáo
         </Link>
       </section>
-      {details.data&&<CollectToday details={details.data}/>}
+      {details.data && <CollectToday details={details.data} />}
       <section id="khach-hang" className="customer-section">
         <div className="row section-heading">
           <h2>
@@ -179,7 +213,9 @@ export default function Page() {
             </button>
           </div>
         ) : (
-          list.data && <CustomerList customers={list.data} agingById={agingById}/>
+          list.data && (
+            <CustomerList customers={list.data} agingById={agingById} />
+          )
         )}
       </section>
       {add && (

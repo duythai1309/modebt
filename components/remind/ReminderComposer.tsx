@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Tone } from "@/lib/contracts";
-import {BankSetupHint} from "@/components/BankSetupHint";
+import { BankSetupHint } from "@/components/BankSetupHint";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { ToneTabs } from "./ToneTabs";
@@ -13,7 +13,7 @@ export function ReminderComposer({ id }: { id: string }) {
   const [usedAi, setUsedAi] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const shop=useLoad(useCallback(()=>api.getShop(),[]));
+  const shop = useLoad(useCallback(() => api.getShop(), []));
   const detail = useLoad(useCallback(() => api.getCustomer(id), [id]));
   useEffect(() => {
     let active = true;
@@ -43,8 +43,15 @@ export function ReminderComposer({ id }: { id: string }) {
       </Link>
       <h1>Nhắc {detail.data?.customer.name ?? "khách"}</h1>
       <p className="muted">Một lời nhắc khéo, giữ tình quen.</p>
-      {detail.data?.customer.risk.level==='high'&&<p className="notice" data-testid="tone-suggestion">Khoản này cần lưu ý. Bạn có thể chọn giọng “Rõ ràng” để nhắc cụ thể hơn.</p>}
-      {shop.data&&(!shop.data.bankBin||!shop.data.bankAccount)&&<BankSetupHint/>}
+      {detail.data?.customer.risk.level === "high" && (
+        <p className="notice" data-testid="tone-suggestion">
+          Khoản này cần lưu ý. Bạn có thể chọn giọng “Rõ ràng” để nhắc cụ thể
+          hơn.
+        </p>
+      )}
+      {shop.data && (!shop.data.bankBin || !shop.data.bankAccount) && (
+        <BankSetupHint />
+      )}
       <ToneTabs
         value={tone}
         onChange={(t) => {
@@ -83,7 +90,7 @@ export function ReminderComposer({ id }: { id: string }) {
       <SendButtons
         id={id}
         phone={detail.data?.customer.phone ?? null}
-        customerName={detail.data?.customer.name??"khách"}
+        customerName={detail.data?.customer.name ?? "khách"}
         tone={tone}
         message={message}
         disabled={loading || !!error || !detail.data}

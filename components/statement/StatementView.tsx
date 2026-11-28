@@ -1,6 +1,6 @@
 import type { Statement } from "@/lib/contracts";
 import { formatDay, formatVnd } from "@/lib/core/format";
-import {BankSetupHint} from "@/components/BankSetupHint";
+import { BankSetupHint } from "@/components/BankSetupHint";
 import { QrBlock } from "./QrBlock";
 export function StatementView({ statement: s }: { statement: Statement }) {
   return (
@@ -10,7 +10,11 @@ export function StatementView({ statement: s }: { statement: Statement }) {
         <h1>Sổ của {s.customerName}</h1>
         <p className="hero-meta">Cùng xem sổ, rõ từng khoản.</p>
       </section>
-      {s.vietqr?<QrBlock qr={s.vietqr} amount={s.balance}/>:s.balance>0?<BankSetupHint/>:null}
+      {s.vietqr ? (
+        <QrBlock qr={s.vietqr} amount={s.balance} />
+      ) : s.balance > 0 ? (
+        <BankSetupHint />
+      ) : null}
       <section className="card total statement-balance">
         <p>
           {s.balance > 0
@@ -23,7 +27,28 @@ export function StatementView({ statement: s }: { statement: Statement }) {
       </section>
       <section className="card">
         <h2>Chi tiết sổ</h2>
-        <div className="statement-totals"><div>Tổng nợ<strong className="debt">{formatVnd(s.entries.filter(e=>e.kind==='credit').reduce((sum,e)=>sum+e.amount,0))}</strong></div><div>Tổng đã trả<strong className="positive">{formatVnd(s.entries.filter(e=>e.kind==='payment').reduce((sum,e)=>sum+e.amount,0))}</strong></div></div>
+        <div className="statement-totals">
+          <div>
+            <span>Tổng nợ</span>
+            <strong className="debt">
+              {formatVnd(
+                s.entries
+                  .filter((e) => e.kind === "credit")
+                  .reduce((sum, e) => sum + e.amount, 0),
+              )}
+            </strong>
+          </div>
+          <div>
+            <span>Tổng đã trả</span>
+            <strong className="positive">
+              {formatVnd(
+                s.entries
+                  .filter((e) => e.kind === "payment")
+                  .reduce((sum, e) => sum + e.amount, 0),
+              )}
+            </strong>
+          </div>
+        </div>
         {s.entries.length === 0 && <p>Chưa có khoản ghi nào.</p>}
         {s.entries.map((e, i) => (
           <div className="customer-row" key={i}>

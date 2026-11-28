@@ -28,33 +28,50 @@ export function MoneyInput({
           }
         />
       </label>
-      {keypad&&<><div className="chips money-chips">
-        {[10, 20, 50, 100].map((n) => (
-          <button
-            type="button"
-            key={n}
-            onClick={() => onChange(Math.min(limit, value + n * 1000))}
-          >
-            +{n}k
-          </button>
-        ))}
-      </div>
-      <div className="keypad" role="group" aria-label="Bàn phím số tiền">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"].map(
-          (key) => (
-            <button
-              type="button"
-              key={key}
-              aria-label={key === "back" ? "Xóa một số" : `Nhập ${key}`}
-              onClick={() =>
-                key === "back" ? onChange(Math.floor(value / 10)) : append(key)
-              }
-            >
-              {key === "back" ? <Delete size={24} aria-hidden="true" /> : key}
-            </button>
-          ),
-        )}
-      </div></>}
+      {keypad && (
+        <>
+          <div className="chips money-chips">
+            {[10, 20, 50, 100].map((n) => (
+              <button
+                type="button"
+                key={n}
+                onClick={() => onChange(Math.min(limit, value + n * 1000))}
+              >
+                +{n}k
+              </button>
+            ))}
+          </div>
+          <div className="keypad" role="group" aria-label="Bàn phím số tiền">
+            {[
+              "1",
+              "2",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9",
+              "000",
+              "0",
+              "back",
+            ].map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-label={key === "back" ? "Xóa một số" : `Nhập ${key}`}
+                onClick={() =>
+                  key === "back"
+                    ? onChange(Math.floor(value / 10))
+                    : append(key)
+                }
+              >
+                {key === "back" ? <Delete size={24} aria-hidden="true" /> : key}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

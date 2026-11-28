@@ -12,8 +12,14 @@ export function initials(name: string) {
     .join("")
     .toUpperCase();
 }
-import {DebtAgeBar} from "./DebtAgeBar";
-export function CustomerList({customers,agingById={}}:{customers:CustomerSummary[];agingById?:Record<string,Aging>}) {
+import { DebtAgeBar } from "./DebtAgeBar";
+export function CustomerList({
+  customers,
+  agingById = {},
+}: {
+  customers: CustomerSummary[];
+  agingById?: Record<string, Aging>;
+}) {
   return (
     <div className="customer-list" data-testid="customer-list">
       {customers.map((c) => (
@@ -33,7 +39,9 @@ export function CustomerList({customers,agingById={}}:{customers:CustomerSummary
                 ? `từ ${formatDay(c.oldestUnpaidAt)}`
                 : "Chưa còn khoản nợ"}
             </div>
-            {c.balance>0&&agingById[c.id]&&<DebtAgeBar aging={agingById[c.id]}/>}
+            {c.balance > 0 && agingById[c.id] && (
+              <DebtAgeBar aging={agingById[c.id]} />
+            )}
           </div>
           <div className="right">
             <strong>
