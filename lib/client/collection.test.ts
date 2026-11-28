@@ -9,7 +9,8 @@ function detail(
 ): LedgerDetail {
   return {
     customer: {
-      role:"customer",nextDue:null,
+      role: "customer",
+      nextDue: null,
       id,
       name: id,
       phone: null,

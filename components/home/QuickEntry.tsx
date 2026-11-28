@@ -75,7 +75,8 @@ export function QuickEntry({ onDone }: { onDone?: () => void }) {
             : "Nói một câu, ghi một khoản."}
       </h3>
       <p className="muted">
-        Ví dụ: “Quán cơm Bình Dân lấy 2 gói mì 85k”. Bạn luôn được kiểm tra trước khi lưu.
+        Ví dụ: “Quán cơm Bình Dân lấy 2 gói mì 85k”. Bạn luôn được kiểm tra
+        trước khi lưu.
       </p>
       <form
         className="stack"
