@@ -33,7 +33,7 @@ async function main() {
       .eq("owner_id", ownerId)
       .maybeSingle(),
   );
-  if (existing && existing.name !== "Tạp hóa Cô Ba")
+  if (existing && !["Tạp hóa Cô Ba", DEMO_SHOP.name].includes(existing.name))
     throw new Error("Từ chối ghi đè tiệm không phải tiệm mẫu");
   const shop = dbRow(
     await admin
@@ -59,6 +59,7 @@ async function main() {
         .from("customers")
         .insert({
           shop_id: shop.id,
+          role: f.role,
           name: f.name,
           name_search:
             normalizeVi(stripHonorific(f.name)) + " " + normalizeVi(f.name),
@@ -74,6 +75,7 @@ async function main() {
           customer_id: c.id,
           created_by: ownerId,
           kind: e.kind,
+          due_date: e.dueDate,
           amount: e.amount,
           occurred_at: e.occurredAt,
           items: e.items,
@@ -94,7 +96,7 @@ async function main() {
           })),
         ),
       );
-    if (f.name === "Chị Lan") {
+    if (f.name === "Quán cơm Bình Dân") {
       shareToken = randomBytes(18).toString("base64url");
       dbResult(
         await admin
@@ -103,7 +105,7 @@ async function main() {
       );
     }
   }
-  console.log(`Đã tạo 6 khách mẫu. Link mẫu: /s/${shareToken}`);
+  console.log(`Đã tạo 6 khách và 4 nhà cung cấp mẫu. Link mẫu: /s/${shareToken}`);
 }
 main().catch(() => {
   console.error(

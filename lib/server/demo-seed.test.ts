@@ -55,13 +55,13 @@ it("returns 409 for a nonempty shop without writing", async () => {
   expect(f.writes).toEqual([]);
   expect(f.scopes).toContainEqual(["shop_id", f.shop.id]);
 });
-it("inserts six customers and linked demo entries/promises using caller client", async () => {
+it("inserts ten counterparties and linked demo entries/promises using caller client", async () => {
   const f = context();
   const r = await POST();
   expect(r.status).toBe(200);
-  expect(await r.json()).toEqual({ created: 6 });
+  expect(await r.json()).toEqual({ created: 10 });
   const customers = f.writes.find((w) => w.table === "customers")!.rows;
-  expect(customers).toHaveLength(6);
+  expect(customers).toHaveLength(10);
   for (const w of f.writes)
     for (const row of w.rows) {
       expect(row.shop_id).toBe(f.shop.id);
