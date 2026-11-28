@@ -1099,3 +1099,10 @@ fieldset {
 .section-heading {
   margin-bottom: 6px;
 }
+
+/* Match actual tab height, including wrapped labels and device safe areas. */
+:root { --tab-height: 100px; }
+.app-frame main { padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom, 0px) + 32px); }
+html { scroll-padding-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom, 0px) + 32px); }
+.send-actions, .disclaimer { scroll-margin-bottom: calc(var(--tab-height) + env(safe-area-inset-bottom, 0px) + 24px); }
+.toast { bottom: calc(var(--tab-height) + env(safe-area-inset-bottom, 0px) + 16px); }

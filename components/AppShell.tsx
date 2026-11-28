@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import {useEffect,useRef} from "react";
 import { usePathname } from "next/navigation";
 import {
   BookOpenCheck,
@@ -16,6 +17,13 @@ import { useLedgerActions } from "@/lib/client/LedgerContext";
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const publicPage = path.startsWith("/s/") || path === "/login";
+  const navRef=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const update=()=>document.documentElement.style.setProperty('--tab-height',`${navRef.current?.getBoundingClientRect().height??0}px`);
+    update();const observer=new ResizeObserver(update);
+    if(navRef.current)observer.observe(navRef.current);
+    return ()=>observer.disconnect();
+  },[publicPage]);
   const { openQuick } = useLedgerActions();
   return (
     <div className="app-frame">
@@ -30,12 +38,12 @@ function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <main>
         {children}
-        <footer className="disclaimer">
+        <footer className="disclaimer" data-testid="disclaimer">
           Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo
         </footer>
       </main>
       {!publicPage && (
-        <nav aria-label="Điều hướng chính">
+        <nav ref={navRef} aria-label="Điều hướng chính">
           <Link
             href="/"
             className={path === "/" ? "active" : ""}

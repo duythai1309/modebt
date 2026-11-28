@@ -27,3 +27,17 @@ it('hủy và ghi lại giữ dấu vết, thu hồi link chặn xem sổ', asyn
  await mock.revokeShareLink(token);
  await expect(mock.getStatement(token)).rejects.toThrow('Link không còn hiệu lực');
 });
+it('lời nhắc của mọi giọng luôn khớp số dư mới nhất sau nợ, trả và hoàn tác',async()=>{
+ const c=await mock.createCustomer({name:'Khách kiểm tra số dư'});
+ const credit=await mock.createEntry({customerId:c.id,kind:'credit',amount:85000,items:[],source:'manual'});
+ const payment=await mock.createEntry({customerId:c.id,kind:'payment',amount:20000,items:[],source:'manual'});
+ for(const tone of ['gentle','clear','firm'] as const){
+  const draft=await mock.draftReminder(c.id,tone);
+  expect(draft.balance).toBe((await mock.getCustomer(c.id)).customer.balance);
+  expect(draft.message).toContain('65.000đ');
+ }
+ await mock.voidEntry(payment.id,{reason:'Hoàn tác'});
+ expect((await mock.draftReminder(c.id,'gentle')).message).toContain('85.000đ');
+ await mock.voidEntry(credit.id,{reason:'Hoàn tác'});
+ expect((await mock.draftReminder(c.id,'gentle')).balance).toBe(0);
+});
