@@ -73,6 +73,14 @@
       "w": 1440,
       "x": 1560,
       "y": 7260
+    },
+    "So-Ban-Chiu.dc.html": {
+      "expand": "fill",
+      "h": 1800,
+      "title": "Landing mới · Sổ bán chịu (Codex)",
+      "w": 1440,
+      "x": 3600,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -86,7 +94,8 @@
   "noteOrder": [
     "t-landing",
     "t-app",
-    "t-final"
+    "t-final",
+    "t-landing2"
   ],
   "notes": {
     "t-app": {
@@ -112,6 +121,13 @@
       "text": "Bản chốt thiết kế · 28/11/2026\n9 artboard: Landing page + 8 màn webapp máy tính.\nReview chi tiết: design/canvas/REVIEW.md",
       "fill": "pink",
       "size": "m"
+    },
+    "t-landing2": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Landing mới · Sổ bán chịu",
+      "x": 3600,
+      "y": -300
     }
   },
   "order": [
@@ -123,7 +139,8 @@
     "App-Reports.dc.html",
     "App-Settings.dc.html",
     "App-Welcome.dc.html",
-    "Statement.dc.html"
+    "Statement.dc.html",
+    "So-Ban-Chiu.dc.html"
   ],
   "pages": [],
   "title": "Sổ Nợ — Webapp máy tính & Landing page"
