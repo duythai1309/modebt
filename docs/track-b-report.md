@@ -132,3 +132,91 @@ Bộ ảnh cũ đã được thay bằng ảnh giao diện mới; bỏ ảnh đ�
 - `7c85b80` — màn sổ trống, lựa chọn dữ liệu mẫu và client/mock seed.
 - `969c8db` — giao diện hồng tím, icon Lucide, thao tác nhanh, keypad và toast hoàn tác.
 - `4003406` — E2E luồng mới và 11 ảnh 360×780.
+
+---
+
+# Đợt 2 — UX theo PRD, 28/11/2026
+
+Phạm vi: hoàn tất mục 1–8 trong `docs/briefs/2026-11-28-ux-pass-2-prd.md`, giữ ngôn ngữ hồng tím. Yêu cầu desktop đã được người dùng hủy; đợt này chỉ làm mobile. Toàn bộ app chạy bằng `NEXT_PUBLIC_MOCK=1` trên cổng 3101. Không sửa `lib/contracts.ts`, `lib/core/**`, `lib/server/**`, `app/api/**` hoặc `proxy.ts`.
+
+## Thực hiện theo mục PRD
+
+1. **Ghi nhanh:** tab giữa mở thẳng một sheet, mặc định Nợ; Nợ/Trả/Nói ở đầu. Chọn từ sáu chip khách đang nợ nhiều, tìm không dấu hoặc tạo tên vừa gõ bằng một chạm. Sau khi chọn khách, bộ chọn thu về một dòng Đổi khách để bàn phím 3×4 và nút lưu luôn dễ thấy. Có phím 000, xóa một số, chip cộng tiền; số lớn hiển thị cả ký hiệu đ. Món, ghi chú và thời điểm thu gọn. `data-testid` hỗ trợ đo số chạm.
+2. **Giọng nói:** tab Nói ở cùng sheet, có sóng âm khi nghe, trạng thái đang hiểu và hướng dẫn cấp quyền micro/chuyển sang gõ. Kết thúc nghe tự chuyển sang phân tích. Xác nhận giữ nguyên câu trong ngoặc kép và ba trường lớn Khách · Nợ/Trả · Số tiền, sửa ngay tại chỗ. Confidence <0,6 hoặc có warnings làm nổi viền vàng và lý do; vì contract chưa chỉ ra trường bị cảnh báo nên hiện đánh dấu cả ba trường để kiểm tra. Nói lại giữ nguyên dialog. Đã sửa lỗi micro báo lỗi ngay khi start làm trạng thái nghe bị kẹt.
+3. **Xác nhận/hoàn tác:** mọi khoản ghi mới bằng tay, giọng nói hoặc ghi lại sau hủy có toast với số tiền và tên khách; nút Hoàn tác tồn tại 6 giây. Hoàn tác gọi void với lý do `Hoàn tác`, giữ lịch sử.
+4. **Thu nợ:** khối Cần thu hôm nay tối đa ba khách, ưu tiên hẹn đến hạn/lỡ hẹn, rồi rủi ro cao, rồi nợ cũ. Mỗi dòng có lý do và link Nhắc. Danh sách mặc định sort `risk`, chip tên Cần thu. Thanh tuổi nợ có ba đoạn từ số còn nợ FIFO, tái sử dụng hàm `aging` có sẵn, không sửa core.
+5. **Nhắc khéo:** mặc định Nhẹ nhàng. Khách rủi ro cao được gợi ý Rõ ràng bằng chữ, không tự đổi giọng. Lần nhắc gần nhất được lưu localStorage theo UUID khách, chỉ lưu thời điểm/kênh. Trang khách hiện ví dụ Đã nhắc hôm nay qua sao chép. Nhắc lần hai trong 24 giờ hỏi đúng câu xác nhận; hủy xác nhận không chia sẻ hoặc thay nhật ký.
+6. **Trả tiền:** VietQR được đưa lên đầu sau header, có tải ảnh PNG, sao chép số tài khoản và nội dung chuyển khoản; có dòng Chuyển xong, tiệm sẽ cập nhật sổ của bạn. Đầu lịch sử hiện tổng nợ và tổng đã trả. QR mock hiện tạo bằng helper VietQR chung với số dư hiện tại, thay payload cố định của báo cáo trước.
+7. **Lần đầu:** Bắt đầu sổ mới mở bước bắt buộc nhập tên tiệm; ngân hàng có thể thêm cùng bước hoặc chọn Để sau. Không có ngân hàng thì màn nhắc hiện link thêm tài khoản trong Cài đặt. Trang xem sổ cũng hiện gợi ý khi còn nợ nhưng không có QR; trường hợp số dư 0 cần bổ sung metadata ngân hàng ở backend để phân biệt, xem đề xuất bên dưới.
+8. **Chất lượng:** giữ chữ ≥16px và vùng bấm ≥44px, nhãn tiếng Việt cho nút icon, reduced-motion tắt sóng âm/chuyển động. Điều chỉnh màu chữ nợ, chữ phụ, nền nút nhận tiền và đầu sáng gradient để các cặp chữ quan trọng đạt AA ≥4,5:1; icon hồng sáng vẫn giữ màu nhấn. Unit test đọc màu từ CSS và kiểm tra cả 21 điểm trên gradient cùng các cặp chip/nút/tiền.
+
+## Hai lỗi từ ảnh và chân trang
+
+- Đo chiều cao thực của tab bằng ResizeObserver, đặt biến `--tab-height`. Mọi trang có padding dưới bằng chiều cao tab + safe-area + khoảng thở; toast và điểm cuộn cũng dùng cùng biến. Trang public không có tab sẽ dùng chiều cao 0.
+- Lời nhắc mock lấy số dư mới nhất từ `mock.getCustomer` sau khi lấy link. Unit test kiểm tra cả ba giọng sau nợ 85.000đ, trả 20.000đ và hoàn tác; kiểm tra trường số tiền của payload QR cũng khớp 65.000đ. E2E kiểm tra nợ 185.000đ → thêm 85.000đ → trả 20.000đ → lời nhắc và sổ cùng là 250.000đ.
+- Chân trang giữ nguyên: “Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo”. E2E cuộn cuối trang chủ và trang xem sổ, kiểm tra cả dòng nằm trong viewport và phía trên thanh tab nếu có; có ảnh riêng cho hai trang này.
+
+## Kết quả kiểm tra cuối
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| `npx tsc --noEmit` | Đạt |
+| `npm run lint` | Đạt, 0 lỗi / 0 cảnh báo |
+| `npm test` | 21 file, 80 test đạt |
+| `npm run e2e` | 7/7 đạt, lần cuối 25,7 giây |
+| Ghi nhanh trong E2E mock | Đúng 3 chạm, 531ms từ lúc sheet sẵn sàng đến toast; không tính gõ số |
+| Ảnh | 15 PNG, mọi ảnh đúng 360×780 pixel |
+| `git diff --check` | Đạt |
+
+Con số thời gian là đo tự động với mock trên máy này, không phải kết quả nghiên cứu thao tác của người dùng. Mục tiêu giọng nói ≥80% không sửa chưa được đo thống kê trên micro/thiết bị thật; E2E giả lập transcript kiểm chứng luồng xác nhận, cảnh báo, sửa, nói lại, lỗi quyền và reduced-motion.
+
+Bảy ca E2E: luồng ba chạm và khớp số dư/QR/chân trang; thiết lập tiệm và tạo khách trong sheet khi chưa có ngân hàng; transcript giả lập và sửa tại chỗ/nói lại/hoàn tác; lỗi quyền micro và reduced-motion; toast 6 giây cùng xác nhận nhắc trong 24 giờ; tìm không dấu/tuổi nợ/giọng gợi ý/báo cáo/cài đặt; hủy + ghi lại và hẹn trả. Bộ kiểm thử vẫn kiểm tra không có pageerror, không tràn ngang và các điểm chạm trong ảnh ≥44×44px.
+
+Vitest còn cảnh báo CommonJS/ESM từ cấu hình scaffold, không ảnh hưởng kết quả.
+
+## Ảnh cập nhật
+
+- [Màn chào](screens/welcome-360.png) · [Thiết lập tiệm](screens/shop-setup-360.png)
+- [Trang chủ và Cần thu hôm nay](screens/home-mobile.png) · [Danh sách và tuổi nợ](screens/customers-360.png)
+- [Ghi nhanh và đủ bàn phím](screens/entry-360.png) · [Trang khách](screens/customer-mobile.png)
+- [Tab Nói](screens/quick-entry-360.png) · [Xác nhận câu đã nghe](screens/voice-confirm-360.png)
+- [Nhắc và nút Sao chép trên tab](screens/reminder-mobile.png)
+- [VietQR đầu trang](screens/statement-mobile.png) · [Thao tác chuyển khoản](screens/statement-account-360.png)
+- [Chân trang chủ](screens/home-footer-360.png) · [Chân trang xem sổ và tổng lịch sử](screens/statement-footer-360.png)
+- [Báo cáo](screens/reports-360.png) · [Cài đặt](screens/settings-360.png)
+
+Ảnh là viewport 360×780, không ghép toàn trang. Hai ảnh chân trang chủ động cuộn đến cuối để chứng minh không bị thanh tab che. Chạy lại bằng `npm run e2e` trên Chrome có sẵn, mock cổng 3101.
+
+## Đề xuất dữ liệu backend — chưa áp dụng
+
+Không đổi contract trong đợt này. Để tránh nhiều request và bỏ dữ liệu nhắc chỉ có ở trình duyệt, đề xuất lead bổ sung:
+
+```ts
+// Bổ sung cho CustomerSummary hoặc một endpoint tổng hợp trang chủ:
+aging: Aging;
+lastEntryAt: string | null;
+nextPromiseDueDate: string | null;
+missedPromiseCount: number;
+lastReminder: { createdAt: string; channel: Channel } | null;
+
+// Bổ sung cho Statement để phân biệt chưa có ngân hàng và đã trả hết:
+bankConfigured: boolean;
+
+// Tùy chọn cho ParseEntryResponse, nếu muốn đánh dấu đúng từng trường:
+warningFields?: ('customer' | 'kind' | 'amount')[];
+```
+
+Hiện tại UI tải chi tiết khách ở nền để lấy promises và entries cho ưu tiên/tuổi nợ; dữ liệu đó chưa có đủ trong danh sách summary. Các request này không chặn việc mở bảng ghi nhanh. LocalStorage của lần nhắc chỉ phản ánh thao tác trên trình duyệt này, không đồng bộ sang thiết bị khác. `Statement.vietqr === null` còn có nghĩa số dư ≤0 nên chưa thể biết chắc thiếu ngân hàng trong trường hợp đó.
+
+Mock vẫn là store trong bộ nhớ, reset khi tải lại toàn trang; public link mới được kiểm thử qua điều hướng nội bộ cùng phiên. Chưa chạy app với user/Supabase thật, gửi Zalo/SMS thật hoặc thực hiện thanh toán thật trong đợt này.
+
+## Commit đợt 2
+
+- `ee46256` — khoảng đệm tab/safe-area và số dư mock hiện tại.
+- `8328fb6` — luồng ba chạm, xác nhận giọng nói cùng sheet và toast 6 giây.
+- `5452c92` — Cần thu hôm nay, sort mặc định và thanh tuổi nợ.
+- `30911ae` — nhật ký nhắc cục bộ, xác nhận trong 24 giờ và gợi ý giọng.
+- `444e087` — thiết lập tên tiệm và ngân hàng tùy chọn.
+- `679d5f8` — thao tác QR, tổng lịch sử và kiểm tra tương phản AA.
+- `138444a` — bàn phím vừa màn hình, sửa trạng thái micro khi bị từ chối và chuẩn hóa mã đã sửa.
+- `746d54b` — E2E đợt 2 và bộ ảnh 360×780, gồm hồi quy chân trang.
