@@ -16,7 +16,7 @@ Bản thiết kế đang ở canvas https://claude.ai/artifact/NQn683T27Ebxb5d7F
   - `/_blob/6953f8df7374ac111b4f3e7d2901c603` = assets/so-no-shopkeeper-v1.webp
   - `/_blob/6dfbb07880a4f0fd4e0b47e389c6484c` = assets/so-no-customer-qr.webp
   - `/_blob/ee0a4044be40bd4a65e342dd8f61b92a` = assets/so-no-uncle-reminder.webp
-  - `/_blob/a78154e58c9768cf5b68765274a9172b` = assets/so-no-owner-voice.webp
+  - `/_blob/e60686e0451ab3005cc5a0ecdc451ce4` = assets/so-no-owner-voice.webp
   - `/_blob/e50558abb5175bdf638e606b2afef62a` = assets/so-no-handover.webp
 
 ## Luật định dạng .dc.html (sai là canvas hỏng, không báo lỗi)
