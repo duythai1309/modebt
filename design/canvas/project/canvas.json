@@ -81,6 +81,14 @@
       "w": 1440,
       "x": 3600,
       "y": 0
+    },
+    "Logo.dc.html": {
+      "expand": "fill",
+      "h": 1410,
+      "title": "Logo Modebt (Codex)",
+      "w": 1200,
+      "x": 5160,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -95,7 +103,8 @@
     "t-landing",
     "t-app",
     "t-final",
-    "t-landing2"
+    "t-landing2",
+    "t-logo"
   ],
   "notes": {
     "t-app": {
@@ -128,6 +137,13 @@
       "text": "Landing mới · Sổ bán chịu",
       "x": 3600,
       "y": -300
+    },
+    "t-logo": {
+      "kind": "title1",
+      "maxW": 1200,
+      "text": "Logo",
+      "x": 5160,
+      "y": -300
     }
   },
   "order": [
@@ -140,7 +156,8 @@
     "App-Settings.dc.html",
     "App-Welcome.dc.html",
     "Statement.dc.html",
-    "So-Ban-Chiu.dc.html"
+    "So-Ban-Chiu.dc.html",
+    "Logo.dc.html"
   ],
   "pages": [],
   "title": "Modebt — Webapp máy tính & Landing page"
