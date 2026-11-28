@@ -89,54 +89,30 @@
 </div>
 </section>
 
-<section id="may-tinh" aria-labelledby="mt-title" style="background: rgba(50,21,42,.96); color: #FFFFFF">
-<div style="max-width: 1240px; margin: 0 auto; padding: clamp(48px, 6vw, 96px) 24px; display: flex; flex-direction: column; gap: 48px; align-items: center">
-<div style="text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; max-width: 760px">
-<p style="margin: 0; color: #F9A8D4; font-weight: 700; letter-spacing: 0.06em; font-size: 16px">BẢN MÁY TÍNH</p>
-<h2 id="mt-title" style="margin: 0; font-size: 40px; line-height: 1.2; font-weight: 800">Cả cuốn sổ trên một màn hình</h2>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #D4D4DC">Ngồi quầy có máy tính? Mở Modebt trên trình duyệt: bảng khách sắp theo số tiền chưa thu, sổ từng khách mở ngay bên cạnh, phím tắt N để ghi sổ.</p>
+<section id="may-tinh" aria-labelledby="mo-so-title" style="background:#FDF2F8;border-block:1px solid #F1D7E5">
+<div style="max-width:1160px;margin:0 auto;padding:clamp(36px,6vw,84px) clamp(18px,4vw,52px);display:flex;align-items:center;flex-wrap:wrap;gap:clamp(24px,5vw,72px)">
+<div style="flex:1 1 340px;min-width:0">
+<h2 id="mo-so-title" style="margin:0;color:#351329;font-size:clamp(32px,3.6vw,52px);line-height:1.15;letter-spacing:-0.04em">Mở sổ bán chịu cho cửa hàng của bạn</h2>
+<p style="margin:16px 0 24px;color:#55444E;line-height:1.6">Ghi từng khoản bán chịu và theo dõi lịch thu tiền ngay trên điện thoại.</p>
+<ul style="margin:0;padding:0;list-style:none;display:grid;gap:10px;color:#412B37;font-weight:600"><li style="display:flex;align-items:center;gap:8px"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A50064" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"></path></svg>Miễn phí</li>
+<li style="display:flex;align-items:center;gap:8px"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A50064" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"></path></svg>Không cần cài app</li>
+<li style="display:flex;align-items:center;gap:8px"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A50064" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"></path></svg>Dữ liệu riêng cho cửa hàng</li></ul>
 </div>
-<div style="width: 100%; max-width: 1080px; border-radius: 18px; overflow-x: auto; background: #FFFFFF; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4); color: #1F1F23">
-<div style="display: flex; align-items: center; gap: 7px; padding: 12px 16px; background: #F4F1F3">
-<span style="width: 10px; height: 10px; border-radius: 50%; background: #E0D5DC"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #E0D5DC"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #E0D5DC"></span>
-<span style="margin-left: 12px; padding: 4px 14px; border-radius: 8px; background: #FFFFFF; font-size: 16px; color: #5F5F6B">sổ bán chịu · Khách hàng</span>
+<form action="#may-tinh" style="flex:1 1 320px;min-width:0;padding:clamp(20px,3vw,34px);display:grid;gap:12px;background:#FFFFFF;border:1px solid #EBD5E1;border-top:4px solid #D82D8B;border-radius:20px;box-shadow:0 8px 24px rgba(87,20,58,.06)">
+<label for="mo-so-phone" style="font-size:18px;font-weight:700;color:#301724">Số điện thoại đăng nhập</label>
+<div style="display:flex;align-items:center;gap:12px;border:1px solid #AD97A5;border-radius:12px;padding:0 14px">
+<span id="mo-so-prefix" style="padding-right:12px;border-right:1px solid #E4D4DE;font-weight:700">+84</span>
+<input id="mo-so-phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Số điện thoại" required="required" pattern="0?[0-9]{9}" title="Nhập 9 chữ số sau +84 hoặc 10 chữ số bắt đầu bằng 0" aria-describedby="mo-so-prefix mo-so-privacy" style="flex:1;min-width:0;min-height:50px;border:0;background:transparent;font:inherit;color:#301724" />
 </div>
-<div style="display: flex; min-height: 420px; min-width: 740px">
-<div style="width: 190px; border-right: 1px solid #F0E6EC; padding: 18px 14px; display: flex; flex-direction: column; gap: 10px">
-<span style="font-weight: 800">Modebt</span>
-<span style="min-height: 44px; border-radius: 10px; background: #A50064; color: #FFFFFF; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center">+ Ghi sổ</span>
-<span style="padding: 8px 10px; border-radius: 8px; font-size: 16px; color: #3F3F48">Tổng quan</span>
-<span style="padding: 8px 10px; border-radius: 8px; font-size: 16px; background: #FDF2F8; color: #A50064; font-weight: 700">Khách hàng</span>
-<span style="padding: 8px 10px; border-radius: 8px; font-size: 16px; color: #3F3F48">Nhắc thanh toán</span>
-<span style="padding: 8px 10px; border-radius: 8px; font-size: 16px; color: #3F3F48">Báo cáo</span>
-</div>
-<div style="flex: 1; background: #F6F4F7; padding: 20px; display: flex; gap: 16px; flex-wrap: wrap">
-<div style="flex: 1 1 300px; border-radius: 14px; background: #FFFFFF; padding: 8px 0; font-size: 16px">
-<div style="display: flex; justify-content: space-between; padding: 10px 16px"><span style="font-weight: 600">Quán cà phê Góc Phố</span><span style="font-weight: 700">330.000đ</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 16px; background: #FDF2F8; box-shadow: inset 3px 0 0 #A50064"><span style="font-weight: 700">Tiệm sửa xe 24h</span><span style="font-weight: 700">220.000đ</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 16px"><span style="font-weight: 600">Quán cơm Bình Dân</span><span style="font-weight: 700">70.000đ</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 16px"><span style="font-weight: 600">Tiệm bánh Ngọt Ngào</span><span style="font-weight: 700">60.000đ</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 16px"><span style="font-weight: 600">Văn phòng phẩm Sao Việt</span><span style="font-weight: 700">50.000đ</span></div>
-<div style="display: flex; justify-content: space-between; padding: 10px 16px"><span style="font-weight: 600">Nhà sách Tri Thức</span><span style="font-weight: 600; color: #15803D">Đã thanh toán đủ</span></div>
-</div>
-<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px">
-<div style="border-radius: 14px; background: #A50064; color: #FFFFFF; padding: 18px"><p style="margin: 0; font-size: 20px; font-weight: 800">Tiệm sửa xe 24h</p><p style="margin: 6px 0 0; font-size: 28px; font-weight: 800">220.000đ</p><p style="margin: 8px 0 0; font-size: 16px; color: #FCE7F3">Chưa thu 45 ngày, lỡ hẹn thanh toán 2 lần.</p></div>
-<div style="border-radius: 14px; background: #FFFFFF; padding: 12px 16px; font-size: 16px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between"><span>23/11 · Mì gói, nước ngọt</span><span style="font-weight: 700; color: #B42318">+30.000đ</span></div>
-<div style="display: flex; justify-content: space-between"><span>16/11 · Dầu ăn</span><span style="font-weight: 700; color: #B42318">+40.000đ</span></div>
-<div style="display: flex; justify-content: space-between"><span>08/11 · Đường, sữa</span><span style="font-weight: 700; color: #B42318">+50.000đ</span></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<a href="App-Overview.dc.html" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px; background: #FFFFFF; color: #A50064; font-weight: 800; text-decoration: none">Mở bản máy tính</a>
+<button type="submit" style="min-height:50px;border:0;border-radius:12px;background:#A50064;color:#FFFFFF;font:inherit;font-weight:700;cursor:pointer">Bắt đầu miễn phí</button>
+<p id="mo-so-privacy" style="margin:0;color:#5F5F6B;font-size:16px;line-height:1.5">Modebt chỉ dùng số này để gửi mã đăng nhập. Không gọi quảng cáo.</p>
+</form>
 </div>
 </section>
 
 <section style="background-color:rgba(253,242,248,.72);background-image:repeating-linear-gradient(135deg,transparent 0 18px,#F6E3EC 18px 19px,transparent 19px 37px)"><div style="width:min(1220px, 100%);margin:auto;padding:0 clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:36px;padding-bottom:36px"><div><h2 style="margin:0;font-size:clamp(26px,3vw,38px);letter-spacing:-.04em">Một cuốn sổ, hai bên cùng xem.</h2><p style="margin:8px 0 0;color:#5F5F6B">Khách mở link để xem từng lần mua chịu, nhận tiền và mã VietQR.</p></div><a href="Statement.dc.html" style="display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 21px;border-radius:14px;text-decoration:none;font-weight:700;background:#FFFFFF;color:#790049;border:1px solid #DCC8D4">Xem sổ của Quán cơm Bình Dân</a></div></section></main><footer style="width:min(1220px, 100%);margin:auto;padding:0 clamp(18px,4vw,56px);padding-top:24px;padding-bottom:24px;color:#5F5F6B">Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo</footer></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3610}}'>
 class Component extends DCLogic {
 renderVals() {
 return {};
