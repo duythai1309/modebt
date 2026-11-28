@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Modebt">
-<path fill="#A50064" d="M7 12c0-3 3-5 6-4l19 10 19-10c3-1 6 1 6 4v40c0 2-2 3-4 2l-8-4V25l-13 7-13-7v25l-8 4c-2 1-4 0-4-2Z"/>
-<path fill="#D82D8B" d="m32 18 19-10c3-1 6 1 6 4v8L32 33Z"/>
+<rect x="9" y="5" width="46" height="54" rx="11" fill="#A50064"/>
+<path d="M20 5h2v54h-2a11 11 0 0 1-11-11V16A11 11 0 0 1 20 5Z" fill="#D82D8B"/>
+<path d="M36 5h10v18l-5-3-5 3Z" fill="#FFF1F8"/>
+<path d="M29 34h17m-17 7h11" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
 </svg>
