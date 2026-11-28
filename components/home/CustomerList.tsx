@@ -37,7 +37,7 @@ export function CustomerList({
             <div className="muted">
               {c.oldestUnpaidAt
                 ? `từ ${formatDay(c.oldestUnpaidAt)}`
-                : "Chưa còn khoản nợ"}
+                : "Đã thanh toán đủ"}
             </div>
             {c.balance > 0 && agingById[c.id] && (
               <DebtAgeBar aging={agingById[c.id]} />

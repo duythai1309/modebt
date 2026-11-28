@@ -7,7 +7,7 @@ export function DebtAgeBar({ aging: a }: { aging: Aging }) {
     <div
       className="debt-age-bar"
       role="img"
-      aria-label={`Tuổi nợ: 0–7 ngày ${formatVnd(a.d0_7)}, 8–30 ngày ${formatVnd(a.d8_30)}, trên 30 ngày ${formatVnd(a.d31plus)}`}
+      aria-label={`Thời gian chưa thu: 0–7 ngày ${formatVnd(a.d0_7)}, 8–30 ngày ${formatVnd(a.d8_30)}, trên 30 ngày ${formatVnd(a.d31plus)}`}
     >
       {[a.d0_7, a.d8_30, a.d31plus].map((v, i) => (
         <span key={i} style={{ width: `${(v / total) * 100}%` }} />

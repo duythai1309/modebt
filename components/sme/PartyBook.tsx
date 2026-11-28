@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {Plus,Search} from 'lucide-react';
-import type {Customer,CustomerSummary,Entry,PartyRole} from '@/lib/contracts';
+import type {Entry,PartyRole} from '@/lib/contracts';
 import {api} from '@/lib/client/api';
 import {useLedgerLoad,ledgerChanged} from '@/lib/client/useLedgerLoad';
 import {useLedgerActions} from '@/lib/client/LedgerContext';

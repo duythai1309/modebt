@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useRef,useState} from 'react';
 import {Mic,Plus} from 'lucide-react';
-import {CreateEntry,type CustomerSummary,type Entry,type EntryKind} from '@/lib/contracts';
+import {CreateEntry,type Entry,type EntryKind} from '@/lib/contracts';
 import {api} from '@/lib/client/api';
 import {useLedgerLoad,ledgerChanged} from '@/lib/client/useLedgerLoad';
 import {normalizeVi} from '@/lib/core/vi';
