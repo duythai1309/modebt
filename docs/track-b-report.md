@@ -220,3 +220,76 @@ Mock vẫn là store trong bộ nhớ, reset khi tải lại toàn trang; public
 - `679d5f8` — thao tác QR, tổng lịch sử và kiểm tra tương phản AA.
 - `138444a` — bàn phím vừa màn hình, sửa trạng thái micro khi bị từ chối và chuẩn hóa mã đã sửa.
 - `746d54b` — E2E đợt 2 và bộ ảnh 360×780, gồm hồi quy chân trang.
+
+
+---
+
+# Modebt SME — 29/11/2026
+
+Phần này thay thế mô tả giao diện, bộ mẫu và kết quả kiểm tra của các đợt cũ ở trên. Triển khai theo Global + Track B của `docs/briefs/2026-11-29-modebt-sme-build.md` và chín artboard `design/canvas/project/SME-*.dc.html`. Đã dựng bản xem trước bằng `python3 design/canvas/preview.py` và đối chiếu ảnh desktop/mobile. Không chỉnh sửa canvas gốc.
+
+## Giao diện và hành vi
+
+- Modebt xuyên suốt tên app, metadata, logo SVG, icon và tên ảnh tải xuống. Font Be Vietnam Pro tự lưu tại `public/fonts`, kèm giấy phép OFL; không cần tải font từ Google khi chạy app. Sidebar tím đậm 248px trên desktop; dưới 840px dùng menu gọn, xếp cột và bảng cuộn trong thẻ. Không kéo giãn bố cục điện thoại thành desktop. Chữ cơ sở 16px, vùng bấm tối thiểu 44px, hỗ trợ reduced-motion và nhãn cho nút icon.
+- `/`: Sổ cuối ngày, hai chỉ số chưa thu/cần trả, khách cần liên hệ, lịch trả tiền hàng, tuổi khoản chưa thu và đối chiếu khách. Sổ trống có Mở sổ, nhập tên tiệm, thêm ngân hàng hoặc Để sau, và dữ liệu mẫu. Giữ SessionGate ẩn danh của phiên trước.
+- `/customers` và `/customers/[id]`: bảng tìm kiếm không dấu, bộ lọc và sổ chi tiết; giao dịch, hẹn thanh toán, chia sẻ/thu hồi link, hủy và ghi lại. `/suppliers` và `/suppliers/[id]`: danh sách theo hạn, các kỳ cần trả, nhập hàng chịu và ghi đã trả; không có thao tác gửi lời nhắc hoặc chia sẻ bản đối chiếu nhà cung cấp.
+- Hộp thoại ghi giao dịch có Khách mua chịu / Nhận tiền / Nhập hàng chịu. Khi mở Ghi đã trả từ nhà cung cấp có loại payout tương ứng. Hạn trả 7/15/30 ngày hoặc chọn ngày, chọn đúng loại đối tác, số dư sau ghi, tạo đối tác mới và chi tiết thu gọn. Ghi giọng nói giữ bước xác nhận/sửa trước khi lưu; toast có hoàn tác 6 giây. Phím N mở ghi, Esc đóng dialog, `/` tìm đối tác; không chiếm phím khi đang nhập liệu.
+- `/customers/[id]/remind`: vùng soạn và điện thoại xem trước hai cột, lời mở “Kính gửi”/“quý khách”, mặc định Nhẹ nhàng, gợi ý giọng cho khách rủi ro cao, lời nhắc dùng số dư hiện tại. Sao chép/Zalo/SMS giữ xác nhận khi nhắc lại trong 24 giờ và nhật ký cục bộ.
+- `/reports`: chưa thu/cần trả/đến hạn 7 ngày/chênh lệch, tuổi khoản chưa thu, ưu tiên liên hệ, lịch trả và đối chiếu. `/settings`: thông tin tiệm/ngân hàng, xem trước mã từ dữ liệu đang nhập. `/s/[token]`: bản đối chiếu chỉ đọc, mã thanh toán, lưu PNG, sao chép tài khoản/nội dung, tổng mua chịu/đã thanh toán và lịch sử thật. Trang public không có menu sổ riêng; metadata noindex.
+- Giữ nguyên chân trang dự thi. Giao diện không dùng từ “nợ” hoặc “VietQR”; tên/biểu tượng Modebt dùng asset đã chốt.
+
+## Mock và tích hợp
+
+Mock khởi đầu trống, seed 6 khách và 4 nhà cung cấp; API client nhận role/sort/dueDate/Reports theo contract hiện có. Tổng chưa thu 730.000đ, tuổi khoản chưa thu 190.000 / 240.000 / 300.000đ. Tổng cần trả 2.650.000đ, trong 7 ngày 1.450.000đ. Thành Công có hai kỳ 600.000đ: lô 1.000.000đ đã trả một phần 400.000đ và lô mới 600.000đ. Payout trừ kỳ hạn sớm nhất trước; hoàn tác khôi phục lịch. Ngày mẫu tính tương đối theo hôm nay: ở ngày 29/11, kỳ +3 ngày là 02/12, +15 ngày là 14/12; khác ngày cố định trên artboard nhưng giữ đúng khoảng hạn theo brief.
+
+Mock tạo payload QR từ dữ liệu ngân hàng và số dư hiện tại bằng helper chung; giao diện vẫn ghi rõ đây là mã mẫu minh họa. Chưa xác nhận chuyển tiền thật, micro thật hoặc gửi Zalo/SMS trên thiết bị thật. Store trong bộ nhớ reset khi tải lại toàn trang; link được kiểm tra bằng điều hướng nội bộ trong cùng phiên.
+
+Backend Track A đã được merge từ main qua `907eeac` để đồng bộ code theo contract mở rộng và chạy kiểm tra toàn repo. Không tự sửa contract/core/server/API/supabase: `git diff main --name-only -- lib/contracts.ts lib/core lib/server app/api supabase` rỗng. Không apply migration, không gọi Supabase/seed thật, không deploy. Lead tiếp tục kiểm tra backend thật và triển khai theo brief.
+
+Các giới hạn/đề xuất dữ liệu, chưa đổi contract:
+
+- “Đặt nhắc trước hạn” lưu lựa chọn trong localStorage, hiện cảnh báo cho chủ tiệm khi mở sổ trước hạn hai ngày hoặc quá hạn. Không có lịch gửi nền hay thông báo hệ điều hành; muốn đồng bộ đa thiết bị/công việc nền cần backend lưu preference và tác vụ nhắc.
+- Contract parse-entry hiện chưa có `dueDate` trong kết quả ParsedEntry. UI lấy “hẹn N ngày” từ transcript ban đầu, cho xem/sửa hạn trước khi lưu; đề xuất lead thêm `dueDate?: string | null` để dùng kết quả AI có cấu trúc.
+- Nhật ký nhắc chỉ có lần gần nhất trên trình duyệt này; không dựng các dòng lịch sử giả trong artboard. Muốn lịch sử đồng bộ cần endpoint đọc nhật ký. `bankConfigured` cho Statement vẫn là đề xuất cũ để phân biệt số dư 0 và chưa cài ngân hàng.
+
+## Kiểm tra cuối
+
+| Lệnh/kiểm tra | Kết quả |
+| --- | --- |
+| `npx tsc --noEmit` | Đạt, exit 0 |
+| `npm run lint` | Đạt, không lỗi/cảnh báo |
+| `npm test` | 26 file, 94 test đạt |
+| `npm run e2e` | 8/8 đạt trên hai project SME Desktop và SME Mobile |
+| `git diff --check` | Đạt |
+| Ảnh | 18 PNG: chín màn × 1440×900 và 390×844 |
+
+E2E dùng Chrome đã cài, mock cổng 3101, kiểm tra pageerror, không tràn ngang và vùng bấm >=44×44px khi chụp. Bốn ca chạy trên mỗi kích thước: chín màn và số liệu; mua chịu → nhập hàng có hạn → payout/hoàn tác → nhận tiền → nhắc 24 giờ → đối chiếu/PNG/clipboard; mở sổ mới → thêm khách/tìm không dấu/phím tắt; transcript nhà cung cấp → xác nhận hạn → lưu/hoàn tác. Unit bổ sung seed/role/số dư/lịch FIFO/chỉnh sai/QR/lời nhắc, tương phản và mốc nhắc trước hạn.
+
+Vitest vẫn phát cảnh báo cấu hình CommonJS/ESM có sẵn từ scaffold; toàn bộ test đạt. Chưa thay cấu hình module toàn repo trong phạm vi UI.
+
+Chạy lại: `NEXT_PUBLIC_MOCK=1 npx next dev -p 3101`, hoặc `npm run e2e` để Playwright khởi động/tái sử dụng server mock cùng cổng. Các ảnh cũ trước đợt SME được giữ làm lịch sử; bộ bàn giao hiện tại dùng tiền tố `sme-`:
+
+| Màn | Desktop 1440×900 | Mobile 390×844 |
+| --- | --- | --- |
+| Mở sổ | [Ảnh](screens/sme-welcome-desktop.png) | [Ảnh](screens/sme-welcome-mobile.png) |
+| Sổ cuối ngày | [Ảnh](screens/sme-overview-desktop.png) | [Ảnh](screens/sme-overview-mobile.png) |
+| Khách hàng | [Ảnh](screens/sme-customers-desktop.png) | [Ảnh](screens/sme-customers-mobile.png) |
+| Ghi giao dịch | [Ảnh](screens/sme-entry-desktop.png) | [Ảnh](screens/sme-entry-mobile.png) |
+| Nhà cung cấp | [Ảnh](screens/sme-suppliers-desktop.png) | [Ảnh](screens/sme-suppliers-mobile.png) |
+| Nhắc thanh toán | [Ảnh](screens/sme-remind-desktop.png) | [Ảnh](screens/sme-remind-mobile.png) |
+| Báo cáo | [Ảnh](screens/sme-reports-desktop.png) | [Ảnh](screens/sme-reports-mobile.png) |
+| Cài đặt | [Ảnh](screens/sme-settings-desktop.png) | [Ảnh](screens/sme-settings-mobile.png) |
+| Bản đối chiếu | [Ảnh](screens/sme-statement-desktop.png) | [Ảnh](screens/sme-statement-mobile.png) |
+
+## Commit Modebt SME
+
+- `7998701` — mock phải thu/phải trả, nhà cung cấp và lịch trả.
+- `de4e793` — thương hiệu Modebt, font local và khung SME responsive.
+- `b8caafa` — Sổ cuối ngày, báo cáo và mở sổ.
+- `80d1fca` — sổ khách/nhà cung cấp, hộp thoại ghi giao dịch theo role.
+- `ef2e3aa` — nhắc, bản đối chiếu và thông tin cửa hàng.
+- `5281404` — từ ngữ và giấy phép font.
+- `907eeac` — đồng bộ backend Track A từ main.
+- `f49d337` — hoàn thiện nhập tiền/sidebar/nhắc trước hạn, chuẩn hóa mã giao diện.
+- `99be960` — e2e desktop/mobile và 18 ảnh SME.
+- Commit tài liệu kế tiếp — báo cáo bàn giao Modebt SME (phần này).
