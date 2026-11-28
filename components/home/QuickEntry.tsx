@@ -1,0 +1,1 @@
+export function QuickEntry(){return <section className="card"><h2>Ghi nhanh</h2><p className="muted">Nhập lời kể hoặc mở sổ của khách để ghi nợ.</p><input aria-label="Lời ghi nhanh" placeholder="Chị Lan lấy hàng 85k"/></section>;}
