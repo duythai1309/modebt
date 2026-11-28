@@ -42,7 +42,7 @@
   - `matchCustomer<T extends {id: string; name: string}>(query: string, customers: T[], limit = 3): T[]` — best first; exact normalized match > honorific-stripped exact > startsWith > includes > shared-token count; ties by shorter name.
   - `parseAmountVi(text: string): number | null` — first money amount in the text.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -85,10 +85,10 @@ describe("parseAmountVi", () => {
 });
 ```
 
-- [ ] **Step 2:** `npx vitest run lib/core/vi.test.ts` → FAIL (module not found).
-- [ ] **Step 3:** Implement `lib/core/vi.ts`. Use `s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d")`. For amounts, run regexes on the normalized text in this order: `(\d+(?:[.,]\d+)?)\s*(tr|trieu)\s*(\d{1,3})?` (millions, optional trailing hundreds-of-thousands digit like "1tr2" → 1.2M, "1 trieu 250" → 1.25M), `(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan)\b` (thousands), then plain `\d{1,3}(?:\.\d{3})+|\d{4,}` followed by optional `d|dong`. Comma/period inside "1,5" is a decimal only before a unit.
-- [ ] **Step 4:** `npx vitest run lib/core/vi.test.ts` → PASS.
-- [ ] **Step 5:** `git add lib/core/vi.ts lib/core/vi.test.ts && git commit -m "feat: Vietnamese name matching and amount parsing"`
+- [x] **Step 2:** `npx vitest run lib/core/vi.test.ts` → FAIL (module not found).
+- [x] **Step 3:** Implement `lib/core/vi.ts`. Use `s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d")`. For amounts, run regexes on the normalized text in this order: `(\d+(?:[.,]\d+)?)\s*(tr|trieu)\s*(\d{1,3})?` (millions, optional trailing hundreds-of-thousands digit like "1tr2" → 1.2M, "1 trieu 250" → 1.25M), `(\d+(?:[.,]\d+)?)\s*(k|nghin|ngan)\b` (thousands), then plain `\d{1,3}(?:\.\d{3})+|\d{4,}` followed by optional `d|dong`. Comma/period inside "1,5" is a decimal only before a unit.
+- [x] **Step 4:** `npx vitest run lib/core/vi.test.ts` → PASS.
+- [x] **Step 5:** `git add lib/core/vi.ts lib/core/vi.test.ts && git commit -m "feat: Vietnamese name matching and amount parsing"`
 
 ### Task A2: Ledger math (balance, aging, risk)
 
@@ -113,7 +113,7 @@ describe("parseAmountVi", () => {
   - `no_payment_days` = days since last payment (or since first credit if never paid): >30 → +10.
   - score capped at 100; level: <40 low, <70 medium, else high. Only add a reason when it adds points.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -167,10 +167,10 @@ describe("explainRisk", () => {
 });
 ```
 
-- [ ] **Step 2:** `npx vitest run lib/core/ledger.test.ts` → FAIL.
-- [ ] **Step 3:** Implement. Day count = `Math.floor((now - t) / 86_400_000)`. `explainRisk` phrases: overdue_days → `có khoản nợ đã {v} ngày`, missed_promises → `lỡ hẹn trả {v} lần`, balance_growing → `nợ tăng {v} tuần liền`, no_payment_days → `{v} ngày chưa trả đồng nào`; join with ", ", prefix `{name} `, end with ".".
-- [ ] **Step 4:** run → PASS.
-- [ ] **Step 5:** commit `feat: ledger balance, FIFO aging and risk score`.
+- [x] **Step 2:** `npx vitest run lib/core/ledger.test.ts` → FAIL.
+- [x] **Step 3:** Implement. Day count = `Math.floor((now - t) / 86_400_000)`. `explainRisk` phrases: overdue_days → `có khoản nợ đã {v} ngày`, missed_promises → `lỡ hẹn trả {v} lần`, balance_growing → `nợ tăng {v} tuần liền`, no_payment_days → `{v} ngày chưa trả đồng nào`; join with ", ", prefix `{name} `, end with ".".
+- [x] **Step 4:** run → PASS.
+- [x] **Step 5:** commit `feat: ledger balance, FIFO aging and risk score`.
 
 ### Task A3: VietQR payload
 
@@ -182,7 +182,7 @@ describe("explainRisk", () => {
 - Produces: `crc16(s: string): string` (CRC-16/CCITT-FALSE, poly 0x1021, init 0xFFFF, 4 upper-hex chars); `vietqrPayload(i: { bin: string; account: string; amount?: number; memo?: string }): string`; `BANKS: { bin: string; short: string; name: string }[]` (at least: Vietcombank 970436, VietinBank 970415, BIDV 970418, Agribank 970405, MB 970422, Techcombank 970407, ACB 970416, VPBank 970432, TPBank 970423, Sacombank 970403, VIB 970441, HDBank 970437).
 - Format (EMVCo TLV, each field = 2-digit id + 2-digit length + value): `00`="01"; `01`="12" if amount else "11"; `38` = [`00`="A000000727", `01` = [`00`=bin, `01`=account], `02`="QRIBFTTA"]; `53`="704"; `54`=amount (if any); `58`="VN"; `62` = [`08`=memo] (if memo); then `6304` + crc16 of everything before including "6304". Memo: `normalizeVi`, uppercase, keep `[A-Z0-9 ]`, max 25 chars.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```ts
 import { describe, expect, it } from "vitest";
@@ -207,7 +207,7 @@ describe("vietqrPayload", () => {
 });
 ```
 
-- [ ] **Step 2:** run → FAIL. **Step 3:** implement (import `normalizeVi` from `./vi`). **Step 4:** run → PASS. **Step 5:** commit `feat: VietQR EMVCo payload`.
+- [x] **Step 2:** run → FAIL. **Step 3:** implement (import `normalizeVi` from `./vi`). **Step 4:** run → PASS. **Step 5:** commit `feat: VietQR EMVCo payload`.
 
 ### Task A4: Database schema and RLS
 
@@ -215,7 +215,7 @@ describe("vietqrPayload", () => {
 - Create: `supabase/migrations/20261128000001_init.sql`
 - Create: `supabase/tests/rls.sql` (manual check script, see Step 3)
 
-- [ ] **Step 1: Write the migration**
+- [x] **Step 1: Write the migration**
 
 ```sql
 create extension if not exists pgcrypto;
@@ -329,8 +329,8 @@ create policy share_links_owner on public.share_links for all to authenticated
 -- Public statements are served by the server with the service role; anon gets no policy.
 ```
 
-- [ ] **Step 2:** Do NOT apply it yourself; the lead applies migrations to Supabase. Commit `feat: database schema with RLS`.
-- [ ] **Step 3:** Write `supabase/tests/rls.sql`: inside a transaction, insert two users into `auth.users`, a shop each, then `set local role authenticated; set local request.jwt.claims = '{"sub":"<user A id>"}';` and `select count(*) from public.customers` must only see A's rows; an `insert` into B's shop must fail; `delete from public.entries` must fail. End with `rollback`. Commit `test: RLS check script`.
+- [x] **Step 2:** Do NOT apply it yourself; the lead applies migrations to Supabase. Commit `feat: database schema with RLS`.
+- [x] **Step 3:** Write `supabase/tests/rls.sql`: inside a transaction, insert two users into `auth.users`, a shop each, then `set local role authenticated; set local request.jwt.claims = '{"sub":"<user A id>"}';` and `select count(*) from public.customers` must only see A's rows; an `insert` into B's shop must fail; `delete from public.entries` must fail. End with `rollback`. Commit `test: RLS check script`.
 
 ### Task A5: Supabase clients, auth, row mapping
 
@@ -346,7 +346,7 @@ create policy share_links_owner on public.share_links for all to authenticated
   - `class HttpError extends Error { status: number }`; `route(handler)` wrapper that turns `HttpError` / `ZodError` into `{ error }` JSON with 401/400/404, other errors → 500 with a generic message.
   - `toShop(row)`, `toCustomer(row)`, `toEntry(row)`, `toPromise(row)` — snake_case rows → contract types; `bigint` strings → `number`.
   - `proxy.ts` — refreshes the Supabase session (follow the `@supabase/ssr` Next.js guide and `node_modules/next/dist/docs` for `proxy.ts`); redirects unauthenticated page requests to `/login`, except `/login`, `/s/*`, `/api/statement/*`, `/_next/*`, static files.
-- [ ] Step 1: tests for `toEntry` (string amount "85000" → 85000, items default `[]`), `toCustomer`. Step 2: fail. Step 3: implement all files. Step 4: pass + `npx tsc --noEmit`. Step 5: commit `feat: supabase clients, auth guard, row mapping`.
+- [x] Step 1: tests for `toEntry` (string amount "85000" → 85000, items default `[]`), `toCustomer`. Step 2: fail. Step 3: implement all files. Step 4: pass + `npx tsc --noEmit`. Step 5: commit `feat: supabase clients, auth guard, row mapping`.
 
 ### Task A6: CRUD API routes
 
@@ -366,7 +366,7 @@ create policy share_links_owner on public.share_links for all to authenticated
   - `POST /api/reminders` stores `balance_at_send` computed server-side.
   - `GET /api/reports`: `totalOutstanding` = sum of positive balances; `aging` summed over customers; `collectFirst` = top 5 by risk score then balance, only balance > 0.
   - Promises whose `due_date` < today and status `open` are reported as `missed` (compute on read; no cron).
-- [ ] Step 1: tests for `buildSummaries`/`sortSummaries` (2 customers, check balance, risk level, order). Step 2: fail. Step 3: implement summaries + routes. Step 4: tests pass, `npx tsc --noEmit`, `npm run lint`. Step 5: commit `feat: CRUD API routes`.
+- [x] Step 1: tests for `buildSummaries`/`sortSummaries` (2 customers, check balance, risk level, order). Step 2: fail. Step 3: implement summaries + routes. Step 4: tests pass, `npx tsc --noEmit`, `npm run lint`. Step 5: commit `feat: CRUD API routes`.
 
 ### Task A7: AI endpoints with fallback
 
@@ -387,7 +387,7 @@ create policy share_links_owner on public.share_links for all to authenticated
 - `checkNumbers(message, facts): boolean` — every number in the message (sequences of digits with `.`/`,` separators, optional `k`/`đ`/`ngày`) must equal one of: balance, daysOverdue, the day/month parts of the dates; the URL is removed before checking. Messages must contain `facts.url` and be ≤ 400 chars.
 - `writeReminder(tone, facts, ai = getAi()): Promise<{ message: string; usedAi: boolean }>` — AI writes in the given tone (gentle = thân mật, không nhắc ngày; clear = nêu số và ngày; firm = lịch sự nhưng có hạn), friendly neighbour register, no threats, no shaming, must include the URL verbatim; if `checkNumbers` fails → template.
 - `explainRiskAi(reasons, name, ai)` — optional rewrite of `explainRisk`; fallback to it. Used by `GET /api/customers/:id` only when `?explain=1`.
-- [ ] Step 1 tests: `fallbackParse("chị Lan lấy 2 gói mì 1 thùng nước 85k")` → `{customerName: "chị Lan", kind: "credit", amount: 85000}`; `fallbackParse("anh Tuấn trả 200k")` → payment 200000; `parseEntry` with `ai = null` returns `usedAi: false` and candidate ordering; `checkNumbers` accepts the template output and rejects a message with a different amount; `writeReminder` with a fake AI returning a wrong amount → template (inject a fake `{ client, model }` whose `responses.create`/parse returns a fixed text). Step 2 fail. Step 3 implement + routes. Step 4 pass. Step 5 commit `feat: AI parse/reminder/risk with deterministic fallback`.
+- [x] Step 1 tests: `fallbackParse("chị Lan lấy 2 gói mì 1 thùng nước 85k")` → `{customerName: "chị Lan", kind: "credit", amount: 85000}`; `fallbackParse("anh Tuấn trả 200k")` → payment 200000; `parseEntry` with `ai = null` returns `usedAi: false` and candidate ordering; `checkNumbers` accepts the template output and rejects a message with a different amount; `writeReminder` with a fake AI returning a wrong amount → template (inject a fake `{ client, model }` whose `responses.create`/parse returns a fixed text). Step 2 fail. Step 3 implement + routes. Step 4 pass. Step 5 commit `feat: AI parse/reminder/risk with deterministic fallback`.
 
 ### Task A8: Public statement API + seed script
 
@@ -396,13 +396,13 @@ create policy share_links_owner on public.share_links for all to authenticated
 - `buildStatement(shop, customer, entries, now): Statement` — pure; non-voided entries newest first; `customerName` = customer name; `vietqr` only when shop has bin + account and balance > 0 (amount = balance, memo = `TRA NO ` + stripHonorific(name)).
 - Route: admin client; token not found or revoked → 404 `{ error: "Link không còn hiệu lực" }`; response header `X-Robots-Tag: noindex`; `Cache-Control: no-store`.
 - `scripts/seed.ts` (run with `npx tsx --env-file=.env.local scripts/seed.ts <owner-email>`): finds the auth user by email via admin API, upserts a shop "Tạp hóa Cô Ba" (MB 970422 / 0123456789 / NGUYEN THI BA), and 6 customers with realistic histories that produce low/medium/high risk, plus one missed promise and one share link. Idempotent: deletes that shop's customers first (cascade) — allowed only for this seed shop name.
-- [ ] Tests for `buildStatement` (voided excluded, vietqr null when no bank). Commit `feat: public statement API and seed data`.
+- [x] Tests for `buildStatement` (voided excluded, vietqr null when no bank). Commit `feat: public statement API and seed data`.
 
 ### Task A9: Track A wrap-up
 
-- [ ] `npm test`, `npx tsc --noEmit`, `npm run lint` all clean.
-- [ ] Write `docs/track-a-report.md`: what is done, env vars needed, any contract changes you propose, known gaps.
-- [ ] Commit `docs: track A report`.
+- [x] `npm test`, `npx tsc --noEmit`, `npm run lint` all clean.
+- [x] Write `docs/track-a-report.md`: what is done, env vars needed, any contract changes you propose, known gaps.
+- [x] Commit `docs: track A report`.
 
 ---
 
