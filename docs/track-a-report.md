@@ -58,3 +58,50 @@ Hoàn thành A1–A9 trong worktree `/Users/phamduythai/so-no-a`, branch `track-
 ## Contract
 
 Không đề xuất thay đổi `lib/contracts.ts`. Phần giải thích risk bằng AI nằm ở `GET /api/customers/:id?explain=1` theo Track A7. Endpoint riêng `GET /api/ai/risk` có trong design nhưng chưa nằm trong danh sách endpoint contract/plan; nếu lead muốn mở endpoint này thì cần phê duyệt bổ sung contract trước.
+
+## Bổ sung 2026-11-28 — dùng sổ ẩn danh và tạo dữ liệu mẫu
+
+Theo `docs/briefs/2026-11-28-no-login-momo-ui.md`, hoàn thành phần Track A.
+
+### Commit
+
+- `f993a7f` — bỏ redirect đăng nhập khỏi proxy, giữ refresh session; API tiếp tục tự xác thực.
+- `fbcbe2e` — tách `demoCustomers(now)` và `DEMO_SHOP` vào `lib/server/demo-data.ts`, script seed dùng lại dữ liệu này.
+- `e429b6c` — thêm `POST /api/demo/seed` theo `DemoSeedResponse` đã có trong contract, fake test cho 401/409/success và giữ cấu hình tiệm riêng.
+- Commit `test: verify anonymous demo seeding and tenant isolation` — kiểm tra cookie refresh và script tích hợp opt-in `scripts/test-demo-anonymous.mjs`.
+
+### Hành vi
+
+- Proxy cho trang đi tiếp khi thiếu session/cấu hình, đồng thời duy trì cơ chế cập nhật cookie Supabase. `/login`, `/auth/callback` và sổ công khai vẫn hoạt động theo đường dẫn cũ.
+- Hàm dữ liệu mẫu thuần sinh mới 6 khách với các mốc thời gian tương đối. Test kiểm tra tại hai ngày khác nhau, các mức rủi ro Lan vừa, Tuấn cao, Hoa thấp, Minh hết nợ, Bảy cao, Năm thấp và không chia sẻ mutable fixture giữa các lần gọi.
+- Endpoint seed dùng `requireShop` và client session của người gọi. Kiểm tra mọi khách trong tiệm, kể cả khách archived. Có khách thì trả đúng 409 `{error:"Sổ đã có khách"}` trước khi ghi.
+- Khách được insert một batch với UUIDv8 ổn định theo shop/index. Hai yêu cầu seed đua nhau vào cùng tiệm sẽ va chạm khóa chính ở batch khách; lỗi unique được đổi thành 409 trước khi ghi thêm entries/promises cho yêu cầu thua.
+- Tên tiệm mặc định chuyển thành `Tạp hóa Cô Ba`; tên riêng được giữ. Chỉ thêm toàn bộ ngân hàng mẫu khi cả ba trường ngân hàng trống, tránh ghép mã MB hoặc tên chủ tài khoản mẫu với số tài khoản riêng đã nhập.
+- Route không dùng admin client, không gọi RPC reset của script seed, không xóa dữ liệu.
+
+### Kết quả kiểm tra
+
+- `npm test`: **16 test files, 69 tests PASS**.
+- `npx tsc --noEmit`: PASS.
+- `npm run lint`: PASS.
+- Vitest vẫn có cảnh báo CommonJS/ESM từ cấu hình chung có sẵn, không ảnh hưởng kết quả.
+- Supabase thật + Next dev port **3102**, dùng public key để `signInAnonymously`, đưa cookie SSR vào HTTP request:
+  - `/` và `/reports`: HTTP 200 khi chưa đăng nhập, không redirect.
+  - `/api/shop` và `POST /api/demo/seed`: 401 khi không có session.
+  - User ẩn danh mới seed thành công `{created:6}`. GET danh sách xác nhận đủ 6 khách, số dư Minh = 0 và toàn bộ risk đúng dự kiến. Tên tiệm và MB/0123456789 được thiết lập.
+  - Gọi seed lần hai trả 409; danh sách trước/sau hoàn toàn giống nhau.
+  - User ẩn danh thứ hai thấy danh sách trống; truy vấn Supabase trực tiếp vào shop thứ nhất cũng trả `[]`, xác nhận RLS trên lần thử này.
+- Chạy lại integration bằng `SO_NO_RUN_LIVE_DEMO=1 node --env-file=.env.local scripts/test-demo-anonymous.mjs` khi dev server ở 3102. Mỗi lần chạy tạo hai user mới và giữ dữ liệu, cần chủ động opt-in.
+
+### Dữ liệu thử nghiệm được giữ lại
+
+- User có tiệm mẫu: `0443e14c-c4c3-4317-a00c-1c500ab2aaa5`.
+- User thử cách ly: `64ebbabd-c0a4-453f-bce9-2a02101964f5`.
+- Shop mẫu: `6d007a4a-d479-4b48-8f25-58dd62622e1b`.
+- Không apply migration, không chạy script reset seed, không xóa dữ liệu. Dev server tạm được tắt sau kiểm tra.
+
+### Giới hạn cần biết
+
+Các batch ghi customers, entries, promises và cập nhật shop là các request PostgREST riêng. Nếu một batch sau thất bại, các batch trước đó có thể đã được ghi; API trả lỗi và lần seed tiếp theo sẽ 409 vì đã có khách. Không tự rollback bằng xóa theo ràng buộc của brief. Muốn toàn bộ seed atomic trên nhiều bảng cần một RPC transaction mới được lead duyệt và apply trong đợt sau. Test/live check lần này xác nhận luồng thành công và từ chối lặp, chưa giả lập lỗi mạng giữa các batch trên Supabase thật.
+
+Contract không cần thay đổi. Không sửa migration, file Track B, `.env.local` hoặc `lib/contracts.ts`.
