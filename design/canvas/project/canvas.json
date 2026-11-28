@@ -13,7 +13,7 @@
     "App-Entry.dc.html": {
       "expand": "fill",
       "h": 900,
-      "title": "Webapp · Hộp thoại ghi nợ",
+      "title": "Webapp · Hộp thoại ghi sổ",
       "w": 1440,
       "x": 1560,
       "y": 2160
@@ -29,7 +29,7 @@
     "App-Remind.dc.html": {
       "expand": "fill",
       "h": 900,
-      "title": "Webapp · Nhắc nợ",
+      "title": "Webapp · Nhắc thanh toán",
       "w": 1440,
       "x": 1560,
       "y": 3180
@@ -143,5 +143,5 @@
     "So-Ban-Chiu.dc.html"
   ],
   "pages": [],
-  "title": "Sổ Nợ — Webapp máy tính & Landing page"
+  "title": "Modebt — Webapp máy tính & Landing page"
 }
