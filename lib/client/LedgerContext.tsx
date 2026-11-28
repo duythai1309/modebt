@@ -1,0 +1,15 @@
+"use client";
+import { createContext, useContext } from "react";
+import type { Entry, EntryKind } from "@/lib/contracts";
+export type LedgerActions = {
+  openEntry: (kind: EntryKind) => void;
+  openQuick: () => void;
+  openReminder: () => void;
+  notify: (entry: Entry, name?: string) => void;
+};
+export const LedgerContext = createContext<LedgerActions | null>(null);
+export function useLedgerActions() {
+  const value = useContext(LedgerContext);
+  if (!value) throw new Error("Thiếu ngữ cảnh sổ");
+  return value;
+}
