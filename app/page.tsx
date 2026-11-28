@@ -15,12 +15,14 @@ import {CollectToday} from "@/components/home/CollectToday";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
+import {ShopSetupSheet} from "@/components/home/ShopSetupSheet";
 import { Welcome } from "@/components/home/Welcome";
 import { TotalCard } from "@/components/home/TotalCard";
 import { CustomerList } from "@/components/home/CustomerList";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 
 export default function Page() {
+  const [setup,setSetup]=useState(false);
   const [started, setStarted] = useState(false);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"balance" | "overdue" | "risk">("risk");
@@ -77,16 +79,10 @@ export default function Page() {
     );
   if (all.data.length === 0 && !started)
     return (
-      <Welcome
-        onStart={() => {
-          setStarted(true);
-          setAdd(true);
-        }}
-        onDemo={async () => {
-          await api.seedDemo();
-          await Promise.all([all.refresh(), list.refresh(), shop.refresh(),details.refresh()]);
-        }}
-      />
+      <><Welcome
+        onStart={()=>setSetup(true)}
+        onDemo={async()=>{await api.seedDemo();await Promise.all([all.refresh(),list.refresh(),shop.refresh(),details.refresh()]);}}
+      />{setup&&<ShopSetupSheet onClose={()=>setSetup(false)} onSaved={async()=>{await shop.refresh();setSetup(false);setStarted(true);setAdd(true);}}/>}</>
     );
   return (
     <>
