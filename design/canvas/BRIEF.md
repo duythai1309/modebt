@@ -1,0 +1,40 @@
+# Brief: review và hoàn thiện thiết kế Sổ Nợ (canvas)
+
+Bản thiết kế đang ở canvas https://claude.ai/artifact/NQn683T27Ebxb5d7FEz7Yf. Thư mục này là bản sao MỚI NHẤT của canvas. Bạn sửa trực tiếp các file ở đây; lead (Claude) sẽ publish lên canvas. KHÔNG tự publish, KHÔNG commit.
+
+## Bối cảnh
+- Sản phẩm: sổ ghi nợ điện tử cho tiệm tạp hóa Việt Nam (đọc `~/so-no/docs/specs/2026-11-28-so-no-design.md` và PRD tóm tắt trong `~/so-no/docs/briefs/2026-11-28-ux-pass-2-prd.md`).
+- Màu theo nhận diện MoMo nhưng KHÔNG dùng logo, tên hay hình nhân vật của MoMo. Chân trang luôn có "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo".
+- Font Be Vietnam Pro. Màu chính #A50064, nhấn #D82D8B, nền hồng nhạt #FDF2F8, nền app #F6F4F7, chữ #1F1F23, chữ phụ #5F5F6B, nợ #B42318, đã trả #15803D, Zalo #0068FF.
+- Dữ liệu mẫu "Tạp hóa Cô Ba" phải khớp giữa mọi màn: Chú Bảy 330.000đ (cao, lỡ hẹn 2 lần), Anh Tuấn 220.000đ (cao, nợ 45 ngày), Chị Lan 70.000đ (vừa, hẹn trả hôm nay), Cô Hoa 60.000đ, Bác Năm 50.000đ, Em Minh 0đ. Tổng 730.000đ; tuổi nợ 190.000 / 240.000 / 300.000.
+- Người dùng ĐÃ XÓA phần Hỏi đáp khỏi landing: không thêm lại.
+
+## File
+- `project/canvas.json`: chỉ mục. Mỗi artboard một entry trong `boards` (x, y, w, h, title, `"expand":"fill"` cho trang web) và một tên trong `order`. Giữ nguyên mọi key khác.
+- `project/*.dc.html`: mỗi artboard một file.
+- Ảnh nhân vật: trong file dùng URL `/_blob/<id>`; GIỮ NGUYÊN các URL đó. Bản xem trước cục bộ ở `assets/`:
+  - `/_blob/6953f8df7374ac111b4f3e7d2901c603` = assets/so-no-shopkeeper-v1.webp
+  - `/_blob/6dfbb07880a4f0fd4e0b47e389c6484c` = assets/so-no-customer-qr.webp
+  - `/_blob/ee0a4044be40bd4a65e342dd8f61b92a` = assets/so-no-uncle-reminder.webp
+  - `/_blob/a78154e58c9768cf5b68765274a9172b` = assets/so-no-owner-voice.webp
+  - `/_blob/e50558abb5175bdf638e606b2afef62a` = assets/so-no-handover.webp
+
+## Luật định dạng .dc.html (sai là canvas hỏng, không báo lỗi)
+- Giữ nguyên dòng `<script src="./support.js"></script>` trong `<head>`, khối `<x-dc>…</x-dc>`, `<helmet>` (chỉ link Google Fonts + style cơ bản), và khối `<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":W,"height":H}}'>` với `class Component extends DCLogic { renderVals() { return {}; } }`.
+- Mọi phần tử phải đóng thẻ, mọi thuộc tính phải có ngoặc kép. Style viết inline `style="…"`. Bố cục bằng flex/grid + gap. Trang web: gốc co giãn (không cố định px width), có `max-width`, hiển thị được ở bề ngang 390px (menu xếp chồng, bảng rộng cuộn ngang trong hộp `overflow-x: auto`).
+- Không emoji; icon là SVG nét inline có `aria-hidden="true"`; nút chỉ có icon phải có `aria-label`. Dùng `<button>`, `<a href>`, `<input>` + `<label>` thật. Tương phản chữ ≥ 4.5:1.
+- Không mạng ngoài trừ Google Fonts và các URL `/_blob/` có sẵn. Không `<iframe>`, không script dựng UI.
+- Link giữa các artboard: `<a href="App-Customers.dc.html">`.
+- Không số liệu bịa (lượt tải, đánh giá, lời chứng thực). Thiếu thông tin thì để `[CHỖ TRỐNG]`.
+
+## Việc cần làm
+1. **Review**: viết `REVIEW.md` ở thư mục này. Mỗi vấn đề: artboard, mô tả, mức độ (cao/vừa/thấp), cách sửa. Xem: thứ bậc thị giác, nhất quán giữa các màn, tương phản và khả năng tiếp cận, chữ tiếng Việt (chính tả, giọng thân thiện, ngắn), khớp số liệu, hiển thị ở 1024 / 1280 / 1440 và 390px, các trạng thái còn thiếu (trống, đang tải, lỗi), độ đẹp của ảnh nhân vật trong bố cục landing (kích thước, chỗ đặt, khoảng trắng).
+   Có thể xem trước bằng Playwright: mở file .dc.html trực tiếp (thẻ `<x-dc>` hiển thị như div), tạm thay `/_blob/…` bằng file trong `assets/` CHỈ trong bản copy để chụp ảnh, không sửa file thật. Lưu ảnh vào `review-shots/`.
+2. **Hoàn thiện**: sửa các file theo REVIEW.md (giữ phong cách hiện có, không đổi màu thương hiệu). Bổ sung các artboard còn thiếu cho webapp máy tính, cùng sidebar và ngôn ngữ thiết kế:
+   - `App-Reports.dc.html` (Báo cáo: thẻ chỉ số, tuổi nợ, bảng nên thu trước),
+   - `App-Settings.dc.html` (Cài đặt: thông tin tiệm, tài khoản nhận tiền với xem trước VietQR mẫu),
+   - `App-Welcome.dc.html` (sổ trống lần đầu: Bắt đầu sổ mới / Xem thử với dữ liệu mẫu + bước nhập tên tiệm và ngân hàng có "Để sau"),
+   - `Statement.dc.html` (trang khách xem sổ qua link, mở trên máy tính: VietQR + nút sao chép/lưu ảnh, số còn nợ, lịch sử).
+   Nối các link menu "Báo cáo", "Cài đặt" tới artboard mới. Thêm mỗi artboard mới vào `canvas.json` (cột x = 1560, nối tiếp phía dưới App-Remind: y = 4200, 5220, … cách nhau 120px theo chiều cao; w 1440; `"expand":"fill"`; `title` tiếng Việt) và vào `order`.
+3. Kiểm tra lại: mọi thẻ đóng đúng (parse bằng một HTML parser), mọi link trỏ tới file có thật, `canvas.json` là JSON hợp lệ.
+4. Báo tóm tắt: các file đã sửa/thêm, 5 thay đổi quan trọng nhất, việc còn lại.

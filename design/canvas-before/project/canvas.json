@@ -1,0 +1,85 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "App-Customers.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "title": "Webapp · Khách hàng",
+      "w": 1440,
+      "x": 1560,
+      "y": 1080
+    },
+    "App-Entry.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Webapp · Hộp thoại ghi nợ",
+      "w": 1440,
+      "x": 1560,
+      "y": 2160
+    },
+    "App-Overview.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "title": "Webapp · Tổng quan",
+      "w": 1440,
+      "x": 1560,
+      "y": 0
+    },
+    "App-Remind.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "title": "Webapp · Nhắc nợ",
+      "w": 1440,
+      "x": 1560,
+      "y": 3180
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 5200,
+      "title": "Landing page",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-28T06:10:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t-landing",
+    "t-app"
+  ],
+  "notes": {
+    "t-app": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Webapp cho máy tính",
+      "w": 240,
+      "x": 1560,
+      "y": -300
+    },
+    "t-landing": {
+      "kind": "title1",
+      "maxW": 1440,
+      "text": "Landing page",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "App-Overview.dc.html",
+    "App-Customers.dc.html",
+    "App-Entry.dc.html",
+    "App-Remind.dc.html"
+  ],
+  "pages": [],
+  "title": "Sổ Nợ — Webapp máy tính & Landing page"
+}
