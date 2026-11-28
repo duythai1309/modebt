@@ -1,3 +1,4 @@
+import { appBaseUrl } from "@/lib/server/app-url";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -65,9 +66,7 @@ export async function customerLedger(
   };
 }
 export function statementUrl(token: string) {
-  const base = process.env.NEXT_PUBLIC_APP_URL;
-  if (!base) throw new HttpError(503, "Chưa cấu hình địa chỉ ứng dụng");
-  return new URL(`/s/${token}`, base).toString();
+  return new URL(`/s/${token}`, appBaseUrl()).toString();
 }
 export async function getShareLink(ctx: ShopContext, customerId: string) {
   await requireCustomer(ctx, customerId);
