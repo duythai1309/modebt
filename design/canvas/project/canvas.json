@@ -36,8 +36,8 @@
     },
     "Main.dc.html": {
       "expand": "fill",
-      "h": 5200,
-      "title": "Landing page",
+      "h": 4060,
+      "title": "Landing page (Codex)",
       "w": 1440,
       "x": 0,
       "y": 0
@@ -74,20 +74,12 @@
       "x": 1560,
       "y": 7260
     },
-    "So-Ban-Chiu.dc.html": {
-      "expand": "fill",
-      "h": 4060,
-      "title": "Landing mới · Sổ bán chịu (Codex)",
-      "w": 1440,
-      "x": 3600,
-      "y": 0
-    },
     "Logo.dc.html": {
       "expand": "fill",
       "h": 1410,
       "title": "Logo Modebt (Codex)",
       "w": 1200,
-      "x": 5160,
+      "x": 3600,
       "y": 0
     }
   },
@@ -103,7 +95,6 @@
     "t-landing",
     "t-app",
     "t-final",
-    "t-landing2",
     "t-logo"
   ],
   "notes": {
@@ -127,22 +118,15 @@
       "x": 3120,
       "y": 0,
       "w": 360,
-      "text": "Bản chốt thiết kế · 28/11/2026\n9 artboard: Landing page + 8 màn webapp máy tính.\nReview chi tiết: design/canvas/REVIEW.md",
+      "text": "Bản chốt thiết kế · 28/11/2026\nLanding page (bản Codex) + 8 màn webapp máy tính + Logo.\nReview chi tiết: design/canvas/REVIEW.md",
       "fill": "pink",
       "size": "m"
-    },
-    "t-landing2": {
-      "kind": "title1",
-      "maxW": 1440,
-      "text": "Landing mới · Sổ bán chịu",
-      "x": 3600,
-      "y": -300
     },
     "t-logo": {
       "kind": "title1",
       "maxW": 1200,
       "text": "Logo",
-      "x": 5160,
+      "x": 3600,
       "y": -300
     }
   },
@@ -156,7 +140,6 @@
     "App-Settings.dc.html",
     "App-Welcome.dc.html",
     "Statement.dc.html",
-    "So-Ban-Chiu.dc.html",
     "Logo.dc.html"
   ],
   "pages": [],
