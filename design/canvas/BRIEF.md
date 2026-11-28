@@ -38,3 +38,9 @@ Bản thiết kế đang ở canvas https://claude.ai/artifact/NQn683T27Ebxb5d7F
    Nối các link menu "Báo cáo", "Cài đặt" tới artboard mới. Thêm mỗi artboard mới vào `canvas.json` (cột x = 1560, nối tiếp phía dưới App-Remind: y = 4200, 5220, … cách nhau 120px theo chiều cao; w 1440; `"expand":"fill"`; `title` tiếng Việt) và vào `order`.
 3. Kiểm tra lại: mọi thẻ đóng đúng (parse bằng một HTML parser), mọi link trỏ tới file có thật, `canvas.json` là JSON hợp lệ.
 4. Báo tóm tắt: các file đã sửa/thêm, 5 thay đổi quan trọng nhất, việc còn lại.
+
+## Từ ngữ (đã chốt 28/11)
+Tránh "nợ", "trả nợ", "đòi nợ" vì nghe nặng nề. Dùng:
+- Phía chủ tiệm: "chưa thu" (số tiền khách còn lại), "mua chịu" (một lần bán chịu), "ghi sổ" (hành động ghi), "nhận tiền", "nhắc thanh toán", "thời gian chưa thu", "báo cáo bán chịu".
+- Phía khách: "cần thanh toán", "thanh toán", "đã thanh toán đủ", "hẹn thanh toán".
+- Giữ tên sản phẩm "Sổ Nợ" cho tới khi người dùng quyết định đổi tên.
