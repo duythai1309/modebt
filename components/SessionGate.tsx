@@ -1,5 +1,6 @@
 'use client';
 
+import {Logo} from "./Logo";
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ensureSession } from '@/lib/client/session';
@@ -15,7 +16,7 @@ function PrivateSession({ children }: { children: React.ReactNode }) {
   }, [attempt]);
   if (state === 'ready') return children;
   return <main className="session-screen"><div className="card empty">
-    <div className="ledger-art" aria-hidden="true">📒</div>
+    <div className="ledger-art"><Logo/></div>
     <h1>{state === 'error' ? 'Chưa mở được sổ' : 'Đang mở sổ của bạn…'}</h1>
     {state === 'error' ? <><p role="alert">Bạn kiểm tra kết nối rồi thử lại nhé.</p>
       <button className="primary" onClick={() => { setState('pending'); setAttempt(n => n + 1); }}>Thử lại</button></>

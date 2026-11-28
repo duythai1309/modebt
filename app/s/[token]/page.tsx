@@ -4,7 +4,7 @@ import { MockStatement } from '@/components/statement/MockStatement';
 import { StatementView } from '@/components/statement/StatementView';
 import { loadStatement } from '@/lib/server/public-statement';
 import { HttpError } from '@/lib/server/http';
-export const metadata = { title: 'Xem sổ nợ', robots: { index: false, follow: false } };
+export const metadata = { title: 'Bản đối chiếu · Modebt', robots: { index: false, follow: false } };
 async function Content({ params }: {
     params: Promise<{
         token: string;
