@@ -1126,3 +1126,7 @@ html { scroll-padding-bottom: calc(var(--tab-height) + env(safe-area-inset-botto
 .debt-age-bar span:nth-child(1) { background:#12823e; }
 .debt-age-bar span:nth-child(2) { background:#b97500; }
 .debt-age-bar span:nth-child(3) { background:var(--debt); }
+.last-reminder { margin:-12px 0 18px;padding:0 4px; }
+.bank-hint { display:flex;align-items:center;gap:10px;padding:14px;min-height:48px;border:1px solid #e5c4d8;border-radius:12px;background:var(--brand-tint);color:var(--brand);margin:16px 0; }
+.bank-hint svg { flex-shrink:0; }
+.setup-icon { display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--brand-tint);color:var(--brand);margin:8px auto 18px; }

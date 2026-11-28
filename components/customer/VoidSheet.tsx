@@ -6,12 +6,12 @@ import { MoneyInput } from '@/components/ui/MoneyInput';
 export function VoidSheet({ entry, onClose, onSaved }: {
     entry: Entry;
     onClose: () => void;
-    onSaved: () => void;
+    onSaved: (replacement?:Entry) => void;
 }) { const [replace, setReplace] = useState(false); const [amount, setAmount] = useState(entry.amount); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); return <Sheet title="Sửa khoản ghi nhầm" onClose={onClose}><p>Khoản cũ sẽ được giữ trong sổ với lý do hủy.</p><form onSubmit={async (e) => { e.preventDefault(); setBusy(true); const reason = String(new FormData(e.currentTarget).get('reason')).trim(); try {
     if (!reason)
         throw Error('Cần lý do hủy');
-    await api.voidEntry(entry.id, { reason, replacement: replace ? { kind: entry.kind, amount, items: entry.items, note: entry.note, occurredAt: entry.occurredAt, source: 'manual' } : undefined });
-    onSaved();
+    const result=await api.voidEntry(entry.id, { reason, replacement: replace ? { kind: entry.kind, amount, items: entry.items, note: entry.note, occurredAt: entry.occurredAt, source: 'manual' } : undefined });
+    onSaved(result.replacement??undefined);
     onClose();
 }
 catch (e) {
