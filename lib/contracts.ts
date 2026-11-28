@@ -170,6 +170,7 @@ export const LogReminder = z.object({
 //   GET    /api/reports                      -> { totalOutstanding: number, aging: Aging, collectFirst: CustomerSummary[] }
 //   POST   /api/ai/parse-entry  ParseEntryRequest -> ParseEntryResponse
 //   POST   /api/ai/reminder     ReminderRequest   -> ReminderResponse
+//   POST   /api/demo/seed                     -> DemoSeedResponse (fills the caller's own empty shop with sample customers; 409 if it already has customers)
 // Public (no login):
 //   GET    /api/statement/:token -> Statement
 
@@ -181,3 +182,5 @@ export type Statement = {
   vietqr: { payload: string; bankBin: string; bankAccount: string; bankAccountName: string | null } | null;
   generatedAt: string;
 };
+
+export type DemoSeedResponse = { created: number };
