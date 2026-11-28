@@ -11,15 +11,22 @@ export function supabaseEnv() {
 export async function createClient() {
   const { url, key } = supabaseEnv();
   const jar = await cookies();
-  return createServerClient(url, key, { cookies: {
-    getAll: () => jar.getAll(),
-    setAll: (values) => { for (const { name, value, options } of values) jar.set(name, value, options); },
-  } });
+  return createServerClient(url, key, {
+    cookies: {
+      getAll: () => jar.getAll(),
+      setAll: (values) => {
+        for (const { name, value, options } of values)
+          jar.set(name, value, options);
+      },
+    },
+  });
 }
 export function createAdminClient() {
   if (typeof window !== "undefined") throw new Error("Chỉ dùng trên máy chủ");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new HttpError(503, "Chưa cấu hình dịch vụ dữ liệu");
-  return supabaseClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return supabaseClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }

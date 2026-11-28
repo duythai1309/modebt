@@ -156,3 +156,13 @@ begin
 end $$;
 revoke all on function public.reset_seed_shop(uuid) from public, anon, authenticated;
 grant execute on function public.reset_seed_shop(uuid) to service_role;
+
+-- Reconcile code-calculated balances using the caller's RLS policies.
+create view public.customer_balances with (security_invoker = true) as
+select c.id as customer_id, c.shop_id,
+       coalesce(sum(case when e.voided_at is not null then 0
+                         when e.kind = 'credit' then e.amount else -e.amount end), 0) as balance
+from public.customers c
+left join public.entries e on e.customer_id = c.id and e.shop_id = c.shop_id
+group by c.id, c.shop_id;
+grant select on public.customer_balances to authenticated;

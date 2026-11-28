@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { matchCustomer, normalizeVi, parseAmountVi, stripHonorific } from "./vi";
+import {
+  matchCustomer,
+  normalizeVi,
+  parseAmountVi,
+  stripHonorific,
+} from "./vi";
 
 describe("normalizeVi", () => {
-  it("strips diacritics and đ", () => expect(normalizeVi("  Chị  Lan Đỗ ")).toBe("chi lan do"));
+  it("strips diacritics and đ", () =>
+    expect(normalizeVi("  Chị  Lan Đỗ ")).toBe("chi lan do"));
 });
 
 describe("stripHonorific", () => {
-  it("removes leading kinship word", () => expect(stripHonorific("chị Lan")).toBe("Lan"));
-  it("keeps names without honorific", () => expect(stripHonorific("Lan")).toBe("Lan"));
+  it("removes leading kinship word", () =>
+    expect(stripHonorific("chị Lan")).toBe("Lan"));
+  it("keeps names without honorific", () =>
+    expect(stripHonorific("Lan")).toBe("Lan"));
 });
 
 describe("matchCustomer", () => {
@@ -16,9 +24,12 @@ describe("matchCustomer", () => {
     { id: "2", name: "Lan Anh" },
     { id: "3", name: "Anh Tuấn" },
   ];
-  it("prefers exact normalized match", () => expect(matchCustomer("chi lan", cs)[0].id).toBe("1"));
-  it("matches without honorific", () => expect(matchCustomer("Tuấn", cs)[0].id).toBe("3"));
-  it("returns [] for no overlap", () => expect(matchCustomer("Hùng", cs)).toEqual([]));
+  it("prefers exact normalized match", () =>
+    expect(matchCustomer("chi lan", cs)[0].id).toBe("1"));
+  it("matches without honorific", () =>
+    expect(matchCustomer("Tuấn", cs)[0].id).toBe("3"));
+  it("returns [] for no overlap", () =>
+    expect(matchCustomer("Hùng", cs)).toEqual([]));
 });
 
 describe("parseAmountVi", () => {
@@ -34,10 +45,11 @@ describe("parseAmountVi", () => {
     ["50000đ", 50_000],
     ["trả 120k rồi", 120_000],
   ])("%s -> %d", (text, v) => expect(parseAmountVi(text)).toBe(v));
-  it("returns null without an amount", () => expect(parseAmountVi("chị Lan lấy mì")).toBeNull());
+  it("returns null without an amount", () =>
+    expect(parseAmountVi("chị Lan lấy mì")).toBeNull());
 });
 
 it("picks the first money mention rather than a later million amount", () => {
- expect(parseAmountVi("trả 85k trong tổng 1 triệu")).toBe(85000);
- expect(parseAmountVi("1 triệu 250")).toBe(1250000);
+  expect(parseAmountVi("trả 85k trong tổng 1 triệu")).toBe(85000);
+  expect(parseAmountVi("1 triệu 250")).toBe(1250000);
 });
