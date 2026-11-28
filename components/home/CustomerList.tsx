@@ -15,11 +15,12 @@ export function initials(name: string) {
 import {DebtAgeBar} from "./DebtAgeBar";
 export function CustomerList({customers,agingById={}}:{customers:CustomerSummary[];agingById?:Record<string,Aging>}) {
   return (
-    <div className="customer-list">
+    <div className="customer-list" data-testid="customer-list">
       {customers.map((c) => (
         <Link
           className="customer-row customer-card"
           href={`/customers/${c.id}`}
+          data-testid={`customer-${c.id}`}
           key={c.id}
         >
           <span className="avatar" aria-hidden="true">
