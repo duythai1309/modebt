@@ -1,6 +1,9 @@
-import type {Metadata,Viewport} from 'next';
-import {AppShell} from '@/components/AppShell';
+import {Suspense} from 'react';
+import type { Metadata, Viewport } from 'next';
+import { AppShell } from '@/components/AppShell';
 import './globals.css';
-export const metadata:Metadata={title:'Sổ Nợ',description:'Sổ ghi nợ điện tử cho tiệm tạp hóa'};
-export const viewport:Viewport={width:'device-width',initialScale:1};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="vi"><body><AppShell>{children}</AppShell></body></html>;}
+export const metadata: Metadata = { title: 'Sổ Nợ', description: 'Sổ ghi nợ điện tử cho tiệm tạp hóa' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
+export default function RootLayout({ children }: {
+    children: React.ReactNode;
+}) { return <html lang="vi"><body><Suspense fallback={<main><p className="skeleton">Đang mở sổ…</p></main>}><AppShell>{children}</AppShell></Suspense></body></html>; }
