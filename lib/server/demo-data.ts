@@ -1,14 +1,18 @@
 import type { Customer, Entry, Promise_, Shop } from "@/lib/contracts";
 import { todayVietnam } from "./summaries";
 export const DEMO_SHOP: Omit<Shop, "id"> = {
- name: "Tạp hóa Cô Ba", bankBin: "970422", bankAccount: "0123456789", bankAccountName: "NGUYEN THI BA",
+  name: "Tạp hóa Cô Ba",
+  bankBin: "970422",
+  bankAccount: "0123456789",
+  bankAccountName: "NGUYEN THI BA",
 };
 export type DemoCustomer = Pick<Customer, "name" | "phone" | "note"> & {
- entries: Omit<Entry, "id" | "customerId">[];
- promises: Pick<Promise_, "amount" | "dueDate" | "status">[];
+  entries: Omit<Entry, "id" | "customerId">[];
+  promises: Pick<Promise_, "amount" | "dueDate" | "status">[];
 };
 export function demoCustomers(now: Date): DemoCustomer[] {
- const ago = (days: number) => new Date(now.getTime() - days * 86400000).toISOString();
+  const ago = (days: number) =>
+    new Date(now.getTime() - days * 86400000).toISOString();
   const fixtures = [
     {
       name: "Chị Lan",
@@ -53,12 +57,34 @@ export function demoCustomers(now: Date): DemoCustomer[] {
     },
   ];
 
- return fixtures.map((f) => ({
-  name: f.name, phone: null, note: "Dữ liệu mẫu",
-  entries: [
-   ...f.credits.map(([day, amount]) => ({kind: "credit" as const, amount, occurredAt: ago(day)})),
-   ...f.payments.map(([day, amount]) => ({kind: "payment" as const, amount, occurredAt: ago(day)})),
-  ].map((e) => ({...e, items: [], note: null, source: "manual", voidedAt: null, voidReason: null, replacesEntryId: null})),
-  promises: Array.from({length: f.missed}, () => ({amount: 20000, dueDate: todayVietnam(new Date(ago(2))), status: "missed"})),
- }));
+  return fixtures.map((f) => ({
+    name: f.name,
+    phone: null,
+    note: "Dữ liệu mẫu",
+    entries: [
+      ...f.credits.map(([day, amount]) => ({
+        kind: "credit" as const,
+        amount,
+        occurredAt: ago(day),
+      })),
+      ...f.payments.map(([day, amount]) => ({
+        kind: "payment" as const,
+        amount,
+        occurredAt: ago(day),
+      })),
+    ].map((e) => ({
+      ...e,
+      items: [],
+      note: null,
+      source: "manual",
+      voidedAt: null,
+      voidReason: null,
+      replacesEntryId: null,
+    })),
+    promises: Array.from({ length: f.missed }, () => ({
+      amount: 20000,
+      dueDate: todayVietnam(new Date(ago(2))),
+      status: "missed",
+    })),
+  }));
 }

@@ -67,13 +67,33 @@ async function main() {
         .select("id")
         .single(),
     );
-    dbResult(await admin.from("entries").insert(f.entries.map((e) => ({
-      shop_id: shop.id, customer_id: c.id, created_by: ownerId,
-      kind: e.kind, amount: e.amount, occurred_at: e.occurredAt, items: e.items, source: e.source, note: e.note,
-    }))));
-    if (f.promises.length) dbResult(await admin.from("promises").insert(f.promises.map((p) => ({
-      shop_id: shop.id, customer_id: c.id, amount: p.amount, due_date: p.dueDate, status: p.status,
-    }))));
+    dbResult(
+      await admin.from("entries").insert(
+        f.entries.map((e) => ({
+          shop_id: shop.id,
+          customer_id: c.id,
+          created_by: ownerId,
+          kind: e.kind,
+          amount: e.amount,
+          occurred_at: e.occurredAt,
+          items: e.items,
+          source: e.source,
+          note: e.note,
+        })),
+      ),
+    );
+    if (f.promises.length)
+      dbResult(
+        await admin.from("promises").insert(
+          f.promises.map((p) => ({
+            shop_id: shop.id,
+            customer_id: c.id,
+            amount: p.amount,
+            due_date: p.dueDate,
+            status: p.status,
+          })),
+        ),
+      );
     if (f.name === "Chị Lan") {
       shareToken = randomBytes(18).toString("base64url");
       dbResult(
