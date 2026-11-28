@@ -420,14 +420,14 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - Consumes: `lib/contracts.ts`, `formatVnd`/`formatDay` from `lib/core/format.ts`.
 - Produces: `api` object with one typed async function per endpoint in the contract: `getShop, updateShop, listCustomers({q, sort}), createCustomer, getCustomer(id), updateCustomer, createEntry, voidEntry(id, body), createPromise, getShareLink(customerId), revokeShareLink(token), logReminder, getReports, parseEntry(text), draftReminder(customerId, tone), getStatement(token)`. Real mode: `fetch` with JSON, throws `ApiError(status, message)` from `{ error }`. Mock mode (`process.env.NEXT_PUBLIC_MOCK === "1"`): in-memory store seeded with 6 customers (same story as Track A seed: "Tạp hóa Cô Ba"; Chị Lan medium, Anh Tuấn high, Cô Hoa low, Em Minh 0đ, Chú Bảy high, Bác Năm low), computes balances simply, `parseEntry` mock uses a regex for `(\d+)k`, `draftReminder` returns a fixed gentle/clear/firm text with a `/s/demo` link, `getStatement("demo")` returns Chị Lan's statement with a sample VietQR payload string.
 - `MoneyInput`: numeric keypad (`inputMode="numeric"`), shows formatted value live, quick-add chips `+10k +20k +50k +100k`, value is an integer.
-- [ ] Step 1: `lib/client/mock.test.ts`: mock `createEntry` credit 50k then payment 20k changes the customer's balance by +30k; `listCustomers({q: "lan"})` finds "Chị Lan" (diacritic-insensitive). Step 2 fail. Step 3 implement. Step 4 pass + `npx tsc --noEmit`. Step 5 commit `feat: typed API client with mock mode and UI primitives`.
+- [x] Step 1: `lib/client/mock.test.ts`: mock `createEntry` credit 50k then payment 20k changes the customer's balance by +30k; `listCustomers({q: "lan"})` finds "Chị Lan" (diacritic-insensitive). Step 2 fail. Step 3 implement. Step 4 pass + `npx tsc --noEmit`. Step 5 commit `feat: typed API client with mock mode and UI primitives`.
 
 ### Task B2: Login
 
 **Files:** `app/login/page.tsx`, `components/LoginForm.tsx`
 - Email OTP with Supabase browser client (`createBrowserClient` from `@supabase/ssr`, env `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`): step 1 email → `signInWithOtp({ email, options: { shouldCreateUser: true } })`; step 2 6-digit code → `verifyOtp({ email, token, type: "email" })` → `router.replace("/")`. In mock mode, a single "Vào bản thử" button goes to `/`.
 - Errors in Vietnamese ("Mã không đúng hoặc đã hết hạn").
-- [ ] Commit `feat: login page`.
+- [x] Commit `feat: login page`.
 
 ### Task B3: Home
 
@@ -437,7 +437,7 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - Each row: name, balance (orange if > 0, green "Đã trả hết" if 0), "từ 12/11" (oldestUnpaidAt), RiskBadge (only medium/high), tap → `/customers/[id]`.
 - Floating "+ Khách mới" → AddCustomerSheet (name, optional phone, note) → `createCustomer`.
 - Empty state: explain in one sentence + button to add the first customer.
-- [ ] Commit `feat: home with totals, search, sorting`.
+- [x] Commit `feat: home with totals, search, sorting`.
 
 ### Task B4: Customer page, entries, void, promise
 
@@ -447,14 +447,14 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - EntrySheet: MoneyInput, optional items (name + qty + optional price; "Thêm món"), note, date (default now). Save → `createEntry` → optimistic timeline update. Payment sheet has a "Trả hết {balance}" shortcut.
 - Timeline grouped by day; voided entries shown struck-through with the reason; tap entry → VoidSheet (reason required, optional "ghi lại" with corrected amount → `voidEntry` with `replacement`).
 - ShareLinkButton: gets/creates link, copy button, "Thu hồi link" with confirm.
-- [ ] Commit `feat: customer ledger page with entries, void and promises`.
+- [x] Commit `feat: customer ledger page with entries, void and promises`.
 
 ### Task B5: Voice quick entry
 
 **Files:** `components/home/QuickEntry.tsx`, `components/voice/useSpeech.ts`, `components/voice/ConfirmParsed.tsx`
 - `useSpeech()`: wraps `window.SpeechRecognition || window.webkitSpeechRecognition`, `lang = "vi-VN"`, interim results; returns `{ supported, listening, transcript, start, stop, error }`. If unsupported, hide the mic and keep the text field.
 - Flow: speak or type "chị Lan lấy 2 gói mì 1 thùng nước 85k" → `api.parseEntry(text)` → ConfirmParsed sheet shows: customer (pick from `candidates` or "Tạo khách mới: {name}"), kind toggle Nợ/Trả, MoneyInput prefilled, items, warnings in amber. Nothing is saved until "Lưu". Save → `createEntry({ ..., source: "voice" })`; toast "Đã ghi 85.000đ cho Chị Lan" with "Hoàn tác" (→ void with reason "Hoàn tác").
-- [ ] Commit `feat: voice/text quick entry with confirmation`.
+- [x] Commit `feat: voice/text quick entry with confirmation`.
 
 ### Task B6: Reminder composer
 
@@ -462,7 +462,7 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - Tabs "Nhẹ nhàng / Rõ ràng / Nghiêm túc" → `api.draftReminder(id, tone)`; show loading skeleton; editable textarea with the message; small note "Do AI soạn, bạn có thể sửa" when `usedAi`.
 - Buttons: **Zalo** (copy message to clipboard, then open `https://zalo.me/{phone}`; if no phone, only copy and say "Đã chép, dán vào Zalo"), **SMS** (`sms:{phone}?&body={encoded}`), **Sao chép**. Each logs `api.logReminder({ customerId, tone, channel, message })`.
 - Show last 3 reminders sent? Not in contract → skip.
-- [ ] Commit `feat: reminder composer with share buttons`.
+- [x] Commit `feat: reminder composer with share buttons`.
 
 ### Task B7: Public statement page
 
@@ -470,7 +470,7 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - Server component fetching `GET /api/statement/:token` (absolute URL from `NEXT_PUBLIC_APP_URL`, `cache: "no-store"`); in mock mode use the mock statement. `export const metadata = { robots: { index: false } }`.
 - Shows: shop name, "Sổ của {customerName}", balance big, QR (render `vietqr.payload` with `qrcode` → data URL; under it bank short name, account, account name, amount, memo), list of entries (date, Nợ/Trả, items, amount). Footer: "Sổ do {shopName} ghi. Nếu có sai sót, hãy báo trực tiếp cho tiệm."
 - 404 → friendly "Link không còn hiệu lực".
-- [ ] Commit `feat: public customer statement with VietQR`.
+- [x] Commit `feat: public customer statement with VietQR`.
 
 ### Task B8: Reports and settings
 
@@ -478,7 +478,7 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - Reports: total outstanding, aging as 3 horizontal bars with amounts (0–7 ngày, 8–30 ngày, trên 30 ngày), "Nên thu trước" list (collectFirst) with risk explanation.
 - Settings: shop name; bank select (list of `{bin, short}` — import `BANKS` from `lib/core/vietqr.ts` once Track A merges; until then keep a local copy in `lib/client/banks.ts` with the same shape), account number, account name (uppercase, no diacritics hint); save → `updateShop`; logout button.
 - Bottom nav in AppShell: Sổ nợ (/), Báo cáo, Cài đặt.
-- [ ] Commit `feat: reports and settings`.
+- [x] Commit `feat: reports and settings`.
 
 ### Task B9: End-to-end tests (mock mode) and wrap-up
 
@@ -487,7 +487,7 @@ Design direction: calm, high-contrast, friendly; looks like a tidy paper ledger,
 - Test: open `/` (mock) → add customer "Chị Mai" → open her page → Ghi nợ 50.000 → Nhận tiền 20.000 → balance shows "30.000đ" → open Nhắc → tab Rõ ràng → message visible → back → open `/s/demo` → QR image visible.
 - `npm run e2e` passes, `npx tsc --noEmit`, `npm run lint` clean.
 - `docs/track-b-report.md`: screens done, screenshots paths (save to `docs/screens/*.png` via Playwright), known gaps.
-- [ ] Commit `test: e2e main flow in mock mode` and `docs: track B report`.
+- [x] Commit `test: e2e main flow in mock mode` and `docs: track B report`.
 
 ---
 
