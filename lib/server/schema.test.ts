@@ -27,3 +27,12 @@ it("provides an RLS-aware reconciliation view and restricts demo reset", () => {
   expect(sql).toContain("view public.customer_balances with (security_invoker = true)");
   expect(sql).toContain("grant execute on function public.reset_seed_shop(uuid) to service_role");
 });
+
+it("adds payable roles, due dates and preserves due dates on corrections", () => {
+  const sql = readFileSync("supabase/migrations/20261129000003_payables.sql", "utf8");
+  expect(sql).toContain("default 'customer'");
+  expect(sql).toContain("'purchase','payout'");
+  expect(sql).toContain("due_date is null or kind = 'purchase'");
+  expect(sql).toContain("Tạp hóa Phú Lộc");
+  expect(sql).toContain("replacement->>'dueDate'");
+});
