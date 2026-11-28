@@ -17,6 +17,7 @@ export const mock = {
         customers.push(...['Chị Lan','Anh Tuấn','Cô Hoa','Em Minh','Chú Bảy','Bác Năm'].map((name,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,name,phone:i===3?null:'0901234567',note:null,createdAt:ago(50)})));
         entries.push(...customers.filter((_,i)=>i!==3).map((c,i)=>({id:`seed-${i}`,customerId:c.id,kind:'credit' as const,amount:[185000,1250000,65000,780000,40000][i],items:[],note:'Tiền hàng',occurredAt:ago([18,45,3,38,5][i]),source:'manual' as const,voidedAt:null,voidReason:null,replacesEntryId:null})));
         shop={...shop,name:shop.name==='Sổ của tiệm'?'Tạp hóa Cô Ba':shop.name,bankBin:shop.bankBin??'970422',bankAccount:shop.bankAccount??'0123456789',bankAccountName:shop.bankAccountName??'NGUYEN THI BA'};
+        promises.push({id:'promise-demo',customerId:customers[0].id,amount:85000,dueDate:ago(2).slice(0,10),status:'missed'});
         links.set('demo',customers[0].id);
         return {created:customers.length};
     },

@@ -1119,3 +1119,10 @@ html { scroll-padding-bottom: calc(var(--tab-height) + env(safe-area-inset-botto
 .sound-waves { display:flex;align-items:center;gap:5px;height:40px; }
 .sound-waves span { display:block;width:5px;height:16px;background:var(--brand);border-radius:5px;animation:sound 650ms ease-in-out infinite alternate; }
 @keyframes sound { to { height:38px; } }
+.collection-row { display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line); }
+.collection-row>a:first-child { display:grid;gap:2px;min-height:44px; }
+.collection-row .button { flex-shrink:0; }
+.debt-age-bar { display:flex;height:6px;border-radius:4px;overflow:hidden;margin-top:7px;background:#eee; }
+.debt-age-bar span:nth-child(1) { background:#12823e; }
+.debt-age-bar span:nth-child(2) { background:#b97500; }
+.debt-age-bar span:nth-child(3) { background:var(--debt); }

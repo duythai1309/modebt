@@ -10,6 +10,8 @@ import {
   Search,
   UsersRound,
 } from "lucide-react";
+import {aging} from "@/lib/core/ledger";
+import {CollectToday} from "@/components/home/CollectToday";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
@@ -21,7 +23,7 @@ import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 export default function Page() {
   const [started, setStarted] = useState(false);
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"balance" | "overdue" | "risk">("balance");
+  const [sort, setSort] = useState<"balance" | "overdue" | "risk">("risk");
   const [add, setAdd] = useState(false);
   const { openEntry, openReminder } = useLedgerActions();
   const shop = useLoad(useCallback(() => api.getShop(), []));
@@ -29,19 +31,24 @@ export default function Page() {
   const list = useLoad(
     useCallback(() => api.listCustomers({ q, sort }), [q, sort]),
   );
+  const details=useLoad(useCallback(async()=>Promise.all((await api.listCustomers()).map(c=>api.getCustomer(c.id))),[]));
+  const refreshDetails=details.refresh;
+  const agingById=Object.fromEntries((details.data??[]).map(d=>[d.customer.id,aging(d.entries,new Date())]));
   const refreshList = list.refresh;
   const refreshAll = all.refresh;
   useEffect(() => {
     const update = () => {
       void refreshList();
       void refreshAll();
+      void refreshDetails();
     };
     window.addEventListener("ledger-updated", update);
     return () => window.removeEventListener("ledger-updated", update);
-  }, [refreshList, refreshAll]);
+  }, [refreshList, refreshAll,refreshDetails]);
   const refresh = () => {
     void refreshList();
     void refreshAll();
+    void refreshDetails();
   };
   if (all.error || shop.error)
     return (
@@ -77,7 +84,7 @@ export default function Page() {
         }}
         onDemo={async () => {
           await api.seedDemo();
-          await Promise.all([all.refresh(), list.refresh(), shop.refresh()]);
+          await Promise.all([all.refresh(), list.refresh(), shop.refresh(),details.refresh()]);
         }}
       />
     );
@@ -118,6 +125,7 @@ export default function Page() {
           Báo cáo
         </Link>
       </section>
+      {details.data&&<CollectToday details={details.data}/>}
       <section id="khach-hang" className="customer-section">
         <div className="row section-heading">
           <h2>
@@ -141,7 +149,7 @@ export default function Page() {
             [
               ["balance", "Nợ nhiều"],
               ["overdue", "Lâu nhất"],
-              ["risk", "Rủi ro"],
+              ["risk", "Cần thu"],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -175,7 +183,7 @@ export default function Page() {
             </button>
           </div>
         ) : (
-          list.data && <CustomerList customers={list.data} />
+          list.data && <CustomerList customers={list.data} agingById={agingById}/>
         )}
       </section>
       {add && (
