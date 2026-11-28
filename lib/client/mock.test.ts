@@ -1,93 +1,27 @@
-import { expect, it } from "vitest";
-import { mock } from "./mock";
-import { qrField } from "./qr";
-it("sổ mới trống, chỉ thêm mẫu một lần và không ghi đè dữ liệu", async () => {
-  expect(await mock.listCustomers()).toHaveLength(0);
-  expect(await mock.seedDemo()).toEqual({ created: 6 });
-  await expect(mock.seedDemo()).rejects.toMatchObject({
-    status: 409,
-    message: "Sổ đã có khách",
-  });
-  expect(await mock.listCustomers()).toHaveLength(6);
+import {beforeEach,expect,it} from 'vitest';
+import {createMock,SME_IDS} from './mock';
+import {qrField} from './qr';
+let mock:ReturnType<typeof createMock>;
+beforeEach(()=>{mock=createMock(()=>new Date('2026-11-28T10:00:00+07:00'));});
+it('mở sổ trống, seed 6 khách + 4 nhà cung cấp đúng số liệu artboard',async()=>{
+ expect(await mock.listCustomers()).toHaveLength(0);expect(await mock.seedDemo()).toEqual({created:10});
+ const r=await mock.getReports();expect(r.totalOutstanding).toBe(730000);expect(r.aging).toEqual({d0_7:190000,d8_30:240000,d31plus:300000});expect(r.totalPayable).toBe(2650000);expect(r.dueWithin7Days).toBe(1450000);
+ expect(await mock.listCustomers({role:'supplier'})).toHaveLength(4);await expect(mock.seedDemo()).rejects.toMatchObject({status:409});
 });
-it("ghi nợ rồi nhận tiền tăng số dư 30.000đ", async () => {
-  const c = (await mock.listCustomers({ q: "lan" }))[0];
-  await mock.createEntry({
-    customerId: c.id,
-    kind: "credit",
-    amount: 50000,
-    items: [],
-    source: "manual",
-  });
-  await mock.createEntry({
-    customerId: c.id,
-    kind: "payment",
-    amount: 20000,
-    items: [],
-    source: "manual",
-  });
-  expect((await mock.getCustomer(c.id)).customer.balance).toBe(
-    c.balance + 30000,
-  );
+it('Thành Công chia hai kỳ đúng sau thanh toán FIFO và hoàn tác',async()=>{
+ await mock.seedDemo();const id=SME_IDS.supplier;let r=await mock.getCustomer(id);expect(r.customer.balance).toBe(1200000);expect(r.customer.nextDue).toEqual({dueDate:'2026-12-01',amount:600000});
+ expect((await mock.getReports()).payableSchedule.filter(x=>x.supplierId===id).map(x=>x.amount)).toEqual([600000,600000]);
+ const e=await mock.createEntry({customerId:id,kind:'payout',amount:700000});r=await mock.getCustomer(id);expect(r.customer.balance).toBe(500000);expect(r.customer.nextDue).toEqual({dueDate:'2026-12-13',amount:500000});await mock.voidEntry(e.id,{reason:'Hoàn tác'});expect((await mock.getCustomer(id)).customer.balance).toBe(1200000);
 });
-it("tìm không dấu", async () =>
-  expect((await mock.listCustomers({ q: "chi lan" }))[0].name).toBe("Chị Lan"));
-it("hủy và ghi lại giữ dấu vết, thu hồi link chặn xem sổ", async () => {
-  const c = await mock.createCustomer({ name: "Khách sửa sai" });
-  const old = await mock.createEntry({
-    customerId: c.id,
-    kind: "credit",
-    amount: 50000,
-    items: [],
-    source: "manual",
-  });
-  const corrected = await mock.voidEntry(old.id, {
-    reason: "Nhầm tiền",
-    replacement: { kind: "credit", amount: 40000, items: [], source: "manual" },
-  });
-  expect(corrected.replacement?.replacesEntryId).toBe(old.id);
-  const detail = await mock.getCustomer(c.id);
-  expect(detail.customer.balance).toBe(40000);
-  expect(detail.entries).toHaveLength(2);
-  expect(detail.entries.find((e) => e.id === old.id)?.voidReason).toBe(
-    "Nhầm tiền",
-  );
-  const { token } = await mock.getShareLink(c.id);
-  expect((await mock.getStatement(token)).entries).toHaveLength(1);
-  await mock.revokeShareLink(token);
-  await expect(mock.getStatement(token)).rejects.toThrow(
-    "Link không còn hiệu lực",
-  );
+it('ràng buộc role/kind và link chỉ cho khách hàng',async()=>{
+ await mock.seedDemo();await expect(mock.createEntry({customerId:SME_IDS.supplier,kind:'credit',amount:50000})).rejects.toThrow('Loại giao dịch');await expect(mock.createEntry({customerId:SME_IDS.coffee,kind:'purchase',amount:50000})).rejects.toThrow('Loại giao dịch');await expect(mock.getShareLink(SME_IDS.supplier)).rejects.toThrow('Chỉ khách');await expect(mock.draftReminder(SME_IDS.supplier,'gentle')).rejects.toThrow('Không nhắc');
 });
-it("lời nhắc của mọi giọng luôn khớp số dư mới nhất sau nợ, trả và hoàn tác", async () => {
-  const c = await mock.createCustomer({ name: "Khách kiểm tra số dư" });
-  const credit = await mock.createEntry({
-    customerId: c.id,
-    kind: "credit",
-    amount: 85000,
-    items: [],
-    source: "manual",
-  });
-  const payment = await mock.createEntry({
-    customerId: c.id,
-    kind: "payment",
-    amount: 20000,
-    items: [],
-    source: "manual",
-  });
-  for (const tone of ["gentle", "clear", "firm"] as const) {
-    const draft = await mock.draftReminder(c.id, tone);
-    expect(draft.balance).toBe((await mock.getCustomer(c.id)).customer.balance);
-    expect(draft.message).toContain("65.000đ");
-  }
-  const link=await mock.getShareLink(c.id);
-  const statement=await mock.getStatement(link.token);
-  expect(statement.balance).toBe(65000);
-  expect(qrField(statement.vietqr!.payload,'54')).toBe('65000');
-  await mock.voidEntry(payment.id, { reason: "Hoàn tác" });
-  expect((await mock.draftReminder(c.id, "gentle")).message).toContain(
-    "85.000đ",
-  );
-  await mock.voidEntry(credit.id, { reason: "Hoàn tác" });
-  expect((await mock.draftReminder(c.id, "gentle")).balance).toBe(0);
+it('ghi mua chịu, nhận tiền, sửa bằng hủy và ghi lại; nhắc và QR khớp số dư',async()=>{
+ await mock.seedDemo();const id=SME_IDS.riceShop;const e=await mock.createEntry({customerId:id,kind:'credit',amount:50000});await mock.createEntry({customerId:id,kind:'payment',amount:20000});
+ expect((await mock.getCustomer(id)).customer.balance).toBe(100000);for(const tone of ['gentle','clear','firm'] as const){const r=await mock.draftReminder(id,tone);expect(r.message).toContain('100.000đ');expect(r.message).toContain('Kính gửi Quán cơm Bình Dân');}
+ const {token}=await mock.getShareLink(id);expect(qrField((await mock.getStatement(token)).vietqr!.payload,'54')).toBe('100000');
+ const corrected=await mock.voidEntry(e.id,{reason:'Ghi nhầm',replacement:{kind:'credit',amount:40000,items:[],source:'manual'}});expect(corrected.replacement?.replacesEntryId).toBe(e.id);expect((await mock.getCustomer(id)).customer.balance).toBe(90000);await mock.revokeShareLink(token);await expect(mock.getStatement(token)).rejects.toThrow('Link không còn');
+});
+it('tìm không dấu theo role và nhập giọng nói nhận đúng nhà cung cấp',async()=>{
+ await mock.seedDemo();expect((await mock.listCustomers({q:'goc pho'}))[0].name).toBe('Quán cà phê Góc Phố');expect(await mock.listCustomers({q:'thanh cong'})).toHaveLength(0);expect((await mock.parseEntry('nhập của Đại lý nước giải khát Thành Công 600k')).parsed.kind).toBe('purchase');expect((await mock.parseEntry('trả Đại lý nước giải khát Thành Công 200k')).parsed.kind).toBe('payout');
 });
