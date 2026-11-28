@@ -6,7 +6,9 @@ import { z } from "zod";
 export const Vnd = z.number().int().nonnegative().max(10_000_000_000);
 export const PositiveVnd = Vnd.refine((v) => v > 0, "Số tiền phải lớn hơn 0");
 
-export const EntryKind = z.enum(["credit", "payment"]); // credit = bán chịu (khách nợ thêm), payment = khách trả
+// Receivables (role customer): credit = khách mua chịu, payment = khách thanh toán.
+// Payables (role supplier): purchase = nhập hàng chịu, payout = đã trả nhà cung cấp.
+export const EntryKind = z.enum(["credit", "payment", "purchase", "payout"]);
 export type EntryKind = z.infer<typeof EntryKind>;
 
 export const Item = z.object({
@@ -38,8 +40,13 @@ export type Shop = {
   bankAccountName: string | null;
 };
 
+export const PartyRole = z.enum(["customer", "supplier"]);
+export type PartyRole = z.infer<typeof PartyRole>;
+
+// A "Customer" row is any counterparty: a customer (phải thu) or a supplier (phải trả).
 export type Customer = {
   id: string;
+  role: PartyRole;
   name: string;
   phone: string | null;
   note: string | null;
@@ -58,6 +65,7 @@ export type Entry = {
   voidedAt: string | null;
   voidReason: string | null;
   replacesEntryId: string | null;
+  dueDate: string | null; // YYYY-MM-DD, only for kind "purchase"
 };
 
 export type Promise_ = {
@@ -73,8 +81,11 @@ export type Risk = { score: number; level: RiskLevel; reasons: RiskReason[]; exp
 
 export type Aging = { d0_7: number; d8_30: number; d31plus: number };
 
+export type DueItem = { dueDate: string; amount: number }; // unpaid part of purchases due that day (FIFO payouts)
+
 export type CustomerSummary = Customer & {
-  balance: number;
+  balance: number; // customer: chưa thu; supplier: cần trả
+  nextDue: DueItem | null; // suppliers only
   oldestUnpaidAt: string | null;
   lastPaymentAt: string | null;
   risk: Risk;
@@ -83,6 +94,7 @@ export type CustomerSummary = Customer & {
 // ---------- Request bodies (validated on the server with these schemas) ----------
 
 export const CreateCustomer = z.object({
+  role: PartyRole.default("customer"),
   name: z.string().trim().min(1).max(60),
   phone: z.string().trim().regex(/^0\d{9}$/, "SĐT gồm 10 số, bắt đầu bằng 0").nullable().optional(),
   note: z.string().trim().max(200).nullable().optional(),
@@ -98,7 +110,9 @@ export const CreateEntry = z.object({
   note: z.string().trim().max(200).nullable().optional(),
   occurredAt: z.string().datetime().optional(), // default: now
   source: z.enum(["manual", "voice"]).default("manual"),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), // purchase only
 });
+// Server rule: credit/payment only for role customer; purchase/payout only for role supplier.
 export type CreateEntry = z.infer<typeof CreateEntry>;
 
 export const VoidEntry = z.object({
@@ -157,7 +171,7 @@ export const LogReminder = z.object({
 // Authenticated (shop owner session cookie):
 //   GET    /api/shop                         -> Shop (creates the shop row on first call)
 //   PATCH  /api/shop            UpdateShop   -> Shop
-//   GET    /api/customers?q=&sort=balance|overdue|risk -> CustomerSummary[]
+//   GET    /api/customers?q=&sort=balance|overdue|risk|due&role=customer|supplier -> CustomerSummary[] (role default customer)
 //   POST   /api/customers       CreateCustomer -> Customer
 //   GET    /api/customers/:id                -> { customer: CustomerSummary, entries: Entry[], promises: Promise_[] }
 //   PATCH  /api/customers/:id   UpdateCustomer -> Customer
@@ -167,7 +181,7 @@ export const LogReminder = z.object({
 //   POST   /api/share-links     { customerId } -> { token: string, url: string }   (returns the active link if one exists)
 //   DELETE /api/share-links/:token           -> { ok: true }
 //   POST   /api/reminders       LogReminder  -> { ok: true }
-//   GET    /api/reports                      -> { totalOutstanding: number, aging: Aging, collectFirst: CustomerSummary[] }
+//   GET    /api/reports                      -> Reports
 //   POST   /api/ai/parse-entry  ParseEntryRequest -> ParseEntryResponse
 //   POST   /api/ai/reminder     ReminderRequest   -> ReminderResponse
 //   POST   /api/demo/seed                     -> DemoSeedResponse (fills the caller's own empty shop with sample customers; 409 if it already has customers)
@@ -183,4 +197,14 @@ export type Statement = {
   generatedAt: string;
 };
 
-export type DemoSeedResponse = { created: number };
+export type DemoSeedResponse = { created: number }; // seeds customers AND suppliers
+
+export type PayableDue = DueItem & { supplierId: string; supplierName: string };
+export type Reports = {
+  totalOutstanding: number; // phải thu (customers)
+  aging: Aging;
+  collectFirst: CustomerSummary[];
+  totalPayable: number; // phải trả (suppliers)
+  dueWithin7Days: number;
+  payableSchedule: PayableDue[]; // all unpaid due items, soonest first
+};
