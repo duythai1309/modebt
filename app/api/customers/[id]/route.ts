@@ -4,9 +4,12 @@ import { UpdateCustomer } from "@/lib/contracts";
 import { normalizeVi, stripHonorific } from "@/lib/core/vi";
 import { toCustomer } from "@/lib/server/rows";
 import { customerLedger, requireCustomer, type IdContext } from "@/lib/server/store";
+import { explainRiskAi } from "@/lib/server/ai/risk";
 export const GET = route(async (_request: Request, {params}: IdContext) => {
  const ctx = await requireShop();
- return customerLedger(ctx,(await params).id);
+ const result = await customerLedger(ctx,(await params).id);
+ if (new URL(_request.url).searchParams.get("explain") === "1") result.customer.risk.explanation = await explainRiskAi(result.customer.risk.reasons,result.customer.name);
+ return result;
 });
 export const PATCH = route(async (request: Request, {params}: IdContext) => {
  const ctx = await requireShop();
