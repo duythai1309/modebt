@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+it("defines RLS for every tenant table and atomic correction with tenant FKs", () => {
+ const sql = readFileSync("supabase/migrations/20261128000001_init.sql", "utf8");
+ for (const table of ["shops", "customers", "entries", "promises", "reminders", "share_links"]) expect(sql).toContain(`alter table public.${table} enable row level security`);
+ expect(sql).toContain("foreign key (customer_id, shop_id)");
+ expect(sql).toContain("function public.void_entry");
+ expect(sql).toContain("for update");
+ expect(sql).toContain("entries are immutable");
+});
