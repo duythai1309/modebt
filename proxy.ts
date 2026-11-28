@@ -13,14 +13,7 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   let response = NextResponse.next({ request });
-  const applyCookies = (target: NextResponse) => {
-    for (const cookie of response.cookies.getAll()) target.cookies.set(cookie);
-    return target;
-  };
-  if (!url || !key)
-    return path.startsWith("/api/")
-      ? response
-      : NextResponse.redirect(new URL("/login", request.url));
+  if (!url || !key) return response;
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -32,11 +25,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user && !path.startsWith("/api/"))
-    return applyCookies(NextResponse.redirect(new URL("/login", request.url)));
+  await supabase.auth.getUser();
   return response;
 }
 export const config = {
