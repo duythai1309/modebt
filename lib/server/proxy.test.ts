@@ -27,3 +27,27 @@ it("allows pages through without configured Supabase", async () => {
   const r = await proxy(new NextRequest("http://localhost:3102/reports"));
   expect(r.headers.get("location")).toBeNull();
 });
+
+it("propagates refreshed session cookies to request and response", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fake");
+  vi.stubEnv("NEXT_PUBLIC_MOCK", "0");
+  fake.getUser.mockImplementation(async () => {
+    const options = fake.options as {
+      cookies: {
+        setAll: (
+          values: { name: string; value: string; options: { path: string } }[],
+        ) => void;
+      };
+    };
+    options.cookies.setAll([
+      { name: "session", value: "refreshed", options: { path: "/" } },
+    ]);
+    return { data: { user: null }, error: null };
+  });
+  const request = new NextRequest("http://localhost:3102/");
+  const response = await proxy(request);
+  expect(request.cookies.get("session")?.value).toBe("refreshed");
+  expect(response.cookies.get("session")?.value).toBe("refreshed");
+  expect(response.headers.get("location")).toBeNull();
+});
