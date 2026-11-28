@@ -2,7 +2,7 @@
 import { createContext, useContext } from "react";
 import type { Entry, EntryKind } from "@/lib/contracts";
 export type LedgerActions = {
-  openEntry: (kind: EntryKind) => void;
+  openEntry: (kind: EntryKind, id?: string) => void;
   openQuick: () => void;
   openReminder: () => void;
   notify: (entry: Entry, name?: string) => void;

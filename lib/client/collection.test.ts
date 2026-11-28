@@ -9,6 +9,7 @@ function detail(
 ): LedgerDetail {
   return {
     customer: {
+      role:"customer",nextDue:null,
       id,
       name: id,
       phone: null,
@@ -50,7 +51,7 @@ it("hẹn đến hạn đứng trước rủi ro cao và nợ cũ, tối đa 3 k
   );
   expect(result.map((x) => x.customer.id)).toEqual(["hẹn", "cao", "cũ"]);
   expect(result[0].reason).toBe("Đến hẹn trả tiền");
-  expect(result[1].reason).toBe("Nợ 45 ngày");
+  expect(result[1].reason).toBe("Chưa thu 45 ngày");
 });
 it("loại khách đã hết nợ và hẹn tương lai không được ưu tiên trước khách cao", () => {
   const paid = detail("hết", 100, "high");

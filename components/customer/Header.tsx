@@ -28,7 +28,7 @@ export function Header({ customer: c }: { customer: CustomerSummary }) {
           ? "Tiệm đang giữ dư"
           : c.balance === 0
             ? "Đã trả hết"
-            : "Còn nợ"}
+            : "Còn chưa thu"}
       </p>
       <div className="big" data-testid="balance">
         {formatVnd(c.balance)}

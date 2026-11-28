@@ -47,7 +47,7 @@ export function LedgerActionsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [kind, setKind] = useState<EntryKind>();
+  const [entry,setEntry] = useState<{kind:EntryKind;id?:string}>();
   const [remind, setRemind] = useState(false);
   const [toast, setToast] = useState<{ entry: Entry; name?: string }>();
   const [error, setError] = useState("");
@@ -65,17 +65,18 @@ export function LedgerActionsProvider({
   return (
     <LedgerContext.Provider
       value={{
-        openEntry: setKind,
-        openQuick: () => setKind("credit"),
+        openEntry: (kind,id)=>setEntry({kind,id}),
+        openQuick: () => setEntry({kind:"credit"}),
         openReminder: () => setRemind(true),
         notify,
       }}
     >
       {children}
-      {kind && (
+      {entry && (
         <EntrySheet
-          kind={kind}
-          onClose={() => setKind(undefined)}
+          kind={entry.kind}
+          id={entry.id}
+          onClose={() => setEntry(undefined)}
           onSaved={(entry, name) => notify(entry, name)}
         />
       )}

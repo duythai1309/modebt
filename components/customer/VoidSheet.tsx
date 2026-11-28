@@ -38,6 +38,7 @@ export function VoidSheet({
                     note: entry.note,
                     occurredAt: entry.occurredAt,
                     source: "manual",
+                dueDate:entry.kind==='purchase'?entry.dueDate:null,
                   }
                 : undefined,
             });

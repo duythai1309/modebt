@@ -1,4 +1,4 @@
-import { Delete } from "lucide-react";
+import {parseAmountVi} from "@/lib/core/vi";
 import { formatVnd } from "@/lib/core/format";
 export function MoneyInput({
   value,
@@ -10,8 +10,6 @@ export function MoneyInput({
   keypad?: boolean;
 }) {
   const limit = 10_000_000_000;
-  const append = (digits: string) =>
-    onChange(Math.min(limit, Number(`${value || ""}${digits}`)));
   return (
     <div className="money-control">
       <label>
@@ -24,7 +22,7 @@ export function MoneyInput({
           value={value ? formatVnd(value) : ""}
           placeholder="0"
           onChange={(e) =>
-            onChange(Math.min(limit, Number(e.target.value.replace(/\D/g, ""))))
+            onChange(e.target.value.includes("-")?0:Math.min(limit,parseAmountVi(e.target.value.replace(/đ$/, ""))??Number(e.target.value.replace(/\D/g, ""))))
           }
         />
       </label>
@@ -41,35 +39,7 @@ export function MoneyInput({
               </button>
             ))}
           </div>
-          <div className="keypad" role="group" aria-label="Bàn phím số tiền">
-            {[
-              "1",
-              "2",
-              "3",
-              "4",
-              "5",
-              "6",
-              "7",
-              "8",
-              "9",
-              "000",
-              "0",
-              "back",
-            ].map((key) => (
-              <button
-                type="button"
-                key={key}
-                aria-label={key === "back" ? "Xóa một số" : `Nhập ${key}`}
-                onClick={() =>
-                  key === "back"
-                    ? onChange(Math.floor(value / 10))
-                    : append(key)
-                }
-              >
-                {key === "back" ? <Delete size={24} aria-hidden="true" /> : key}
-              </button>
-            ))}
-          </div>
+
         </>
       )}
     </div>

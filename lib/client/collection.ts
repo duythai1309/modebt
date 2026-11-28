@@ -28,7 +28,7 @@ export function collectionPriority(details: LedgerDetail[], now = new Date()) {
         ? `Lỡ hẹn ${missed} lần`
         : due.length
           ? "Đến hẹn trả tiền"
-          : `Nợ ${days} ngày`;
+          : `Chưa thu ${days} ngày`;
       return { customer: d.customer, reason, tier, days, missed };
     })
     .sort(
