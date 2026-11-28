@@ -36,3 +36,8 @@ describe("parseAmountVi", () => {
   ])("%s -> %d", (text, v) => expect(parseAmountVi(text)).toBe(v));
   it("returns null without an amount", () => expect(parseAmountVi("chị Lan lấy mì")).toBeNull());
 });
+
+it("picks the first money mention rather than a later million amount", () => {
+ expect(parseAmountVi("trả 85k trong tổng 1 triệu")).toBe(85000);
+ expect(parseAmountVi("1 triệu 250")).toBe(1250000);
+});

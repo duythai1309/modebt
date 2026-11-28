@@ -18,3 +18,7 @@ describe("vietqrPayload", () => {
   it("ends with a valid CRC", () => expect(p.slice(-4)).toBe(crc16(p.slice(0, -4))));
   it("is static without amount", () => expect(vietqrPayload({ bin: "970422", account: "0123456789" }).startsWith("000201010211")).toBe(true));
 });
+
+it("supports aggregated ledger balances above the per-entry limit", () => {
+ expect(vietqrPayload({bin:"970422",account:"0123456789",amount:20_000_000_000})).toContain("20000000000");
+});

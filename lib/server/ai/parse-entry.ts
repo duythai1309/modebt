@@ -14,6 +14,19 @@ export function fallbackParse(text: string): ParsedEntry {
   const kind = /\b(tra|da tra|gui tien|chuyen khoan|thanh toan)\b/.test(normalizeVi(words.slice(Math.max(0,index)).join(" "))) ? "payment" : "credit";
   return { customerName:index > 0 ? words.slice(0,index).join(" ") : null, kind, items:[], amount:parseAmountVi(text), confidence:0.3 };
 }
+function itemTotal(items: ParsedEntry["items"]): number | null {
+  let total = BigInt(0);
+  for (const item of items) {
+    const [coefficient, exponent = "0"] = String(item.qty).split("e");
+    const decimals = coefficient.split(".")[1]?.length ?? 0;
+    const scale = decimals - Number(exponent);
+    const numerator = BigInt(coefficient.replace(".", "")) * BigInt(item.unitPrice!);
+    const denominator = BigInt(10) ** BigInt(Math.max(0, scale));
+    if (numerator % denominator !== BigInt(0)) return null;
+    total += numerator / denominator * BigInt(10) ** BigInt(Math.max(0, -scale));
+  }
+  return total <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(total) : null;
+}
 export async function parseEntry(text: string, customers: Pick<Customer,"id"|"name">[], ai: Ai | null = getAi()): Promise<ParseEntryResponse> {
   let parsed = fallbackParse(text);
   let usedAi = false;
@@ -29,8 +42,9 @@ export async function parseEntry(text: string, customers: Pick<Customer,"id"|"na
   const warnings: string[] = [];
   if (parsed.amount === null) warnings.push("Chưa rõ số tiền");
   if (parsed.items.length && parsed.items.every((i) => i.unitPrice !== undefined) && parsed.amount !== null) {
-    const total = parsed.items.reduce((sum,i) => sum + i.qty * i.unitPrice!,0);
-    if (!Number.isSafeInteger(total) || total !== parsed.amount) warnings.push(`Tổng các món (${formatVnd(total)}) khác số tiền (${formatVnd(parsed.amount)})`);
+    const total = itemTotal(parsed.items);
+    if (total === null) warnings.push("Không thể xác nhận tổng tiền nguyên VND từ số lượng và đơn giá");
+    else if (total !== parsed.amount) warnings.push(`Tổng các món (${formatVnd(total)}) khác số tiền (${formatVnd(parsed.amount)})`);
   }
   return {parsed,candidates:matchCustomer(parsed.customerName ?? "",customers).map(({id,name})=>({id,name})),warnings,usedAi};
 }

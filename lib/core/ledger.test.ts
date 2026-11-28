@@ -47,3 +47,8 @@ describe("explainRisk", () => {
     ));
   it("handles no reasons", () => expect(explainRisk([], "Chị Lan")).toBe("Chị Lan chưa có dấu hiệu rủi ro."));
 });
+
+it("retains overpayment for future credits and respects age boundaries", () => {
+ expect(unpaidCredits([payment(100000,5),credit(80000,2)])).toEqual([]);
+ expect(aging([credit(7,7),credit(8,8),credit(30,30),credit(31,31)],now)).toEqual({d0_7:7,d8_30:38,d31plus:31});
+});

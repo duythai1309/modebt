@@ -20,3 +20,8 @@ it("validates AI output, warns on item totals and redacts phone numbers", async 
  create.mockResolvedValue({output_text:'{"kind":"fake"}'});
  expect((await parseEntry("Lan lấy 85k",[],ai)).usedAi).toBe(false);
 });
+
+it("computes fractional quantities as exact integer VND", async () => {
+ const ai = {client:{responses:{create:vi.fn().mockResolvedValue({output_text:JSON.stringify({customerName:"Lan",kind:"credit",items:[{name:"Gạo",qty:0.07,unitPrice:100}],amount:7,confidence:.9})})}},model:"fake"} as unknown as Ai;
+ expect((await parseEntry("Lan lấy gạo",[],ai)).warnings).toEqual([]);
+});
