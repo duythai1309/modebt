@@ -1,12 +1,15 @@
 import { useCallback, useState } from "react";
-import { Plus, ShoppingBag } from "lucide-react";
+import { Plus, ShoppingBag, Mic, Search } from "lucide-react";
 import {
   CreateEntry,
+  CreateCustomer,
   type EntryKind,
   type Entry,
   type Item,
   type CustomerSummary,
 } from "@/lib/contracts";
+import { QuickEntry } from "@/components/home/QuickEntry";
+import {normalizeVi} from "@/lib/core/vi";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { formatVnd } from "@/lib/core/format";
@@ -24,8 +27,12 @@ export function EntrySheet({
   kind: EntryKind;
   balance?: number;
   onClose: () => void;
-  onSaved: (entry: Entry) => void;
+  onSaved: (entry: Entry, name?:string) => void;
 }) {
+  const [entryKind,setEntryKind]=useState(kind);
+  const [mode,setMode]=useState<'manual'|'voice'>('manual');
+  const [query,setQuery]=useState('');
+  const [created,setCreated]=useState<CustomerSummary>();
   const [amount, setAmount] = useState(0);
   const [customerId, setCustomerId] = useState(id ?? "");
   const [items, setItems] = useState<Item[]>([]);
@@ -33,26 +40,31 @@ export function EntrySheet({
   const [busy, setBusy] = useState(false);
   const customers = useLoad(
     useCallback(
-      () => (id ? Promise.resolve<CustomerSummary[]>([]) : api.listCustomers()),
-      [id],
+      () => api.listCustomers(),
+      [],
     ),
   );
+  const available=created?[created,...(customers.data??[]).filter(c=>c.id!==created.id)]:customers.data??[];
+  const selected=available.find(c=>c.id===customerId);
+  const matches=available.filter(c=>normalizeVi(c.name).includes(normalizeVi(query))).slice(0,6);
   const selectedBalance =
-    balance ?? customers.data?.find((c) => c.id === customerId)?.balance ?? 0;
+    balance ?? selected?.balance ?? 0;
   const [localNow] = useState(() =>
     new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
       .toISOString()
       .slice(0, 16),
   );
   return (
-    <Sheet title={kind === "credit" ? "Ghi nợ" : "Nhận tiền"} onClose={onClose}>
-      <form
+    <Sheet title="Ghi sổ nhanh" onClose={onClose}>
+      <div data-testid="quick-entry-sheet">
+      <div className="chips segmented" aria-label="Cách ghi sổ"><button type="button" aria-pressed={mode==='manual'} onClick={()=>setMode('manual')}>Nhập số</button><button type="button" aria-pressed={mode==='voice'} onClick={()=>setMode('voice')}><Mic size={18} aria-hidden="true"/> Nói</button></div>
+      {mode==='voice'?<QuickEntry onDone={onClose}/>:<form
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
           const parsed = CreateEntry.safeParse({
             customerId,
-            kind,
+            kind:entryKind,
             amount,
             items,
             note: f.get("note") || null,
@@ -65,7 +77,7 @@ export function EntrySheet({
           }
           setBusy(true);
           try {
-            onSaved(await api.createEntry(parsed.data));
+            onSaved(await api.createEntry(parsed.data),selected?.name);
             onClose();
           } catch (e) {
             setError((e as Error).message);
@@ -74,31 +86,21 @@ export function EntrySheet({
           }
         }}
       >
-        {!id && (
-          <label>
-            Chọn khách
-            <select
-              aria-label="Chọn khách"
-              required
-              value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
-            >
-              <option value="">Chọn khách ghi sổ</option>
-              {customers.data?.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · {formatVnd(c.balance)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        {!id&&<section className="customer-picker">
+          <div className="search-box"><Search size={19} aria-hidden="true"/><input aria-label="Tìm khách ghi sổ" value={query} maxLength={60} placeholder="Tìm hoặc thêm tên khách" onChange={e=>setQuery(e.target.value)}/></div>
+          <p className="muted">{query?'Kết quả tìm':'Khách gần đây / nợ nhiều'}</p>
+          <div className="recent-customers" aria-label="Khách gần đây">{matches.map(c=><button type="button" key={c.id} data-testid={`recent-customer-${c.id}`} aria-pressed={customerId===c.id} onClick={()=>setCustomerId(c.id)}>{c.name}</button>)}</div>
+          {query.trim()&&!available.some(c=>normalizeVi(c.name)===normalizeVi(query))&&<button type="button" className="soft-button" disabled={busy} onClick={async()=>{setBusy(true);try{const c=await api.createCustomer(CreateCustomer.parse({name:query}));setCreated({...c,balance:0,oldestUnpaidAt:null,lastPaymentAt:null,risk:{level:'low',score:0,reasons:[],explanation:''}});setCustomerId(c.id);setQuery('');void customers.refresh();window.dispatchEvent(new Event('ledger-updated'));}catch{setError('Chưa thêm được khách. Bạn kiểm tra tên và thử lại nhé.');}finally{setBusy(false);}}}>Tạo khách mới: {query.trim()}</button>}
+          {selected&&<p className="selected-customer">Khách: <strong>{selected.name}</strong></p>}
+        </section>}
+        <div className="chips kind-toggle" aria-label="Loại khoản"><button type="button" aria-pressed={entryKind==='credit'} onClick={()=>setEntryKind('credit')}>Nợ</button><button type="button" aria-pressed={entryKind==='payment'} onClick={()=>setEntryKind('payment')}>Trả</button></div>
         {customers.error && (
           <p className="error" role="alert">
             {customers.error}
           </p>
         )}
         <MoneyInput value={amount} onChange={setAmount} />
-        {kind === "payment" && selectedBalance > 0 && (
+        {entryKind === "payment" && selectedBalance > 0 && (
           <button
             className="pay-all"
             type="button"
@@ -113,7 +115,7 @@ export function EntrySheet({
             điểm
           </summary>
           <div className="stack">
-            {kind === "credit" && (
+            {entryKind === "credit" && (
               <>
                 <h3>Món hàng (không bắt buộc)</h3>
                 {items.map((item, i) => (
@@ -215,15 +217,17 @@ export function EntrySheet({
         )}
         <div className="sheet-submit">
           <button
-            className={kind === "credit" ? "primary" : "paid-button"}
+            data-testid="entry-save"
+            className={entryKind === "credit" ? "primary" : "paid-button"}
             disabled={busy || amount <= 0 || !customerId}
           >
             {busy
               ? "Đang lưu…"
-              : `Lưu ${kind === "credit" ? "ghi nợ" : "nhận tiền"}`}
+              : `Lưu ${entryKind === "credit" ? "ghi nợ" : "nhận tiền"}`}
           </button>
         </div>
-      </form>
+      </form>}
+      </div>
     </Sheet>
   );
 }

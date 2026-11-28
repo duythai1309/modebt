@@ -3,9 +3,11 @@ import { formatVnd } from "@/lib/core/format";
 export function MoneyInput({
   value,
   onChange,
+  keypad = true,
 }: {
   value: number;
   onChange: (v: number) => void;
+  keypad?: boolean;
 }) {
   const limit = 10_000_000_000;
   const append = (digits: string) =>
@@ -16,16 +18,17 @@ export function MoneyInput({
         Số tiền <span className="muted">(đ)</span>
         <input
           aria-label="Số tiền"
+          data-testid="entry-amount"
           className="money-input"
           inputMode="numeric"
-          value={value ? formatVnd(value).slice(0, -1) : ""}
+          value={value ? formatVnd(value) : ""}
           placeholder="0"
           onChange={(e) =>
             onChange(Math.min(limit, Number(e.target.value.replace(/\D/g, ""))))
           }
         />
       </label>
-      <div className="chips money-chips">
+      {keypad&&<><div className="chips money-chips">
         {[10, 20, 50, 100].map((n) => (
           <button
             type="button"
@@ -51,7 +54,7 @@ export function MoneyInput({
             </button>
           ),
         )}
-      </div>
+      </div></>}
     </div>
   );
 }

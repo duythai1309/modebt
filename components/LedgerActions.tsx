@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Undo2, X } from "lucide-react";
 import type { Entry, EntryKind } from "@/lib/contracts";
@@ -8,7 +8,6 @@ import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { formatVnd } from "@/lib/core/format";
 import { EntrySheet } from "./customer/EntrySheet";
-import { QuickEntry } from "./home/QuickEntry";
 import { Sheet } from "./ui/Sheet";
 
 function ReminderPicker({ onClose }: { onClose: () => void }) {
@@ -49,11 +48,11 @@ export function LedgerActionsProvider({
   children: React.ReactNode;
 }) {
   const [kind, setKind] = useState<EntryKind>();
-  const [quick, setQuick] = useState(false);
   const [remind, setRemind] = useState(false);
   const [toast, setToast] = useState<{ entry: Entry; name?: string }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(()=>{if(!toast||busy)return;const timer=setTimeout(()=>setToast(undefined),6000);return ()=>clearTimeout(timer);},[toast,busy]);
   const notify = (entry: Entry, name?: string) => {
     setToast({ entry, name });
     setError("");
@@ -63,7 +62,7 @@ export function LedgerActionsProvider({
     <LedgerContext.Provider
       value={{
         openEntry: setKind,
-        openQuick: () => setQuick(true),
+        openQuick: () => setKind("credit"),
         openReminder: () => setRemind(true),
         notify,
       }}
@@ -73,13 +72,8 @@ export function LedgerActionsProvider({
         <EntrySheet
           kind={kind}
           onClose={() => setKind(undefined)}
-          onSaved={(entry) => notify(entry)}
+          onSaved={(entry,name) => notify(entry,name)}
         />
-      )}
-      {quick && (
-        <Sheet title="Ghi nhanh" onClose={() => setQuick(false)}>
-          <QuickEntry onDone={() => setQuick(false)} />
-        </Sheet>
       )}
       {remind && <ReminderPicker onClose={() => setRemind(false)} />}
       {toast && (
