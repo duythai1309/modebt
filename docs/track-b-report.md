@@ -73,3 +73,62 @@ NEXT_PUBLIC_MOCK=1 npx next dev -p 3101
 | B7 | `892fdcf` | public customer statement with VietQR |
 | B8 | `c53f2f7` | reports and settings |
 | B9 | `796a610` | e2e main flow in mock mode; sửa các vấn đề phát hiện khi kiểm thử Next.js 16 và lint |
+
+---
+
+# Đợt cập nhật: phiên ẩn danh và giao diện hồng tím — 28/11/2026
+
+Phần này cập nhật các thông tin đăng nhập, dữ liệu mẫu và ảnh chụp của đợt bàn giao trước, theo `docs/briefs/2026-11-28-no-login-momo-ui.md`.
+
+## Đã làm
+
+- `SessionGate` bọc ứng dụng trong layout: đợi phiên hiện có hoặc gọi `signInAnonymously()` rồi mới mount giao diện chủ tiệm; có màn chờ và nút Thử lại khi lỗi. Các lần mount đồng thời dùng chung một yêu cầu, tránh tạo nhiều user ẩn danh trong Strict Mode. Trang sổ công khai và các route đăng nhập/callback cũ không bị buộc tạo phiên. Mock bỏ qua gate. Luồng chính không có liên kết đăng nhập hoặc nút đăng xuất.
+- Sổ mới trong mock khởi đầu trống. Màn chào có hai lựa chọn Bắt đầu sổ mới / Xem thử với dữ liệu mẫu. Lựa chọn đầu mở bảng thêm khách; lựa chọn sau gọi `api.seedDemo()` rồi tải lại tiệm và danh sách. Client thật dùng `POST /api/demo/seed`, trả `DemoSeedResponse` theo contract. Mock seed 6 khách đúng các mức rủi ro mẫu, chỉ chạy một lần khi sổ chưa có khách, trả lỗi 409 nếu đã có dữ liệu.
+- Cài `lucide-react` và làm lại toàn bộ giao diện với bộ biến màu trong brief: gradient hồng tím, thẻ trắng bo 16px, nút bo 12px, icon nét, avatar chữ cái, chip/pill và nền xám nhạt. Tên và icon app là Sổ Nợ; không có logo/hình ảnh thương hiệu khác. Chân trang dùng nguyên văn câu ghi nhận dự thi mà brief yêu cầu.
+- Trang chủ có số dư trắng trên header gradient, nút mắt ẩn/hiện số, bốn thao tác nhanh nổi trên mép header, tìm kiếm và danh sách khách dạng thẻ. Thanh tab dưới có nút micro giữa mở sheet ghi nhanh; tab Khách hàng cuộn đến danh sách.
+- Bảng Ghi nợ/Nhận tiền có bàn phím tự vẽ 3×4 với phím 000 và xóa một số, chip cộng tiền, chọn khách khi mở từ trang chủ và các chi tiết món/ghi chú/thời điểm có thể mở rộng. Nhận tiền giữ nút trả hết. Sau khi lưu, toast chung có Hoàn tác bằng hủy giao dịch; số dư và danh sách được tải lại.
+- Trang khách có header gradient, avatar, gọi điện, nhãn rủi ro, bốn thao tác và lịch sử dạng thẻ. Nhắc nợ có segmented control, lời nhắc sửa được trong bong bóng chat, Zalo xanh #0068FF và SMS lớn. Sổ công khai có header gradient, thẻ số dư, VietQR lớn, nút sao chép số tài khoản và lịch sử. Báo cáo/cài đặt dùng cùng bộ thẻ và icon; cài đặt giải thích cách giữ quyền truy cập sổ trên trình duyệt.
+- Trạng thái chờ/lỗi/trống có giao diện chung; transition 180ms và skeleton tôn trọng prefers-reduced-motion. CSS đặt chữ cơ sở 16px, nút tối thiểu 44px; số tiền dùng tabular-nums.
+
+## Kiểm tra
+
+- `npx tsc --noEmit`: đạt, exit 0.
+- `npm run lint`: đạt, 0 lỗi / 0 cảnh báo.
+- `npm test`: 14 file, 63 test đạt; có 3 test session và 4 test mock (khởi đầu trống/seed/409, số dư, tìm không dấu, giữ lịch sử sửa sai và thu hồi link).
+- `npm run e2e`: 5/5 ca đạt trên Mobile Chrome, viewport 360×780, deviceScaleFactor 1. Các ca kiểm tra không có lỗi JavaScript, không tràn ngang. Khi chụp ảnh, test cũng kiểm tra các link/nút/summary hiện hữu có vùng bấm tối thiểu 44×44px.
+- Năm ca E2E: màn chào → mẫu → ẩn/hiện số → chọn khách và nhập bằng keypad → nợ/trả → nhắc → sao chép → mở QR; sổ mới thật sự trống → thêm Chị Mai → ghi tay và hoàn tác; tìm không dấu → báo cáo/cài đặt không có đăng nhập; tab micro → nhập chữ → xác nhận rồi lưu/hoàn tác; hủy + ghi lại → hẹn trả → thu hồi và tạo link mới.
+- `git diff --check`: đạt. Không sửa contract, core, server, API route hoặc proxy của Track A.
+
+Chạy thử với `NEXT_PUBLIC_MOCK=1 npx next dev -p 3101`. Playwright giữ cấu hình cùng cổng, dùng Chrome có sẵn và lưu kết quả tạm trong `.next/playwright-results/`. Cảnh báo CommonJS/ESM của cấu hình Vitest cũ vẫn là cảnh báo không chặn kiểm thử.
+
+## Ảnh mới — đúng 360×780 pixel
+
+Bộ ảnh cũ đã được thay bằng ảnh giao diện mới; bỏ ảnh đăng nhập đã không còn thuộc luồng chính:
+
+- [Màn chào](screens/welcome-360.png)
+- [Trang chủ](screens/home-mobile.png)
+- [Danh sách khách](screens/customers-360.png)
+- [Bảng nhập tiền](screens/entry-360.png)
+- [Trang khách](screens/customer-mobile.png)
+- [Bảng ghi nhanh](screens/quick-entry-360.png)
+- [Soạn lời nhắc](screens/reminder-mobile.png)
+- [Sổ công khai và QR](screens/statement-mobile.png)
+- [Sao chép số tài khoản](screens/statement-account-360.png)
+- [Báo cáo](screens/reports-360.png)
+- [Cài đặt](screens/settings-360.png)
+
+Đây là ảnh viewport cố định 360×780, không phải ảnh ghép toàn trang; các nội dung dài vẫn cuộn được. Tái tạo bằng `npm run e2e`.
+
+## Giới hạn và tích hợp với Track A
+
+- Chỉ thực thi app bằng mock trên cổng 3101; không tạo user thật và không gọi endpoint seed thật. SessionGate được kiểm thử qua Supabase client giả; anonymous sign-in, RLS và endpoint seed thật cần kiểm tra sau khi tích hợp Track A.
+- Mock vẫn lưu trong bộ nhớ: tải lại toàn trang/mở tab mới sẽ trở về sổ trống. Muốn xem sổ mẫu phải chọn dữ liệu mẫu trước, rồi mở link từ trong phiên điều hướng đó. Thông tin “/s/demo luôn có dữ liệu ở phiên mới” trong báo cáo cũ đã được thay thế bởi luồng chọn mẫu này.
+- QR mock vẫn là payload minh họa, không dùng chuyển tiền. Micro thật, Zalo/SMS và quét QR bằng ngân hàng vẫn cần kiểm tra trên thiết bị thật.
+- Không đề xuất thay đổi contract. `api.seedDemo()` đã dùng endpoint và kiểu `DemoSeedResponse` có sẵn; phần server seed/proxy do Track A cung cấp.
+
+## Commit đợt này
+
+- `033caab` — phiên ẩn danh và bỏ yêu cầu đăng nhập trong luồng chính.
+- `7c85b80` — màn sổ trống, lựa chọn dữ liệu mẫu và client/mock seed.
+- `969c8db` — giao diện hồng tím, icon Lucide, thao tác nhanh, keypad và toast hoàn tác.
+- `4003406` — E2E luồng mới và 11 ảnh 360×780.

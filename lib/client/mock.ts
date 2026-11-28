@@ -2,15 +2,23 @@ import type { Shop, Customer, CustomerSummary, Entry, Promise_, CreateCustomer, 
 import { formatVnd } from '@/lib/core/format';
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
 const ago = (d: number) => new Date(Date.now() - d * 86400000).toISOString();
-let shop: Shop = { id: 'demo', name: 'Tạp hóa Cô Ba', bankBin: '970422', bankAccount: '0123456789', bankAccountName: 'NGUYEN THI BA' };
-const customers: Customer[] = ['Chị Lan', 'Anh Tuấn', 'Cô Hoa', 'Em Minh', 'Chú Bảy', 'Bác Năm'].map((name, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, name, phone: i === 3 ? null : '0901234567', note: null, createdAt: ago(50) }));
-const entries: Entry[] = customers.filter((_, i) => i !== 3).map((c, i) => ({ id: `seed-${i}`, customerId: c.id, kind: 'credit', amount: [185000, 1250000, 65000, 780000, 40000][i], items: [], note: 'Tiền hàng', occurredAt: ago([18, 45, 3, 38, 5][i]), source: 'manual', voidedAt: null, voidReason: null, replacesEntryId: null }));
+let shop: Shop = { id: 'demo', name: 'Sổ của tiệm', bankBin: null, bankAccount: null, bankAccountName: null };
+const customers: Customer[] = [];
+const entries: Entry[] = [];
 const promises: Promise_[] = [];
-const links = new Map<string, string>([['demo', customers[0].id]]);
+const links = new Map<string, string>();
 function summary(c: Customer): CustomerSummary { const es = entries.filter(e => e.customerId === c.id && !e.voidedAt); const balance = es.reduce((v, e) => v + (e.kind === 'credit' ? e.amount : -e.amount), 0); const oldest = balance > 0 ? es.filter(e => e.kind === 'credit').sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))[0]?.occurredAt : null; const days = oldest ? Math.floor((Date.now() - Date.parse(oldest)) / 86400000) : 0; const level = days > 30 ? 'high' : days > 7 ? 'medium' : 'low'; return { ...c, balance, oldestUnpaidAt: oldest ?? null, lastPaymentAt: es.findLast(e => e.kind === 'payment')?.occurredAt ?? null, risk: { score: level === 'high' ? 75 : level === 'medium' ? 40 : 0, level, reasons: days > 7 ? [{ code: 'overdue_days', value: days }] : [], explanation: days > 7 ? `${c.name} có khoản nợ đã ${days} ngày.` : `${c.name} chưa có dấu hiệu rủi ro.` } }; }
 function find(id: string) { const c = customers.find(c => c.id === id); if (!c)
     throw Error('Không tìm thấy khách'); return c; }
 export const mock = {
+    async seedDemo(): Promise<import('@/lib/contracts').DemoSeedResponse> {
+        if (customers.length) throw Object.assign(new Error('Sổ đã có khách'), {status:409});
+        customers.push(...['Chị Lan','Anh Tuấn','Cô Hoa','Em Minh','Chú Bảy','Bác Năm'].map((name,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,name,phone:i===3?null:'0901234567',note:null,createdAt:ago(50)})));
+        entries.push(...customers.filter((_,i)=>i!==3).map((c,i)=>({id:`seed-${i}`,customerId:c.id,kind:'credit' as const,amount:[185000,1250000,65000,780000,40000][i],items:[],note:'Tiền hàng',occurredAt:ago([18,45,3,38,5][i]),source:'manual' as const,voidedAt:null,voidReason:null,replacesEntryId:null})));
+        shop={...shop,name:shop.name==='Sổ của tiệm'?'Tạp hóa Cô Ba':shop.name,bankBin:shop.bankBin??'970422',bankAccount:shop.bankAccount??'0123456789',bankAccountName:shop.bankAccountName??'NGUYEN THI BA'};
+        links.set('demo',customers[0].id);
+        return {created:customers.length};
+    },
     async getShop() { return { ...shop }; },
     async updateShop(body: UpdateShop) { shop = { ...shop, ...body }; return { ...shop }; },
     async listCustomers({ q = '', sort = 'balance' }: {

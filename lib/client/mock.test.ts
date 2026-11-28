@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
 import { mock } from './mock';
+it('sổ mới trống, chỉ thêm mẫu một lần và không ghi đè dữ liệu', async()=>{
+ expect(await mock.listCustomers()).toHaveLength(0);
+ expect(await mock.seedDemo()).toEqual({created:6});
+ await expect(mock.seedDemo()).rejects.toMatchObject({status:409,message:'Sổ đã có khách'});
+ expect(await mock.listCustomers()).toHaveLength(6);
+});
 it('ghi nợ rồi nhận tiền tăng số dư 30.000đ', async () => {
     const c = (await mock.listCustomers({ q: 'lan' }))[0];
     await mock.createEntry({ customerId: c.id, kind: 'credit', amount: 50000, items: [], source: 'manual' });
