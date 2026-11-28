@@ -2,38 +2,6 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "App-Customers.dc.html": {
-      "expand": "fill",
-      "h": 960,
-      "title": "Webapp · Khách hàng",
-      "w": 1440,
-      "x": 1560,
-      "y": 1340
-    },
-    "App-Entry.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Webapp · Hộp thoại ghi sổ",
-      "w": 1440,
-      "x": 1560,
-      "y": 3500
-    },
-    "App-Overview.dc.html": {
-      "expand": "fill",
-      "h": 1220,
-      "title": "Webapp · Tổng quan",
-      "w": 1440,
-      "x": 1560,
-      "y": 0
-    },
-    "App-Remind.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Webapp · Nhắc thanh toán",
-      "w": 1440,
-      "x": 1560,
-      "y": 4520
-    },
     "Main.dc.html": {
       "expand": "fill",
       "h": 3610,
@@ -41,38 +9,6 @@
       "w": 1440,
       "x": 0,
       "y": 0
-    },
-    "App-Reports.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Webapp · Báo cáo",
-      "w": 1440,
-      "x": 1560,
-      "y": 5540
-    },
-    "App-Settings.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Webapp · Cài đặt",
-      "w": 1440,
-      "x": 1560,
-      "y": 6560
-    },
-    "App-Welcome.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Webapp · Sổ trống lần đầu",
-      "w": 1440,
-      "x": 1560,
-      "y": 7580
-    },
-    "Statement.dc.html": {
-      "expand": "fill",
-      "h": 900,
-      "title": "Trang khách xem sổ",
-      "w": 1440,
-      "x": 1560,
-      "y": 8600
     },
     "Logo.dc.html": {
       "expand": "fill",
@@ -82,20 +18,12 @@
       "x": 3600,
       "y": 0
     },
-    "App-Suppliers.dc.html": {
-      "expand": "fill",
-      "h": 960,
-      "title": "Webapp · Nhà cung cấp",
-      "w": 1440,
-      "x": 1560,
-      "y": 2420
-    },
     "SME-Overview.dc.html": {
       "expand": "fill",
       "h": 1270,
       "title": "Modebt SME · Sổ cuối ngày",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 0
     },
     "SME-Customers.dc.html": {
@@ -103,7 +31,7 @@
       "h": 960,
       "title": "Modebt SME · Sổ khách hàng",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 1390
     },
     "SME-Suppliers.dc.html": {
@@ -111,7 +39,7 @@
       "h": 970,
       "title": "Modebt SME · Sổ nhà cung cấp",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 2470
     },
     "SME-Entry.dc.html": {
@@ -119,7 +47,7 @@
       "h": 970,
       "title": "Modebt SME · Ghi giao dịch",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 3560
     },
     "SME-Remind.dc.html": {
@@ -127,7 +55,7 @@
       "h": 900,
       "title": "Modebt SME · Nhắc thanh toán",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 4650
     },
     "SME-Reports.dc.html": {
@@ -135,7 +63,7 @@
       "h": 1300,
       "title": "Modebt SME · Báo cáo thu và trả",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 5670
     },
     "SME-Settings.dc.html": {
@@ -143,7 +71,7 @@
       "h": 900,
       "title": "Modebt SME · Thông tin cửa hàng",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 7090
     },
     "SME-Welcome.dc.html": {
@@ -151,7 +79,7 @@
       "h": 900,
       "title": "Modebt SME · Mở sổ",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 8110
     },
     "SME-Statement.dc.html": {
@@ -159,7 +87,7 @@
       "h": 910,
       "title": "Modebt SME · Bản đối chiếu của khách",
       "w": 1440,
-      "x": 5040,
+      "x": 1560,
       "y": 9130
     }
   },
@@ -175,14 +103,13 @@
     "t-landing",
     "t-app",
     "t-final",
-    "t-logo",
-    "t-sme"
+    "t-logo"
   ],
   "notes": {
     "t-app": {
       "kind": "title1",
       "maxW": 1440,
-      "text": "Webapp cho máy tính",
+      "text": "Webapp SME",
       "w": 240,
       "x": 1560,
       "y": -300
@@ -199,7 +126,7 @@
       "x": 3120,
       "y": 0,
       "w": 360,
-      "text": "Bản chốt thiết kế · 28/11/2026\nLanding page + 9 màn webapp máy tính (có Nhà cung cấp) + Logo.\nReview chi tiết: design/canvas/REVIEW.md",
+      "text": "Bản chốt thiết kế · 29/11/2026\nLanding page + 9 màn webapp SME (Codex) + Logo.\nReview chi tiết: design/canvas/REVIEW.md",
       "fill": "pink",
       "size": "m"
     },
@@ -209,26 +136,10 @@
       "text": "Logo",
       "x": 3600,
       "y": -300
-    },
-    "t-sme": {
-      "kind": "title1",
-      "maxW": 1440,
-      "text": "Webapp SME · bản mới (Codex)",
-      "x": 5040,
-      "y": -300
     }
   },
   "order": [
     "Main.dc.html",
-    "App-Overview.dc.html",
-    "App-Customers.dc.html",
-    "App-Suppliers.dc.html",
-    "App-Entry.dc.html",
-    "App-Remind.dc.html",
-    "App-Reports.dc.html",
-    "App-Settings.dc.html",
-    "App-Welcome.dc.html",
-    "Statement.dc.html",
     "Logo.dc.html",
     "SME-Overview.dc.html",
     "SME-Customers.dc.html",
