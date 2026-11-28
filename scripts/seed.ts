@@ -1,6 +1,7 @@
 // Manual only: npx tsx --env-file=.env.local scripts/seed.ts <owner-email>
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
+import { demoCustomers, DEMO_SHOP } from "../lib/server/demo-data";
 import { normalizeVi, stripHonorific } from "../lib/core/vi";
 import { dbResult, dbRow } from "../lib/server/http";
 async function main() {
@@ -40,10 +41,10 @@ async function main() {
       .upsert(
         {
           owner_id: ownerId,
-          name: "Tạp hóa Cô Ba",
-          bank_bin: "970422",
-          bank_account: "0123456789",
-          bank_account_name: "NGUYEN THI BA",
+          name: DEMO_SHOP.name,
+          bank_bin: DEMO_SHOP.bankBin,
+          bank_account: DEMO_SHOP.bankAccount,
+          bank_account_name: DEMO_SHOP.bankAccountName,
         },
         { onConflict: "owner_id" },
       )
@@ -51,53 +52,8 @@ async function main() {
       .single(),
   );
   dbResult(await admin.rpc("reset_seed_shop", { sid: shop.id }));
-  const now = Date.now();
-  const ago = (days: number) => new Date(now - days * 86400000).toISOString();
-  const fixtures = [
-    {
-      name: "Chị Lan",
-      credits: [[20, 80000]],
-      payments: [[3, 10000]],
-      missed: 1,
-    },
-    {
-      name: "Anh Tuấn",
-      credits: [
-        [45, 100000],
-        [20, 50000],
-        [12, 40000],
-        [5, 30000],
-      ],
-      payments: [],
-      missed: 2,
-    },
-    { name: "Cô Hoa", credits: [[2, 60000]], payments: [], missed: 0 },
-    {
-      name: "Em Minh",
-      credits: [[5, 50000]],
-      payments: [[1, 50000]],
-      missed: 0,
-    },
-    {
-      name: "Chú Bảy",
-      credits: [
-        [50, 200000],
-        [20, 40000],
-        [12, 40000],
-        [4, 50000],
-      ],
-      payments: [],
-      missed: 2,
-    },
-    {
-      name: "Bác Năm",
-      credits: [[4, 120000]],
-      payments: [[1, 70000]],
-      missed: 0,
-    },
-  ];
   let shareToken = "";
-  for (const f of fixtures) {
+  for (const f of demoCustomers(new Date())) {
     const c = dbRow(
       await admin
         .from("customers")
@@ -111,46 +67,13 @@ async function main() {
         .select("id")
         .single(),
     );
-    const rows = [
-      ...f.credits.map(([day, amount]) => ({
-        kind: "credit",
-        amount,
-        occurred_at: ago(day),
-      })),
-      ...f.payments.map(([day, amount]) => ({
-        kind: "payment",
-        amount,
-        occurred_at: ago(day),
-      })),
-    ];
-    dbResult(
-      await admin
-        .from("entries")
-        .insert(
-          rows.map((r) => ({
-            ...r,
-            shop_id: shop.id,
-            customer_id: c.id,
-            created_by: ownerId,
-            source: "manual",
-            items: [],
-          })),
-        ),
-    );
-    if (f.missed)
-      dbResult(
-        await admin
-          .from("promises")
-          .insert(
-            Array.from({ length: f.missed }, () => ({
-              shop_id: shop.id,
-              customer_id: c.id,
-              amount: 20000,
-              due_date: ago(2).slice(0, 10),
-              status: "missed",
-            })),
-          ),
-      );
+    dbResult(await admin.from("entries").insert(f.entries.map((e) => ({
+      shop_id: shop.id, customer_id: c.id, created_by: ownerId,
+      kind: e.kind, amount: e.amount, occurred_at: e.occurredAt, items: e.items, source: e.source, note: e.note,
+    }))));
+    if (f.promises.length) dbResult(await admin.from("promises").insert(f.promises.map((p) => ({
+      shop_id: shop.id, customer_id: c.id, amount: p.amount, due_date: p.dueDate, status: p.status,
+    }))));
     if (f.name === "Chị Lan") {
       shareToken = randomBytes(18).toString("base64url");
       dbResult(
