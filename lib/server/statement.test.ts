@@ -6,7 +6,7 @@ const shop: Shop = {
   name: "Tiệm Ba",
   bankBin: "970422",
   bankAccount: "0123456789",
-  bankAccountName: "NGUYEN THI BA",
+  bankAccountName: "TAP HOA PHU LOC",
 };
 const customer: Customer = {
   role: "customer",

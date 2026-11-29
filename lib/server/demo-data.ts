@@ -4,7 +4,7 @@ export const DEMO_SHOP: Omit<Shop, "id"> = {
   name: "Tạp hóa Phú Lộc",
   bankBin: "970422",
   bankAccount: "0123456789",
-  bankAccountName: "NGUYEN THI BA",
+  bankAccountName: "TAP HOA PHU LOC",
 };
 export type DemoCustomer = Pick<
   Customer,

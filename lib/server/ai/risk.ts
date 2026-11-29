@@ -14,7 +14,7 @@ export async function explainRiskAi(
       model: ai.model,
       store: false,
       instructions:
-        "Viết đúng một câu giải thích rủi ro công nợ bằng tiếng Việt, dưới 300 ký tự. Chỉ diễn đạt lại dữ kiện JSON, giữ nguyên tên và số, không thêm dự đoán hay xúc phạm.",
+        "Viết đúng một câu giải thích rủi ro công nợ bằng tiếng Việt, dưới 300 ký tự. Chỉ diễn đạt lại dữ kiện JSON, giữ nguyên tên và số, không dùng chữ 'nợ' (dùng 'chưa thu', 'chưa thanh toán'), không thêm dự đoán hay xúc phạm.",
       input: redactPhones(JSON.stringify({ name, reasons, fallback })),
       max_output_tokens: 300,
     });

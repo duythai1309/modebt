@@ -108,7 +108,7 @@ describe("explainRisk", () => {
         ],
         "Anh Tuấn",
       ),
-    ).toBe("Anh Tuấn có khoản nợ đã 45 ngày, lỡ hẹn trả 2 lần."));
+    ).toBe("Anh Tuấn có khoản chưa thu đã 45 ngày, lỡ hẹn thanh toán 2 lần."));
   it("handles no reasons", () =>
     expect(explainRisk([], "Chị Lan")).toBe(
       "Chị Lan chưa có dấu hiệu rủi ro.",

@@ -119,10 +119,10 @@ export function explainRisk(reasons: RiskReason[], name: string): string {
   const phrases = reasons.map(
     ({ code, value: v }) =>
       ({
-        overdue_days: `có khoản nợ đã ${v} ngày`,
-        missed_promises: `lỡ hẹn trả ${v} lần`,
-        balance_growing: `nợ tăng ${v} tuần liền`,
-        no_payment_days: `${v} ngày chưa trả đồng nào`,
+        overdue_days: `có khoản chưa thu đã ${v} ngày`,
+        missed_promises: `lỡ hẹn thanh toán ${v} lần`,
+        balance_growing: `số chưa thu tăng ${v} tuần liền`,
+        no_payment_days: `${v} ngày chưa thanh toán`,
       })[code],
   );
   return `${name} ${phrases.join(", ")}.`;

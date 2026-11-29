@@ -35,3 +35,19 @@ it("falls back when fake AI changes the amount or fails", async () => {
   });
   expect((await writeReminder("clear", facts, null)).usedAi).toBe(false);
 });
+it("strips markdown so SMS/Zalo show plain text", async () => {
+  const ai = {
+    client: {
+      responses: {
+        create: vi.fn().mockResolvedValue({
+          output_text: `Chào Chị Lan, còn **85.000đ** chưa thanh toán. __Xem__: ${facts.url}`,
+        }),
+      },
+    },
+    model: "fake",
+  } as unknown as Ai;
+  expect(await writeReminder("gentle", facts, ai)).toEqual({
+    message: `Chào Chị Lan, còn 85.000đ chưa thanh toán. Xem: ${facts.url}`,
+    usedAi: true,
+  });
+});

@@ -27,8 +27,8 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    16px/1.5 var(--font-be-vietnam),
-    "Be Vietnam Pro",
+    16px/1.5 var(--font-momo),
+    "Momo Trust Sans",
     system-ui,
     sans-serif;
 }
