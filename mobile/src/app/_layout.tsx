@@ -1,3 +1,4 @@
+import { useKeyboardVisible } from "../../lib/keyboard";
 import { ChatProvider } from "../../lib/chat-state";
 import { useEffect } from "react";
 import {
@@ -34,6 +35,7 @@ const tabs = [
 ];
 function Shell() {
   const insets = useSafeAreaInsets();
+  const keyboardVisible = useKeyboardVisible();
   const path = usePathname();
   const { mode } = useGlobalSearchParams<{ mode?: string }>();
   const { data, loading, error, refresh, canWrite, notify } = useLedger();
@@ -140,7 +142,7 @@ function Shell() {
           )}
         </View>
       )}
-      <View
+      {!keyboardVisible && <View
         accessibilityRole="tablist"
         style={{
           flexDirection: "row",
@@ -217,7 +219,7 @@ function Shell() {
               </Pressable>
             );
           })}
-      </View>
+      </View>}
     </KeyboardAvoidingView>
   );
 }
