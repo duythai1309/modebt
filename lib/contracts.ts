@@ -143,6 +143,7 @@ export const ParsedEntry = z.object({
   items: z.array(Item),
   amount: Vnd.nullable(),
   confidence: z.number().min(0).max(1),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), // purchase only, e.g. "hẹn 15 ngày"
 });
 export type ParsedEntry = z.infer<typeof ParsedEntry>;
 export type ParseEntryResponse = {
@@ -167,8 +168,13 @@ export const LogReminder = z.object({
   message: z.string().min(1).max(1000),
 });
 
+// Speech to text for the mobile app: multipart/form-data with field "audio"
+// (m4a/aac/webm/wav, at most 60 s and 4 MB). Vietnamese transcription.
+export type TranscribeResponse = { text: string };
+
 // ---------- Endpoints (all JSON; errors are { error: string } with 4xx/5xx) ----------
-// Authenticated (shop owner session cookie):
+// Authenticated: web uses the Supabase session cookie; the mobile app sends
+// "Authorization: Bearer <supabase access_token>" (anonymous user) instead. Same shop rules.
 //   GET    /api/shop                         -> Shop (creates the shop row on first call)
 //   PATCH  /api/shop            UpdateShop   -> Shop
 //   GET    /api/customers?q=&sort=balance|overdue|risk|due&role=customer|supplier -> CustomerSummary[] (role default customer)
@@ -184,6 +190,7 @@ export const LogReminder = z.object({
 //   GET    /api/reports                      -> Reports
 //   POST   /api/ai/parse-entry  ParseEntryRequest -> ParseEntryResponse
 //   POST   /api/ai/reminder     ReminderRequest   -> ReminderResponse
+//   POST   /api/ai/transcribe   multipart audio   -> TranscribeResponse
 //   POST   /api/demo/seed                     -> DemoSeedResponse (fills the caller's own empty shop with sample customers; 409 if it already has customers)
 // Public (no login):
 //   GET    /api/statement/:token -> Statement

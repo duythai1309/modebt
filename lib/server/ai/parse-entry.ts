@@ -28,7 +28,7 @@ const AiParsed = z.object({
 export function fallbackParse(
   text: string,
   now = new Date(),
-): ParsedEntry & { dueDate?: string } {
+): ParsedEntry {
   const words = text.trim().split(/\s+/);
   const normalizedText = normalizeVi(text);
   const supplier = /\b(nhap|lay hang cua|tra (dai ly|nha cung cap))\b/.test(
