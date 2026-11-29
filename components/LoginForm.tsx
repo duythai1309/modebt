@@ -19,7 +19,7 @@ export function LoginForm() {
   );
   if (process.env.NEXT_PUBLIC_MOCK === "1")
     return (
-      <button className="primary" onClick={() => router.replace("/")}>
+      <button className="primary" onClick={() => router.replace("/so")}>
         Vào bản thử
       </button>
     );
@@ -41,7 +41,7 @@ export function LoginForm() {
                 },
               });
           if (error) throw error;
-          if (sent) router.replace("/");
+          if (sent) router.replace("/so");
           else setSent(true);
         } catch {
           setError(

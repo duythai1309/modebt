@@ -54,7 +54,7 @@ async function newEntry(page: Page) {
   await expect(page.getByRole("dialog")).toBeVisible();
 }
 async function demo(page: Page) {
-  await page.goto("/");
+  await page.goto("/so");
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
@@ -117,7 +117,7 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("/");
+  await page.goto("/so");
   await expect(
     page.getByRole("heading", { name: "Mở sổ cho tiệm", exact: true }),
   ).toBeVisible();
@@ -339,7 +339,7 @@ test("mở sổ mới, tìm không dấu, phím N/Esc và nhắc nhà cung cấp
   page,
   isMobile,
 }) => {
-  await page.goto("/");
+  await page.goto("/so");
   await page
     .getByRole("button", { name: "Bắt đầu sổ mới", exact: true })
     .click();

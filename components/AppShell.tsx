@@ -59,13 +59,13 @@ function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", key);
   }, [openEntry]);
   const active = (href: string) =>
-    href === "/"
-      ? path === "/"
+    href === "/so"
+      ? path === "/so"
       : href === "/customers"
         ? path.startsWith(href) && !path.includes("/remind")
         : path.startsWith(href);
   const links = [
-    { href: "/", label: "Tổng quan", icon: LayoutDashboard },
+    { href: "/so", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/customers", label: "Khách hàng", icon: UsersRound },
     { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
     { href: "/reminders", label: "Nhắc thanh toán", icon: Bell },
@@ -135,7 +135,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="workspace">
       <aside className="sidebar">
         <div className="sidebar-inner">
-          <Link href="/" aria-label="Modebt">
+          <Link href="/so" aria-label="Modebt">
             <Logo />
           </Link>
           <div className="shop-card">
