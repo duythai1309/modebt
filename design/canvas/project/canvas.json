@@ -89,6 +89,54 @@
       "w": 1440,
       "x": 1560,
       "y": 9130
+    },
+    "iPhone-Overview.dc.html": {
+      "x": 5040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Tổng quan"
+    },
+    "iPhone-Customers.dc.html": {
+      "x": 5520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Khách hàng"
+    },
+    "iPhone-Entry.dc.html": {
+      "x": 6000,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Ghi sổ"
+    },
+    "iPhone-Suppliers.dc.html": {
+      "x": 5040,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Nhà cung cấp"
+    },
+    "iPhone-Reports.dc.html": {
+      "x": 5520,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Báo cáo"
+    },
+    "iPhone-Remind.dc.html": {
+      "x": 6000,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Nhắc thanh toán"
     }
   },
   "createdOnFiles": {
@@ -103,7 +151,8 @@
     "t-landing",
     "t-app",
     "t-final",
-    "t-logo"
+    "t-logo",
+    "t-iphone"
   ],
   "notes": {
     "t-app": {
@@ -136,6 +185,13 @@
       "text": "Logo",
       "x": 3600,
       "y": -300
+    },
+    "t-iphone": {
+      "kind": "title1",
+      "maxW": 1350,
+      "text": "Ứng dụng iPhone (Codex)",
+      "x": 5040,
+      "y": -300
     }
   },
   "order": [
@@ -149,7 +205,13 @@
     "SME-Reports.dc.html",
     "SME-Settings.dc.html",
     "SME-Welcome.dc.html",
-    "SME-Statement.dc.html"
+    "SME-Statement.dc.html",
+    "iPhone-Overview.dc.html",
+    "iPhone-Customers.dc.html",
+    "iPhone-Entry.dc.html",
+    "iPhone-Suppliers.dc.html",
+    "iPhone-Reports.dc.html",
+    "iPhone-Remind.dc.html"
   ],
   "pages": [],
   "title": "Modebt — Webapp máy tính & Landing page"
