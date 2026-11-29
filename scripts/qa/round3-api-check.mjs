@@ -38,7 +38,7 @@ const png = await page.screenshot(); await browser.close();
 const fd = new FormData(); fd.append("kind", "invoice"); fd.append("image", new Blob([png], { type: "image/png" }), "invoice.png");
 r = await call(A, "POST", "/api/ai/scan", fd, true);
 const l = r.body.lines?.[0];
-ok("Chụp hóa đơn (AI đọc ảnh)", r.status === 200 && l?.amount === 850000, `${l?.partyName} · ${l?.amount} · hạn ${l?.dueDate} · ${l?.items?.length} dòng · khớp NCC=${!!l?.partyId} · AI=${r.body.usedAi}`);
+ok("Chụp hóa đơn (AI đọc ảnh)", r.status === 200 && l?.amount === 850000, `${r.status} ${r.status!==200?JSON.stringify(r.body):""} ${l?.partyName} · ${l?.amount} · hạn ${l?.dueDate} · ${l?.items?.length} dòng · khớp NCC=${!!l?.partyId} · AI=${r.body.usedAi}`);
 
 // Members: invite viewer, second user joins, viewer cannot write.
 r = await call(A, "POST", "/api/members/invite", { role: "viewer", label: "Máy của con" }); ok("Tạo mã mời", r.status === 200 && /^\d{6}$/.test(r.body.code), "");
