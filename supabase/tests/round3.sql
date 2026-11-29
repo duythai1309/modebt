@@ -31,4 +31,20 @@ begin
  exception when insufficient_privilege then null;
  end;
 end $$;
+
+-- lead additions: owner cannot insert members or touch the owner row
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000001',true);
+do $$
+begin
+ begin
+  insert into public.shop_members(shop_id,user_id,role,label) values('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000003','editor','x');
+  raise exception 'owner inserted member';
+ exception when insufficient_privilege then null;
+ end;
+ update public.shop_members set role='viewer' where role='owner';
+ if not exists(select 1 from public.shop_members where user_id='30000000-0000-4000-8000-000000000001' and role='owner') then raise exception 'owner row changed';end if;
+end $$;
+select 'ALL ROUND3 RLS CHECKS PASSED' as result;
 rollback;
