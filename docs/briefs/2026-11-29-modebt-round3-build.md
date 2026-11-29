@@ -1,0 +1,34 @@
+# Brief vòng 3: code các tính năng mới (web + iPhone) — 2026-11-29
+
+Thiết kế đã chốt (canvas https://claude.ai/artifact/NQn683T27Ebxb5d7FEz7Yf, bản sao trong `design/canvas/project/`, mô tả trong `design/canvas/NEW-FEATURES.md`, số liệu mẫu trong `docs/briefs/2026-11-29-modebt-new-features-design.md`). Xem có ảnh: `python3 design/canvas/preview.py` rồi mở `design/canvas/preview/<tên>.html`.
+
+Hợp đồng: `lib/contracts.ts`, ĐỌC KỸ phần "Round 3" ở cuối file (lead đã thêm). Không sửa contract; cần đổi thì ghi đề xuất vào báo cáo và báo lead.
+
+Global: Next.js 16 (đọc `node_modules/next/dist/docs` trước khi viết route/page), tiền là số nguyên VND, giờ Việt Nam (Asia/Ho_Chi_Minh), font Momo Trust Sans, chữ ≥ 16px, vùng chạm ≥ 44px, chạy tốt 390px và 1440px. Từ ngữ theo `design/canvas/BRIEF.md`: KHÔNG dùng chữ "nợ" trên giao diện (chưa thu, cần trả, mua chịu, nhập hàng chịu, ghi sổ, nhận tiền, nhắc thanh toán, gạch sổ), không ghi "VietQR", dữ liệu mẫu chỉ tên doanh nghiệp, giữ chân trang "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo". Màn AI luôn có nhãn "AI gợi ý, bạn kiểm tra lại" và cách sửa/từ chối. Mỗi task commit riêng; cuối cùng `npm test`, `npx tsc --noEmit`, `npm run lint` sạch (track B thêm `cd mobile && npm test && npx tsc --noEmit`). KHÔNG deploy, KHÔNG apply migration lên Supabase (lead làm), KHÔNG in hay commit secret.
+
+Ngoài phạm vi vòng này: đăng nhập bằng số điện thoại + OTP (cần nhà cung cấp SMS). Màn `iPhone-Login` chưa làm; "đổi máy không mất sổ" giải quyết bằng mã mời của sổ dùng chung (máy mới nhập mã là vào lại sổ).
+
+## Track A — backend + webapp (worktree ~/so-no-a, branch track-a, cổng 3102) — pane w17:p2
+Trước tiên: `cd ~/so-no-a && git checkout track-a && git reset --hard main` (track-a đã được merge hết vào main; thư mục `output/` chưa track thì để nguyên).
+
+Backend:
+1. Migration `supabase/migrations/20261129000004_round3.sql` (KHÔNG tự apply): `entries.source` thêm 'scan','bank'; `entries.created_by uuid` (mặc định auth.uid()); bảng `cash_snapshots` (shop_id, cash, bank, updated_at; 1 dòng/shop), `monthly_figures` (shop_id, month text 'YYYY-MM', revenue, cogs, expenses; unique shop+month), `incoming_payments` (shop_id, amount, memo, received_at, status, matched_customer_id, entry_id), `shop_members` (shop_id, user_id, role owner/editor/viewer, label, joined_at, last_seen_at; unique user_id = mỗi user thuộc đúng 1 sổ), `shop_invites` (code 6 số, shop_id, role, label, expires_at, used_at). Backfill: mỗi shop hiện có → 1 dòng owner. RLS: thay điều kiện "owner_id = auth.uid()" bằng hàm `security definer` `is_shop_member(shop_id, min_role)`; viewer chỉ SELECT, editor/owner ghi; chỉ owner quản lý members/invites/shop. Join bằng mã qua RPC `security definer` `join_shop(code)` (kiểm tra hạn, dùng 1 lần, user chưa có dữ liệu thì xóa sổ trống của mình). Viết test SQL hoặc test route chứng minh: user B không đọc được sổ A khi chưa join; viewer không ghi được; mã hết hạn bị từ chối. `reset_seed_shop` + `/api/demo/seed` điền thêm số liệu mẫu round 3 (tiền đang có 1.800.000 + 2.400.000, tháng hiện tại doanh thu 62.400.000 / giá vốn 53.000.000 / chi phí 3.100.000, tháng trước để null).
+2. Routes theo contract: `/api/ai/scan` (OpenAI vision qua responses API + zod structured output, model env `OPENAI_VISION_MODEL` mặc định giống model parse hiện có; ghép tên với danh sách đối tác như parse-entry; không lưu ảnh; 4 MB; rate limit 20/giờ/user; không có key → 503 tiếng Việt), `/api/import`, `/api/cash`, `/api/profit`, `/api/ai/ask-buy` (số liệu tính bằng code trong `lib/core/`, AI chỉ viết headline/reasons; fallback luật khi không có AI; test với đúng ví dụ "Nhập thêm 8 triệu bánh kẹo Tết được không?" → partial, gợi ý 3.000.000đ theo số mẫu), `/api/incoming` (+ confirm: tạo entry payment source "bank", hoàn tác bằng void cũ; khớp theo tên trong memo không dấu + số tiền), `/api/weekly`, `/api/members*`. Hàm thuần trong `lib/core/` có test đầy đủ (drawer split, profit, cashflow 14 ngày, ask-buy, match incoming).
+3. Mọi route mới chạy được cả cookie lẫn Bearer (như hiện tại).
+
+Webapp (theo artboard SME-Cashflow, SME-AskBuy, SME-Import + menu mới + SME-Settings mục "Người dùng chung"):
+4. Route `/cashflow` (ngăn kéo ảo + lời lỗ tháng + dòng tiền 14 ngày + nhập tiền đang có, nhập số liệu tháng), `/ask` (hỏi trước khi nhập hàng, thẻ gợi ý trả sau → hộp thoại thông tin theo iPhone-Paylater, các ô phí/hạn mức để "[Đang cập nhật]"), `/import` (kéo thả hoặc chọn ảnh sổ/hóa đơn → bảng duyệt sửa được → "Đưa N khoản vào sổ"), `/settings` thêm mục người dùng chung (tạo mã mời, đổi quyền, xóa), trang `/join` (nhập mã 6 số). Sổ cuối ngày thêm thẻ "Tiền về chờ gạch sổ" + nút "Giả lập tiền về" (chỉ hiện trong sổ mẫu hoặc khi bật ở Cài đặt) và thẻ tóm tắt tuần. Viewer: ẩn nút ghi.
+5. Mock client (`lib/client/mock.ts`) bổ sung các endpoint mới để e2e chạy được; cập nhật e2e luồng: nhập từ ảnh (mock) → ngăn kéo → hỏi nhập hàng → giả lập tiền về + xác nhận. Chụp `docs/screens/r3-*.png` 1440 và 390.
+6. Báo cáo `docs/track-a-report.md` (mục "Vòng 3"), ghi rõ migration cần apply và env mới.
+KHÔNG sửa `mobile/`.
+
+## Track B — app iPhone (worktree ~/so-no-b, branch track-b) — pane w17:p3
+Trước tiên: `cd ~/so-no-b && git checkout track-b && git reset --hard main` (đã merge hết; `docs/qa/` chưa track thì để nguyên).
+
+1. Màn theo artboard: ScanBook + ScanBookReview, ScanInvoice (dùng `expo-image-picker` chụp hoặc chọn ảnh, nén ≤ 4 MB bằng `expo-image-manipulator`, gửi multipart `/api/ai/scan`, duyệt, `/api/import`), Drawer, AutoMatch (danh sách tiền về chờ gạch + xác nhận/chọn khách/không phải tiền khách + hoàn tác; nút "Giả lập tiền về" trong sổ mẫu), AskBuy (gõ hoặc nói: tái dùng luồng ghi âm + transcribe hiện có) + Paylater, Profit (+ form nhập số liệu tháng), DueAlert (lịch trả theo tuần + bật nhắc trước hạn bằng thông báo cục bộ `expo-notifications`, 1 ngày trước 8:00, chỉ cho chủ tiệm; xin quyền với câu giải thích tiếng Việt), Weekly, Family (danh sách máy, tạo mã mời, đổi quyền; màn nhập mã để vào sổ). Cập nhật Hôm nay theo `iPhone-Overview.dc.html` mới (lối vào các tính năng), Entry thêm "Chụp hóa đơn".
+2. Mọi thứ chạy trong Expo Go (chỉ module có trong Expo SDK đang dùng; đọc docs bản đã cài). API client gọi đúng contract với Bearer; mock mode (`EXPO_PUBLIC_MOCK=1`) có dữ liệu mẫu round 3 khớp số trong brief thiết kế để chạy khi Track A chưa xong. Viewer: ẩn nút ghi.
+3. Test đơn vị cho api/mock và hàm định dạng mới; `npx expo export -p web` chụp `docs/screens/iphone-r3-*.png` 390×844.
+4. Báo cáo `docs/track-b-report.md` (mục "Vòng 3"). KHÔNG sửa `lib/contracts.ts`, `lib/core/**`, `lib/server/**`, `app/**`, `supabase/**`, `components/**`.
+
+## Lead
+Review, apply migration, kiểm RLS + advisors, merge A rồi B, chạy thử backend thật (web + app web build), deploy production `so-no` lên tomorrow.io.vn (người dùng đã đồng ý), kiểm tra, báo người dùng.
