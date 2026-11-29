@@ -350,3 +350,25 @@ export const CreateInvite = z.object({ role: MemberRole.exclude(["owner"]), labe
 export type Invite = { code: string; url: string; role: MemberRole; label: string; expiresAt: string }; // code: 6 digits, 24 h
 export const JoinShop = z.object({ code: z.string().regex(/^\d{6}$/) });
 // Entry gains createdByLabel: string | null (who wrote it) when the shop has more than one member.
+
+// ---- Hỏi AI (round 4): khung hỏi đáp thay cho "Hỏi nhập hàng" ----
+// POST /api/ai/chat  ChatRequest -> ChatResponse   (rate limit 30/giờ/user; no key -> 503)
+// The server builds the shop context (reports, suppliers due, cash drawer, profit, cashflow 14 days, weekly)
+// and answers only from it. When the question is about buying stock ("nhập thêm 8 triệu…"),
+// it runs the same deterministic ask-buy calculation and returns it in `askBuy` for the UI card.
+export const ChatMessage = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().trim().min(1).max(1000),
+});
+export type ChatMessage = z.infer<typeof ChatMessage>;
+export const ChatRequest = z.object({
+  messages: z.array(ChatMessage).min(1).max(20), // last one is the user's question
+});
+export type ChatRequest = z.infer<typeof ChatRequest>;
+export type ChatResponse = {
+  answer: string;                  // plain Vietnamese text, no markdown, ≤ ~120 words
+  askBuy: AskBuyResponse | null;   // present for "nên nhập hàng không" questions
+  links: { label: string; href: string }[]; // e.g. { label: "Xem Quán cà phê Góc Phố", href: "/customers/<id>" } (web paths; app maps them)
+  suggestions: string[];           // 2-3 follow-up questions
+  usedAi: boolean;                 // false = rule-based fallback answer
+};
