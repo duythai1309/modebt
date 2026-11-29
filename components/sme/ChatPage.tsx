@@ -22,7 +22,7 @@ export function ChatPage() {
   }>();
   const [contextError, setContextError] = useState("");
   const generation = useRef(0);
-  const end = useRef<HTMLDivElement>(null);
+  const messagesBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
     Promise.all([round3.cash(), api.getReports()])
       .then(([cash, reports]) =>
@@ -35,8 +35,16 @@ export function ChatPage() {
       .catch(() => setContextError("Chưa tải được số liệu tổng quan."));
   }, []);
   useEffect(() => {
-    if (turns.length || busy || error)
-      end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const box = messagesBox.current;
+    if (!box || !turns.length) return;
+    const latest = box.querySelector<HTMLElement>("article:last-of-type");
+    const top =
+      !busy && !error && turns.at(-1)?.role === "assistant" && latest
+        ? latest.getBoundingClientRect().top -
+          box.getBoundingClientRect().top +
+          box.scrollTop
+        : box.scrollHeight;
+    box.scrollTo({ top, behavior: "smooth" });
   }, [turns, busy, error]);
   async function request(messages: ChatMessage[]) {
     const version = ++generation.current;
@@ -93,7 +101,12 @@ export function ChatPage() {
       </header>
       <div className="r4-layout">
         <section className="r4-conversation" aria-label="Hội thoại với AI">
-          <div className="r4-messages" role="log" aria-label="Tin nhắn">
+          <div
+            ref={messagesBox}
+            className="r4-messages"
+            role="log"
+            aria-label="Tin nhắn"
+          >
             {!turns.length && (
               <div className="r4-welcome">
                 <span className="r4-avatar">
@@ -169,7 +182,6 @@ export function ChatPage() {
                 )}
               </div>
             )}
-            <div ref={end} />
           </div>
           <form
             className="r4-composer"

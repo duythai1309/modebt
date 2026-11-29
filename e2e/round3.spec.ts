@@ -2,6 +2,13 @@ import { test, expect } from "@playwright/test";
 test("round3 image import, drawer, buying advice and incoming confirmation", async ({
   page,
 }, info) => {
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = "nextjs-portal{display:none!important}";
+      document.head.appendChild(style);
+    }),
+  );
   await page.goto("/so");
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
@@ -21,17 +28,21 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
   };
   await menu();
   await navigate("/import");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "book.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("mock"),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "book.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("mock"),
+  });
   await expect(
     page.getByRole("button", { name: /Đưa \d+ khoản vào sổ/ }),
   ).toBeVisible();
-  await page.screenshot({path:"docs/screens/r3-import-"+info.project.name.replaceAll(" ","-")+".png",fullPage:true});
+  await page.screenshot({
+    path:
+      "docs/screens/r3-import-" +
+      info.project.name.replaceAll(" ", "-") +
+      ".png",
+    fullPage: true,
+  });
   await page.getByRole("button", { name: /Đưa \d+ khoản vào sổ/ }).click();
   await expect(page.getByRole("status")).toContainText("Đã đưa");
   await menu();
@@ -48,7 +59,20 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
   });
   await menu();
   await navigate("/ask");
-  await page.getByRole("button", { name: "Xem gợi ý", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Hôm nay nên nhắc khách nào?", exact: true })
+    .click();
+  await expect(page.getByRole("article", { name: "AI trả lời" })).toContainText(
+    "Quán cà phê Góc Phố",
+  );
+  await page.screenshot({
+    path: "docs/screens/r4-ask-" + page.viewportSize()!.width + ".png",
+    fullPage: true,
+  });
+  await page
+    .getByLabel("Câu hỏi của anh/chị")
+    .fill("Nhập thêm 8 triệu bánh kẹo Tết được không?");
+  await page.getByRole("button", { name: "Gửi", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Chưa nên nhập đủ ngay" }),
   ).toBeVisible();
@@ -57,6 +81,17 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
       "docs/screens/r3-ask-" + info.project.name.replaceAll(" ", "-") + ".png",
     fullPage: true,
   });
+  await expect(page.locator(".r4-buy-card .r3-chart-day")).toHaveCount(14);
+  await page.getByRole("button", { name: "Cuộc hỏi mới", exact: true }).click();
+  await expect(page.getByRole("article", { name: "AI trả lời" })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("button", {
+      name: "Tháng này tiệm lời bao nhiêu?",
+      exact: true,
+    }),
+  ).toBeVisible();
   await menu();
   await navigate("/so");
   await page

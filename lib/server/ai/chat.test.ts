@@ -98,7 +98,14 @@ it("sends context to AI and resolves only real link IDs", async () => {
   expect(result.usedAi).toBe(true);
 });
 it("uses safe fallback for banned wording, malformed AI and upstream errors", async () => {
-  for (const output of ['{"answer":"Chủ tiệm đang nợ tiền"}', "bad"]) {
+  for (const output of [
+    JSON.stringify({
+      answer: "Chủ tiệm đang nợ tiền",
+      linkIds: ["coffee"],
+      suggestions: ["Tiền đang có?", "Lời tháng này?"],
+    }),
+    "bad",
+  ]) {
     const ai = {
       model: "fake",
       client: {

@@ -134,5 +134,9 @@ export function fallbackChat(
     result.links = [registry.get("cashflow")!];
   }
   result.links = [...new Map(result.links.map((l) => [l.href, l])).values()];
+  result.answer = result.answer.replace(
+    /nợ/giu,
+    /nha cung cap|can tra/.test(text) ? "cần trả" : "chưa thu",
+  );
   return result;
 }
