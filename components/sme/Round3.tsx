@@ -7,6 +7,7 @@ import type {
   ScanLine,
   IncomingPayment,
   Member,
+  Invite,
   Weekly,
 } from "@/lib/contracts";
 import { useRouter } from "next/navigation";
@@ -530,6 +531,7 @@ export function ImportPage() {
 }
 export function Members({ join = false }: { join?: boolean }) {
   const router = useRouter();
+  const [invitation, setInvitation] = useState<Invite>();
   const [members, setMembers] = useState<Member[]>([]);
   const [owner, setOwner] = useState(false);
   const [status, setStatus] = useState("");
@@ -549,10 +551,16 @@ export function Members({ join = false }: { join?: boolean }) {
         .catch((e) => setStatus(e.message));
   }, [join]);
   return (
-    <section className="card">
+    <section className="card round3 r3-members">
       <h2>{join ? "Vào sổ bằng mã mời" : "Người dùng chung"}</h2>
       {!join && (
-        <label>
+        <p className="r3-section-intro">
+          Chia sẻ sổ với máy của con hoặc quầy phụ, chọn quyền phù hợp cho từng
+          máy.
+        </p>
+      )}
+      {!join && (
+        <label className="r3-switch-row">
           <input
             type="checkbox"
             onChange={(e) =>
@@ -589,19 +597,24 @@ export function Members({ join = false }: { join?: boolean }) {
               required
             />
           </label>
-          <button>Vào sổ</button>
+          <button className="primary">Vào sổ</button>
         </form>
       ) : (
         <>
           {members.map((m) => (
-            <div key={m.id}>
+            <div className="r3-member-row" key={m.id}>
+              <span className="r3-device-icon">
+                <Monitor size={24} aria-hidden="true" />
+              </span>
               <p>
-                {m.label} ·{" "}
-                {m.role === "owner"
-                  ? "Chủ tiệm"
-                  : m.role === "editor"
-                    ? "Xem và ghi sổ"
-                    : "Chỉ xem"}
+                <strong>{m.label}</strong>
+                <span className="r3-role">
+                  {m.role === "owner"
+                    ? "Chủ tiệm"
+                    : m.role === "editor"
+                      ? "Xem và ghi sổ"
+                      : "Chỉ xem"}
+                </span>
               </p>
               {owner && m.role !== "owner" && (
                 <>
@@ -638,6 +651,7 @@ export function Members({ join = false }: { join?: boolean }) {
           ))}
           {owner && (
             <form
+              className="r3-invite-form"
               onSubmit={async (e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
@@ -646,6 +660,7 @@ export function Members({ join = false }: { join?: boolean }) {
                     String(f.get("role")),
                     String(f.get("label")),
                   );
+                  setInvitation(invite);
                   setStatus(
                     "Mã " +
                       invite.code +
@@ -668,10 +683,19 @@ export function Members({ join = false }: { join?: boolean }) {
                   <option value="editor">Xem và ghi sổ</option>
                 </select>
               </label>
-              <button>Tạo mã mời</button>
+              <button className="primary">Tạo mã mời</button>
             </form>
           )}
         </>
+      )}
+      {invitation && (
+        <div className="r3-invitation">
+          <UsersRound size={24} aria-hidden="true" />
+          <h3>Mời thiết bị vào sổ</h3>
+          <strong className="r3-invite-code">{invitation.code}</strong>
+          <p>Có hiệu lực 24 giờ · Chỉ chia sẻ với người bạn cho phép xem sổ.</p>
+          <a href={invitation.url}>{invitation.url}</a>
+        </div>
       )}
     </section>
   );
