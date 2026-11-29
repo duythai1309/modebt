@@ -116,7 +116,13 @@ export function fallbackChat(
               p.name +
               " (" +
               formatVnd(p.balance) +
-              (p.reason ? ", " + p.reason : "") +
+              (p.reason
+                ? ", " +
+                  p.reason
+                    .replace(p.name, "")
+                    .replace(/[.!?]+$/, "")
+                    .trim()
+                : "") +
               ")",
           )
           .join(", ") +
@@ -134,6 +140,9 @@ export function fallbackChat(
     result.links = [registry.get("cashflow")!];
   }
   result.links = [...new Map(result.links.map((l) => [l.href, l])).values()];
+  result.suggestions = result.suggestions.filter(
+    (s) => normalizeVi(s) !== text,
+  );
   result.answer = result.answer.replace(
     /nợ/giu,
     /nha cung cap|can tra/.test(text) ? "cần trả" : "chưa thu",
