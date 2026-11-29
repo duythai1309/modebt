@@ -14,6 +14,15 @@ import { round3 } from "@/lib/client/round3";
 import { api } from "@/lib/client/api";
 import { formatVnd } from "@/lib/core/format";
 import Link from "next/link";
+import Image from "next/image";
+import {
+  Upload,
+  FileImage,
+  Monitor,
+  UsersRound,
+  ArrowDownLeft,
+  CalendarDays,
+} from "lucide-react";
 import { MoneyInput, CashflowChart, shortDate } from "./FinanceVisuals";
 import { ledgerChanged } from "@/lib/client/useLedgerLoad";
 const money = (n: number | null) => (n === null ? "Chưa nhập" : formatVnd(n));
@@ -289,6 +298,14 @@ export function AskPage({ compact = false }: { compact?: boolean }) {
   );
 }
 export function ImportPage() {
+  const [image, setImage] = useState<File>();
+  const [preview, setPreview] = useState("");
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
   const [lines, setLines] = useState<ScanLine[]>([]);
   const [kind, setKind] = useState("book");
   const [status, setStatus] = useState("");
@@ -302,6 +319,9 @@ export function ImportPage() {
   }, []);
   async function scan(image?: File) {
     if (!image || !canWrite) return;
+    setImage(image);
+    setPreview(URL.createObjectURL(image));
+    setStatus("");
     setBusy(true);
     try {
       setLines((await round3.scan(image, kind)).lines);
@@ -313,160 +333,198 @@ export function ImportPage() {
   }
   return (
     <div className="page-content round3">
-      <h1>Nhập từ ảnh</h1>
-      <p>AI gợi ý, bạn kiểm tra lại</p>
-      <label>
-        Loại ảnh
-        <select
-          value={kind}
-          onChange={(e) => {
-            setKind(e.target.value);
-            setLines([]);
-          }}
-        >
-          <option value="book">Sổ cũ</option>
-          <option value="invoice">Hóa đơn nhà cung cấp</option>
-        </select>
-      </label>
-      <section
-        className="card"
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          void scan(e.dataTransfer.files[0]);
-        }}
-      >
-        <label>
-          Kéo thả hoặc chọn ảnh
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic"
-            disabled={busy || !canWrite}
-            onChange={(e) => void scan(e.target.files?.[0])}
-          />
-        </label>
-      </section>
-      {busy && <p>Đang đọc ảnh…</p>}
-      <p role="status">{status}</p>
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ minWidth: 850 }}>
-          <caption>Các khoản đọc từ ảnh</caption>
-          <thead>
-            <tr>
-              <th>Kiểm tra</th>
-              <th>Đối tác</th>
-              <th>Số tiền</th>
-              <th>Hạn trả</th>
-              <th>Duyệt</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lines.map((l, i) => (
-              <tr key={i}>
-                <td>
-                  <p>
-                    {l.confidence < 0.6
-                      ? "Cần kiểm tra chữ mờ"
-                      : "Khoản " + (i + 1)}
-                  </p>
-                </td>
-                <td>
-                  <label>
-                    Tên đối tác
-                    <input
-                      value={l.partyName}
-                      onChange={(e) =>
-                        setLines(
-                          lines.map((v, j) =>
-                            j === i
-                              ? {
-                                  ...v,
-                                  partyName: e.target.value,
-                                  partyId: null,
-                                }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                </td>
-                <td>
-                  <label>
-                    Số tiền
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={l.amount ?? ""}
-                      onChange={(e) =>
-                        setLines(
-                          lines.map((v, j) =>
-                            j === i
-                              ? { ...v, amount: Number(e.target.value) }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                </td>
-                <td>
-                  <label>
-                    Hạn trả
-                    <input
-                      type="date"
-                      value={l.dueDate ?? ""}
-                      onChange={(e) =>
-                        setLines(
-                          lines.map((v, j) =>
-                            j === i
-                              ? { ...v, dueDate: e.target.value || null }
-                              : v,
-                          ),
-                        )
-                      }
-                    />
-                  </label>
-                </td>
-                <td>
-                  <button
-                    onClick={() => setLines(lines.filter((_, j) => j !== i))}
-                  >
-                    Bỏ dòng này
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <header className="r3-page-heading">
+        <p>Ghi sổ từ ảnh</p>
+        <h1>Nhập từ ảnh</h1>
+        <span>Chụp sổ giấy hoặc phiếu giao hàng, kiểm tra rồi đưa vào sổ.</span>
+      </header>
+      <div className="r3-import-grid">
+        <section className="card r3-import-source">
+          <h2>Ảnh sổ hoặc hóa đơn</h2>
+          <p>AI gợi ý, bạn kiểm tra lại</p>
+          <label>
+            Loại ảnh
+            <select
+              value={kind}
+              onChange={(e) => {
+                setKind(e.target.value);
+                setLines([]);
+              }}
+            >
+              <option value="book">Sổ cũ</option>
+              <option value="invoice">Hóa đơn nhà cung cấp</option>
+            </select>
+          </label>
+          <section
+            className="r3-upload"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              void scan(e.dataTransfer.files[0]);
+            }}
+          >
+            <label>
+              <Upload aria-hidden="true" size={30} />
+              Kéo thả hoặc chọn ảnh
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/heic"
+                disabled={busy || !canWrite}
+                onChange={(e) => void scan(e.target.files?.[0])}
+              />
+            </label>
+          </section>
+          {preview ? (
+            <div className="r3-photo-preview">
+              <Image
+                src={preview}
+                width={600}
+                height={420}
+                unoptimized
+                alt="Ảnh đang được duyệt"
+                onError={() => setPreview("")}
+              />
+            </div>
+          ) : (
+            <div className="r3-photo-empty">
+              <FileImage size={44} aria-hidden="true" />
+              <p>{image?.name ?? "Trang giấy rõ nét giúp đọc chính xác hơn"}</p>
+              <span>Đủ bốn góc, tránh lóa và bóng che chữ.</span>
+            </div>
+          )}
+        </section>
+        <section className="card r3-import-review">
+          <h2>Duyệt kết quả đọc ảnh</h2>
+          {busy && <p role="status">Đang đọc ảnh…</p>}
+          <p role="status">{status}</p>
+          {!lines.length && !busy && (
+            <p className="r3-empty">
+              Các khoản đọc được sẽ hiện tại đây để bạn kiểm tra và sửa.
+            </p>
+          )}
+          {!!lines.length && (
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ minWidth: 850 }}>
+                <caption>Các khoản đọc từ ảnh</caption>
+                <thead>
+                  <tr>
+                    <th>Kiểm tra</th>
+                    <th>Đối tác</th>
+                    <th>Số tiền</th>
+                    <th>Hạn trả</th>
+                    <th>Duyệt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.map((l, i) => (
+                    <tr key={i}>
+                      <td>
+                        <p>
+                          {l.confidence < 0.6
+                            ? "Cần kiểm tra chữ mờ"
+                            : "Khoản " + (i + 1)}
+                        </p>
+                      </td>
+                      <td>
+                        <label>
+                          Tên đối tác
+                          <input
+                            value={l.partyName}
+                            onChange={(e) =>
+                              setLines(
+                                lines.map((v, j) =>
+                                  j === i
+                                    ? {
+                                        ...v,
+                                        partyName: e.target.value,
+                                        partyId: null,
+                                      }
+                                    : v,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      </td>
+                      <td>
+                        <label>
+                          Số tiền
+                          <MoneyInput
+                            value={l.amount}
+                            onChange={(amount) =>
+                              setLines(
+                                lines.map((v, j) =>
+                                  j === i ? { ...v, amount } : v,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      </td>
+                      <td>
+                        <label>
+                          Hạn trả
+                          <input
+                            type="date"
+                            value={l.dueDate ?? ""}
+                            onChange={(e) =>
+                              setLines(
+                                lines.map((v, j) =>
+                                  j === i
+                                    ? { ...v, dueDate: e.target.value || null }
+                                    : v,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      </td>
+                      <td>
+                        <button
+                          onClick={() =>
+                            setLines(lines.filter((_, j) => j !== i))
+                          }
+                        >
+                          Bỏ dòng này
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!!lines.length && (
+            <button
+              className="primary r3-import-save"
+              disabled={busy || lines.some((l) => !l.amount)}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const r = await round3.import({
+                    lines: lines.map((l) => ({
+                      ...l,
+                      amount: l.amount!,
+                      occurredAt: l.date
+                        ? l.date + "T00:00:00+07:00"
+                        : undefined,
+                    })),
+                  });
+                  setStatus("Đã đưa " + r.createdEntries + " khoản vào sổ");
+                  setLines([]);
+                  ledgerChanged();
+                } catch (e) {
+                  setStatus((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Đưa {lines.length} khoản vào sổ
+            </button>
+          )}
+        </section>
       </div>
-      {!!lines.length && (
-        <button
-          disabled={busy || lines.some((l) => !l.amount)}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const r = await round3.import({
-                lines: lines.map((l) => ({
-                  ...l,
-                  amount: l.amount!,
-                  occurredAt: l.date ? l.date + "T00:00:00+07:00" : undefined,
-                })),
-              });
-              setStatus("Đã đưa " + r.createdEntries + " khoản vào sổ");
-              setLines([]);
-              ledgerChanged();
-            } catch (e) {
-              setStatus((e as Error).message);
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          Đưa {lines.length} khoản vào sổ
-        </button>
-      )}
     </div>
   );
 }
