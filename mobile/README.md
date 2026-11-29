@@ -61,3 +61,14 @@ E2E dùng Chrome đã cài, xuất web bằng mock vào `.expo/e2e-web` và ph�
 Route trong `src/app/`: `/`, `/customers`, `/entry`, `/listening`, `/review`, `/manual`, `/suppliers`, `/reports`, `/remind`. Các màn bổ sung: `/party` xem lịch sử và ghi từ đối tác, `/settings` sửa tiệm/ngân hàng. Điều hướng dùng Expo Router; provider giữ draft qua các bước.
 
 Tài liệu đã đối chiếu: [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [Audio](https://docs.expo.dev/versions/v58.0.0/sdk/audio/), [Router layouts](https://docs.expo.dev/router/basics/navigation-layouts), [Supabase React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native). Báo cáo bàn giao: [docs/track-b-report.md](../docs/track-b-report.md), phần iPhone Expo.
+
+
+## Vòng 3
+
+Các màn mới: chụp sổ/duyệt, hóa đơn, ngăn kéo, tiền về, hỏi nhập hàng/trả sau, lời lỗ, lịch trả, tuần và người dùng chung. Hôm nay có lối vào các mục này; Ghi giọng nói có Chụp hóa đơn. Chưa triển khai OTP. Đổi máy dùng mã mời một lần 6 chữ số (hạn 24 giờ) qua `/members/join`.
+
+Chạy bằng `EXPO_PUBLIC_MOCK=1 npx expo start --go --clear --port 8081` khi backend vòng 3 chưa sẵn sàng. Không cần sửa cấu hình backend thật trong `.env.local`. Mock có mã `246810` (editor) / `135790` (viewer) cho sổ trống; invite tạo trong mock chỉ dùng trong cùng tiến trình JS, không đồng bộ nhiều iPhone. Dữ liệu thật và RLS dùng API của Track A sau tích hợp.
+
+Package mới, đều thuộc Expo SDK 58: `expo-image-picker` (máy ảnh/thư viện), `expo-image-manipulator` (JPEG và giới hạn 4 MB), `expo-notifications` (nhắc cục bộ). Trên iPhone, chủ tiệm bấm Bật nhắc trước hạn để xin quyền; app đặt lịch lúc 08:00 Việt Nam ngày trước hạn. Web hiển thị lịch và thông báo không hỗ trợ bật nhắc cục bộ. Không dùng push token hoặc dịch vụ gửi thông báo từ xa. Cần thử quyền/camera/thông báo trên iPhone thật; export iOS không thay thế kiểm tra thiết bị.
+
+Ảnh và luồng mới tái tạo bằng `npm run e2e`, nằm tại `../docs/screens/iphone-r3-*.png` (390×844). Các test nhập từ ảnh đi qua file picker và nén JPEG của bản web. Dòng chữ mờ cần đối chiếu; dòng 0đ bỏ chọn vì contract chỉ nhận số tiền dương. Báo cáo chi tiết có mục Vòng 3 trong `../docs/track-b-report.md`, gồm điểm cần lead thống nhất về số lời tạm tính trong ngăn kéo.
