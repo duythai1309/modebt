@@ -72,3 +72,13 @@ Chạy bằng `EXPO_PUBLIC_MOCK=1 npx expo start --go --clear --port 8081` khi b
 Package mới, đều thuộc Expo SDK 58: `expo-image-picker` (máy ảnh/thư viện), `expo-image-manipulator` (JPEG và giới hạn 4 MB), `expo-notifications` (nhắc cục bộ). Trên iPhone, chủ tiệm bấm Bật nhắc trước hạn để xin quyền; app đặt lịch lúc 08:00 Việt Nam ngày trước hạn. Web hiển thị lịch và thông báo không hỗ trợ bật nhắc cục bộ. Không dùng push token hoặc dịch vụ gửi thông báo từ xa. Cần thử quyền/camera/thông báo trên iPhone thật; export iOS không thay thế kiểm tra thiết bị.
 
 Ảnh và luồng mới tái tạo bằng `npm run e2e`, nằm tại `../docs/screens/iphone-r3-*.png` (390×844). Các test nhập từ ảnh đi qua file picker và nén JPEG của bản web. Dòng chữ mờ cần đối chiếu; dòng 0đ bỏ chọn vì contract chỉ nhận số tiền dương. Báo cáo chi tiết có mục Vòng 3 trong `../docs/track-b-report.md`, gồm điểm cần lead thống nhất về số lời tạm tính trong ngăn kéo.
+
+## Vòng 4 · Hỏi AI
+
+`/ask` là hội thoại chung về cửa hàng: bốn câu gợi ý, gõ hoặc nói, link mở sổ, hỏi tiếp và Cuộc hỏi mới. Câu nhập hàng vẫn có kết luận, lý do, dòng tiền và trả sau trong câu trả lời. Hội thoại/input chỉ giữ trong bộ nhớ khi chuyển tab; không lưu AsyncStorage. Đổi shop/user hoặc tải lại app sẽ xóa hội thoại; mỗi request gửi tối đa 20 tin gần nhất tới `POST /api/ai/chat` với bearer.
+
+Mock trả lời bốn chủ đề từ số liệu store hiện tại; thiếu dữ liệu nói rõ, câu ngoài cửa hàng trả fallback. Chạy `EXPO_PUBLIC_MOCK=1 npx expo start --go --clear --port 8081` khi chat backend chưa triển khai. Nhấn Cuộc hỏi mới sẽ bỏ câu trả lời muộn của request trước. Có trạng thái đang trả lời và Thử lại khi lỗi, không nhân đôi câu hỏi. Viewer được hỏi giọng nói nhưng không có link nhập từ ảnh.
+
+E2E: `npm run e2e`; ảnh tại `../docs/screens/iphone-r4-ask*.png`. Kiểm tra ô nhập với viewport 390×600 bổ sung cho 390×844; KeyboardAvoidingView của shell xử lý bàn phím iOS. Chưa xác minh bàn phím/micrô trên iPhone thật trong vòng này. Không thêm package.
+
+`sync:shared` tiếp tục sao chép nguyên contract. Với mock web hiện tại, script bỏ riêng re-export `./round3` của web vì mobile dùng `lib/r3-mock.ts`; không kéo API cookie hoặc phụ thuộc web vào bundle native.

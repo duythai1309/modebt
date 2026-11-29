@@ -509,3 +509,7 @@ export function createMock(now: () => Date = () => new Date()) {
   return mock;
 }
 export const mock = createMock();
+
+// Round 3 mock endpoints share this ledger through lib/client/round3.ts.
+// Exported separately so existing callers retain the established mock surface.
+// Web-only round3 re-export omitted; mobile uses lib/r3-mock.ts.

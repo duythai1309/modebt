@@ -1,3 +1,4 @@
+import { useChat } from "../../lib/chat-state";
 import { useEffect, useRef, useState } from "react";
 import { View, AppState, AccessibilityInfo, Animated } from "react-native";
 import {
@@ -83,7 +84,8 @@ export default function Listening() {
   const askMode = mode === "ask";
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const status = useAudioRecorderState(recorder, 200);
-  const { acceptParsed, setDraft, setBuy, setBuyQuestion } = useLedger();
+  const { acceptParsed, setDraft } = useLedger();
+  const { session: chat } = useChat();
   const [phase, setPhase] = useState<
     "permission" | "recording" | "transcribe" | "parse" | "error"
   >("permission");
@@ -115,7 +117,7 @@ export default function Listening() {
           started.current = true;
         }
         if (!cancelled) {
-          setDraft(emptyDraft());
+          if (!askMode) setDraft(emptyDraft());
           setPhase("recording");
         }
       } catch (e) {
@@ -153,7 +155,7 @@ export default function Listening() {
       if (!MOCK)
         void setAudioModeAsync({ allowsRecording: false }).catch(() => {});
     };
-  }, [recorder, setDraft]);
+  }, [recorder, setDraft, askMode]);
   async function finish() {
     if (working.current || phase !== "recording") return;
     working.current = true;
@@ -177,10 +179,8 @@ export default function Listening() {
         throw new Error("Chưa nghe rõ. Bạn nói lại hoặc nhập bằng tay nhé.");
       setPhase("parse");
       if (askMode) {
-        const result = await api.askBuy({ question: text });
-        if (!active.current) return;
-        setBuy(result);
-        setBuyQuestion(text);
+        if (!chat.send(text))
+          throw new Error("AI đang trả lời câu trước. Bạn thử lại sau nhé.");
         router.replace("/ask");
         return;
       }
@@ -219,7 +219,7 @@ export default function Listening() {
                 ? "Đang hiểu lời nói…"
                 : "Ghi giọng nói"
         }
-        kicker="Ghi giọng nói · Bước 1/2"
+        kicker={askMode ? "Hỏi AI · Giọng nói" : "Ghi giọng nói · Bước 1/2"}
       />
       <Card
         style={{
@@ -271,7 +271,7 @@ export default function Listening() {
         <Btn
           tone="outline"
           onPress={() => {
-            router.replace("/entry");
+            router.replace(askMode ? "/ask" : "/entry");
           }}
         >
           Nói lại
@@ -280,25 +280,29 @@ export default function Listening() {
       <Btn
         tone="link"
         disabled={processing}
-        onPress={() => router.replace("/entry")}
+        onPress={() => router.replace(askMode ? "/ask" : "/entry")}
       >
         Hủy lần ghi này
       </Btn>
       <Card style={{ marginTop: 8 }}>
         <T weight="bold">Không dùng được micrô?</T>
         <T style={{ marginVertical: 6 }}>
-          Modebt dùng micrô để chuyển lời nói thành khoản ghi. Bạn luôn kiểm tra
-          trước khi lưu.
+          {askMode
+            ? "Modebt dùng micrô để chuyển câu hỏi thành chữ. Bạn cũng có thể gõ trong Hỏi AI."
+            : "Modebt dùng micrô để chuyển lời nói thành khoản ghi. Bạn luôn kiểm tra trước khi lưu."}
         </T>
         <Btn
           tone="link"
           disabled={processing}
           onPress={() => {
-            setDraft(emptyDraft());
-            router.replace("/manual");
+            if (askMode) router.replace("/ask");
+            else {
+              setDraft(emptyDraft());
+              router.replace("/manual");
+            }
           }}
         >
-          Nhập bằng tay
+          {askMode ? "Gõ câu hỏi" : "Nhập bằng tay"}
         </Btn>
       </Card>
     </Page>

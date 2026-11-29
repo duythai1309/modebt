@@ -166,7 +166,7 @@ export default function Drawer() {
             )}
           </Card>
           <Nav label="Lời lỗ tháng" path="/profit" />
-          <Nav label="Hỏi trước khi nhập hàng" path="/ask" />
+          <Nav label="Hỏi AI" path="/ask" />
         </>
       )}
     </Page>

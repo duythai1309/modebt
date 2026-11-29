@@ -1,3 +1,4 @@
+import { chatMock } from "./chat-mock";
 import { round3Mock } from "./r3-mock";
 import { createMock } from "../shared/mock";
 import { dueFromText, spokenAmount } from "./format";
@@ -17,6 +18,7 @@ export function createMobileMock(
   return {
     ...store,
     ...r3,
+    ...chatMock(store, r3),
     async createEntry(body: Parameters<typeof store.createEntry>[0]) {
       r3.writable();
       const e = await store.createEntry(body);

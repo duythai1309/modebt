@@ -89,13 +89,17 @@ test("vòng 3: các màn ngăn kéo, hỏi nhập hàng, trả sau, lời lỗ, 
     .click();
   await expect(p.getByText("1.050.000đ", { exact: true })).toBeVisible();
   await shot(p, "drawer", "Ngăn kéo ảo");
+  await p.getByRole("button", { name: "Hỏi AI →", exact: true }).click();
   await p
-    .getByRole("button", { name: "Hỏi trước khi nhập hàng →", exact: true })
+    .getByRole("button", {
+      name: "Nhập thêm 8 triệu bánh kẹo Tết được không?",
+      exact: true,
+    })
     .click();
   await expect(
     p.getByText("Chưa nên nhập đủ 8.000.000đ ngay", { exact: true }),
   ).toBeVisible();
-  await shot(p, "ask-buy", "Hỏi trước khi nhập hàng");
+  await shot(p, "ask-buy", "Hỏi AI");
   await p
     .getByRole("button", { name: "Cân nhắc trả sau", exact: true })
     .click();
@@ -311,22 +315,18 @@ test("đếm tiền, lưu số liệu tháng và hỏi bằng giọng nói khôn
   await expect(p.getByText(/tiệm lời khoảng 6.400.000đ/)).toBeVisible();
   await closeToast(p);
   await home(p);
-  await p
-    .getByRole("button", { name: "Hỏi trước khi nhập hàng →", exact: true })
-    .click();
+  await p.getByRole("button", { name: "Hỏi AI →", exact: true }).click();
   await p
     .getByRole("button", { name: "Hỏi bằng giọng nói", exact: true })
     .click();
   await p.getByRole("button", { name: "Nói xong · Hỏi", exact: true }).click();
   await expect(
-    p.getByRole("heading", { name: "Hỏi trước khi nhập hàng", exact: true }),
+    p.getByRole("heading", { name: "Hỏi AI", exact: true }),
   ).toBeVisible();
   await expect(
     p.getByText("Chưa nên nhập đủ 8.000.000đ ngay", { exact: true }),
   ).toBeVisible();
-  await p
-    .getByRole("button", { name: "Từ chối gợi ý · Hỏi lại", exact: true })
-    .click();
+  await p.getByRole("button", { name: "Cuộc hỏi mới", exact: true }).click();
   await expect(
     p.getByText("Chưa nên nhập đủ 8.000.000đ ngay", { exact: true }),
   ).toHaveCount(0);

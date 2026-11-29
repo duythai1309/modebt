@@ -478,3 +478,54 @@ Chạy: `cd ~/so-no-b/mobile && EXPO_PUBLIC_MOCK=1 npx expo start --go --clear -
 - `856c650` — input tiền, invoice gọn hơn, thông tin shop chỉ owner sửa, dọn biến QA không dùng.
 - `f7426e9` — E2E vòng 3 và 14 ảnh 390×844.
 - Commit tài liệu kế tiếp — README và báo cáo Vòng 3 (phần này).
+
+---
+
+# Vòng 4 — Hỏi AI trên iPhone, 29/11/2026
+
+Phạm vi theo Track B của `2026-11-29-modebt-ai-chat.md`; worktree đã ở main `87d05d8` khi bắt đầu. Chỉ thay mobile và docs. Không đổi contract nguồn/backend, không thêm package, không deploy/migration. Dòng chân trang dự thi đã được main bỏ; không đưa lại.
+
+## Thực hiện
+
+- `/ask` và lối vào Hôm nay/Ngăn kéo đổi thành **Hỏi AI**. Màn trống có lời chào và đúng bốn câu hỏi gợi ý. Bong bóng user bên phải nền thương hiệu, assistant bên trái trắng; câu trả lời là Text thuần, không renderer markdown. Có link, tối đa ba câu hỏi tiếp, nhãn “AI trả lời từ số liệu trong sổ, bạn kiểm tra lại”, trạng thái đang trả lời, lỗi/Thử lại và Cuộc hỏi mới.
+- Ô nhập/nút nói/nút gửi cố định ở dưới danh sách cuộn, trên tab. Dùng KeyboardAvoidingView có sẵn của shell, không lồng hai lớp tránh bàn phím. Input trống một dòng, lớn dần tới giới hạn; danh sách tự cuộn xuống tin mới, tôn trọng reduced-motion. Giữ font Momo Trust Sans, chữ 16px trở lên, vùng chạm >=44px.
+- Hội thoại và bản nháp trong state ở provider, giữ khi đổi tab; không lưu AsyncStorage. Clear/đổi shop hoặc user hủy request đang chờ và bỏ response muộn. Chỉ gửi 20 tin gần nhất, mỗi content tối đa 1000 ký tự, tin cuối là user. Chặn gửi đồng thời; retry giữ đúng bubble cũ, không nhân đôi câu hỏi. Transport chat có bearer và tín hiệu hủy, giữ timeout/lỗi của client hiện có.
+- Câu nhập hàng có AskBuyResponse ngay trong bubble: headline, ba lý do, số gợi ý, biểu đồ 14 ngày và thẻ mở trả sau. Chọn thẻ nào dùng đúng kết quả của thẻ đó cho màn Paylater, kể cả nhiều lượt hỏi. Cuộc hỏi mới xóa lựa chọn cũ.
+- Link map `/customers/<uuid>` → party customer, `/suppliers/<uuid>` → party supplier, `/cashflow` → drawer, `/reports` → reports, `/import` → scan-book; cũng hỗ trợ list customers/suppliers. Chỉ mở đường dẫn nội bộ đã biết, bỏ link ngoài/không hợp lệ. Viewer ẩn link import.
+- Nói tái dùng ghi âm/transcribe: transcript trở thành câu hỏi chat, mở ngay hội thoại đang trả lời thay vì gọi ask-buy riêng. Hủy/lỗi micrô có lối quay lại gõ câu hỏi; không xóa draft ghi sổ khi nói hỏi AI. Viewer cũng được nói hỏi vì đây là tác vụ đọc, không mở quyền các route ghi khác. Không tạo entry khi hỏi.
+- Mock `chat` dùng reports/cash/profit/danh sách hiện tại: bốn câu gợi ý, link ID thật, số mẫu 330.000/1.450.000/6.300.000 và câu 8 triệu kèm đề xuất 3.000.000. Sau thay đổi sổ câu trả lời đổi theo; thiếu số liệu nói rõ và chỉ chỗ nhập; câu khác fallback về chuyện cửa hàng. `usedAi=false`, không gọi OpenAI.
+- Sinh lại shared contract bằng script. Mock web trên main có thêm re-export round3 tới module riêng của web; script bỏ đúng bridge đó vì mobile đã có adapter native round3. Không sửa file sinh bằng tay, không copy các request cookie của web vào mobile.
+
+## Kiểm tra
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Mobile `npm test` | 11 file, 54 test đạt |
+| Mobile `npx tsc --noEmit` / `npm run lint` | Đạt, không lỗi/cảnh báo |
+| Mobile `npm run check:shared` | Đạt |
+| Mobile `npm run e2e` | 15/15 đạt trên web export mock |
+| `npx expo export -p web` | Đạt qua webServer của E2E, port 8084 |
+| `npx expo export -p ios --output-dir .expo/r4-ios` | Đạt, Hermes bundle |
+| Root `npm test` | 33 file, 118 test đạt |
+| Root `npx tsc --noEmit` / `npm run lint` | Đạt, không lỗi/cảnh báo |
+| `git diff --check` | Đạt |
+
+Unit mới kiểm tra body/bearer/abort của chat, lịch sử tối đa 20, nội dung tối đa 1000, gửi đồng thời, retry không lặp, clear/response muộn, scope shop/user, link nội bộ/ngoài/viewer, bốn câu mock, dữ liệu thay đổi/thiếu và câu ngoài phạm vi. E2E mới kiểm tra bốn prompt, trả lời/hỏi tiếp, link sang khách/NCC/ngăn kéo/import, chuyển tab giữ hội thoại, clear, AskBuy/Paylater, ô nhập trên tab khi viewport thu còn 390×600, giọng nói cho viewer và không tạo giao dịch. Các ca vòng 3 đã chuyển sang tên Hỏi AI, bấm câu gợi ý thay vì tự gọi ask-buy lúc mở màn. Mỗi ca kiểm tra console/pageerror và tràn ngang; ảnh kiểm tra vùng chạm.
+
+Chưa thử chat backend/OpenAI thật hoặc bàn phím/micrô iPhone thật trong vòng này. Backend do Track A tích hợp; kiểm tra bằng mock và bundle native không thay thế thử thiết bị. Cảnh báo CommonJS/ESM của runner Vitest root là cảnh báo scaffold cũ, không làm test thất bại.
+
+## Ảnh 390×844
+
+Bộ ảnh trước giữ nguyên. Bộ mới từ Expo web export:
+
+- [Màn trống và bốn gợi ý](screens/iphone-r4-ask-empty.png)
+- [Hội thoại trả lời và link](screens/iphone-r4-ask-reply.png)
+- [Thẻ kết luận nhập hàng trong bubble](screens/iphone-r4-ask-buy.png)
+- [Dòng tiền trong bubble](screens/iphone-r4-ask-cashflow.png)
+
+## Commit
+
+- `c8a68e7` — client/mock chat, state trong phiên, lịch sử/hủy/retry, map link và unit test; đồng bộ shared.
+- `8cd5ded` — màn hội thoại, composer, giọng nói, thẻ nhập hàng và đổi lối vào Hỏi AI.
+- `be295a2` — E2E hội thoại, cập nhật hồi quy vòng 3 và bốn ảnh.
+- Commit tài liệu kế tiếp — README và báo cáo Vòng 4 (phần này).
