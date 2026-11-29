@@ -4,7 +4,7 @@ import { Summary, PartyRow } from "../../components/cards";
 import { useLedger } from "../../lib/state";
 import { day, today, reason } from "../../lib/format";
 export default function Customers() {
-  const { data } = useLedger();
+  const { data, canWrite } = useLedger();
   if (!data) return null;
   const cs = data.customers;
   return (
@@ -35,18 +35,20 @@ export default function Customers() {
           />
         ))}
         {!cs.length && <T>Chưa có khách. Thêm khách khi ghi khoản đầu tiên.</T>}
-        <Btn
-          tone="link"
-          onPress={() =>
-            router.push(
-              cs[0]
-                ? { pathname: "/remind", params: { id: cs[0].id } }
-                : "/manual",
-            )
-          }
-        >
-          {cs.length ? "Nhắc thanh toán →" : "Ghi khoản đầu tiên"}
-        </Btn>
+        {canWrite && (
+          <Btn
+            tone="link"
+            onPress={() =>
+              router.push(
+                cs[0]
+                  ? { pathname: "/remind", params: { id: cs[0].id } }
+                  : "/manual",
+              )
+            }
+          >
+            {cs.length ? "Nhắc thanh toán →" : "Ghi khoản đầu tiên"}
+          </Btn>
+        )}
       </Card>
     </Page>
   );

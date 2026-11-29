@@ -1,3 +1,4 @@
+import { Nav } from "./r3";
 import { useState } from "react";
 import { View } from "react-native";
 import { useLedger } from "../lib/state";
@@ -64,6 +65,7 @@ export function Welcome() {
         </Btn>
         <ErrorNote text={error} />
       </Card>
+      <Nav label="Vào sổ bằng mã mời" path="/join" />
     </View>
   );
 }

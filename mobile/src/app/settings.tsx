@@ -1,3 +1,4 @@
+import { Nav } from "../../components/r3";
 import { useState } from "react";
 import {
   Page,
@@ -79,14 +80,17 @@ export default function Settings() {
           maxLength={50}
         />
         <ErrorNote text={error} />
-        <Btn onPress={() => void save()} disabled={busy}>
-          {busy ? "Đang lưu…" : "Lưu thông tin"}
-        </Btn>
+        {data?.me.role === "owner" && (
+          <Btn onPress={() => void save()} disabled={busy}>
+            {busy ? "Đang lưu…" : "Lưu thông tin"}
+          </Btn>
+        )}
         <T>
           Sổ gắn với phiên riêng trên thiết bị này. Giữ ứng dụng và dữ liệu để
           tiếp tục truy cập sổ.
         </T>
       </Card>
+      <Nav label="Người dùng chung" path="/family" />
     </Page>
   );
 }
