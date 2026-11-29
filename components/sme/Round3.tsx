@@ -774,7 +774,9 @@ export function Incoming() {
             {canWrite &&
               r.candidates.map((c) => (
                 <button
-                  className={r.confident ? "primary" : "outline"}
+                  className={
+                    r.confident && c.score >= 0.8 ? "primary" : "outline"
+                  }
                   key={c.customerId}
                   onClick={async () => {
                     try {
@@ -830,7 +832,7 @@ export function Incoming() {
             </div>
           </div>
           <h3>Nên thu trước tuần này</h3>
-          {weekly.collectFirst.map((c) => (
+          {weekly.collectFirst.slice(0, 3).map((c) => (
             <div className="r3-value-row" key={c.id}>
               <span>{c.name}</span>
               <strong>{money(c.balance)}</strong>

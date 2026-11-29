@@ -52,7 +52,6 @@ export default function Page() {
     data.customers.find((c) => c.balance > 0);
   return (
     <div className="page-content">
-      <Incoming/>
       <header className="page-intro">
         <span>
           {data.shop.name} · Sổ ngày {data.date}
@@ -80,6 +79,7 @@ export default function Page() {
           </span>
         </section>
       </div>
+      <Incoming />
       <div className="two-columns">
         <ContactsCard customers={r.collectFirst} />
         <ScheduleCard
