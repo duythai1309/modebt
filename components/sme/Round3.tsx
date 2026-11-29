@@ -122,7 +122,7 @@ export function FinancePage() {
                 </label>
                 <button className="primary">Lưu tiền đang có</button>
                 <Link className="r3-text-link" href="/ask">
-                  Hỏi trước khi nhập hàng →
+                  Hỏi AI →
                 </Link>
               </form>
             )}
@@ -198,106 +198,7 @@ function CashflowPreview() {
     </section>
   );
 }
-export function AskPage({ compact = false }: { compact?: boolean }) {
-  const [result, setResult] = useState<AskBuyResponse>();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  return (
-    <section className="page-content round3">
-      {!compact && <h1>Hỏi trước khi nhập hàng</h1>}
-      <div className="r3-ask-grid">
-        <section className="card r3-question">
-          <h2>Bạn muốn nhập gì?</h2>
-          <p>
-            Nhập tên hàng và số tiền dự kiến để đối chiếu với lịch thu, trả.
-          </p>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              try {
-                setResult(
-                  await round3.ask(
-                    String(new FormData(e.currentTarget).get("question")),
-                  ),
-                );
-              } catch (e) {
-                setError((e as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <label>
-              Câu hỏi nhập hàng
-              <textarea
-                rows={4}
-                name="question"
-                defaultValue="Nhập thêm 8 triệu bánh kẹo Tết được không?"
-                required
-                maxLength={300}
-              />
-            </label>
-            <button className="primary" disabled={busy}>
-              {busy ? "Đang phân tích…" : "Xem gợi ý"}
-            </button>
-          </form>
-        </section>
-        <div className="r3-analysis">
-          <p role="alert">{error}</p>
-          {result && (
-            <section className="card">
-              <div className="r3-hero">
-                <span>Ước tính theo sổ hôm nay</span>
-                <h2>{result.headline}</h2>
-              </div>
-              <p>AI gợi ý, bạn kiểm tra lại</p>
-              <div className="r3-suggestion">
-                <span>Khoản gợi ý ước tính</span>
-                <strong>{money(result.suggestedAmount)}</strong>
-              </div>
-              <h3>Các số cần nhìn</h3>
-              {result.reasons.map((r) => (
-                <p className="r3-reason" key={r}>
-                  {r}
-                </p>
-              ))}
-              <h3>Dòng tiền 14 ngày tới</h3>
-              <CashflowChart days={result.cashflow} />
-              {result.paylaterSuggested && (
-                <details className="r3-paylater">
-                  <summary>Thông tin trả sau nhập hàng</summary>
-                  <h3>Cân nhắc cho đợt nhập tiếp theo</h3>
-                  <p>
-                    Hạn mức [Đang cập nhật] · Phí [Đang cập nhật] · Lãi [Đang
-                    cập nhật]
-                  </p>
-                  <p>
-                    Điều kiện do đơn vị cung cấp dịch vụ quyết định. Chỉ cân
-                    nhắc khi chắc có thể trả đúng hạn.
-                  </p>
-                </details>
-              )}
-              <button onClick={() => setResult(undefined)}>
-                Bỏ gợi ý và sửa câu hỏi
-              </button>
-            </section>
-          )}
-          {!result && (
-            <section className="card r3-analysis-empty">
-              <h2>Đối chiếu trước khi nhập</h2>
-              <p>
-                Gợi ý sẽ dựa trên tiền đang có, lịch trả nhà cung cấp và các
-                khoản khách chưa thanh toán.
-              </p>
-              <span>Chủ tiệm quyết định sau khi kiểm tra các con số.</span>
-            </section>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
+export { ChatPage as AskPage } from "./ChatPage";
 export function ImportPage() {
   const [image, setImage] = useState<File>();
   const [preview, setPreview] = useState("");
