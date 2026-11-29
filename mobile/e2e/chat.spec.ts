@@ -207,3 +207,19 @@ test("viewer cũng hỏi bằng giọng nói; không hiện link nhập sổ và
     p.getByRole("tab", { name: "Ghi giọng nói", exact: true }),
   ).toHaveCount(0);
 });
+
+// Web checks focus behaviour; native keyboard geometry is verified on device.
+test("đóng bàn phím khi gửi và khi chạm nền hội thoại", async ({ page: p }) => {
+  await open(p);
+  const input = p.getByLabel("Câu hỏi cho AI");
+  await input.fill("Tiền trong ngăn kéo còn bao nhiêu?");
+  await expect(input).toBeFocused();
+  await p.getByRole("button", { name: "Gửi câu hỏi", exact: true }).click();
+  await expect(input).not.toBeFocused();
+  await expect(p.getByTestId("chat-answer-1")).toBeVisible();
+  await input.fill("Câu tiếp theo");
+  await expect(input).toBeFocused();
+  await p.getByRole("heading", { name: "Hỏi AI", exact: true }).click();
+  await expect(input).not.toBeFocused();
+  await expect(input).toHaveValue("Câu tiếp theo");
+});
