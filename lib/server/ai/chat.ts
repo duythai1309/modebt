@@ -30,7 +30,11 @@ export async function answerChat(
       store: false,
       instructions,
       input: JSON.stringify({
-        context: ctx,
+        context: {
+          ...ctx,
+          parties: ctx.parties.slice(0, 30),
+          dueSoon: ctx.dueSoon.slice(0, 30),
+        },
         askBuy: fallback.askBuy,
         availableLinks: [...registry.keys()],
         messages: messages.slice(-20),
@@ -43,7 +47,7 @@ export async function answerChat(
     if (
       forbidden.test(answer) ||
       value.suggestions.some((s) => forbidden.test(s)) ||
-      answer.split(/\s+/).length > 140
+      answer.split(/\s+/).length > 120
     )
       return fallback;
     return {

@@ -119,7 +119,7 @@ export function fallbackChat(
               (p.reason ? ", " + p.reason : "") +
               ")",
           )
-          .join("; ") +
+          .join(", ") +
         "."
       : "Mình chưa thấy khách còn số dư cần nhắc.";
     result.links = customers.map((p) => registry.get(p.id)!);

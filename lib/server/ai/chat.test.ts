@@ -77,15 +77,13 @@ it("falls back for the four questions using sample shop figures", async () => {
   ).toContain("/customers/");
 });
 it("sends context to AI and resolves only real link IDs", async () => {
-  const create = vi
-    .fn()
-    .mockResolvedValue({
-      output_text: JSON.stringify({
-        answer: "**Mình** thấy tiệm có 4.200.000đ.",
-        linkIds: ["cashflow", "missing", "coffee"],
-        suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
-      }),
-    });
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({
+      answer: "**Mình** thấy tiệm có 4.200.000đ.",
+      linkIds: ["cashflow", "missing", "coffee"],
+      suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
+    }),
+  });
   const result = await answerChat(
     [{ role: "user", content: "Tiền đang có?" }],
     sampleChatContext(),
@@ -123,4 +121,22 @@ it("uses safe fallback for banned wording, malformed AI and upstream errors", as
     null,
   );
   expect(unknown.answer).toContain("Mình chưa trả lời được câu này");
+});
+
+it("falls back on upstream rejection and preserves deterministic purchase numbers", async () => {
+  const ai = {
+    model: "fake",
+    client: {
+      responses: {
+        create: vi.fn().mockRejectedValue(new Error("unavailable")),
+      },
+    },
+  } as unknown as Ai;
+  const response = await answerChat(
+    [{ role: "user", content: "đặt hàng 8 triệu" }],
+    sampleChatContext(),
+    ai,
+  );
+  expect(response.askBuy?.suggestedAmount).toBe(3000000);
+  expect(response.usedAi).toBe(false);
 });
