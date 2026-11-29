@@ -69,7 +69,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     { href: "/reminders", label: "Nhắc thanh toán", icon: Bell },
     { href: "/reports", label: "Báo cáo", icon: ChartNoAxesCombined },
     { href: "/cashflow", label: "Dòng tiền", icon: ChartNoAxesCombined },
-    { href: "/ask", label: "Hỏi nhập hàng", icon: Bell },
+    { href: "/ask", label: "Hỏi AI", icon: Bell },
     { href: "/import", label: "Nhập từ ảnh", icon: Plus },
     { href: "/settings", label: "Cài đặt", icon: Settings2 },
   ];

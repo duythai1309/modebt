@@ -1,4 +1,6 @@
 import type {
+  ChatMessage,
+  ChatResponse,
   Entry,
   CashDrawer,
   Profit,
@@ -12,6 +14,7 @@ import type {
   Shop,
   Weekly,
 } from "@/lib/contracts";
+import { fallbackChat } from "@/lib/core/shop-chat";
 import { mock } from "./mock";
 import {
   drawer,
@@ -74,6 +77,40 @@ async function mocked(
   if (path === "profit") {
     if (method === "PUT") figures = body as typeof figures;
     return profit(month, figures, null);
+  }
+  if (path === "ai/chat") {
+    const cash = (await mocked("cash", "GET", undefined)) as CashDrawer;
+    const monthly = (await mocked("profit", "GET", undefined)) as Profit;
+    const weekly = (await mocked("weekly", "GET", undefined)) as Weekly;
+    const customers = await mock.listCustomers();
+    const suppliers = await mock.listCustomers({ role: "supplier" });
+    return fallbackChat((body as { messages: ChatMessage[] }).messages, {
+      shopName: (await mock.getShop()).name,
+      today: new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Ho_Chi_Minh",
+      }).format(new Date()),
+      cash,
+      profit: monthly,
+      totalOutstanding: r.totalOutstanding,
+      totalPayable: r.totalPayable,
+      dueWithin7Days: r.dueWithin7Days,
+      cashflow: cashflow(
+        new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "Asia/Ho_Chi_Minh",
+        }).format(new Date()),
+        r.payableSchedule,
+        [],
+      ),
+      dueSoon: weekly.dueSoon,
+      weekly,
+      parties: [...customers, ...suppliers].map((p) => ({
+        id: p.id,
+        name: p.name,
+        role: p.role,
+        balance: p.balance,
+        reason: p.risk.explanation,
+      })),
+    });
   }
   if (path === "ai/ask-buy")
     return askBuy(
@@ -192,6 +229,8 @@ async function mocked(
   throw new Error("Chưa hỗ trợ đường dẫn");
 }
 export const round3 = {
+  chat: (messages: ChatMessage[]) =>
+    request<ChatResponse>("ai/chat", "POST", { messages: messages.slice(-20) }),
   cash: () => request<CashDrawer>("cash"),
   saveCash: (b: { cash: number; bank: number }) =>
     request<CashDrawer>("cash", "PUT", b),
