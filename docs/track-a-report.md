@@ -138,3 +138,15 @@ ParsedEntry chưa khai báo dueDate dù brief yêu cầu AI parse hạn trả. �
 e424160 thêm migration. 3e9a4ed thêm ledger phải trả. 34e4eb8 thêm API. 2d4b08d thêm demo SME. b7de4fb thêm AI parse. 6ba7988 bổ sung kiểm thử và ràng buộc role. Commit báo cáo cuối cùng chứa phần trình bày mã và tổng hợp kiểm tra.
 
 Cần lead apply migration và kiểm database thật. Track B cần hoàn thiện dữ liệu mock và các trường contract mới để TypeScript toàn repo đạt.
+
+## 2026-11-29 — Backend iPhone Modebt
+
+- Bearer auth được đọc qua Next.js request headers tại Supabase client dùng chung. Mọi route gọi requireShop tiếp tục xác minh getUser và lọc shop theo owner_id. Bearer dùng publishable key và RLS, không đọc/ghi cookie. Không có authorization thì giữ cookie session. Proxy chuyển tiếp request có authorization để route tự xác thực.
+- POST /api/ai/transcribe xác thực trước khi đọc multipart audio. Chấp nhận m4a/aac/mp4/webm/wav, kiểm tra MIME, đuôi file, tệp không rỗng, tối đa 4 MiB. OpenAI language vi, OPENAI_TRANSCRIBE_MODEL mặc định gpt-4o-mini-transcribe. Thiếu key trả 503 tiếng Việt, upstream lỗi trả 502. Không ghi âm thanh ra ổ đĩa.
+- Parse-entry dùng ParsedEntry contract, schema AI thêm dueDate. Hẹn tương đối được tính theo ngày Việt Nam và chỉ giữ trên purchase. Test ranh giới 18:00 UTC ngày 29/11 → ngày VN 30/11, hẹn 15 ngày → 15/12.
+- Rate limit transcribe 30 request/user/giờ, kiểm tra sau auth, trước đọc audio. Giới hạn tính cả request âm thanh lỗi. In-memory từng tiến trình, reset khi restart, không dùng chung giữa nhiều instance. Khi scale cần kho đếm Redis/database dùng chung.
+- TDD từng phần: bearer/proxy, transcribe, dueDate và rate limit đều chạy kiểm thử đỏ trước khi code rồi chạy xanh. Bổ sung kiểm thử auth owner/401 và multipart route.
+- Kiểm tra cuối: npm test 31 files / 109 tests pass; npx tsc --noEmit pass; npm run lint pass. Đã chạy next typegen và dọn .next/dev/types cũ do validator tham chiếu app/page đã chuyển. Không sửa config TypeScript.
+- Smoke test dev cổng 3102 với env thật: bearer sai GET /api/shop và POST /api/ai/transcribe đều 401; Supabase anonymous sign-in và bearer GET /api/shop trả 200. Tạo một anonymous user và shop tương ứng cho smoke test. Không gọi OpenAI thật.
+- Chưa kiểm tra trên thiết bị iPhone hoặc audio thật qua OpenAI. Cookie được kiểm thử bằng fake. Giới hạn thời lượng 60 giây trong comment contract chưa được đo ở backend, chỉ kiểm tra 4 MiB theo brief. Multipart chưa có streaming hard cap khi không có Content-Length.
+- Không thay contract, mobile, migration hoặc giao diện. Không apply migration hay xóa dữ liệu.
