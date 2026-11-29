@@ -32,10 +32,14 @@ export function ensureSession() {
   pending = (async () => {
     const auth = supabase().auth;
     const current = await auth.getSession();
-    if (current.error) throw current.error;
+    if (current.error)
+      throw new Error("Chưa tải được phiên sổ. Kiểm tra kết nối và thử lại.");
     if (current.data.session) return current.data.session;
     const created = await auth.signInAnonymously();
-    if (created.error) throw created.error;
+    if (created.error)
+      throw new Error(
+        "Chưa mở được phiên ẩn danh. Kiểm tra kết nối và thử lại.",
+      );
     if (!created.data.session)
       throw new Error("Chưa mở được phiên sổ. Thử lại nhé.");
     return created.data.session;

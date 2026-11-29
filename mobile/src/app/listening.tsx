@@ -9,7 +9,7 @@ import {
 } from "expo-audio";
 import { router } from "expo-router";
 import { Page, Title, T, Card, Btn, ErrorNote } from "../../components/ui";
-import { useLedger } from "../../lib/state";
+import { useLedger, emptyDraft } from "../../lib/state";
 import { api, MOCK } from "../../lib/client";
 import { SAMPLE_TRANSCRIPT } from "../../lib/mock";
 import { audioForm, discardAudio } from "../../lib/audio-upload";
@@ -76,7 +76,7 @@ function Wave({ active }: { active: boolean }) {
 export default function Listening() {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const status = useAudioRecorderState(recorder, 200);
-  const { acceptParsed } = useLedger();
+  const { acceptParsed, setDraft } = useLedger();
   const [phase, setPhase] = useState<
     "permission" | "recording" | "transcribe" | "parse" | "error"
   >("permission");
@@ -107,7 +107,10 @@ export default function Listening() {
           recorder.record({ forDuration: 60 });
           started.current = true;
         }
-        if (!cancelled) setPhase("recording");
+        if (!cancelled) {
+          setDraft(emptyDraft());
+          setPhase("recording");
+        }
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : "Chưa bật được micrô.");
@@ -119,7 +122,10 @@ export default function Listening() {
     const listener = AppState.addEventListener("change", (s) => {
       if (s !== "active" && started.current) {
         started.current = false;
-        void recorder.stop().catch(() => {});
+        void recorder
+          .stop()
+          .catch(() => {})
+          .finally(() => discardAudio(recorder.uri));
         if (active.current) {
           setError("Đã dừng ghi khi rời ứng dụng. Bạn có thể nói lại.");
           setPhase("error");
@@ -140,7 +146,7 @@ export default function Listening() {
       if (!MOCK)
         void setAudioModeAsync({ allowsRecording: false }).catch(() => {});
     };
-  }, [recorder]);
+  }, [recorder, setDraft]);
   async function finish() {
     if (working.current || phase !== "recording") return;
     working.current = true;
@@ -154,7 +160,9 @@ export default function Listening() {
         uri = recorder.uri;
         if (!uri) throw new Error("Chưa có bản ghi. Bạn thử nói lại nhé.");
       }
+      if (!active.current) return;
       const form = MOCK ? new FormData() : await audioForm(uri!);
+      if (!active.current) return;
       const transcription = await api.transcribe(form);
       if (!active.current) return;
       const text = transcription.text.trim();
@@ -267,7 +275,10 @@ export default function Listening() {
         <Btn
           tone="link"
           disabled={processing}
-          onPress={() => router.replace("/manual")}
+          onPress={() => {
+            setDraft(emptyDraft());
+            router.replace("/manual");
+          }}
         >
           Nhập bằng tay
         </Btn>

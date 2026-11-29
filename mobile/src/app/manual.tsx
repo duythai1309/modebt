@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View, Pressable } from "react-native";
 import type { ReactNode } from "react";
 import { useState, useEffect } from "react";
 import { router } from "expo-router";
@@ -8,17 +8,29 @@ import { useLedger } from "../../lib/state";
 import { labels, amount, day, today } from "../../lib/format";
 import type { EntryKind } from "../../shared/contracts";
 export default function Manual() {
-  const { draft, setDraft } = useLedger();
+  const { draft, setDraft, data } = useLedger();
   const [error, setError] = useState("");
   useEffect(() => {
     setDraft((p) => ({
       ...p,
+      customerId:
+        p.customerId || p.customerName
+          ? p.customerId
+          : ((p.kind === "purchase" || p.kind === "payout"
+              ? data?.suppliers[0]?.id
+              : data?.customers[0]?.id) ?? ""),
+      customerName:
+        (p.customerName ||
+          (p.kind === "purchase" || p.kind === "payout"
+            ? data?.suppliers[0]?.name
+            : data?.customers[0]?.name)) ??
+        "",
       source: "manual",
       transcript: "",
       warnings: [],
       confidence: 1,
     }));
-  }, [setDraft]);
+  }, [setDraft, data]);
   function review() {
     if (!draft.customerId && !draft.customerName.trim()) {
       setError("Bạn chọn khách hoặc nhập tên đối tác mới nhé.");
@@ -42,12 +54,21 @@ export default function Manual() {
               label={label}
               open={draft.kind === kind}
               onPress={() => {
-                setDraft((p) => ({
-                  ...p,
-                  kind,
-                  customerId: "",
-                  customerName: "",
-                }));
+                if (draft.kind !== kind) {
+                  const first = (
+                    kind === "purchase" || kind === "payout"
+                      ? data?.suppliers
+                      : data?.customers
+                  )?.[0];
+                  setDraft((p) => ({
+                    ...p,
+                    kind,
+                    customerId: first?.id ?? "",
+                    customerName: first?.name ?? "",
+                    amountText: "",
+                    note: "",
+                  }));
+                }
                 setError("");
               }}
             >
@@ -89,9 +110,16 @@ function CardSection({
         marginBottom: 2,
       }}
     >
-      <Btn tone="link" onPress={onPress}>
-        {open ? "▾" : "▸"} {label}
-      </Btn>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${open ? "▾" : "▸"} ${label}`}
+        onPress={onPress}
+        style={{ minHeight: 50, justifyContent: "center" }}
+      >
+        <T weight="bold" style={{ color: "#A50064" }}>
+          {open ? "▾" : "▸"} {label}
+        </T>
+      </Pressable>
       {children}
     </View>
   );

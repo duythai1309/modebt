@@ -36,7 +36,13 @@ export function DraftFields({
       <Choice
         label={supplier ? "Nhà cung cấp" : "Khách hàng"}
         value={d.customerId}
-        options={(parties ?? []).map((c) => ({ value: c.id, label: c.name }))}
+        options={[
+          ...(parties ?? []).map((c) => ({ value: c.id, label: c.name })),
+          {
+            value: "",
+            label: supplier ? "+ Thêm nhà cung cấp mới" : "+ Thêm khách mới",
+          },
+        ]}
         onChange={(v) => {
           const c = parties?.find((c) => c.id === v);
           setDraft((p) => ({
