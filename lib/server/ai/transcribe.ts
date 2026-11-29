@@ -1,0 +1,36 @@
+import OpenAI from "openai";
+import type { TranscribeResponse } from "@/lib/contracts";
+import { HttpError } from "../http";
+
+type Transcriber = {
+  model: string;
+  create: (input: { file: File; model: string; language: string }) => Promise<{ text: string }>;
+};
+function getTranscriber(): Transcriber | null {
+  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  if (!apiKey) return null;
+  const client = new OpenAI({ apiKey, timeout: 60000, maxRetries: 0 });
+  return {
+    model: process.env.OPENAI_TRANSCRIBE_MODEL?.trim() || "gpt-4o-mini-transcribe",
+    create: (input) => client.audio.transcriptions.create(input),
+  };
+}
+export async function transcribe(
+  audio: FormDataEntryValue | null,
+  ai: Transcriber | null = getTranscriber(),
+): Promise<TranscribeResponse> {
+  if (!(audio instanceof File) || audio.size === 0)
+    throw new HttpError(400, "Vui lòng chọn tệp âm thanh");
+  if (audio.size > 4 * 1024 * 1024)
+    throw new HttpError(413, "Tệp âm thanh tối đa 4 MB");
+  if (!/\.(m4a|aac|mp4|webm|wav)$/i.test(audio.name) ||
+      !["audio/m4a", "audio/x-m4a", "audio/aac", "audio/mp4", "video/mp4", "audio/webm", "video/webm", "audio/wav", "audio/x-wav", "audio/wave"].includes(audio.type))
+    throw new HttpError(400, "Chỉ hỗ trợ âm thanh m4a, aac, mp4, webm hoặc wav");
+  if (!ai) throw new HttpError(503, "Chưa cấu hình dịch vụ chuyển giọng nói");
+  try {
+    const result = await ai.create({ file: audio, model: ai.model, language: "vi" });
+    return { text: result.text };
+  } catch {
+    throw new HttpError(502, "Chưa chuyển được giọng nói. Vui lòng thử lại.");
+  }
+}
