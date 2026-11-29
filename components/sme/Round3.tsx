@@ -48,8 +48,8 @@ export function FinancePage() {
         <h1>Dòng tiền cửa hàng</h1>
         <span>Giữ đủ tiền trả hàng, biết rõ phần vốn và tiền lời.</span>
       </header>
+      {error && <p role="alert">{error}</p>}
       <div className="r3-finance-grid">
-        <p role="alert">{error}</p>
         {cash && (
           <section className="card r3-drawer">
             <div className="r3-hero">
