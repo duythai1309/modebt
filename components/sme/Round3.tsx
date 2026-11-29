@@ -13,6 +13,8 @@ import { useRouter } from "next/navigation";
 import { round3 } from "@/lib/client/round3";
 import { api } from "@/lib/client/api";
 import { formatVnd } from "@/lib/core/format";
+import Link from "next/link";
+import { MoneyInput, CashflowChart, shortDate } from "./FinanceVisuals";
 import { ledgerChanged } from "@/lib/client/useLedgerLoad";
 const money = (n: number | null) => (n === null ? "Chưa nhập" : formatVnd(n));
 export function FinancePage() {
@@ -30,105 +32,141 @@ export function FinancePage() {
       .catch((e) => setError(e.message));
   }, []);
   return (
-    <div className="page-content round3">
-      <h1>Dòng tiền cửa hàng</h1>
-      <p role="alert">{error}</p>
-      {cash && (
-        <section className="card">
-          <h2>Tiền đang có {money(cash.total)}</h2>
-          <p>{cash.sentence}</p>
-          <p>
-            Trả nhà cung cấp {money(cash.reserveForSuppliers)} · Vốn quay vòng{" "}
-            {money(cash.capital)} · Lời ước tính {money(cash.profitEstimate)}
-          </p>
-          {role !== "viewer" && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                try {
-                  setCash(
-                    await round3.saveCash({
-                      cash: Number(f.get("cash")),
-                      bank: Number(f.get("bank")),
-                    }),
-                  );
-                } catch (e) {
-                  setError((e as Error).message);
-                }
-              }}
-            >
-              <label>
-                Tiền mặt
-                <input
-                  name="cash"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  defaultValue={cash.cash}
+    <div className="page-content round3 r3-finance">
+      <header className="r3-page-heading">
+        <p>Tạp hóa · Dòng tiền</p>
+        <h1>Dòng tiền cửa hàng</h1>
+        <span>Giữ đủ tiền trả hàng, biết rõ phần vốn và tiền lời.</span>
+      </header>
+      <div className="r3-finance-grid">
+        <p role="alert">{error}</p>
+        {cash && (
+          <section className="card r3-drawer">
+            <div className="r3-hero">
+              <span>Ngăn kéo ảo</span>
+              <h2>Tiền đang có {money(cash.total)}</h2>
+            </div>
+            <p>{cash.sentence}</p>
+            <div className="r3-split" aria-label="Ba phần trong ngăn kéo">
+              {[
+                cash.reserveForSuppliers,
+                cash.capital,
+                cash.profitEstimate,
+              ].map((amount, i) => (
+                <span
+                  key={i}
+                  className={["reserve", "capital", "profit"][i]}
+                  style={{
+                    width: (cash.total ? (amount / cash.total) * 100 : 0) + "%",
+                  }}
                 />
-              </label>
-              <label>
-                Tài khoản nhận tiền
-                <input
-                  name="bank"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  defaultValue={cash.bank}
-                />
-              </label>
-              <button>Lưu tiền đang có</button>
-            </form>
-          )}
-        </section>
-      )}
-      {p && (
-        <section className="card">
-          <h2>{p.sentence}</h2>
-          <p>
-            Doanh thu {money(p.revenue)} · Giá vốn {money(p.cogs)} · Chi phí{" "}
-            {money(p.expenses)}
-          </p>
-          {role !== "viewer" && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                try {
-                  setP(
-                    await round3.saveProfit({
-                      month: p.month,
-                      revenue: Number(f.get("revenue")),
-                      cogs: Number(f.get("cogs")),
-                      expenses: Number(f.get("expenses")),
-                    }),
-                  );
-                } catch (e) {
-                  setError((e as Error).message);
-                }
-              }}
-            >
-              {(["revenue", "cogs", "expenses"] as const).map((key, i) => (
-                <label key={key}>
-                  {["Doanh thu", "Giá vốn", "Chi phí"][i]}
-                  <input
-                    name={key}
-                    type="number"
-                    min="0"
-                    step="1"
-                    required
-                    defaultValue={p[key] ?? 0}
-                  />
-                </label>
               ))}
-              <button>Lưu số liệu tháng</button>
-            </form>
-          )}
-        </section>
-      )}
+            </div>
+            <div className="r3-drawer-values">
+              {[
+                ["Dành trả nhà cung cấp", cash.reserveForSuppliers],
+                ["Vốn quay vòng", cash.capital],
+                ["Lời ước tính", cash.profitEstimate],
+              ].map(([label, amount], i) => (
+                <div className="r3-value-row" key={label}>
+                  <span>
+                    <i
+                      className={
+                        "r3-dot " + ["reserve", "capital", "profit"][i]
+                      }
+                    />
+                    {label}
+                  </span>
+                  <strong>{money(Number(amount))}</strong>
+                </div>
+              ))}
+            </div>
+            <p className="r3-callout">
+              Trong 7 ngày tới cần chuẩn bị{" "}
+              <strong>{money(cash.dueWithin7Days)}</strong> trả nhà cung cấp.
+            </p>
+            {role !== "viewer" && (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  try {
+                    setCash(
+                      await round3.saveCash({
+                        cash: Number(f.get("cash")),
+                        bank: Number(f.get("bank")),
+                      }),
+                    );
+                  } catch (e) {
+                    setError((e as Error).message);
+                  }
+                }}
+              >
+                <label>
+                  Tiền mặt
+                  <MoneyInput name="cash" initialValue={cash.cash} />
+                </label>
+                <label>
+                  Tài khoản nhận tiền
+                  <MoneyInput name="bank" initialValue={cash.bank} />
+                </label>
+                <button className="primary">Lưu tiền đang có</button>
+                <Link className="r3-text-link" href="/ask">
+                  Hỏi trước khi nhập hàng →
+                </Link>
+              </form>
+            )}
+          </section>
+        )}
+        {p && (
+          <section className="card r3-profit-card">
+            <div className="r3-hero">
+              <span>Lời lỗ tháng · Ước tính</span>
+              <h2>{p.sentence}</h2>
+            </div>
+            {[
+              ["Doanh thu", p.revenue],
+              ["Giá vốn", p.cogs],
+              ["Chi phí cửa hàng", p.expenses],
+              ["Lời ước tính", p.profit],
+              ["Tháng trước", p.previousProfit],
+            ].map(([label, amount]) => (
+              <div className="r3-value-row" key={label}>
+                <span>{label}</span>
+                <strong>{money(amount as number | null)}</strong>
+              </div>
+            ))}
+            {role !== "viewer" && (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  try {
+                    setP(
+                      await round3.saveProfit({
+                        month: p.month,
+                        revenue: Number(f.get("revenue")),
+                        cogs: Number(f.get("cogs")),
+                        expenses: Number(f.get("expenses")),
+                      }),
+                    );
+                  } catch (e) {
+                    setError((e as Error).message);
+                  }
+                }}
+              >
+                {(["revenue", "cogs", "expenses"] as const).map((key, i) => (
+                  <label key={key}>
+                    {["Doanh thu", "Giá vốn", "Chi phí"][i]}
+                    <MoneyInput name={key} initialValue={p[key] ?? 0} />
+                  </label>
+                ))}
+                <button className="primary">Lưu số liệu tháng</button>
+              </form>
+            )}
+          </section>
+        )}
+      </div>
       <CashflowPreview />
     </div>
   );
@@ -146,11 +184,7 @@ function CashflowPreview() {
     <section className="card">
       <h2>Dòng tiền 14 ngày tới</h2>
       <p role="alert">{error}</p>
-      {data?.cashflow.map((d) => (
-        <p key={d.date}>
-          {d.date} · Dự kiến thu {money(d.inflow)} · Cần trả {money(d.outflow)}
-        </p>
-      ))}
+      {data && <CashflowChart days={data.cashflow} />}
     </section>
   );
 }
