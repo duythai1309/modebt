@@ -661,12 +661,7 @@ export function Members({ join = false }: { join?: boolean }) {
                     String(f.get("label")),
                   );
                   setInvitation(invite);
-                  setStatus(
-                    "Mã " +
-                      invite.code +
-                      " · Có hiệu lực 24 giờ · " +
-                      invite.url,
-                  );
+                  setStatus("Đã tạo mã mời");
                 } catch (e) {
                   setStatus((e as Error).message);
                 }
