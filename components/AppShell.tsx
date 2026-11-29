@@ -16,8 +16,6 @@ import { Logo } from "./Logo";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
 import { api } from "@/lib/client/api";
-export const DISCLAIMER =
-  "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo";
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const publicPage = path.startsWith("/s/");
@@ -130,9 +128,8 @@ function Shell({ children }: { children: React.ReactNode }) {
     return (
       <div className="public-workspace">
         <main>{children}</main>
-        <footer data-testid="disclaimer">
+        <footer>
           <Logo />
-          {DISCLAIMER}
         </footer>
       </div>
     );
@@ -163,7 +160,6 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="compact-links">{navigation()}</div>
       </details>
       <main className="app-main">{children}</main>
-      <footer data-testid="disclaimer">{DISCLAIMER}</footer>
     </div>
   );
 }

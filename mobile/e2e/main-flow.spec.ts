@@ -119,20 +119,8 @@ test("9 màn iPhone theo artboard, mock 390×844", async ({ page }) => {
   );
   await shot(page, "remind");
   await scrollBottom(page);
-  await expect(
-    page.getByText(
-      "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo",
-      { exact: true },
-    ),
-  ).toBeInViewport();
   await tab(page, "Hôm nay");
   await scrollBottom(page);
-  await expect(
-    page.getByText(
-      "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo",
-      { exact: true },
-    ),
-  ).toBeInViewport();
 });
 test("giọng nói → kiểm tra sửa số → lưu → hoàn tác, không tự lưu trước xác nhận", async ({
   page,

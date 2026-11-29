@@ -247,8 +247,6 @@ export function H({ children }: { children: ReactNode }) {
     </T>
   );
 }
-export const DISCLAIMER =
-  "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo";
 export function Page({ children }: { children: ReactNode }) {
   return (
     <ScrollView
@@ -262,9 +260,6 @@ export function Page({ children }: { children: ReactNode }) {
       }}
     >
       <View style={{ flex: 1 }}>{children}</View>
-      <T style={{ color: C.muted, marginTop: 28, marginHorizontal: 4 }}>
-        {DISCLAIMER}
-      </T>
     </ScrollView>
   );
 }
