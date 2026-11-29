@@ -44,11 +44,7 @@ export async function imageForm(asset: Picker.ImagePickerAsset) {
         if (Platform.OS === "web")
           form.append("image", await (await fetch(uri)).blob(), "trang-so.jpg");
         else
-          form.append("image", {
-            uri,
-            type: "image/jpeg",
-            name: "trang-so.jpg",
-          } as unknown as Blob);
+          form.append("image", new File(uri), "trang-so.jpg");
         return {
           form,
           dispose: () => {

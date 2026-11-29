@@ -2,7 +2,6 @@ import { useChat } from "../../lib/chat-state";
 import { useEffect, useRef, useState } from "react";
 import { View, AppState, AccessibilityInfo, Animated } from "react-native";
 import {
-  AudioModule,
   useAudioRecorder,
   useAudioRecorderState,
   RecordingPresets,
@@ -18,6 +17,7 @@ import {
   MISHEARD_TRANSCRIPT,
   MOCK_MISHEARD,
 } from "../../lib/mock";
+import { beginRecording } from "../../lib/recording-start";
 import { audioForm, discardAudio } from "../../lib/audio-upload";
 const heights = [
   8, 16, 11, 25, 38, 20, 48, 26, 54, 36, 15, 32, 46, 24, 18, 43, 28, 12, 35, 21,
@@ -97,23 +97,11 @@ export default function Listening() {
   useEffect(() => {
     active.current = true;
     let cancelled = false;
+    const startAbort = new AbortController();
     async function start() {
       try {
         if (!MOCK) {
-          const grant = await AudioModule.requestRecordingPermissionsAsync();
-          if (!grant.granted)
-            throw new Error(
-              "Chưa có quyền micrô. Cho phép Modebt trong Cài đặt hoặc nhập bằng tay.",
-            );
-          if (cancelled) return;
-          await setAudioModeAsync({
-            allowsRecording: true,
-            playsInSilentMode: true,
-            allowsBackgroundRecording: false,
-          });
-          await recorder.prepareToRecordAsync();
-          if (cancelled) return;
-          recorder.record({ forDuration: 60 });
+          if (!(await beginRecording(recorder, startAbort.signal))) return;
           started.current = true;
         }
         if (!cancelled) {
@@ -129,7 +117,7 @@ export default function Listening() {
     }
     void start();
     const listener = AppState.addEventListener("change", (s) => {
-      if (s !== "active" && started.current) {
+      if (s === "background" && started.current) {
         started.current = false;
         void recorder
           .stop()
@@ -143,6 +131,7 @@ export default function Listening() {
     });
     return () => {
       cancelled = true;
+      startAbort.abort();
       active.current = false;
       listener.remove();
       if (started.current) {

@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   View,
+  Keyboard,
+  Platform,
+  TouchableWithoutFeedback,
   ScrollView,
   TextInput,
   Pressable,
@@ -36,11 +39,15 @@ export default function Ask() {
     };
   }, []);
   function send(text: string) {
-    if (session.send(text)) setHeight(48);
+    if (session.send(text)) {
+      Keyboard.dismiss();
+      setHeight(48);
+    }
   }
   // The root shell's KeyboardAvoidingView shrinks this flex layout on iOS.
   // Keep the composer outside the scrolling list and above the bottom tabs.
   return (
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
     <View style={{ flex: 1, minHeight: 0, backgroundColor: C.bg }}>
       <View style={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 }}>
         <View style={[s.row, { justifyContent: "space-between" }]}>
@@ -48,6 +55,7 @@ export default function Ask() {
           <Btn
             tone="outline"
             onPress={() => {
+              Keyboard.dismiss();
               session.clear();
               setBuy(null);
               setHeight(48);
@@ -61,7 +69,8 @@ export default function Ask() {
         ref={list}
         testID="chat-list"
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
+        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+        onScrollBeginDrag={Keyboard.dismiss}
         contentContainerStyle={{
           padding: 16,
           paddingTop: 4,
@@ -178,6 +187,7 @@ export default function Ask() {
         </Pressable>
       </View>
     </View>
+    </TouchableWithoutFeedback>
   );
 }
 const styles = StyleSheet.create({
