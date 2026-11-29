@@ -51,3 +51,10 @@ it("propagates refreshed session cookies to request and response", async () => {
   expect(response.cookies.get("session")?.value).toBe("refreshed");
   expect(response.headers.get("location")).toBeNull();
 });
+
+it("passes bearer requests through without refreshing cookies", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fake");
+  await proxy(new NextRequest("http://localhost:3102/api/shop", { headers: { Authorization: "Bearer invalid" } }));
+  expect(fake.getUser).not.toHaveBeenCalled();
+});

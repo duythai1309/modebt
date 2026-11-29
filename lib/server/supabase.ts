@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient as supabaseClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { HttpError } from "./http";
 export function supabaseEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -10,6 +10,15 @@ export function supabaseEnv() {
 }
 export async function createClient() {
   const { url, key } = supabaseEnv();
+  const authorization = (await headers()).get("authorization");
+  if (authorization !== null) {
+    if (!/^Bearer \S+$/i.test(authorization))
+      throw new HttpError(401, "Vui lòng đăng nhập");
+    return supabaseClient(url, key, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+  }
   const jar = await cookies();
   return createServerClient(url, key, {
     cookies: {
