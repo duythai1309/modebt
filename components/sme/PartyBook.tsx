@@ -369,7 +369,10 @@ function PartyDetail({
             <p className="explanation">{c.risk.explanation}</p>
           )
         )}
-        <div className="actions" hidden={!canWrite}>
+        <div
+          className="actions"
+          style={{ display: canWrite ? undefined : "none" }}
+        >
           {supplier ? (
             <>
               <button

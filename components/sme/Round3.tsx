@@ -287,7 +287,7 @@ export function ImportPage() {
       {busy && <p>Đang đọc ảnh…</p>}
       <p role="status">{status}</p>
       <div style={{ overflowX: "auto" }}>
-        <table>
+        <table style={{ minWidth: 850 }}>
           <caption>Các khoản đọc từ ảnh</caption>
           <thead>
             <tr>
