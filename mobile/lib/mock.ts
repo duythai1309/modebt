@@ -1,3 +1,4 @@
+import { round3Mock } from "./r3-mock";
 import { createMock } from "../shared/mock";
 import { dueFromText, spokenAmount } from "./format";
 import type {
@@ -12,8 +13,31 @@ export function createMobileMock(
   options: { misheard?: boolean } = {},
 ) {
   const store = createMock(now);
+  const r3 = round3Mock(store, now);
   return {
     ...store,
+    ...r3,
+    async createEntry(body: Parameters<typeof store.createEntry>[0]) {
+      r3.writable();
+      const e = await store.createEntry(body);
+      return r3.stamp(e);
+    },
+    async createCustomer(body: Parameters<typeof store.createCustomer>[0]) {
+      r3.writable();
+      return store.createCustomer(body);
+    },
+    async logReminder(body: Parameters<typeof store.logReminder>[0]) {
+      r3.writable();
+      return store.logReminder(body);
+    },
+    async getShareLink(id: string) {
+      r3.writable();
+      return store.getShareLink(id);
+    },
+    async updateShop(body: Parameters<typeof store.updateShop>[0]) {
+      r3.ownerOnly();
+      return store.updateShop(body);
+    },
     async transcribe(_audio: FormData): Promise<TranscribeResponse> {
       return {
         text: options.misheard ? MISHEARD_TRANSCRIPT : SAMPLE_TRANSCRIPT,

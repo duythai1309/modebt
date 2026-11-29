@@ -3,7 +3,7 @@ import { Page, Title, H, Card, T, Btn } from "../../components/ui";
 import { VoiceHero } from "../../components/cards";
 import { useLedger, emptyDraft } from "../../lib/state";
 export default function Entry() {
-  const { setDraft } = useLedger();
+  const { setDraft, setScan } = useLedger();
   return (
     <Page>
       <Title title="Ghi bằng giọng nói" kicker="Ghi khoản mới" />
@@ -18,6 +18,15 @@ export default function Entry() {
         </T>
         <T>Modebt sẽ tách khách hàng, loại khoản và số tiền để bạn kiểm tra.</T>
       </Card>
+      <Btn
+        tone="outline"
+        onPress={() => {
+          setScan(null);
+          router.push("/scan-invoice");
+        }}
+      >
+        Chụp hóa đơn
+      </Btn>
       <Btn
         tone="link"
         onPress={() => {

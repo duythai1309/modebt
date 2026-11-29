@@ -397,3 +397,84 @@ Kiểm tra thực tế bằng Expo web ở **8083**, `EXPO_PUBLIC_MOCK=0`, API `
 3. Backend không có hẹn hôm nay nhưng có collectFirst: thấy Quán cà phê Góc Phố 330.000đ, Lỡ hẹn 2 lần, mở lời nhắc thật đúng khách/số dư thành công.
 
 Bước transcribe của kiểm tra web thật được thay bằng transcript cố định để kiểm tra UI một cách lặp lại; không coi đây là xác minh âm thanh/iPhone thật hoặc endpoint transcribe. Cờ tắt web security chỉ nằm trong trình duyệt QA, không thêm vào app. Không sửa contract, root app, core, server hoặc Supabase.
+
+---
+
+# Vòng 3 — Modebt iPhone, 29/11/2026
+
+Đã reset `track-b` về `main` tại `d441337` đúng brief, giữ nguyên `docs/qa/`. Phạm vi: Global + Track B của `2026-11-29-modebt-round3-build.md`. Đã chạy preview.py, đọc NEW-FEATURES/design brief và xem đủ 11 artboard mới cùng Overview. Không làm iPhone-Login/OTP theo quyết định ngoài phạm vi.
+
+## Đã làm
+
+- Chụp sổ/duyệt và hóa đơn: Expo ImagePicker mở máy ảnh hoặc thư viện, ImageManipulator chuyển JPEG và giảm kích thước đến <=4 MB trước multipart `image`/`kind`. Có hủy, lỗi quyền, thử lại, mẫu offline. Kết quả AI sửa từng tên/số tiền/ngày/loại khoản/dòng hàng, bỏ dòng không dùng; dòng mờ cần xác nhận đối chiếu trước khi gửi import. Sửa tên bỏ ID ghép cũ để không ghi vào nhầm đối tác. Invoice giữ loại nhập hàng chịu, sửa hạn trả và từng dòng hàng. Import một lần sau duyệt; mock kiểm tra toàn bộ trước khi thay đổi dữ liệu.
+- Ngăn kéo: tiền mặt/tài khoản, nhập nhanh và đếm theo chín mệnh giá; ba phần dự trữ/vốn/lời, thiếu tiền trả hàng. Lời lỗ: chọn tháng, doanh thu/giá vốn/chi phí, lưu cả ba, tháng trước thiếu dữ liệu hiển thị rõ. Input tiền không âm, nguyên VND, chặn âm/không hợp lệ/vượt 10 tỷ.
+- Hỏi nhập hàng bằng gõ hoặc cùng luồng expo-audio → transcribe hiện có; câu hỏi chuyển sang ask-buy, không tạo entry. Có nhãn AI, lý do, khoản gợi ý, từ chối/hỏi lại và biểu đồ 14 ngày; khoản khách hẹn không cộng thành tiền đang có. Paylater là thông tin để cân nhắc, phần còn lại theo kết quả hỏi, hạn mức/phí/lãi `[Đang cập nhật]`, có Tìm hiểu thêm và Để sau; không tự đăng ký hoặc duyệt dịch vụ.
+- Tiền về: danh sách chờ, khoản khớp chắc chọn sẵn khách nhưng vẫn phải xác nhận; khoản CK chọn khách hoặc Không phải tiền của khách. Confirm tạo payment source bank; toast hoàn tác gọi void, mock đưa khoản trở lại chờ. Có giả lập tiền về chỉ trong mock/sổ mẫu. Không nối ngân hàng hoặc tự gạch sổ.
+- Lịch trả nhóm tuần, chỉ chủ tiệm bật nhắc cục bộ. Xin quyền và giải thích tiếng Việt; đặt từng nhắc lúc **08:00 Asia/Ho_Chi_Minh, một ngày trước hạn**, bỏ lịch đã qua, gộp cùng đối tác/ngày, thay lịch khi sổ cập nhật và hủy khi tắt/quyền không phải owner. Không dùng push token. Web không giả vờ bật thành công mà hướng dẫn dùng iPhone/Expo Go. Tóm tắt tuần lấy tiền đã nhận/mua chịu/đã trả, ưu tiên liên hệ, hạn và các mục cần kiểm tra từ API.
+- Sổ dùng chung: danh sách máy/quyền/lần vào, owner tạo mã 6 số dùng một lần trong 24 giờ, sao chép/chia sẻ, đổi editor/viewer và xác nhận thu hồi. Chủ tiệm không thể bị đổi/xóa. Màn vào sổ bằng mã cho máy mới/sổ trống. Lịch sử đọc createdByLabel của entry thật, không dựng lịch sử nếu thiếu metadata.
+- Viewer: ẩn tab/thao tác ghi, chụp/import, gạch sổ, nhập số liệu, mời/quản lý máy; chặn trực tiếp route ghi. Thông tin cửa hàng chỉ owner sửa. Mock cũng từ chối ghi khi viewer, owner-only cho quản lý thành viên/shop. Backend RLS vẫn là lớp thực thi quyền thật của Track A.
+- Hôm nay thêm công cụ, tiền về chờ và tuần; Entry thêm Chụp hóa đơn. Tất cả màn AI có “AI gợi ý, bạn kiểm tra lại” và cách sửa/từ chối. Giữ Momo Trust Sans, chữ >=16px, điểm chạm >=44px, safe area, màu và chân trang.
+
+## API/mock/package
+
+Client bearer đủ scan/import/cash/profit/ask-buy/incoming/weekly/members theo contract; contract sinh lại bằng sync-shared, không sửa nguồn. Mock giữ dữ liệu nền cũ, thêm tiền 1.800.000 + 2.400.000, tháng 62.400.000 / 53.000.000 / 3.100.000, lời 6.300.000; câu hỏi 8 triệu → partial, gợi ý 3.000.000; chuyển khoản 330.000 GOC PHO TT và 150.000 CK; ba máy. Ngày hạn/tuần/tháng tính theo lịch Việt Nam, không đóng đinh ngày của canvas. Mock xác nhận/import có source scan/bank và createdByLabel. Mã mẫu 246810/editor, 135790/viewer dành cho sổ trống; invite tạo trong cùng tiến trình mock có kiểm tra dùng một lần/hết hạn.
+
+Package mới (SDK 58, có trong Expo Go):
+
+| Package | Phiên bản |
+| --- | --- |
+| expo-image-picker | ~58.0.10 |
+| expo-image-manipulator | ~58.0.16 |
+| expo-notifications | ~58.1.10 |
+
+Đã thêm cấu hình quyền ảnh/máy ảnh tiếng Việt qua app config và plugin notifications. Expo Go có lời xin quyền hệ thống của chính Expo Go; UI vẫn giải thích bằng tiếng Việt. Cấu hình quyền tên Modebt đầy đủ áp dụng khi build app riêng.
+
+## Kiểm tra cuối
+
+| Lệnh/kiểm tra | Kết quả |
+| --- | --- |
+| Mobile `npm test` | 9 file, 35 test đạt |
+| Mobile `npx tsc --noEmit` / `npm run lint` | Đạt, không lỗi/cảnh báo |
+| Mobile `npm run check:shared` | Đạt |
+| Mobile `npm run e2e` | 12/12 đạt, lần cuối 1,3 phút |
+| `npx expo export -p web` | Đạt; E2E chạy chính bản export trên 8084 |
+| `npx expo export -p ios --output-dir .expo/r3-ios` | Đạt, bundle Hermes iOS |
+| `npx expo-doctor` | 20/20 đạt |
+| Root `npm test` | 31 file, 111 test đạt |
+| Root `npx tsc --noEmit` / `npm run lint` | Đạt, không lỗi/cảnh báo |
+| `git diff --check` | Đạt |
+| Ảnh | 14 PNG đúng 390×844 |
+
+Unit mới kiểm tra endpoint/bearer/multipart, seed, cash/profit/ask-buy, import toàn bộ hoặc không ghi, role/source, confirm một lần/hoàn tác, lời mời hết hạn/dùng một lần, viewer từ chối ghi, thời điểm nhắc 08:00 Việt Nam qua năm mới và duyệt dòng mờ/ngày/0đ. E2E giữ 7 ca hồi quy và thêm 5 ca vòng 3: các màn/ảnh, chọn ảnh qua file picker web và nén JPEG thật → kiểm tra dòng mờ → import/hóa đơn, tiền về/hoàn tác/bỏ CK/giả lập, mã mời/viewer, đếm tiền/lưu tháng/hỏi giọng nói/từ chối không tạo entry. Kiểm tra console/pageerror, không tràn ngang và vùng chạm khi chụp.
+
+Không sửa các vùng cấm: `git diff d441337 --name-only -- lib/contracts.ts lib/core lib/server app supabase components` rỗng. Ngoài mobile/docs/ảnh, chỉ bỏ một biến `amt` không được dùng trong `scripts/qa/mobile-check.mjs` để lint toàn repo sạch, không thay hành vi helper. Không thay `.env.local`, deploy hoặc apply migration; toàn bộ thử app vòng này dùng mock, không gọi backend/OpenAI/Supabase thật. Cảnh báo Vite CommonJS cũ của runner unit root không làm thất bại test.
+
+## Ảnh
+
+Bộ ảnh vòng trước giữ nguyên. Bộ mới tại `docs/screens/iphone-r3-*.png`:
+
+- [Hôm nay](screens/iphone-r3-overview.png) · [Entry](screens/iphone-r3-entry.png)
+- [Chụp sổ](screens/iphone-r3-scan-book.png) · [Duyệt sổ](screens/iphone-r3-scan-book-review.png) · [Hóa đơn](screens/iphone-r3-scan-invoice.png)
+- [Ngăn kéo](screens/iphone-r3-drawer.png) · [Hỏi nhập hàng](screens/iphone-r3-ask-buy.png) · [Trả sau](screens/iphone-r3-paylater.png) · [Lời lỗ](screens/iphone-r3-profit.png)
+- [Tiền về](screens/iphone-r3-auto-match.png) · [Lịch trả](screens/iphone-r3-due-alert.png) · [Tuần](screens/iphone-r3-weekly.png)
+- [Dùng chung](screens/iphone-r3-family.png) · [Vào sổ](screens/iphone-r3-join.png)
+
+## Điểm cần lead thống nhất / tích hợp
+
+1. **Lời tạm tính ngăn kéo:** mẫu thiết kế yêu cầu 500.000đ và vốn 1.050.000đ. Công thức comment trong CashDrawer (`min(profit tháng, total - reserve)`) với 6.300.000 và 4.200.000 − 2.650.000 cho ra **1.550.000đ**, vốn 0. Mock seed giữ đúng mẫu 500.000/1.050.000, có cap theo tiền còn lại/lợi nhuận; UI thật hiển thị nguyên kết quả backend, không tự sửa. Đề xuất lead chốt công thức phân bổ lợi nhuận ngăn kéo và đồng bộ comment/Track A trước tích hợp. Chưa đổi contract.
+2. **Sổ 6 dòng có khoản 0đ:** ImportLine yêu cầu PositiveVnd nên không thể nhập nguyên 6 dòng của artboard. UI bỏ chọn dòng 0đ mặc định, báo rõ và nhập 5 khoản 730.000đ; có thể sửa số tiền rồi chọn lại. Không tạo giao dịch 0đ hoặc đổi schema.
+3. Mẫu mock chỉ phục vụ UI và kiểm tra trong một tiến trình; invite/membership không đồng bộ ledger giữa hai iPhone khi mock. Dùng API/RLS/RPC của Track A cho chuyển máy thật. Trước tích hợp phải thử bearer, scan vision, import atomic, quyền và join bằng mã với backend/migration mới.
+4. Chưa có kết quả camera, quyền hệ thống hay giao thông báo trên iPhone thật. Đã kiểm tra picker/nén ở web, plan thời gian bằng unit, API giả và bundle iOS; cần lead thử thiết bị Expo Go. Không coi export iOS là thử thiết bị.
+
+Chạy: `cd ~/so-no-b/mobile && EXPO_PUBLIC_MOCK=1 npx expo start --go --clear --port 8081`. Hướng dẫn thêm trong [mobile/README.md](../mobile/README.md). Sau Track A sẵn sàng, đổi sang `EXPO_PUBLIC_MOCK=0` với API URL có thể truy cập từ iPhone.
+
+## Commit Vòng 3
+
+- `c6e978d` — API bearer, mock SME và contract sinh chung, package/config.
+- `f58b221` — chụp/nén/duyệt/import sổ và hóa đơn.
+- `27bdf04` — ngăn kéo, lời lỗ và hỏi nhập hàng bằng giọng nói/trả sau.
+- `db5cd41` — tiền về, tuần và thông báo hạn trả cho chủ tiệm.
+- `dbef57b` — sổ dùng chung, mã mời, viewer và điều hướng.
+- `856c650` — input tiền, invoice gọn hơn, thông tin shop chỉ owner sửa, dọn biến QA không dùng.
+- `f7426e9` — E2E vòng 3 và 14 ảnh 390×844.
+- Commit tài liệu kế tiếp — README và báo cáo Vòng 3 (phần này).

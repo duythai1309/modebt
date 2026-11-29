@@ -14,6 +14,9 @@ import type {
   Reports,
   Entry,
   ParseEntryResponse,
+  Member,
+  ScanResponse,
+  AskBuyResponse,
 } from "../shared/contracts";
 import { api, MOCK } from "./client";
 import { ensureSession, supabase } from "./session";
@@ -22,6 +25,7 @@ import { draftFromParsed, emptyDraft, type Draft, roleForKind } from "./draft";
 export { emptyDraft, type Draft } from "./draft";
 type Data = {
   shop: Shop;
+  me: Member;
   customers: CustomerSummary[];
   suppliers: CustomerSummary[];
   reports: Reports;
@@ -29,6 +33,13 @@ type Data = {
 };
 type State = {
   data: Data | null;
+  canWrite: boolean;
+  scan: ScanResponse | null;
+  setScan: React.Dispatch<React.SetStateAction<ScanResponse | null>>;
+  buyQuestion: string;
+  setBuyQuestion: React.Dispatch<React.SetStateAction<string>>;
+  buy: AskBuyResponse | null;
+  setBuy: React.Dispatch<React.SetStateAction<AskBuyResponse | null>>;
   loading: boolean;
   error: string;
   refresh: () => Promise<void>;
@@ -39,6 +50,11 @@ type State = {
 };
 const Context = createContext<State | null>(null);
 export function LedgerProvider({ children }: { children: ReactNode }) {
+  const [scan, setScan] = useState<ScanResponse | null>(null);
+  const [buyQuestion, setBuyQuestion] = useState(
+    "Nhập thêm 8 triệu bánh kẹo Tết được không?",
+  );
+  const [buy, setBuy] = useState<AskBuyResponse | null>(null);
   const [data, setData] = useState<Data | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -52,12 +68,14 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     setError("");
     try {
       if (!MOCK) await ensureSession();
-      const [shop, customers, suppliers, reports] = await Promise.all([
-        api.getShop(),
-        api.listCustomers({ role: "customer", sort: "risk" }),
-        api.listCustomers({ role: "supplier", sort: "due" }),
-        api.getReports(),
-      ]);
+      const [shop, customers, suppliers, reports, membership] =
+        await Promise.all([
+          api.getShop(),
+          api.listCustomers({ role: "customer", sort: "risk" }),
+          api.listCustomers({ role: "supplier", sort: "due" }),
+          api.getReports(),
+          api.getMembers(),
+        ]);
       const details = await Promise.all(
         customers
           .filter((c) => c.balance > 0)
@@ -68,7 +86,14 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
           .filter((p) => p.status === "open" && p.dueDate <= today())
           .map((p) => ({ customer: d.customer, amount: p.amount })),
       );
-      setData({ shop, customers, suppliers, reports, todayPromises });
+      setData({
+        shop,
+        customers,
+        suppliers,
+        reports,
+        todayPromises,
+        me: membership.me,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chưa tải được sổ.");
     } finally {
@@ -138,6 +163,13 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         data,
+        canWrite: data?.me.role !== "viewer",
+        scan,
+        setScan,
+        buy,
+        buyQuestion,
+        setBuyQuestion,
+        setBuy,
         loading,
         error,
         refresh,

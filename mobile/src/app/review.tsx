@@ -1,3 +1,4 @@
+import { AiNote } from "../../components/r3";
 import { useState, useRef } from "react";
 import { router } from "expo-router";
 import { Page, Title, Card, T, Btn, ErrorNote } from "../../components/ui";
@@ -119,6 +120,7 @@ export default function Review() {
             : undefined
         }
       >
+        {d.source === "voice" && <AiNote />}
         <DraftFields />
         {Boolean(d.note) && <T>Ghi chú: {d.note}</T>}
         {!d.customerId && (

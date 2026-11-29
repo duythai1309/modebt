@@ -1,3 +1,4 @@
+import { AiNote } from "../../components/r3";
 import { useState, useEffect } from "react";
 import { View, Share, Linking, Modal, Platform } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -134,6 +135,7 @@ export default function Remind() {
         </Card>
       ) : (
         <Card>
+          <AiNote />
           <T weight="bold" style={{ color: "#755368" }}>
             ĐỐI CHIẾU TRƯỚC KHI NHẮC
           </T>

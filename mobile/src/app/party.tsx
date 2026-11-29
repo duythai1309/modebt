@@ -16,7 +16,7 @@ import { formatVnd, day, labels } from "../../lib/format";
 import type { Entry, EntryKind } from "../../shared/contracts";
 export default function Party() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, setDraft } = useLedger();
+  const { data, setDraft, canWrite } = useLedger();
   const c = [...(data?.customers ?? []), ...(data?.suppliers ?? [])].find(
     (c) => c.id === id,
   );
@@ -62,36 +62,37 @@ export default function Party() {
           >
             {formatVnd(c.balance)}
           </T>
-          {c.role === "supplier" ? (
-            <>
-              <Btn onPress={() => record("payout")}>Ghi đã trả</Btn>
-              <Btn tone="outline" onPress={() => record("purchase")}>
-                Nhập hàng chịu
-              </Btn>
-              {data?.reports.payableSchedule
-                .filter((d) => d.supplierId === id)
-                .map((d) => (
-                  <T key={d.dueDate} style={{ color: C.payable }}>
-                    Hạn {day(d.dueDate)} · {formatVnd(d.amount)}
-                  </T>
-                ))}
-            </>
-          ) : (
-            <>
-              <Btn onPress={() => record("payment")}>Nhận tiền</Btn>
-              <Btn tone="outline" onPress={() => record("credit")}>
-                Khách mua chịu
-              </Btn>
-              <Btn
-                tone="link"
-                onPress={() =>
-                  router.push({ pathname: "/remind", params: { id } })
-                }
-              >
-                Nhắc thanh toán
-              </Btn>
-            </>
-          )}
+          {canWrite &&
+            (c.role === "supplier" ? (
+              <>
+                <Btn onPress={() => record("payout")}>Ghi đã trả</Btn>
+                <Btn tone="outline" onPress={() => record("purchase")}>
+                  Nhập hàng chịu
+                </Btn>
+                {data?.reports.payableSchedule
+                  .filter((d) => d.supplierId === id)
+                  .map((d) => (
+                    <T key={d.dueDate} style={{ color: C.payable }}>
+                      Hạn {day(d.dueDate)} · {formatVnd(d.amount)}
+                    </T>
+                  ))}
+              </>
+            ) : (
+              <>
+                <Btn onPress={() => record("payment")}>Nhận tiền</Btn>
+                <Btn tone="outline" onPress={() => record("credit")}>
+                  Khách mua chịu
+                </Btn>
+                <Btn
+                  tone="link"
+                  onPress={() =>
+                    router.push({ pathname: "/remind", params: { id } })
+                  }
+                >
+                  Nhắc thanh toán
+                </Btn>
+              </>
+            ))}
         </Card>
       )}
       <H>Lịch sử khoản ghi</H>

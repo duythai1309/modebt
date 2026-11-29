@@ -20,6 +20,7 @@ import {
   Truck,
   ChartNoAxesColumn,
 } from "lucide-react-native";
+import { syncDueAlerts } from "../../lib/notifications";
 import { LedgerProvider, useLedger } from "../../lib/state";
 import { T, Btn, C, s, ErrorNote } from "../../components/ui";
 import { Logo } from "../../components/Logo";
@@ -33,7 +34,27 @@ const tabs = [
 function Shell() {
   const insets = useSafeAreaInsets();
   const path = usePathname();
-  const { data, loading, error, refresh } = useLedger();
+  const { data, loading, error, refresh, canWrite, notify } = useLedger();
+  useEffect(() => {
+    if (data)
+      void syncDueAlerts(
+        data.shop.id,
+        data.me.role,
+        data.reports.payableSchedule,
+      ).catch((e) =>
+        notify(e instanceof Error ? e.message : "Chưa cập nhật được nhắc hạn."),
+      );
+  }, [data, notify]);
+  const writeRoute = [
+    "/manual",
+    "/review",
+    "/listening",
+    "/entry",
+    "/scan-book",
+    "/scan-invoice",
+    "/scan-review",
+    "/remind",
+  ].includes(path);
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -106,7 +127,14 @@ function Shell() {
               </Btn>
             </View>
           )}
-          <Slot />
+          {!canWrite && writeRoute ? (
+            <View style={{ padding: 24 }}>
+              <T>Bạn chỉ có quyền xem sổ.</T>
+              <Btn onPress={() => router.replace("/")}>Về Hôm nay</Btn>
+            </View>
+          ) : (
+            <Slot />
+          )}
         </View>
       )}
       <View
@@ -121,69 +149,74 @@ function Shell() {
           paddingBottom: Math.max(insets.bottom, 6),
         }}
       >
-        {tabs.map(({ path: href, label, Icon }) => {
-          const voice = ["/entry", "/listening", "/review", "/manual"].includes(
-            path,
-          );
-          const active =
-            href === "/entry"
-              ? voice
-              : href === "/customers"
-                ? path === "/customers" ||
-                  path === "/remind" ||
-                  path === "/party"
-                : path === href;
-          return (
-            <Pressable
-              key={href}
-              accessibilityRole="tab"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: active }}
-              onPress={() => router.replace(href)}
-              style={{
-                flex: 1,
-                minHeight: 76,
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 3,
-              }}
-            >
-              <View
+        {tabs
+          .filter((t) => canWrite || t.path !== "/entry")
+          .map(({ path: href, label, Icon }) => {
+            const voice = [
+              "/entry",
+              "/listening",
+              "/review",
+              "/manual",
+            ].includes(path);
+            const active =
+              href === "/entry"
+                ? voice
+                : href === "/customers"
+                  ? path === "/customers" ||
+                    path === "/remind" ||
+                    path === "/party"
+                  : path === href;
+            return (
+              <Pressable
+                key={href}
+                accessibilityRole="tab"
+                accessibilityLabel={label}
+                accessibilityState={{ selected: active }}
+                onPress={() => router.replace(href)}
                 style={{
+                  flex: 1,
+                  minHeight: 76,
                   alignItems: "center",
                   justifyContent: "center",
-                  width: href === "/entry" ? 46 : 38,
-                  height: 30,
-                  borderRadius: 12,
-                  backgroundColor:
-                    href === "/entry"
-                      ? C.brand
-                      : active
-                        ? "#F9D8EA"
-                        : "transparent",
+                  gap: 3,
                 }}
               >
-                <Icon
-                  size={22}
-                  color={
-                    href === "/entry" ? "white" : active ? C.brand : "#594650"
-                  }
-                />
-              </View>
-              <T
-                weight="bold"
-                style={{
-                  fontSize: 16,
-                  lineHeight: 19,
-                  color: active ? C.brand : "#594650",
-                  textAlign: "center",
-                }}
-              >
-                {label}
-              </T>
-            </Pressable>
-          );
-        })}
+                <View
+                  style={{
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: href === "/entry" ? 46 : 38,
+                    height: 30,
+                    borderRadius: 12,
+                    backgroundColor:
+                      href === "/entry"
+                        ? C.brand
+                        : active
+                          ? "#F9D8EA"
+                          : "transparent",
+                  }}
+                >
+                  <Icon
+                    size={22}
+                    color={
+                      href === "/entry" ? "white" : active ? C.brand : "#594650"
+                    }
+                  />
+                </View>
+                <T
+                  weight="bold"
+                  style={{
+                    fontSize: 16,
+                    lineHeight: 19,
+                    color: active ? C.brand : "#594650",
+                    textAlign: "center",
+                  }}
+                >
+                  {label}
+                </T>
+              </Pressable>
+            );
+          })}
       </View>
     </KeyboardAvoidingView>
   );

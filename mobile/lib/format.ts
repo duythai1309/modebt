@@ -104,3 +104,21 @@ export function reason(c: {
       ? `Chưa thu ${days} ngày`
       : "Chưa thu";
 }
+
+export function vndInput(text: string, label = "Số tiền") {
+  const clean = normalizeVi(text)
+    .replace(/\s*(?:dong|d)$/, "")
+    .trim();
+  const numeric = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(clean);
+  const short = /^\d+(?:[.,]\d+)?\s*(?:k|nghin|ngan|tr|trieu)$/.test(clean);
+  const n = numeric
+    ? Number(clean.replaceAll(".", ""))
+    : short
+      ? amount(clean)
+      : NaN;
+  if (!Number.isSafeInteger(n) || n < 0 || n > 10000000000)
+    throw new Error(
+      `${label} phải là số tiền nguyên không âm, tối đa 10 tỷ đồng.`,
+    );
+  return n;
+}

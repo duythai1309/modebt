@@ -1,3 +1,4 @@
+import { Nav } from "../../components/r3";
 import { useState } from "react";
 import {
   Page,
@@ -54,12 +55,14 @@ export default function Settings() {
       <Card>
         <Field
           label="Tên cửa hàng"
+          editable={data?.me.role === "owner"}
           value={name}
           onChangeText={setName}
           maxLength={60}
         />
         <Field
           label="Mã ngân hàng (BIN)"
+          editable={data?.me.role === "owner"}
           value={bin}
           onChangeText={setBin}
           keyboardType="numeric"
@@ -68,25 +71,30 @@ export default function Settings() {
         />
         <Field
           label="Số tài khoản"
+          editable={data?.me.role === "owner"}
           value={account}
           onChangeText={setAccount}
           maxLength={19}
         />
         <Field
           label="Tên chủ tài khoản"
+          editable={data?.me.role === "owner"}
           value={owner}
           onChangeText={setOwner}
           maxLength={50}
         />
         <ErrorNote text={error} />
-        <Btn onPress={() => void save()} disabled={busy}>
-          {busy ? "Đang lưu…" : "Lưu thông tin"}
-        </Btn>
+        {data?.me.role === "owner" && (
+          <Btn onPress={() => void save()} disabled={busy}>
+            {busy ? "Đang lưu…" : "Lưu thông tin"}
+          </Btn>
+        )}
         <T>
           Sổ gắn với phiên riêng trên thiết bị này. Giữ ứng dụng và dữ liệu để
           tiếp tục truy cập sổ.
         </T>
       </Card>
+      <Nav label="Người dùng chung" path="/family" />
     </Page>
   );
 }

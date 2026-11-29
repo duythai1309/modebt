@@ -30,7 +30,15 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Modebt dùng máy ảnh để đọc trang sổ hoặc hóa đơn. Bạn luôn duyệt trước khi lưu.",
+          "photosPermission": "Modebt chỉ đọc ảnh bạn chọn để nhận dạng khoản ghi."
+        }
+      ],
+      "expo-notifications"
     ]
   }
 }

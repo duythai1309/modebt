@@ -2,11 +2,12 @@ import { View, Pressable } from "react-native";
 import { router } from "expo-router";
 import { Page, Title, H, Card, T, Btn, C, s } from "../../components/ui";
 import { VoiceHero, PartyRow } from "../../components/cards";
+import { R3Home } from "../../components/R3Home";
 import { Welcome } from "../../components/Welcome";
 import { useLedger } from "../../lib/state";
 import { formatVnd, day, reason } from "../../lib/format";
 export default function Overview() {
-  const { data } = useLedger();
+  const { data, canWrite } = useLedger();
   if (!data) return null;
   const { shop, customers, suppliers, reports } = data;
   const date = new Intl.DateTimeFormat("vi-VN", {
@@ -31,7 +32,8 @@ export default function Overview() {
       ) : (
         <>
           <Title title="Sổ hôm nay" kicker={date} />
-          <VoiceHero />
+          {canWrite && <VoiceHero />}
+          <R3Home />
           <H>Số dư cửa hàng</H>
           <View style={[s.row, { alignItems: "stretch" }]}>
             {[
@@ -78,14 +80,16 @@ export default function Overview() {
                     router.push({ pathname: "/party", params: { id: c.id } })
                   }
                 />
-                <Btn
-                  tone="link"
-                  onPress={() =>
-                    router.push({ pathname: "/remind", params: { id: c.id } })
-                  }
-                >
-                  Soạn lời nhắc →
-                </Btn>
+                {canWrite && (
+                  <Btn
+                    tone="link"
+                    onPress={() =>
+                      router.push({ pathname: "/remind", params: { id: c.id } })
+                    }
+                  >
+                    Soạn lời nhắc →
+                  </Btn>
+                )}
               </>
             ) : (
               <>
@@ -106,23 +110,29 @@ export default function Overview() {
                         })
                       }
                     />
-                    <Btn
-                      tone="link"
-                      onPress={() =>
-                        router.push({
-                          pathname: "/remind",
-                          params: { id: contact.id },
-                        })
-                      }
-                    >
-                      Soạn lời nhắc →
-                    </Btn>
+                    {canWrite && (
+                      <Btn
+                        tone="link"
+                        onPress={() =>
+                          router.push({
+                            pathname: "/remind",
+                            params: { id: contact.id },
+                          })
+                        }
+                      >
+                        Soạn lời nhắc →
+                      </Btn>
+                    )}
                   </View>
                 ) : (
                   <Btn
                     tone="link"
                     onPress={() =>
-                      router.push(customers.length ? "/customers" : "/manual")
+                      router.push(
+                        customers.length || !canWrite
+                          ? "/customers"
+                          : "/manual",
+                      )
                     }
                   >
                     {customers.length ? "Mở sổ khách →" : "Ghi khoản đầu tiên"}

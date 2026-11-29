@@ -20,3 +20,11 @@ describe("Vietnamese integer money and dates", () => {
     expect(dueFromText("Không có hạn")).toBeNull();
   });
 });
+
+it("does not silently turn invalid financial inputs into zero", async () => {
+  const { vndInput } = await import("./format");
+  expect(vndInput("0")).toBe(0);
+  expect(vndInput("1.800.000")).toBe(1800000);
+  for (const s of ["", "-100", "abc", "10000000001", "1000.5"])
+    expect(() => vndInput(s)).toThrow("không âm");
+});
