@@ -1568,3 +1568,5 @@ dialog::backdrop {
 .r3-settings-members .r3-invite-form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:end; }
 .r3-settings-members .r3-invite-form > button { grid-column:1 / -1; }
 @media(max-width:600px) { .r3-settings-members .r3-invite-form { grid-template-columns:minmax(0,1fr); } }
+.round3 .card { min-width:0; grid-template-columns:minmax(0,1fr); }
+.r3-chart,.r3-chart-scroll { min-width:0; max-width:100%; }
