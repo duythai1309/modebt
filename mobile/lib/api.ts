@@ -15,6 +15,27 @@ import type {
   TranscribeResponse,
   Promise_,
 } from "../shared/contracts";
+import type {
+  ScanKind,
+  ScanResponse,
+  ImportRequest,
+  ImportResponse,
+  CashDrawer,
+  UpdateCash,
+  Profit,
+  UpdateProfit,
+  AskBuyRequest,
+  AskBuyResponse,
+  IncomingPayment,
+  SimulateIncoming,
+  ConfirmIncoming,
+  Weekly,
+  Member,
+  MemberRole,
+  CreateInvite,
+  Invite,
+  JoinShop,
+} from "../shared/contracts";
 import type { z } from "zod";
 export class ApiError extends Error {
   constructor(
@@ -78,6 +99,43 @@ export function createApi(
     }
   }
   return {
+    scan: (image: FormData, kind: ScanKind) => {
+      image.append("kind", kind);
+      return request<ScanResponse>("ai/scan", "POST", image, true);
+    },
+    importEntries: (body: z.input<typeof ImportRequest>) =>
+      request<ImportResponse>("import", "POST", body),
+    getCash: () => request<CashDrawer>("cash"),
+    updateCash: (body: z.infer<typeof UpdateCash>) =>
+      request<CashDrawer>("cash", "PUT", body),
+    getProfit: (month?: string) =>
+      request<Profit>(
+        `profit${month ? "?month=" + encodeURIComponent(month) : ""}`,
+      ),
+    updateProfit: (body: z.infer<typeof UpdateProfit>) =>
+      request<Profit>("profit", "PUT", body),
+    askBuy: (body: z.infer<typeof AskBuyRequest>) =>
+      request<AskBuyResponse>("ai/ask-buy", "POST", body),
+    getIncoming: (status: "pending" | "matched" | "ignored" = "pending") =>
+      request<IncomingPayment[]>(`incoming?status=${status}`),
+    simulateIncoming: (body: z.input<typeof SimulateIncoming>) =>
+      request<IncomingPayment>("incoming", "POST", body),
+    confirmIncoming: (id: string, body: z.infer<typeof ConfirmIncoming>) =>
+      request<{ incoming: IncomingPayment; entry: Entry | null }>(
+        `incoming/${id}/confirm`,
+        "POST",
+        body,
+      ),
+    getWeekly: () => request<Weekly>("weekly"),
+    getMembers: () => request<{ me: Member; members: Member[] }>("members"),
+    createInvite: (body: z.infer<typeof CreateInvite>) =>
+      request<Invite>("members/invite", "POST", body),
+    joinShop: (body: z.infer<typeof JoinShop>) =>
+      request<{ shop: Shop; me: Member }>("members/join", "POST", body),
+    updateMember: (id: string, body: { role: MemberRole }) =>
+      request<Member>(`members/${id}`, "PATCH", body),
+    removeMember: (id: string) =>
+      request<{ ok: true }>(`members/${id}`, "DELETE"),
     getShop: () => request<Shop>("shop"),
     updateShop: (body: z.input<typeof UpdateShop>) =>
       request<Shop>("shop", "PATCH", body),

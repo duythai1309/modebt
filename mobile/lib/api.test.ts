@@ -65,3 +65,29 @@ describe("bearer API transport", () => {
     await expect(api.getShop()).rejects.toThrow("Kết nối quá lâu");
   });
 });
+
+it("round 3 sends scan multipart, import, cash and membership with bearer and contract methods", async () => {
+  const f = vi
+    .fn()
+    .mockImplementation(() => Promise.resolve(new Response("{}")));
+  const a = createApi("https://example.test", async () => "mobile-token", f);
+  const form = new FormData();
+  form.append("image", new Blob(["image"], { type: "image/jpeg" }), "page.jpg");
+  await a.scan(form, "book");
+  expect(form.get("kind")).toBe("book");
+  expect(f.mock.calls[0][1].headers).toEqual({
+    Authorization: "Bearer mobile-token",
+  });
+  await a.updateCash({ cash: 1800000, bank: 2400000 });
+  expect(f.mock.calls[1][0]).toBe("https://example.test/api/cash");
+  expect(f.mock.calls[1][1].method).toBe("PUT");
+  await a.confirmIncoming("bank-row", { customerId: null });
+  expect(f.mock.calls[2][0]).toBe(
+    "https://example.test/api/incoming/bank-row/confirm",
+  );
+  expect(f.mock.calls[2][1].body).toBe('{"customerId":null}');
+  await a.joinShop({ code: "123456" });
+  expect(f.mock.calls[3][0]).toBe("https://example.test/api/members/join");
+  await a.removeMember("viewer");
+  expect(f.mock.calls[4][1].method).toBe("DELETE");
+});
