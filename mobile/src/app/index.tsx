@@ -4,7 +4,7 @@ import { Page, Title, H, Card, T, Btn, C, s } from "../../components/ui";
 import { VoiceHero, PartyRow } from "../../components/cards";
 import { Welcome } from "../../components/Welcome";
 import { useLedger } from "../../lib/state";
-import { formatVnd, day } from "../../lib/format";
+import { formatVnd, day, reason } from "../../lib/format";
 export default function Overview() {
   const { data } = useLedger();
   if (!data) return null;
@@ -19,6 +19,9 @@ export default function Overview() {
   const promise = data.todayPromises[0];
   const c = promise?.customer;
   const first = reports.payableSchedule[0];
+  const contact = reports.collectFirst.find(
+    (c) => c.role === "customer" && c.balance > 0,
+  );
   return (
     <Page>
       {["Sổ mới", "Tiệm của tôi"].includes(shop.name) &&
@@ -87,9 +90,44 @@ export default function Overview() {
             ) : (
               <>
                 <T>Chưa có lời hẹn đến hạn hôm nay.</T>
-                <Btn tone="link" onPress={() => router.push("/manual")}>
-                  Ghi khoản đầu tiên
-                </Btn>
+                {contact ? (
+                  <View testID="contact-fallback">
+                    <T weight="bold" style={{ marginTop: 16 }}>
+                      Khách nên liên hệ
+                    </T>
+                    <PartyRow
+                      name={contact.name}
+                      note={reason(contact)}
+                      value={contact.balance}
+                      onPress={() =>
+                        router.push({
+                          pathname: "/party",
+                          params: { id: contact.id },
+                        })
+                      }
+                    />
+                    <Btn
+                      tone="link"
+                      onPress={() =>
+                        router.push({
+                          pathname: "/remind",
+                          params: { id: contact.id },
+                        })
+                      }
+                    >
+                      Soạn lời nhắc →
+                    </Btn>
+                  </View>
+                ) : (
+                  <Btn
+                    tone="link"
+                    onPress={() =>
+                      router.push(customers.length ? "/customers" : "/manual")
+                    }
+                  >
+                    {customers.length ? "Mở sổ khách →" : "Ghi khoản đầu tiên"}
+                  </Btn>
+                )}
               </>
             )}
           </Card>

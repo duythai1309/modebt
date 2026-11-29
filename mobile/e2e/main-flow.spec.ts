@@ -351,3 +351,40 @@ test("tên nghe sai có candidate: chọn đúng khách, đổi cùng vai trò v
   await tab(page, "Khách");
   await expect(page.getByTestId("summary-amount")).toHaveText("660.000đ");
 });
+
+test("không còn hẹn hôm nay vẫn nhắc khách collectFirst với số dư và lý do thật", async ({
+  page,
+}) => {
+  await demo(page);
+  await page.getByRole("button", { name: "Bắt đầu nói", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Nói xong · Kiểm tra", exact: true })
+    .click();
+  await expect(page.getByLabel("Số tiền (đồng)")).toHaveValue("70000");
+  await page
+    .getByRole("button", { name: "Xác nhận ghi sổ", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Đóng thông báo", exact: true })
+    .click();
+  await expect(
+    page.getByText("Chưa có lời hẹn đến hạn hôm nay.", { exact: true }),
+  ).toBeVisible();
+  const contact = page.getByTestId("contact-fallback");
+  await expect(
+    contact.getByText("Quán cà phê Góc Phố", { exact: true }),
+  ).toBeVisible();
+  await expect(contact.getByText("330.000đ", { exact: true })).toBeVisible();
+  await expect(
+    contact.getByText("Lỡ hẹn 2 lần", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Ghi khoản đầu tiên", exact: true }),
+  ).toHaveCount(0);
+  await contact
+    .getByRole("button", { name: "Soạn lời nhắc →", exact: true })
+    .click();
+  await expect(page.getByLabel("Nội dung gửi khách")).toHaveValue(
+    /Kính gửi Quán cà phê Góc Phố.*330\.000đ/,
+  );
+});
