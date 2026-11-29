@@ -10,6 +10,7 @@ import {
   ReconcileCard,
   ScheduleCard,
 } from "@/components/sme/DashboardCards";
+import { Incoming } from "@/components/sme/Round3";
 export default function Page() {
   const { data, error, refresh } = useLedgerLoad(
     useCallback(async () => {
@@ -51,6 +52,7 @@ export default function Page() {
     data.customers.find((c) => c.balance > 0);
   return (
     <div className="page-content">
+      <Incoming/>
       <header className="page-intro">
         <span>
           {data.shop.name} · Sổ ngày {data.date}
