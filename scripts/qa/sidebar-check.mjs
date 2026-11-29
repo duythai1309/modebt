@@ -1,0 +1,28 @@
+// Collapsible sidebar check: fold, reload keeps it, navigate by icon, unfold. Usage: node scripts/qa/sidebar-check.mjs [base] [outDir]
+import { chromium } from "playwright";
+const base = process.argv[2] ?? "http://localhost:3100", out = process.argv[3] ?? "docs/qa";
+const b = await chromium.launch({ channel: "chrome" });
+const page = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+const errors = []; page.on("pageerror", e => errors.push(e.message));
+const log = (ok, m) => console.log(`${ok ? "OK  " : "FAIL"} | ${m}`);
+await page.goto(base + "/so");
+await page.getByText(/dữ liệu mẫu/i).first().waitFor({ timeout: 30000 }); await page.getByText(/dữ liệu mẫu/i).first().click();
+await page.getByText(/Quán cà phê Góc Phố/).first().waitFor({ timeout: 30000 });
+const width = () => page.locator("aside.sidebar").evaluate(e => e.getBoundingClientRect().width);
+log(await width() > 200, `mở rộng: ${await width()}px`);
+await page.screenshot({ path: `${out}/sidebar-open.png` });
+await page.getByRole("button", { name: "Thu gọn thanh bên" }).click(); await page.waitForTimeout(400);
+log(await width() < 90, `thu gọn: ${await width()}px`);
+await page.screenshot({ path: `${out}/sidebar-collapsed.png` });
+await page.reload(); await page.waitForTimeout(2500);
+log(await width() < 90, `tải lại vẫn thu gọn: ${await width()}px`);
+await page.getByRole("link", { name: "Dòng tiền" }).click(); await page.waitForURL(/cashflow/);
+log(true, "bấm icon Dòng tiền mở /cashflow");
+const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+log(!overflow, `không tràn ngang khi thu gọn`);
+await page.getByRole("button", { name: "Mở rộng thanh bên" }).click(); await page.waitForTimeout(400);
+log(await width() > 200, `mở rộng lại: ${await width()}px`);
+await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+log(!(await page.locator("aside.sidebar").isVisible()), "390px vẫn dùng menu gọn như cũ");
+log(!errors.length, `lỗi JS: ${errors.join("; ") || "không"}`);
+await b.close();

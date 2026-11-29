@@ -10,6 +10,11 @@ import {
   ChartNoAxesCombined,
   Settings2,
   Plus,
+  Wallet,
+  Sparkles,
+  ScanLine,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { LedgerActionsProvider } from "./LedgerActions";
 import { Logo } from "./Logo";
@@ -27,6 +32,21 @@ function Shell({ children }: { children: React.ReactNode }) {
     ),
   );
   const [menu, setMenu] = useState(false);
+  // Sidebar can be folded to an icon rail; remembered per browser.
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read the saved choice once after hydration
+      setCollapsed(localStorage.getItem("modebt-sidebar") === "collapsed");
+    } catch {}
+  }, []);
+  const toggleSidebar = () =>
+    setCollapsed((c) => {
+      try {
+        localStorage.setItem("modebt-sidebar", c ? "open" : "collapsed");
+      } catch {}
+      return !c;
+    });
   const search = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -68,9 +88,9 @@ function Shell({ children }: { children: React.ReactNode }) {
     { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
     { href: "/reminders", label: "Nhắc thanh toán", icon: Bell },
     { href: "/reports", label: "Báo cáo", icon: ChartNoAxesCombined },
-    { href: "/cashflow", label: "Dòng tiền", icon: ChartNoAxesCombined },
-    { href: "/ask", label: "Hỏi AI", icon: Bell },
-    { href: "/import", label: "Nhập từ ảnh", icon: Plus },
+    { href: "/cashflow", label: "Dòng tiền", icon: Wallet },
+    { href: "/ask", label: "Hỏi AI", icon: Sparkles },
+    { href: "/import", label: "Nhập từ ảnh", icon: ScanLine },
     { href: "/settings", label: "Cài đặt", icon: Settings2 },
   ];
   function navigation() {
@@ -79,6 +99,8 @@ function Shell({ children }: { children: React.ReactNode }) {
         {canWrite && (
           <button
             className="primary new-entry"
+            title={collapsed ? "Ghi khoản mới (N)" : undefined}
+            aria-label={collapsed ? "Ghi khoản mới" : undefined}
             onClick={() => {
               setMenu(false);
               if (search.current) search.current.open = false;
@@ -86,7 +108,8 @@ function Shell({ children }: { children: React.ReactNode }) {
             }}
           >
             <Plus size={18} aria-hidden="true" />
-            Ghi khoản mới<kbd>N</kbd>
+            <span className="nav-label">Ghi khoản mới</span>
+            <kbd className="nav-label">N</kbd>
           </button>
         )}
         <nav aria-label="Menu Modebt">
@@ -95,6 +118,8 @@ function Shell({ children }: { children: React.ReactNode }) {
               <button
                 className={path.includes("/remind") ? "active" : ""}
                 key={href}
+                title={collapsed ? label : undefined}
+                aria-label={collapsed ? label : undefined}
                 onClick={() => {
                   setMenu(false);
                   if (search.current) search.current.open = false;
@@ -102,7 +127,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                 }}
               >
                 <Icon size={20} aria-hidden="true" />
-                {label}
+                <span className="nav-label">{label}</span>
               </button>
             ) : (
               <Link
@@ -110,13 +135,15 @@ function Shell({ children }: { children: React.ReactNode }) {
                 href={href}
                 aria-current={active(href) ? "page" : undefined}
                 className={active(href) ? "active" : ""}
+                title={collapsed ? label : undefined}
+                aria-label={collapsed ? label : undefined}
                 onClick={() => {
                   setMenu(false);
                   if (search.current) search.current.open = false;
                 }}
               >
                 <Icon size={20} aria-hidden="true" />
-                {label}
+                <span className="nav-label">{label}</span>
               </Link>
             ),
           )}
@@ -134,12 +161,28 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
     );
   return (
-    <div className="workspace">
+    <div className={collapsed ? "workspace sidebar-collapsed" : "workspace"}>
       <aside className="sidebar">
         <div className="sidebar-inner">
-          <Link href="/so" aria-label="Modebt">
-            <Logo />
-          </Link>
+          <div className="sidebar-top">
+            <Link href="/so" aria-label="Modebt">
+              <Logo />
+            </Link>
+            <button
+              type="button"
+              className="sidebar-toggle"
+              onClick={toggleSidebar}
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+              title={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={20} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={20} aria-hidden="true" />
+              )}
+            </button>
+          </div>
           <div className="shop-card">
             <strong>{shop.data?.name ?? "Sổ mới"}</strong>
             <span>Sổ riêng trên trình duyệt này</span>
