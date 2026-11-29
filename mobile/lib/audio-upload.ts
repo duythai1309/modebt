@@ -21,11 +21,7 @@ export async function audioForm(uri: string) {
       throw new Error(
         "Bản ghi trống hoặc vượt quá 4 MB. Bạn nói ngắn hơn nhé.",
       );
-    form.append("audio", {
-      uri,
-      type: "audio/mp4",
-      name: "ghi-am.m4a",
-    } as unknown as Blob);
+    form.append("audio", file, "ghi-am.m4a");
   }
   return form;
 }

@@ -95,6 +95,8 @@ export function createApi(
       return data as T;
     } catch (e) {
       if (e instanceof ApiError) throw e;
+      if (typeof __DEV__ !== "undefined" && __DEV__)
+        console.warn("Lỗi kết nối Modebt:", e instanceof Error ? e.message : String(e));
       if (e instanceof Error && e.name === "AbortError")
         throw new Error("Kết nối quá lâu. Kiểm tra mạng và thử lại.");
       throw new Error("Không kết nối được máy chủ. Kiểm tra mạng và thử lại.");
