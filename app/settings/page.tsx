@@ -19,7 +19,6 @@ export default function Page() {
   const qr = useQrData(payload);
   return (
     <>
-      <Members/>
       <header className="page-header">
         <div>
           <h1>Cài đặt</h1>
@@ -162,6 +161,9 @@ export default function Page() {
               </p>
             )}
           </section>
+          <div className="r3-settings-members">
+            <Members />
+          </div>
         </div>
       )}
     </>
