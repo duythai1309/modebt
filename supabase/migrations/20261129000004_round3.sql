@@ -63,6 +63,17 @@ begin
   execute format('grant select,insert,update,delete on public.%I to authenticated',t);
  end loop;
 end $$;
+-- Members are only added by register_shop_owner / join_shop (security definer).
+-- The owner may relabel or change the role of other members, or remove them, but never the owner row.
+drop policy member_write on public.shop_members;
+create policy member_update on public.shop_members for update to authenticated
+ using(public.is_shop_member(shop_id,'owner') and role<>'owner')
+ with check(public.is_shop_member(shop_id,'owner') and role in ('editor','viewer'));
+create policy member_delete on public.shop_members for delete to authenticated
+ using(public.is_shop_member(shop_id,'owner') and role<>'owner');
+revoke insert on public.shop_members from authenticated;
+revoke update on public.shop_members from authenticated;
+grant update(role,label,last_seen_at) on public.shop_members to authenticated;
 create function public.register_shop_owner() returns trigger language plpgsql security definer set search_path=public as $$
 begin
  insert into public.shop_members(shop_id,user_id,role,label) values(new.id,new.owner_id,'owner','Máy chủ cửa hàng');
@@ -106,7 +117,7 @@ begin
   if pid is null then
    select id into pid from public.customers where shop_id=sid and role=line->>'role' and lower(name)=lower(line->>'partyName') and archived_at is null limit 1;
    if pid is null then
-    insert into public.customers(shop_id,name,name_search,role) values(sid,line->>'partyName',lower(line->>'partyName'),line->>'role') returning id into pid;
+    insert into public.customers(shop_id,name,name_search,role) values(sid,line->>'partyName',coalesce(line->>'nameSearch',lower(line->>'partyName')),line->>'role') returning id into pid;
     parties:=parties+1;
    end if;
   end if;

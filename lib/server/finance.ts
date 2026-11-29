@@ -41,7 +41,7 @@ export async function finance() {
     Number(snapshot?.bank ?? 0),
     report.totalPayable,
     report.dueWithin7Days,
-    monthly.profit ?? 0,
+    monthly.revenue ? (monthly.profit ?? 0) / monthly.revenue : 0,
     snapshot?.updated_at ?? null,
   );
   const promises = (await rowsFor(ctx.supabase, "promises", ctx.shop.id)).map(

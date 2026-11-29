@@ -1,11 +1,14 @@
 import { expect, it } from "vitest";
 import { drawer, profit, cashflow, askBuy, matchIncoming } from "./finance";
 it("splits the sample drawer and preserves the total", () => {
-  const d = drawer(1800000, 2400000, 2650000, 1450000, 500000, null);
+  // Sample month: profit 6.3M on revenue 62.4M => ~10% of the free 1.55M is profit.
+  const d = drawer(1800000, 2400000, 2650000, 1450000, 6300000 / 62400000, null);
   expect([d.reserveForSuppliers, d.capital, d.profitEstimate]).toEqual([
-    2650000, 1050000, 500000,
+    2650000, 1394000, 156000,
   ]);
-  expect(drawer(100, 0, 200, 200, -50, null).shortfall).toBe(100);
+  expect(d.capital + d.profitEstimate + d.reserveForSuppliers).toBe(d.total);
+  expect(drawer(100, 0, 200, 200, -0.5, null).shortfall).toBe(100);
+  expect(drawer(5000000, 0, 0, 0, Number.NaN, null).profitEstimate).toBe(0);
 });
 it("calculates profit, including losses and missing figures", () => {
   expect(

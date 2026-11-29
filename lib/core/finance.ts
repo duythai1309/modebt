@@ -13,15 +13,14 @@ export function drawer(
   bank: number,
   payable: number,
   due: number,
-  earnings: number,
+  netMargin: number, // month profit / revenue; share of the free money that is profit
   updatedAt: string | null,
 ): CashDrawer {
   const total = cash + bank;
   const reserveForSuppliers = Math.min(total, Math.max(0, payable));
-  const profitEstimate = Math.min(
-    Math.max(0, earnings),
-    total - reserveForSuppliers,
-  );
+  const free = total - reserveForSuppliers;
+  const margin = Number.isFinite(netMargin) ? Math.min(1, Math.max(0, netMargin)) : 0;
+  const profitEstimate = Math.min(free, Math.round((free * margin) / 1000) * 1000);
   return {
     cash,
     bank,
