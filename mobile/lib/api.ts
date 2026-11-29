@@ -36,6 +36,7 @@ import type {
   Invite,
   JoinShop,
 } from "../shared/contracts";
+import type { ChatRequest, ChatResponse } from "../shared/contracts";
 import type { z } from "zod";
 export class ApiError extends Error {
   constructor(
@@ -57,6 +58,7 @@ export function createApi(
     method = "GET",
     body?: unknown,
     multipart = false,
+    externalSignal?: AbortSignal,
   ): Promise<T> {
     const accessToken = await token();
     const headers: Record<string, string> = {
@@ -64,6 +66,9 @@ export function createApi(
     };
     if (!multipart) headers["Content-Type"] = "application/json";
     const abort = new AbortController();
+    const cancel = () => abort.abort();
+    if (externalSignal?.aborted) cancel();
+    externalSignal?.addEventListener("abort", cancel);
     const timer = setTimeout(() => abort.abort(), 45000);
     try {
       const response = await fetcher(`${base.replace(/\/$/, "")}/api/${path}`, {
@@ -96,9 +101,12 @@ export function createApi(
       throw new Error("Không kết nối được máy chủ. Kiểm tra mạng và thử lại.");
     } finally {
       clearTimeout(timer);
+      externalSignal?.removeEventListener("abort", cancel);
     }
   }
   return {
+    chat: (body: ChatRequest, signal?: AbortSignal) =>
+      request<ChatResponse>("ai/chat", "POST", body, false, signal),
     scan: (image: FormData, kind: ScanKind) => {
       image.append("kind", kind);
       return request<ScanResponse>("ai/scan", "POST", image, true);

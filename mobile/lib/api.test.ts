@@ -91,3 +91,32 @@ it("round 3 sends scan multipart, import, cash and membership with bearer and co
   await a.removeMember("viewer");
   expect(f.mock.calls[4][1].method).toBe("DELETE");
 });
+
+it("posts chat history with bearer and accepts cancellation from a new conversation", async () => {
+  let signal: AbortSignal | undefined;
+  const f = vi.fn().mockImplementation((_url, init) => {
+    signal = init.signal;
+    return Promise.resolve(
+      new Response(
+        '{"answer":"Mình trả lời","links":[],"suggestions":[],"usedAi":false,"askBuy":null}',
+      ),
+    );
+  });
+  const a = createApi("https://example.test", async () => "chat-token", f);
+  const abort = new AbortController();
+  await a.chat(
+    { messages: [{ role: "user", content: "Khách nào?" }] },
+    abort.signal,
+  );
+  expect(f.mock.calls[0][0]).toBe("https://example.test/api/ai/chat");
+  expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer chat-token");
+  expect(JSON.parse(f.mock.calls[0][1].body).messages.at(-1).role).toBe("user");
+  expect(signal).toBeDefined();
+  const already = new AbortController();
+  already.abort();
+  await a.chat(
+    { messages: [{ role: "user", content: "Hỏi tiếp" }] },
+    already.signal,
+  );
+  expect(f.mock.calls[1][1].signal.aborted).toBe(true);
+});
