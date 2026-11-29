@@ -27,7 +27,7 @@ export function R3Home() {
           label={`Ngăn kéo ảo · ${load.value ? formatVnd(load.value.cash.total) : "Tiền đang có"}`}
           path="/drawer"
         />
-        <Nav label="Hỏi trước khi nhập hàng" path="/ask" />
+        <Nav label="Hỏi AI" path="/ask" />
         {canWrite && (
           <Fold label="Chụp sổ hoặc hóa đơn">
             <Btn

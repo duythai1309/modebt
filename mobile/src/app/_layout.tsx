@@ -1,3 +1,4 @@
+import { ChatProvider } from "../../lib/chat-state";
 import { useEffect } from "react";
 import {
   View,
@@ -6,7 +7,7 @@ import {
   Platform,
   ActivityIndicator,
 } from "react-native";
-import { Slot, router, usePathname } from "expo-router";
+import { Slot, router, usePathname, useGlobalSearchParams } from "expo-router";
 import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -34,6 +35,7 @@ const tabs = [
 function Shell() {
   const insets = useSafeAreaInsets();
   const path = usePathname();
+  const { mode } = useGlobalSearchParams<{ mode?: string }>();
   const { data, loading, error, refresh, canWrite, notify } = useLedger();
   useEffect(() => {
     if (data)
@@ -45,16 +47,17 @@ function Shell() {
         notify(e instanceof Error ? e.message : "Chưa cập nhật được nhắc hạn."),
       );
   }, [data, notify]);
-  const writeRoute = [
-    "/manual",
-    "/review",
-    "/listening",
-    "/entry",
-    "/scan-book",
-    "/scan-invoice",
-    "/scan-review",
-    "/remind",
-  ].includes(path);
+  const writeRoute =
+    [
+      "/manual",
+      "/review",
+      "/listening",
+      "/entry",
+      "/scan-book",
+      "/scan-invoice",
+      "/scan-review",
+      "/remind",
+    ].includes(path) && !(path === "/listening" && mode === "ask");
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -152,12 +155,9 @@ function Shell() {
         {tabs
           .filter((t) => canWrite || t.path !== "/entry")
           .map(({ path: href, label, Icon }) => {
-            const voice = [
-              "/entry",
-              "/listening",
-              "/review",
-              "/manual",
-            ].includes(path);
+            const voice =
+              ["/entry", "/listening", "/review", "/manual"].includes(path) &&
+              !(path === "/listening" && mode === "ask");
             const active =
               href === "/entry"
                 ? voice
@@ -237,7 +237,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <LedgerProvider>
-        <Shell />
+        <ChatProvider>
+          <Shell />
+        </ChatProvider>
       </LedgerProvider>
     </SafeAreaProvider>
   );

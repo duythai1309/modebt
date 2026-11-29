@@ -21,7 +21,7 @@ export default function Paylater() {
         </T>
         <T style={{ marginTop: 12 }}>
           {remaining === null
-            ? "Hỏi trước khi nhập hàng để biết phần cần cân nhắc."
+            ? "Hỏi AI về khoản nhập hàng để biết phần cần cân nhắc."
             : `Sau đợt đầu ${formatVnd(buy?.suggestedAmount ?? 0)}, phần còn lại là ${formatVnd(remaining)}.`}{" "}
           Chỉ cân nhắc trả sau khi chắc mình trả đúng hạn.
         </T>
