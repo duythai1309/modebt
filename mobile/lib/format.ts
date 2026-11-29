@@ -104,3 +104,14 @@ export function reason(c: {
       ? `Chưa thu ${days} ngày`
       : "Chưa thu";
 }
+
+export function vndInput(text: string, label = "Số tiền") {
+  const n = amount(text);
+  if (
+    !text.trim() ||
+    text.trim().startsWith("-") ||
+    (n === 0 && !/^0+(?:[.,]0+)*\s*(?:đ|dong)?$/i.test(text.trim()))
+  )
+    throw new Error(`${label} phải là số tiền không âm, tối đa 10 tỷ đồng.`);
+  return n;
+}

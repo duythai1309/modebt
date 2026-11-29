@@ -7,7 +7,8 @@ import {
   RecordingPresets,
   setAudioModeAsync,
 } from "expo-audio";
-import { router } from "expo-router";
+import { BUY_QUESTION } from "../../components/r3";
+import { router, useLocalSearchParams } from "expo-router";
 import { Page, Title, T, Card, Btn, ErrorNote } from "../../components/ui";
 import { useLedger, emptyDraft } from "../../lib/state";
 import { api, MOCK } from "../../lib/client";
@@ -78,9 +79,11 @@ function Wave({ active }: { active: boolean }) {
   );
 }
 export default function Listening() {
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const askMode = mode === "ask";
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const status = useAudioRecorderState(recorder, 200);
-  const { acceptParsed, setDraft } = useLedger();
+  const { acceptParsed, setDraft, setBuy, setBuyQuestion } = useLedger();
   const [phase, setPhase] = useState<
     "permission" | "recording" | "transcribe" | "parse" | "error"
   >("permission");
@@ -169,10 +172,18 @@ export default function Listening() {
       if (!active.current) return;
       const transcription = await api.transcribe(form);
       if (!active.current) return;
-      const text = transcription.text.trim();
+      const text = askMode && MOCK ? BUY_QUESTION : transcription.text.trim();
       if (!text)
         throw new Error("Chưa nghe rõ. Bạn nói lại hoặc nhập bằng tay nhé.");
       setPhase("parse");
+      if (askMode) {
+        const result = await api.askBuy({ question: text });
+        if (!active.current) return;
+        setBuy(result);
+        setBuyQuestion(text);
+        router.replace("/ask");
+        return;
+      }
       const parsed = await api.parseEntry(text);
       if (!active.current) return;
       await acceptParsed(text, parsed);
@@ -236,7 +247,7 @@ export default function Listening() {
           }}
         >
           {MOCK
-            ? `“${MOCK_MISHEARD ? MISHEARD_TRANSCRIPT : SAMPLE_TRANSCRIPT}”`
+            ? `“${askMode ? BUY_QUESTION : MOCK_MISHEARD ? MISHEARD_TRANSCRIPT : SAMPLE_TRANSCRIPT}”`
             : "Nói tên đối tác, loại khoản và số tiền. Nội dung sẽ hiện sau khi chuyển thành chữ."}
         </T>
         <Btn
@@ -250,7 +261,9 @@ export default function Listening() {
               ? "Đang tách khoản ghi…"
               : phase === "permission"
                 ? "Đang xin quyền micrô…"
-                : "Nói xong · Kiểm tra"}
+                : askMode
+                  ? "Nói xong · Hỏi"
+                  : "Nói xong · Kiểm tra"}
         </Btn>
       </Card>
       <ErrorNote text={error} />
