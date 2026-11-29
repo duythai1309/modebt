@@ -75,3 +75,15 @@ it("computes fractional quantities as exact integer VND", async () => {
   } as unknown as Ai;
   expect((await parseEntry("Lan lấy gạo", [], ai)).warnings).toEqual([]);
 });
+
+it("keeps purchase due dates at the Vietnam date boundary", () => {
+  expect(fallbackParse("nhập của đại lý Thành Công 600k hẹn 15 ngày", new Date("2026-11-29T18:00:00Z"))).toMatchObject({
+    kind: "purchase", amount: 600000, dueDate: "2026-12-15",
+  });
+});
+it("does not return a purchase due date when AI classifies a payout", async () => {
+  const ai = { client: { responses: { create: vi.fn().mockResolvedValue({ output_text: JSON.stringify({
+    kind: "payout", customerName: "Thành Công", items: [], amount: 600000, confidence: 0.9,
+  }) }) } }, model: "fake" } as unknown as Ai;
+  expect((await parseEntry("nhập của đại lý Thành Công 600k hẹn 15 ngày", [], ai)).parsed.dueDate).toBeUndefined();
+});
