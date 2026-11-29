@@ -104,8 +104,17 @@ export async function parseEntry(
       const response = await ai.client.responses.create({
         model: ai.model,
         store: false,
-        instructions: system + " Hôm nay tại Việt Nam: " + todayVietnam(new Date()),
-        input: redactPhones(text),
+        instructions:
+          system +
+          " Hôm nay tại Việt Nam: " +
+          todayVietnam(new Date()) +
+          " Câu nói đến từ nhận dạng giọng nói nên tên có thể bị nghe sai; nếu gần giống một tên trong danh sách đối tác của tiệm thì customerName là đúng tên đó (khách hàng cho credit/payment, nhà cung cấp cho purchase/payout). Không đưa tên đối tác vào items.",
+        // Names only (no phones) so the model can resolve misheard partner names.
+        input: JSON.stringify({
+          cau_noi: redactPhones(text),
+          khach_hang: customers.filter((c) => (c.role ?? "customer") === "customer").map((c) => c.name),
+          nha_cung_cap: customers.filter((c) => c.role === "supplier").map((c) => c.name),
+        }),
         text: { format: zodTextFormat(AiParsed, "parsed_entry") },
         max_output_tokens: 1200,
       });
@@ -142,18 +151,22 @@ export async function parseEntry(
         `Tổng các món (${formatVnd(total)}) khác số tiền (${formatVnd(parsed.amount)})`,
       );
   }
+  const sameRole = customers.filter(
+    (c) =>
+      (c.role ?? "customer") ===
+      (["purchase", "payout"].includes(parsed.kind) ? "supplier" : "customer"),
+  );
+  const spoken = new Set(normalizeVi(text).split(" "));
+  const candidates = parsed.customerName
+    ? matchCustomer(parsed.customerName, sameRole)
+    : // No name from the parser (often misheard speech): score the whole sentence,
+      // but require two shared words so a generic "quán" never picks a partner.
+      matchCustomer(text, sameRole).filter(
+        (c) => normalizeVi(c.name).split(" ").filter((w) => spoken.has(w)).length >= 2,
+      );
   return {
     parsed,
-    candidates: matchCustomer(
-      parsed.customerName ?? "",
-      customers.filter(
-        (c) =>
-          (c.role ?? "customer") ===
-          (["purchase", "payout"].includes(parsed.kind)
-            ? "supplier"
-            : "customer"),
-      ),
-    ).map(({ id, name }) => ({ id, name })),
+    candidates: candidates.map(({ id, name }) => ({ id, name })),
     warnings,
     usedAi,
   };

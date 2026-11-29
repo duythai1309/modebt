@@ -87,3 +87,48 @@ it("does not return a purchase due date when AI classifies a payout", async () =
   }) }) } }, model: "fake" } as unknown as Ai;
   expect((await parseEntry("nhập của đại lý Thành Công 600k hẹn 15 ngày", [], ai)).parsed.dueDate).toBeUndefined();
 });
+it("gives the AI the shop's party names and matches misheard speech", async () => {
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({
+      customerName: null,
+      kind: "payment",
+      items: [{ name: "Ăn cơm bìm dân", qty: 1, unitPrice: 70000 }],
+      amount: 70000,
+      confidence: 0.61,
+      dueDate: null,
+    }),
+  });
+  const ai = { client: { responses: { create } }, model: "fake" } as unknown as Ai;
+  const parties = [
+    { id: "a", name: "Quán cà phê Góc Phố", role: "customer" as const },
+    { id: "b", name: "Quán cơm Bình Dân", role: "customer" as const },
+    { id: "s", name: "Nhà phân phối mì Sao Mai", role: "supplier" as const },
+  ];
+  const r = await parseEntry("Ăn cơm bìm dân trả bảy mươi nghìn.", parties, ai);
+  const sent = JSON.stringify(create.mock.calls[0][0]);
+  expect(sent).toContain("Quán cơm Bình Dân");
+  expect(sent).toContain("Nhà phân phối mì Sao Mai");
+  expect(r.candidates[0]).toEqual({ id: "b", name: "Quán cơm Bình Dân" });
+});
+it("does not guess a partner from one generic shared word", async () => {
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({
+      customerName: null,
+      kind: "payment",
+      items: [],
+      amount: 50000,
+      confidence: 0.4,
+      dueDate: null,
+    }),
+  });
+  const ai = { client: { responses: { create } }, model: "fake" } as unknown as Ai;
+  const r = await parseEntry(
+    "quán trả 50 nghìn",
+    [
+      { id: "a", name: "Quán cà phê Góc Phố", role: "customer" as const },
+      { id: "b", name: "Quán cơm Bình Dân", role: "customer" as const },
+    ],
+    ai,
+  );
+  expect(r.candidates).toEqual([]);
+});
