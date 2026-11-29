@@ -112,7 +112,7 @@
       "w": 390,
       "h": 844,
       "expand": "fill",
-      "title": "iPhone · Ghi sổ"
+      "title": "iPhone · Ghi bằng giọng nói"
     },
     "iPhone-Suppliers.dc.html": {
       "x": 5040,
@@ -137,6 +137,30 @@
       "h": 844,
       "expand": "fill",
       "title": "iPhone · Nhắc thanh toán"
+    },
+    "iPhone-Listening.dc.html": {
+      "x": 5040,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Đang nghe"
+    },
+    "iPhone-Review.dc.html": {
+      "x": 5520,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Kiểm tra khoản ghi"
+    },
+    "iPhone-Manual.dc.html": {
+      "x": 6000,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "expand": "fill",
+      "title": "iPhone · Nhập bằng tay"
     }
   },
   "createdOnFiles": {
@@ -211,7 +235,10 @@
     "iPhone-Entry.dc.html",
     "iPhone-Suppliers.dc.html",
     "iPhone-Reports.dc.html",
-    "iPhone-Remind.dc.html"
+    "iPhone-Remind.dc.html",
+    "iPhone-Listening.dc.html",
+    "iPhone-Review.dc.html",
+    "iPhone-Manual.dc.html"
   ],
   "pages": [],
   "title": "Modebt — Webapp máy tính & Landing page"
