@@ -186,3 +186,29 @@ PLAYWRIGHT_PORT là env tùy chọn của test, dùng 3102 cho worktree Track A,
 npm test đạt 33 file / 118 test. npx tsc --noEmit đạt. npm run lint đạt, không có lỗi hoặc cảnh báo. Luồng round3 Playwright nhập ảnh, ngăn kéo, hỏi nhập hàng và xác nhận chuyển khoản đạt ở desktop 1440 và mobile 390. Ảnh nằm tại docs/screens/r3-{import,cashflow,ask}-SME-{Desktop,Mobile}.png. Bộ test SQL được giao kèm để lead chạy sau migration.
 
 Kiểm tra bổ sung cuối vòng đạt 10/10 Playwright (luồng cũ và vòng 3 ở cả hai kích thước). Sau chỉnh độ rộng bảng, chạy lại 2/2 luồng vòng 3 đạt. Bảng cuộn ngang trong khung ở 390px để ô sửa tên và tiền giữ đủ rộng.
+
+## Vòng 4 — Hỏi AI
+
+### Backend
+
+POST /api/ai/chat dùng xác thực cookie hoặc Bearer thông qua finance(), giới hạn 30 lượt/giờ/user. ChatRequest được kiểm tra theo contract, tin cuối phải là câu hỏi user. Ngữ cảnh có tên tiệm, ngày Việt Nam, tiền đang có, tổng chưa thu, lịch trả nhà cung cấp, lời lỗ tháng, dòng tiền 14 ngày và số liệu tuần. Danh sách đối tác có ID, tên, vai trò, số dư và lý do ưu tiên. Ngữ cảnh gửi model rút gọn tối đa 30 đối tác và 30 khoản đến hạn.
+
+Câu nhập/lấy hàng/đặt hàng có số tiền gọi lại hàm askBuy thuần và trả askBuy trong response. Model OPENAI_MODEL chỉ viết lời trả lời và chọn linkIds. Server dựng URL từ đối tác thực tế cùng /cashflow, /reports, /import và loại ID ngoài sổ. Structured output kiểm tra bằng Zod, bỏ dấu **, dùng fallback nếu có từ ngữ bị cấm, nội dung quá dài hoặc lỗi upstream. Mọi lời gọi AI có store:false.
+
+Khi thiếu key hoặc model, endpoint trả fallback theo mục Track A. Comment endpoint trong contract đang ghi thiếu key trả 503, đề xuất lead đồng bộ comment khi review. Fallback trả lời các câu gợi ý về khách cần nhắc, lịch trả nhà cung cấp, lời lỗ và câu nhập hàng. Câu khác dùng hướng dẫn quay lại các chủ đề cửa hàng. usedAi biểu thị nguồn câu trả lời. Rate limit lưu trong bộ nhớ từng tiến trình.
+
+### Web và mock
+
+Menu và link Dòng tiền dùng Hỏi AI, route giữ /ask. Trang hội thoại có bốn câu hỏi gợi ý, bong bóng hỏi bên phải và trả lời bên trái, link mở sổ, câu hỏi tiếp, trạng thái chờ, lỗi và Thử lại. Cuộc hỏi mới xóa state và bỏ qua kết quả request cũ còn chạy. Chỉ gửi 20 tin gần nhất. Thẻ nhập hàng tái dùng kết luận, số gợi ý, biểu đồ và thông tin trả sau trong bong bóng AI. Vùng hội thoại tự cuộn đến đầu câu trả lời mới để thấy kết luận. Ô nhập ở dưới vùng cuộn.
+
+Cột Số liệu đang dùng hiện trên desktop, ẩn trên màn nhỏ. Nhãn AI trả lời từ số liệu trong sổ, bạn kiểm tra lại luôn cạnh ô nhập. Hội thoại nằm trong state của trang. Mock dùng chung fallback và số liệu ledger đang mở, vì vậy các khoản nhập hoặc nhận tiền trước đó được phản ánh vào ngữ cảnh.
+
+### Kiểm tra
+
+- npm test đạt 35 file / 126 test.
+- npx tsc --noEmit đạt.
+- npm run lint đạt, không lỗi hoặc cảnh báo.
+- Bộ Playwright đầy đủ đạt 10/10. Sau thêm kiểm tra reset hội thoại và biểu đồ 14 cột, chạy lại luồng vòng 3/Hỏi AI đạt 2/2 ở 1440 và 390.
+- Test dùng client AI giả kiểm tra số liệu mẫu, askBuy gợi ý 3 triệu, link ID thực, loại từ bị cấm, fallback khi output sai hoặc upstream lỗi. Route test kiểm tra 401, 400, 429. Mock client test kiểm tra chỉ gửi 20 tin cuối.
+- Hai ảnh docs/screens/r4-ask-1440.png và r4-ask-390.png dùng sổ mẫu mới, trước khi nhập thêm ảnh. Kiểm tra chiều rộng không tràn ngang.
+- Chưa gọi OpenAI thật hoặc kiểm thử endpoint chat trên Supabase thật trong vòng này. Kiểm tra giao diện và e2e dùng mock.
