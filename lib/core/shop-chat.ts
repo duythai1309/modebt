@@ -116,13 +116,6 @@ export function fallbackChat(
               p.name +
               " (" +
               formatVnd(p.balance) +
-              (p.reason
-                ? ", " +
-                  p.reason
-                    .replace(p.name, "")
-                    .replace(/[.!?]+$/, "")
-                    .trim()
-                : "") +
               ")",
           )
           .join(", ") +

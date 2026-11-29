@@ -13,6 +13,7 @@ import {
 import { GET as weekly } from "@/app/api/weekly/route";
 import type { Weekly } from "@/lib/contracts";
 const limit = createRateLimit(30, 3600000);
+
 export const POST = route(async (request: Request) => {
   const f = await finance();
   limit(f.ctx.userId);

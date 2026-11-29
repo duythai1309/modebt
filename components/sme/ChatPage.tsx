@@ -198,6 +198,13 @@ export function ChatPage() {
                 maxLength={1000}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  // Enter gửi, Shift+Enter xuống dòng (không gửi khi đang gõ dấu tiếng Việt)
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (draft.trim() && !busy && !failed) send(draft);
+                  }
+                }}
                 placeholder="Hỏi về cửa hàng của mình…"
                 disabled={busy || !!failed}
               />

@@ -147,3 +147,23 @@ it("falls back on upstream rejection and preserves deterministic purchase number
   expect(response.askBuy?.suggestedAmount).toBe(3000000);
   expect(response.usedAi).toBe(false);
 });
+it("gives the model dd/mm dates but keeps ISO dates in the askBuy card", async () => {
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({ answer: "Anh/chị chưa nên nhập đủ ngay.", linkIds: [], suggestions: ["Lời tháng này?", "Khách nào cần nhắc?"] }),
+  });
+  const ctx = {
+    ...sampleChatContext(),
+    cashflow: [{ date: "2026-12-02", inflow: 0, outflow: 600000 }],
+    dueSoon: [{ dueDate: "2026-12-02", amount: 600000, supplierId: "s1", supplierName: "Đại lý nước giải khát Thành Công" }],
+  };
+  const result = await answerChat(
+    [{ role: "user", content: "Nhập thêm 8 triệu bánh kẹo Tết được không?" }],
+    ctx,
+    { model: "fake", client: { responses: { create } } } as unknown as Ai,
+  );
+  const input = JSON.parse(create.mock.calls[0][0].input);
+  expect(input.context.today).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+  expect(input.context.cashflow[0].date).toBe("02/12");
+  expect(input.context.dueSoon[0].dueDate).toBe("02/12");
+  expect(result.askBuy?.cashflow[0].date).toBe("2026-12-02");
+});
