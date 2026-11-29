@@ -1,3 +1,4 @@
+import { Toast } from "../components/Toast";
 import {
   createContext,
   useCallback,
@@ -101,6 +102,8 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     }
   }, []);
   useEffect(() => {
+    // Load the ledger once on mount; refresh() sets loading/error state by design.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     if (MOCK) return;
     let auth;
@@ -191,7 +194,6 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     </Context.Provider>
   );
 }
-import { Toast } from "../components/Toast";
 export function useLedger() {
   const c = useContext(Context);
   if (!c) throw new Error("Thiếu LedgerProvider");

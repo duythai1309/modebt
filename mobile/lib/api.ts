@@ -14,8 +14,6 @@ import type {
   DemoSeedResponse,
   TranscribeResponse,
   Promise_,
-} from "../shared/contracts";
-import type {
   ScanKind,
   ScanResponse,
   ImportRequest,
@@ -35,8 +33,9 @@ import type {
   CreateInvite,
   Invite,
   JoinShop,
+  ChatRequest,
+  ChatResponse,
 } from "../shared/contracts";
-import type { ChatRequest, ChatResponse } from "../shared/contracts";
 import type { z } from "zod";
 export class ApiError extends Error {
   constructor(

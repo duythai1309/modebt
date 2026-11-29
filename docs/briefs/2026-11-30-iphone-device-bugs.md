@@ -1,0 +1,10 @@
+# Lỗi tìm thấy khi chạy app trên iPhone thật (bản Release, 2026-11-30)
+
+Thiết bị: iPhone 13 Pro Max, iOS 27, bản build Release ký Apple ID cá nhân, API https://tomorrow.io.vn. Làm trong worktree ~/so-no-b (branch track-b, reset về main trước). Chỉ sửa trong `mobile/` (+ docs). Mỗi lỗi một commit, có test khi test được; `npm test`, `npx tsc --noEmit`, `npx eslint .` sạch. Đọc docs Expo đúng SDK đang cài (xem mobile/AGENTS.md) trước khi sửa phần upload/keyboard/tab bar.
+
+1. **Gửi file lên máy chủ hỏng trên máy thật (nặng nhất).** Ghi giọng nói → "Nói xong · Kiểm tra" báo "Không kết nối được máy chủ". Log Vercel xác nhận `POST /api/ai/transcribe` KHÔNG hề tới server (trong khi `/api/ai/chat` cùng lúc thì tới) → `fetch` trên native ném lỗi trước khi gửi. Nghi do `lib/audio-upload.ts` append object kiểu RN cũ `{ uri, type, name }` vào FormData, không được fetch của SDK hiện tại hỗ trợ (kiểm tra global fetch là gì trong SDK này; nếu là `expo/fetch`, append thẳng `new File(uri)` của `expo-file-system` (File là Blob) kèm tên file, hoặc cách mà docs SDK này khuyên). Áp dụng cùng cách cho upload ảnh (`lib/image-upload.ts`, chụp sổ/hóa đơn → `/api/ai/scan`). Giữ nhánh web như cũ. Đưa lỗi thật vào thông báo khi debug (log `e.message` ở dev) nhưng giao diện vẫn tiếng Việt.
+2. **Hỏi AI: thanh tab dưới nổi lên trên bàn phím** khi gõ, chiếm chỗ hội thoại (chỉ còn ~2 dòng nhìn thấy). Ẩn tab bar khi bàn phím mở (tùy chọn của navigator, vd. `tabBarHideOnKeyboard` hoặc tương đương với kiểu tab đang dùng), ô nhập nằm sát trên bàn phím.
+3. **Bàn phím không đóng** khi bấm ra ngoài vùng nhập hoặc sau khi gửi câu hỏi, cũng không đóng khi kéo danh sách. Thêm: chạm ra ngoài → đóng; kéo danh sách → đóng (`keyboardDismissMode`); gửi xong → đóng bàn phím.
+4. **Sau khi bấm "Cho phép" micro lần đầu**, app quay lại màn bắt đầu, người dùng phải bấm "Bắt đầu nói" lần nữa. Sau khi được cấp quyền thì bắt đầu ghi âm luôn.
+
+Xong: trả lời ngắn danh sách commit + kết quả test/tsc/lint. Lead sẽ build Release, cài lại lên iPhone và thử lại trên máy thật.

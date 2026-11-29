@@ -3,7 +3,6 @@ import { draftFromParsed, changeDraftKind } from "./draft";
 import {
   CreateEntry,
   type ParseEntryResponse,
-  type Customer,
 } from "../shared/contracts";
 const customer = {
   id: "00000000-0000-4000-8000-000000000003",

@@ -64,10 +64,6 @@ async function shot(p: Page, name: string, title: string) {
     animations: "disabled",
   });
 }
-async function choose(p: Page, label: string, option: string) {
-  await p.getByRole("button", { name: label, exact: true }).click();
-  await p.getByRole("button", { name: option, exact: true }).click();
-}
 async function closeToast(p: Page) {
   const b = p.getByRole("button", { name: "Đóng thông báo", exact: true });
   if (await b.isVisible()) await b.click();

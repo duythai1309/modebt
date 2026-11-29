@@ -17,7 +17,7 @@ export function Logo() {
         />
         <Circle
           cx="33.5"
-          cy="34"
+          cy="40"
           r="5.5"
           fill="none"
           stroke="#A50064"
