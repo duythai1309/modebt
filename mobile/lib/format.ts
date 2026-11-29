@@ -47,18 +47,24 @@ export function spokenAmount(text: string): number | null {
       return;
     }
     let total = 0,
-      n = 0;
+      n = 0,
+      digit = 0;
     for (const t of group) {
-      if (t in digits) n += digits[t];
-      else if (t === "muoi") n = (n || 1) * 10;
-      else if (t === "tram") n = (n || 1) * 100;
-      else if (["nghin", "ngan", "trieu", "ty"].includes(t)) {
+      if (t in digits) digit = digits[t];
+      else if (t === "muoi") {
+        n += (digit || 1) * 10;
+        digit = 0;
+      } else if (t === "tram") {
+        n += (digit || 1) * 100;
+        digit = 0;
+      } else if (["nghin", "ngan", "trieu", "ty"].includes(t)) {
         const scale = t === "trieu" ? 1000000 : t === "ty" ? 1000000000 : 1000;
-        total += n * scale;
+        total += (n + digit) * scale;
         n = 0;
+        digit = 0;
       }
     }
-    const value = total + n;
+    const value = total + n + digit;
     if (value > 0 && value <= 10000000000) found = value;
     group = [];
   };
@@ -74,6 +80,7 @@ export function spokenAmount(text: string): number | null {
   return found;
 }
 export function amount(text: string) {
+  if (text.trim().startsWith("-")) return 0;
   if (/^\d+$/.test(text.trim())) {
     const n = Number(text);
     return Number.isSafeInteger(n) && n <= 10000000000 ? n : 0;

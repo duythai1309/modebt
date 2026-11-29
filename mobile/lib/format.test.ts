@@ -6,6 +6,9 @@ describe("Vietnamese integer money and dates", () => {
     expect(amount("1.200.000")).toBe(1200000);
     expect(amount("bảy mươi nghìn")).toBe(70000);
     expect(amount("")).toBe(0);
+    expect(amount("-50000")).toBe(0);
+    expect(amount("một triệu hai trăm năm mươi nghìn")).toBe(1250000);
+    expect(amount("500")).toBe(500);
     expect(formatVnd(2650000)).toBe("2.650.000đ");
   });
   it("uses the Vietnam calendar across UTC midnight and year boundaries", () => {
