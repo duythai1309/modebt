@@ -38,14 +38,16 @@ export async function requireShop() {
       .maybeSingle(),
   );
   if (!row) {
-    dbResult(
-      await supabase
-        .from("shops")
-        .upsert(
-          { owner_id: user.id },
-          { onConflict: "owner_id", ignoreDuplicates: true },
-        ),
-    );
+    // Parallel first requests race to create the shop. The loser is rejected by RLS
+    // (the winner's membership already exists), so ignore that and read the shop back.
+    const created = await supabase
+      .from("shops")
+      .upsert(
+        { owner_id: user.id },
+        { onConflict: "owner_id", ignoreDuplicates: true },
+      );
+    if (created.error && created.error.code !== "42501" && created.error.code !== "23505")
+      dbResult(created);
     row = dbResult(
       await supabase.from("shops").select("*").eq("owner_id", user.id).single(),
     );
