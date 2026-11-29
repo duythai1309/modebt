@@ -40,7 +40,7 @@ function context(count = 0, insertError: { code: string } | null = null) {
       return { eq: () => Promise.resolve({ data: null, error: null }) };
     },
   }));
-  fake.context = { shop, userId: "owner", supabase: { from } };
+  fake.context = { shop, userId: "owner", supabase: { rpc: vi.fn().mockResolvedValue({data:null,error:null}), from } };
   return { shop, from, writes, scopes, patches };
 }
 beforeEach(() => {

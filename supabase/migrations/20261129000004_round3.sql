@@ -133,3 +133,25 @@ begin
 end $$;
 revoke all on function public.import_lines(uuid,jsonb),public.confirm_incoming(uuid,uuid,uuid) from public,anon;
 grant execute on function public.import_lines(uuid,jsonb),public.confirm_incoming(uuid,uuid,uuid) to authenticated;
+create function public.seed_round3_finances(sid uuid) returns void language plpgsql security invoker set search_path=public as $$
+begin
+ insert into public.cash_snapshots(shop_id,cash,bank) values(sid,1800000,2400000)
+ on conflict(shop_id) do update set cash=excluded.cash,bank=excluded.bank,updated_at=now();
+ insert into public.monthly_figures(shop_id,month,revenue,cogs,expenses)
+ values(sid,to_char(now() at time zone 'Asia/Ho_Chi_Minh','YYYY-MM'),62400000,53000000,3100000)
+ on conflict(shop_id,month) do update set revenue=excluded.revenue,cogs=excluded.cogs,expenses=excluded.expenses;
+end $$;
+revoke all on function public.seed_round3_finances(uuid) from public,anon;
+grant execute on function public.seed_round3_finances(uuid) to authenticated,service_role;
+create or replace function public.reset_seed_shop(sid uuid) returns void
+language plpgsql security invoker set search_path=public as $$
+begin
+ if auth.role() is distinct from 'service_role' then raise exception 'seed reset forbidden';end if;
+ perform 1 from public.shops where id=sid and name in ('Tạp hóa Cô Ba','Tạp hóa Phú Lộc') for update;
+ if not found then raise exception 'not the seed shop';end if;
+ perform set_config('so_no.seed_reset',sid::text,true);
+ delete from public.incoming_payments where shop_id=sid;
+ delete from public.customers where shop_id=sid;
+ perform set_config('so_no.seed_reset','',true);
+ perform public.seed_round3_finances(sid);
+end $$;
