@@ -5,7 +5,7 @@ Bản thiết kế đang ở canvas https://claude.ai/artifact/NQn683T27Ebxb5d7F
 ## Bối cảnh
 - Sản phẩm: sổ ghi nợ điện tử cho tiệm tạp hóa Việt Nam (đọc `~/so-no/docs/specs/2026-11-28-so-no-design.md` và PRD tóm tắt trong `~/so-no/docs/briefs/2026-11-28-ux-pass-2-prd.md`).
 - Màu theo nhận diện MoMo nhưng KHÔNG dùng logo, tên hay hình nhân vật của MoMo. Chân trang luôn có "Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo".
-- Font Be Vietnam Pro. Màu chính #A50064, nhấn #D82D8B, nền hồng nhạt #FDF2F8, nền app #F6F4F7, chữ #1F1F23, chữ phụ #5F5F6B, nợ #B42318, đã trả #15803D, Zalo #0068FF.
+- Font Momo Trust Sans (Google Fonts, giấy phép mở; font của MoMo trên momo.vn). Màu chính #A50064, nhấn #D82D8B, nền hồng nhạt #FDF2F8, nền app #F6F4F7, chữ #1F1F23, chữ phụ #5F5F6B, nợ #B42318, đã trả #15803D, Zalo #0068FF.
 - Dữ liệu mẫu "Tạp hóa Phú Lộc" (khách là doanh nghiệp, KHÔNG dùng tên người) phải khớp giữa mọi màn: Quán cà phê Góc Phố 330.000đ (cao, lỡ hẹn 2 lần), Tiệm sửa xe 24h 220.000đ (cao, chưa thu 45 ngày), Quán cơm Bình Dân 70.000đ (vừa, hẹn thanh toán hôm nay), Tiệm bánh Ngọt Ngào 60.000đ, Văn phòng phẩm Sao Việt 50.000đ, Nhà sách Tri Thức 0đ. Tổng 730.000đ; thời gian chưa thu 190.000 / 240.000 / 300.000. Lời nhắc dùng "Kính gửi <tên>" và "quý khách".
 - Người dùng ĐÃ XÓA phần Hỏi đáp khỏi landing: không thêm lại.
 
