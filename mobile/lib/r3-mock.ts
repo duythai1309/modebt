@@ -325,6 +325,8 @@ export function round3Mock(store: Store, now: () => Date) {
       return drawer();
     },
     async getProfit(m = month()) {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m))
+        throw new Error("Tháng dùng YYYY-MM.");
       return profitFor(m);
     },
     async updateProfit(body: z.infer<typeof UpdateProfit>) {

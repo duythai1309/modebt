@@ -65,10 +65,12 @@ export function ScanCapture({ kind }: { kind: ScanKind }) {
                 borderWidth: 2,
                 borderStyle: "dashed",
                 borderColor: "#BCDBCD",
-                padding: 18,
+                padding: 12,
+                backgroundColor: "#FFF5DA",
+                transform: [{ rotate: "-2deg" }],
               }}
             >
-              <T weight="bold" style={{ color: "#F9E9C6", fontSize: 24 }}>
+              <T weight="bold" style={{ color: "#514535", fontSize: 24 }}>
                 Sổ bán hàng
               </T>
               {[
@@ -78,17 +80,27 @@ export function ScanCapture({ kind }: { kind: ScanKind }) {
                 "Bánh Ngọt Ngào",
                 "Sao Việt",
                 "Tri Thức",
-              ].map((n) => (
+              ].map((n, i) => (
                 <T
                   key={n}
                   style={{
-                    color: "#F9E9C6",
+                    color: "#514535",
                     borderBottomWidth: 1,
                     borderColor: "#BCDBCD66",
                     paddingVertical: 3,
                   }}
                 >
-                  {n}
+                  {n} ·{" "}
+                  {
+                    [
+                      "330.000đ",
+                      "220.000đ",
+                      "70.000đ",
+                      "60.000đ",
+                      "50.000đ",
+                      "0đ",
+                    ][i]
+                  }
                 </T>
               ))}
             </View>

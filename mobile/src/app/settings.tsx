@@ -55,12 +55,14 @@ export default function Settings() {
       <Card>
         <Field
           label="Tên cửa hàng"
+          editable={data?.me.role === "owner"}
           value={name}
           onChangeText={setName}
           maxLength={60}
         />
         <Field
           label="Mã ngân hàng (BIN)"
+          editable={data?.me.role === "owner"}
           value={bin}
           onChangeText={setBin}
           keyboardType="numeric"
@@ -69,12 +71,14 @@ export default function Settings() {
         />
         <Field
           label="Số tài khoản"
+          editable={data?.me.role === "owner"}
           value={account}
           onChangeText={setAccount}
           maxLength={19}
         />
         <Field
           label="Tên chủ tài khoản"
+          editable={data?.me.role === "owner"}
           value={owner}
           onChangeText={setOwner}
           maxLength={50}

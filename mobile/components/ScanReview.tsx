@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { View } from "react-native";
+
 import { router } from "expo-router";
 import { Page, Title, Card, T, Btn, Field, Choice, ErrorNote } from "./ui";
 import { Hero, Fold, AiNote } from "./r3";
@@ -77,18 +77,20 @@ export function ScanReview({ invoice = false }: { invoice?: boolean }) {
             }
             initial={invoice}
           >
-            <Choice
-              label={`Loại khoản ${i + 1}`}
-              value={l.kind}
-              options={Object.entries(labels)
-                .filter(([k]) =>
-                  l.role === "supplier"
-                    ? k === "purchase" || k === "payout"
-                    : k === "credit" || k === "payment",
-                )
-                .map(([value, label]) => ({ value, label }))}
-              onChange={(v) => patch(i, { kind: v as ReviewLine["kind"] })}
-            />
+            {!invoice && (
+              <Choice
+                label={`Loại khoản ${i + 1}`}
+                value={l.kind}
+                options={Object.entries(labels)
+                  .filter(([k]) =>
+                    l.role === "supplier"
+                      ? k === "purchase" || k === "payout"
+                      : k === "credit" || k === "payment",
+                  )
+                  .map(([value, label]) => ({ value, label }))}
+                onChange={(v) => patch(i, { kind: v as ReviewLine["kind"] })}
+              />
+            )}
             <Field
               label={invoice ? "Nhà cung cấp" : `Tên trong sổ ${i + 1}`}
               value={l.partyName}
@@ -115,7 +117,7 @@ export function ScanReview({ invoice = false }: { invoice?: boolean }) {
               />
             )}
             {l.items.map((item, j) => (
-              <View key={j}>
+              <Fold key={j} label={item.name}>
                 <Field
                   label={`Tên hàng ${j + 1}`}
                   value={item.name}
@@ -139,7 +141,7 @@ export function ScanReview({ invoice = false }: { invoice?: boolean }) {
                     })
                   }
                 />
-              </View>
+              </Fold>
             ))}
             {l.confidence < 0.6 && (
               <Btn

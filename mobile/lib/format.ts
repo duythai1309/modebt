@@ -106,12 +106,19 @@ export function reason(c: {
 }
 
 export function vndInput(text: string, label = "Số tiền") {
-  const n = amount(text);
-  if (
-    !text.trim() ||
-    text.trim().startsWith("-") ||
-    (n === 0 && !/^0+(?:[.,]0+)*\s*(?:đ|dong)?$/i.test(text.trim()))
-  )
-    throw new Error(`${label} phải là số tiền không âm, tối đa 10 tỷ đồng.`);
+  const clean = normalizeVi(text)
+    .replace(/\s*(?:dong|d)$/, "")
+    .trim();
+  const numeric = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(clean);
+  const short = /^\d+(?:[.,]\d+)?\s*(?:k|nghin|ngan|tr|trieu)$/.test(clean);
+  const n = numeric
+    ? Number(clean.replaceAll(".", ""))
+    : short
+      ? amount(clean)
+      : NaN;
+  if (!Number.isSafeInteger(n) || n < 0 || n > 10000000000)
+    throw new Error(
+      `${label} phải là số tiền nguyên không âm, tối đa 10 tỷ đồng.`,
+    );
   return n;
 }
