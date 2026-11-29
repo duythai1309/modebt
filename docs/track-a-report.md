@@ -184,3 +184,5 @@ PLAYWRIGHT_PORT là env tùy chọn của test, dùng 3102 cho worktree Track A,
 ### Kiểm tra
 
 npm test đạt 33 file / 118 test. npx tsc --noEmit đạt. npm run lint đạt, không có lỗi hoặc cảnh báo. Luồng round3 Playwright nhập ảnh, ngăn kéo, hỏi nhập hàng và xác nhận chuyển khoản đạt ở desktop 1440 và mobile 390. Ảnh nằm tại docs/screens/r3-{import,cashflow,ask}-SME-{Desktop,Mobile}.png. Bộ test SQL được giao kèm để lead chạy sau migration.
+
+Kiểm tra bổ sung cuối vòng đạt 10/10 Playwright (luồng cũ và vòng 3 ở cả hai kích thước). Sau chỉnh độ rộng bảng, chạy lại 2/2 luồng vòng 3 đạt. Bảng cuộn ngang trong khung ở 390px để ô sửa tên và tiền giữ đủ rộng.
