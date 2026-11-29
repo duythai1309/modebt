@@ -376,3 +376,24 @@ Không sửa contract. Hai giới hạn cần lưu ý khi tích hợp: `channel`
 - `eb3d503` — dọn draft khi hủy/nói lại, tạo đối tác trong sổ có sẵn và lỗi phiên tiếng Việt.
 - `844229a` — session/e2e và 9 ảnh 390×844; e2e cuối 5/5 đạt trong 39,3 giây.
 - Commit tài liệu kế tiếp — hướng dẫn Expo Go và báo cáo iPhone (phần này).
+
+---
+
+# Sửa QA iPhone với backend thật — 29/11/2026
+
+Ảnh nguồn của lead: `docs/qa/iphone-real-backend-2026-11-29.png` (giữ nguyên, không thêm vào commit của Track B).
+
+- `22fed0a`: tách việc tạo draft thành helper thuần. Duyệt candidates theo thứ tự backend trả về, chọn ID và tên chuẩn đầu tiên có đúng role theo kind; không lấy tên nghe sai để ghi đè candidate. Trước khi mở màn kiểm tra, tải lại danh sách đúng role để tránh dùng danh sách cũ. Khi chọn lại cùng loại khoản, hoặc chuyển credit/payment hay purchase/payout trong cùng vai trò, giữ đối tác đang chọn; đổi sang vai trò khác mới bỏ chọn. Chỉ purchase có hạn trả; payment/credit/payout không hiển thị/đòi ngày trả, thông báo lỗi cũng không nhắc ngày trả.
+- `6052698`: khi không có lời hẹn đến hạn hôm nay, vẫn giữ dòng thông báo và hiển thị khách đầu tiên còn số dư dương, đúng role customer trong `reports.collectFirst`, cùng số dư, lý do và nút Soạn lời nhắc. Nếu sổ có khách nhưng không còn khoản cần nhắc, dẫn tới sổ khách; không gọi thao tác đó là Ghi khoản đầu tiên.
+
+Kiểm tra cuối trong `mobile/`: **23 unit test / 6 file đạt; tsc đạt; lint đạt, không cảnh báo; 7/7 e2e mock đạt (51,8 giây); git diff --check đạt**. Unit bao gồm tên “Ăn cơm bìm dân”, candidate Quán cơm Bình Dân, confidence 0,94; kiểm tra thứ tự candidate, lọc role cho cả bốn kind, cùng role giữ đối tác và hạn chỉ có ở purchase. Mock có fixture chọn bằng `EXPO_PUBLIC_MOCK_MISHEARD=1`. E2E mới đi từ câu nghe sai tới khách được chọn sẵn, chọn lại Nhận tiền/chuyển Bán chịu rồi Nhận tiền, lưu 70.000đ không cần ngày trả; ca thứ hai thanh toán hết khoản hẹn rồi kiểm tra fallback Quán cà phê Góc Phố 330.000đ · Lỡ hẹn 2 lần và mở lời nhắc đúng khách/số dư.
+
+E2E chạy server riêng ở **8084**, export vào `.expo/e2e-web`, không dùng lại server 8082 của lead hay ghi đè `dist/` backend thật. Hai ảnh mẫu bị fixture nghe sai ghi lại đã được khôi phục về bản thiết kế đã bàn giao; không đổi bộ ảnh SME/iPhone gốc trong sửa này.
+
+Kiểm tra thực tế bằng Expo web ở **8083**, `EXPO_PUBLIC_MOCK=0`, API `http://localhost:3100`, Chrome riêng có `--disable-web-security` và micrô giả lập. Không đổi `.env.local` hoặc dừng backend 3100. Tạo phiên ẩn danh riêng và seed sổ riêng, không dùng phiên của lead:
+
+1. Thử nguyên câu nghe sai: backend AI lần này trả `customerName:null`, `candidates:[]` (khác response trong ảnh QA). UI để chọn/thêm đối tác trong trường hợp này là đúng; trường hợp có candidate như QA được kiểm tra bằng fixture ổn định ở unit/e2e.
+2. Thử câu “Quán cơm Bình Dân trả bảy mươi nghìn.”: gọi **parse-entry thật**, trả candidate Bình Dân đứng đầu; app chọn đúng khách và giữ lựa chọn khi chọn lại Nhận tiền. **POST entries thật trả 200**, payment 70.000đ, source voice, không có dueDate; hoàn tác bằng API thật thành công. Không có pageerror. Khoản thử đã void, số dư trở lại ban đầu.
+3. Backend không có hẹn hôm nay nhưng có collectFirst: thấy Quán cà phê Góc Phố 330.000đ, Lỡ hẹn 2 lần, mở lời nhắc thật đúng khách/số dư thành công.
+
+Bước transcribe của kiểm tra web thật được thay bằng transcript cố định để kiểm tra UI một cách lặp lại; không coi đây là xác minh âm thanh/iPhone thật hoặc endpoint transcribe. Cờ tắt web security chỉ nằm trong trình duyệt QA, không thêm vào app. Không sửa contract, root app, core, server hoặc Supabase.

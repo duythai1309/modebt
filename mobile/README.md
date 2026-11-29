@@ -52,7 +52,7 @@ npm run e2e
 EXPO_PUBLIC_MOCK=1 npx expo export -p ios --output-dir .expo/native-export
 ```
 
-E2E dùng Chrome đã cài, xuất web bằng mock và phục vụ bản export tại `127.0.0.1:8082`. Chụp 9 ảnh 390×844 vào `../docs/screens/iphone-*.png`. Kiểm tra lỗi JS/console, tràn ngang, vùng chạm >=44px và chân trang trên thanh tab. Chia sẻ trên web được giả lập Web Share API; đây không phải kiểm thử trên thiết bị iOS thật.
+E2E dùng Chrome đã cài, xuất web bằng mock vào `.expo/e2e-web` và phục vụ bản export tại `127.0.0.1:8084`; không tái sử dụng server đang chạy hoặc ghi đè bản export backend thật trong `dist/`. Cấu hình e2e bật `EXPO_PUBLIC_MOCK_MISHEARD=1` để tái hiện tên nghe sai nhưng có candidate; chạy mock thông thường không bật biến này. Chụp 9 ảnh 390×844 vào `../docs/screens/iphone-*.png`. Kiểm tra lỗi JS/console, tràn ngang, vùng chạm >=44px và chân trang trên thanh tab. Chia sẻ trên web được giả lập Web Share API; đây không phải kiểm thử trên thiết bị iOS thật.
 
 ## Mã dùng chung
 
