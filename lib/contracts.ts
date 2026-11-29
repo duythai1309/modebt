@@ -61,7 +61,8 @@ export type Entry = {
   items: Item[];
   note: string | null;
   occurredAt: string;
-  source: "manual" | "voice";
+  source: "manual" | "voice" | "scan" | "bank";
+  createdByLabel?: string | null; // round 3: who wrote it (shared shops)
   voidedAt: string | null;
   voidReason: string | null;
   replacesEntryId: string | null;
@@ -215,3 +216,137 @@ export type Reports = {
   dueWithin7Days: number;
   payableSchedule: PayableDue[]; // all unpaid due items, soonest first
 };
+
+// =====================================================================
+// Round 3 (2026-11-29): new features. Designs: design/canvas/project/
+// iPhone-{ScanBook,ScanBookReview,ScanInvoice,Drawer,AutoMatch,AskBuy,Paylater,Profit,DueAlert,Weekly,Family}
+// and SME-{Cashflow,AskBuy,Import}.
+// =====================================================================
+
+const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const Month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/); // "2026-11"
+
+// ---- Nhập từ ảnh (chụp sổ cũ / hóa đơn nhà cung cấp) ----
+// POST /api/ai/scan  multipart: field "image" (jpeg/png/webp/heic, ≤ 4 MB), field "kind" = "book" | "invoice"
+export const ScanKind = z.enum(["book", "invoice"]);
+export type ScanKind = z.infer<typeof ScanKind>;
+export type ScanLine = {
+  partyName: string;            // as read; matched to an existing party when possible
+  partyId: string | null;       // existing party id if matched (same role)
+  role: PartyRole;              // book -> customer, invoice -> supplier
+  kind: EntryKind;              // book -> "credit" (or "payment" if the line says đã trả), invoice -> "purchase"
+  amount: number | null;        // null if unreadable
+  date: string | null;          // YYYY-MM-DD if written
+  dueDate: string | null;       // invoice only
+  items: Item[];
+  confidence: number;           // 0..1; < 0.6 => UI flags "cần kiểm tra"
+  note: string | null;          // e.g. "Chữ mờ"
+};
+export type ScanResponse = { kind: ScanKind; lines: ScanLine[]; warnings: string[]; usedAi: boolean };
+
+// POST /api/import  ImportRequest -> ImportResponse
+// Creates missing parties by name (same role) and one entry per line, source "scan". All-or-nothing.
+export const ImportLine = z.object({
+  partyId: z.string().uuid().nullable().optional(),
+  partyName: z.string().trim().min(1).max(60),
+  role: PartyRole,
+  kind: EntryKind,
+  amount: PositiveVnd,
+  items: z.array(Item).max(50).default([]),
+  note: z.string().trim().max(200).nullable().optional(),
+  occurredAt: z.string().datetime().optional(),
+  dueDate: IsoDate.nullable().optional(),
+});
+export const ImportRequest = z.object({ lines: z.array(ImportLine).min(1).max(100) });
+export type ImportRequest = z.infer<typeof ImportRequest>;
+export type ImportResponse = { createdParties: number; createdEntries: number; entryIds: string[] };
+// Entry.source gains "scan" | "bank" (bank = gạch sổ từ tiền về).
+
+// ---- Ngăn kéo ảo ----
+// GET /api/cash -> CashDrawer ; PUT /api/cash  UpdateCash -> CashDrawer
+export const UpdateCash = z.object({ cash: Vnd, bank: Vnd });
+export type CashDrawer = {
+  cash: number;                 // tiền mặt trong ngăn kéo
+  bank: number;                 // tài khoản nhận tiền
+  total: number;                // cash + bank
+  reserveForSuppliers: number;  // = Reports.totalPayable, capped at total
+  dueWithin7Days: number;
+  profitEstimate: number;       // min(current month profit if known else 0, total - reserve), ≥ 0
+  capital: number;              // total - reserve - profitEstimate, ≥ 0
+  shortfall: number;            // max(0, totalPayable - total): thiếu để trả hết nhà cung cấp
+  updatedAt: string | null;     // null = chưa nhập lần nào
+  sentence: string;             // "Ngăn kéo có 4,2 triệu, nhưng 2,65 triệu là tiền trả nhà cung cấp."
+};
+
+// ---- Lời lỗ tháng ----
+// GET /api/profit?month=YYYY-MM -> Profit (default current month, Asia/Ho_Chi_Minh)
+// PUT /api/profit  UpdateProfit -> Profit
+export const UpdateProfit = z.object({ month: Month, revenue: Vnd, cogs: Vnd, expenses: Vnd });
+export type Profit = {
+  month: string;
+  revenue: number | null;       // null = chưa nhập
+  cogs: number | null;          // giá vốn
+  expenses: number | null;      // chi phí cửa hàng
+  profit: number | null;        // revenue - cogs - expenses (may be negative)
+  previousProfit: number | null;
+  sentence: string;             // "Tháng 11 tiệm lời khoảng 6.300.000đ" / "Chưa có số liệu tháng 11"
+};
+
+// ---- Hỏi trước khi nhập hàng ----
+// POST /api/ai/ask-buy  AskBuyRequest -> AskBuyResponse
+export const AskBuyRequest = z.object({ question: z.string().trim().min(1).max(300) });
+export type CashflowDay = { date: string; outflow: number; inflow: number }; // next 14 days; outflow = payable due items, inflow = open promises
+export type AskBuyResponse = {
+  verdict: "yes" | "partial" | "no";
+  requestedAmount: number | null;   // parsed from the question
+  suggestedAmount: number | null;   // how much is safe now
+  headline: string;                 // "Chưa nên nhập đủ 8 triệu ngay"
+  reasons: string[];                // 2-4 short sentences with numbers
+  cashflow: CashflowDay[];
+  paylaterSuggested: boolean;       // true when verdict != "yes" and requested > suggested
+  usedAi: boolean;
+};
+
+// ---- Tiền về, tự gạch sổ (mô phỏng: không nối ngân hàng thật) ----
+// POST /api/incoming  SimulateIncoming -> IncomingPayment   (nút "Giả lập tiền về")
+// GET  /api/incoming?status=pending -> IncomingPayment[]
+// POST /api/incoming/:id/confirm  ConfirmIncoming -> { incoming: IncomingPayment, entry: Entry | null }
+export const SimulateIncoming = z.object({ amount: PositiveVnd, memo: z.string().trim().max(120).default("") });
+export type IncomingCandidate = { customerId: string; name: string; balance: number; score: number };
+export type IncomingPayment = {
+  id: string;
+  amount: number;
+  memo: string;
+  receivedAt: string;
+  status: "pending" | "matched" | "ignored";
+  confident: boolean;               // one candidate with score ≥ 0.8 and amount ≤ balance
+  candidates: IncomingCandidate[];  // best first, max 3, customers only
+  entryId: string | null;           // payment entry created on confirm
+};
+export const ConfirmIncoming = z.object({ customerId: z.string().uuid().nullable() }); // null = "Không phải tiền của khách"
+
+// ---- Tóm tắt tuần ----
+// GET /api/weekly -> Weekly
+export type Weekly = {
+  weekStart: string; weekEnd: string;    // Monday..Sunday, Asia/Ho_Chi_Minh
+  collected: number;                     // payments this week
+  newCredit: number;                     // credit this week
+  paidSuppliers: number;                 // payouts this week
+  collectFirst: CustomerSummary[];       // max 3
+  dueSoon: PayableDue[];                 // due in next 7 days
+  attention: { customerId: string; name: string; text: string }[]; // e.g. "Hẹn thanh toán đã qua 3 ngày"
+};
+
+// ---- Sổ dùng chung nhiều máy ----
+// GET    /api/members -> { me: Member; members: Member[] }
+// POST   /api/members/invite  CreateInvite -> Invite         (owner only)
+// POST   /api/members/join    JoinShop -> { shop: Shop; me: Member }   (any signed-in user; leaves their own empty shop)
+// PATCH  /api/members/:id     { role } -> Member              (owner only, cannot change owner)
+// DELETE /api/members/:id     -> { ok: true }                 (owner only)
+export const MemberRole = z.enum(["owner", "editor", "viewer"]); // viewer = chỉ xem
+export type MemberRole = z.infer<typeof MemberRole>;
+export type Member = { id: string; userId: string; label: string; role: MemberRole; joinedAt: string; lastSeenAt: string | null };
+export const CreateInvite = z.object({ role: MemberRole.exclude(["owner"]), label: z.string().trim().min(1).max(40) });
+export type Invite = { code: string; url: string; role: MemberRole; label: string; expiresAt: string }; // code: 6 digits, 24 h
+export const JoinShop = z.object({ code: z.string().regex(/^\d{6}$/) });
+// Entry gains createdByLabel: string | null (who wrote it) when the shop has more than one member.
