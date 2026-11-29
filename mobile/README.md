@@ -1,0 +1,63 @@
+# Modebt cho iPhone
+
+Expo SDK 58, React Native 0.88, TypeScript và Expo Router. App dùng các native module có trong Expo Go, font Momo Trust Sans được đóng gói cùng ứng dụng (giấy phép trong `assets/fonts/OFL.txt`). Không cần Xcode hoặc development build để thử bằng Expo Go.
+
+## Chạy trên iPhone bằng mock
+
+```sh
+cd /Users/phamduythai/so-no-b/mobile
+npm ci
+# Với bản clone mới: copy .env.example thành .env.local.
+EXPO_PUBLIC_MOCK=1 npx expo start --go --port 8081
+```
+
+Mở Expo Go hỗ trợ SDK 58 trên iPhone, để máy tính và điện thoại cùng mạng rồi quét QR của Metro bằng Camera. Expo Go có thể yêu cầu đăng nhập tài khoản Expo theo phiên bản ứng dụng; app Modebt không yêu cầu người dùng đăng nhập. Nếu mạng LAN không kết nối được, dùng `npx expo start --go --tunnel` (CLI có thể yêu cầu cài công cụ tunnel).
+
+Sổ ban đầu trống: chọn **Xem thử với dữ liệu mẫu**, hoặc **Bắt đầu sổ mới** và nhập tên tiệm. Mock không gọi Supabase/backend; store trong bộ nhớ reset khi tải lại ứng dụng. Trong mock, Ghi giọng nói không bật micrô: transcribe trả câu mẫu được ghi rõ trên màn hình; vẫn đi qua parse, kiểm tra, lưu và hoàn tác. Không dùng dữ liệu hoặc liên kết mẫu để thanh toán/đối chiếu thật.
+
+## Dùng backend thật
+
+Trong `.env.local` (không commit), điền:
+
+```dotenv
+EXPO_PUBLIC_API_URL=https://tomorrow.io.vn
+EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+EXPO_PUBLIC_MOCK=0
+```
+
+Hai giá trị Supabase công khai của worktree đã được sao chép từ `.env.local` ở root vào cấu hình local mobile. Bản clone mới lấy cùng giá trị `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Không dùng service role. Khởi động lại Metro sau khi đổi biến môi trường:
+
+```sh
+EXPO_PUBLIC_MOCK=0 npx expo start --go --clear --port 8081
+```
+
+App dùng `signInAnonymously`, lưu phiên qua AsyncStorage, làm mới token khi app hoạt động; mỗi request lấy bearer token hiện tại. Cần backend Track A đã triển khai hỗ trợ bearer và `/api/ai/transcribe`. App không tự tạo phiên khác khi gặp lỗi xác thực.
+
+Ghi giọng nói thật xin quyền micrô, ghi m4a tối đa 60 giây / 4 MB, gửi multipart field `audio`, nhận chữ rồi parse. Nội dung chỉ hiện sau khi dừng và transcribe; không giả lập transcript trực tiếp. Người dùng sửa và xác nhận trước khi lưu. Bản ghi tạm được dọn sau xử lý/hủy; rời app sẽ dừng ghi. Bản Expo Go dùng thông báo quyền hệ thống của Expo Go; lời giải thích tiếng Việt có ngay trong UI. `NSMicrophoneUsageDescription` trong app config áp dụng khi build app riêng.
+
+Hai nút Zalo/tin nhắn mở share sheet iOS; người dùng chọn ứng dụng để gửi. Hủy share sheet không ghi nhật ký. API `channel` phản ánh nút đã chọn, không xác nhận ứng dụng thực tế hoặc việc khách đã nhận tin. Mở bản đối chiếu web bằng link backend; nút này tắt trong mock vì token mẫu không tồn tại trên backend thật.
+
+## Kiểm tra và ảnh
+
+```sh
+npm run check:shared
+npm test
+npm run typecheck
+npm run lint
+npx expo-doctor
+EXPO_PUBLIC_MOCK=1 npm run export:web
+npm run e2e
+# Kiểm tra bundle Hermes iOS mà không cần Xcode:
+EXPO_PUBLIC_MOCK=1 npx expo export -p ios --output-dir .expo/native-export
+```
+
+E2E dùng Chrome đã cài, xuất web bằng mock và phục vụ bản export tại `127.0.0.1:8082`. Chụp 9 ảnh 390×844 vào `../docs/screens/iphone-*.png`. Kiểm tra lỗi JS/console, tràn ngang, vùng chạm >=44px và chân trang trên thanh tab. Chia sẻ trên web được giả lập Web Share API; đây không phải kiểm thử trên thiết bị iOS thật.
+
+## Mã dùng chung
+
+`npm run sync:shared` chỉ **đọc** contract, mock web và ba helper thuần từ root, sinh bản sao có header vào `shared/`. Contract được sao chép nguyên nội dung; mock chỉ thay đường dẫn import, UUID sang `expo-crypto` và origin link mẫu. `check:shared` phát hiện lệch nguồn; không sửa file sinh bằng tay. Mobile adapter bổ sung transcribe mẫu, đọc số tiền bằng chữ và hạn trả trong mock. Không sửa contract/core/server/root app hoặc Supabase.
+
+Route trong `src/app/`: `/`, `/customers`, `/entry`, `/listening`, `/review`, `/manual`, `/suppliers`, `/reports`, `/remind`. Các màn bổ sung: `/party` xem lịch sử và ghi từ đối tác, `/settings` sửa tiệm/ngân hàng. Điều hướng dùng Expo Router; provider giữ draft qua các bước.
+
+Tài liệu đã đối chiếu: [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), [Audio](https://docs.expo.dev/versions/v58.0.0/sdk/audio/), [Router layouts](https://docs.expo.dev/router/basics/navigation-layouts), [Supabase React Native](https://supabase.com/docs/guides/auth/quickstarts/react-native). Báo cáo bàn giao: [docs/track-b-report.md](../docs/track-b-report.md), phần iPhone Expo.

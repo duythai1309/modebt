@@ -293,3 +293,86 @@ Chạy lại: `NEXT_PUBLIC_MOCK=1 npx next dev -p 3101`, hoặc `npm run e2e` đ
 - `f49d337` — hoàn thiện nhập tiền/sidebar/nhắc trước hạn, chuẩn hóa mã giao diện.
 - `99be960` — e2e desktop/mobile và 18 ảnh SME.
 - Commit tài liệu kế tiếp — báo cáo bàn giao Modebt SME (phần này).
+
+---
+
+# Modebt iPhone — Expo, 29/11/2026
+
+Phạm vi mới theo Global + Track B trong `docs/briefs/2026-11-29-modebt-iphone-app.md`. App độc lập trong `mobile/`; đã đọc tài liệu Expo SDK 58, Expo Router, audio/font/file system và Supabase React Native trước triển khai. Đã chạy `python3 design/canvas/preview.py`, chụp/xem cả 9 artboard `iPhone-*.dc.html`. Không sửa thiết kế gốc.
+
+## Đã triển khai
+
+- Expo SDK 58.1.0 / React Native 0.88.1 / TypeScript / Expo Router, dùng native module có trong Expo Go. Logo Modebt, icon app và hình minh họa lấy đúng asset đã chốt. Momo Trust Sans 400/500/600/700/800 đóng gói local bằng expo-font, kèm OFL.
+- Đủ 9 màn: Sổ hôm nay, Khách hàng, Ghi bằng giọng nói, Nhà cung cấp, Báo cáo, Nhắc thanh toán, Đang nghe, Kiểm tra khoản ghi, Nhập bằng tay. Thanh dưới có đúng Hôm nay / Khách / Ghi giọng nói / Cần trả / Báo cáo; nút giọng nói nổi bật. Có thêm màn mở sổ, lịch sử đối tác và thông tin cửa hàng để các thao tác đi hết luồng.
+- Giữ màu, thẻ bo tròn, gradient, khoảng cách và hình minh họa của artboard. Các nhãn nhỏ trong thiết kế được tăng lên tối thiểu 16px theo Global; do đó một số khối cao hơn bản canvas. Dùng safe area iPhone, vùng chạm >=44pt, cuộn riêng nội dung phía trên tab, KeyboardAvoidingView, nhãn truy cập và sóng âm tôn trọng reduced-motion. Chân trang giữ nguyên câu dự thi; không dùng “nợ”/“VietQR” trên UI.
+- Phiên Supabase ẩn danh: dùng publishable key, AsyncStorage giữ phiên, chia sẻ một yêu cầu sign-in đồng thời, refresh token theo AppState. Từng API request lấy bearer token hiện tại. Mock bỏ qua auth và mọi request backend. Cấu hình công khai từ `.env.local` root đã được sao chép đúng hai biến vào `.env.local` mobile được gitignore; không đọc/copy service role vào app.
+- API client mặc định `https://tomorrow.io.vn`, đổi bằng `EXPO_PUBLIC_API_URL`; hỗ trợ JSON và multipart audio không ép Content-Type/boundary. Có timeout và thông báo lỗi, giữ mã lỗi API. Sổ mới có hai lựa chọn, đặt tên tiệm và thêm ngân hàng sau; dữ liệu mẫu gọi endpoint seed khi dùng backend thật.
+- Ghi thật: expo-audio xin quyền, ghi m4a tối đa 60 giây / 4 MB → transcribe → parse → kiểm tra/sửa loại khoản, đối tác, số tiền và hạn trả → xác nhận mới POST entries. Có Nhập bằng tay, Nói lại, hủy, dừng khi rời app và dọn file tạm. Ghi bằng tay cũng đi qua bước kiểm tra. Tạo khách/NCC mới là thao tác xác nhận riêng; chặn sai role, số tiền không hợp lệ và ngày không tồn tại. Khoản lưu có toast/hoàn tác 6 giây bằng void, không xóa lịch sử.
+- Nhắc thanh toán dùng số dư thật, lời mở Kính gửi/quý khách, đổi giọng, sửa nội dung. Zalo/tin nhắn mở share sheet native; sao chép bằng expo-clipboard. Chỉ ghi log sau khi share hoàn tất hoặc copy thành công; hủy không ghi log. Nhắc lại trong 24 giờ cần xác nhận. Link thật mở bản đối chiếu web; nút mở link tắt trong mock, có lời giải thích mẫu.
+
+## Mã dùng chung và mock
+
+`scripts/sync-shared.mjs` chỉ đọc root và sinh `mobile/shared/`: contract nguyên nội dung, ba helper thuần và mock SME hiện có. Mock thay import nội bộ, UUID sang expo-crypto và origin link mẫu; không tự sửa thuật toán web/core. `npm run check:shared` kiểm tra bản sinh khớp nguồn. Mobile adapter bổ sung transcribe mẫu, số tiền bằng chữ và ParsedEntry.dueDate. Vì vậy không cần Metro đọc module/React ở ngoài package mobile và không tạo hai bản contract được sửa độc lập.
+
+Seed cùng web: 6 khách, 4 nhà cung cấp; chưa thu 730.000đ, cần trả 2.650.000đ, trong 7 ngày 1.450.000đ, chênh lệch 1.920.000đ. Ngày hạn tương đối theo hôm nay; lô Thành Công còn 600.000đ ở kỳ gần nhất, payout trừ hạn sớm trước và void khôi phục lịch. Mock bắt đầu trống và reset khi reload app. Câu transcribe mock cố định được ghi rõ “Mẫu minh họa”; mock không bật micrô, nhưng vẫn thực hiện parse/kiểm tra/sửa/lưu/hoàn tác.
+
+Root chỉ thay `tsconfig.json` và `eslint.config.mjs` để kiểm tra app Next và package Expo độc lập. `git diff f3b18fe --name-only -- lib/contracts.ts lib/core lib/server app supabase` rỗng. Không thay backend, contract, Supabase hoặc root app; không deploy backend hay tạo phiên Supabase thật trong kiểm thử.
+
+## Kiểm tra cuối
+
+| Kiểm tra | Kết quả |
+| --- | --- |
+| Mobile `npm run check:shared` | Đạt, bản sinh khớp nguồn |
+| Mobile `npm test` | 5 file, 14 test đạt |
+| Mobile `npm run typecheck` | Đạt, tsc exit 0 |
+| Mobile `npm run lint` | Đạt, không lỗi/cảnh báo |
+| Mobile `npx expo-doctor` | 20/20 kiểm tra đạt |
+| Mobile `npx expo start --web --port 8081` | Metro khởi động, app chạy được bằng mock |
+| Mobile `EXPO_PUBLIC_MOCK=1 npx expo export -p web` | Đạt |
+| Mobile `EXPO_PUBLIC_MOCK=1 npx expo export -p ios --output-dir .expo/native-export` | Đạt, bundle Hermes iOS sinh thành công |
+| Mobile `npm run e2e` | 5/5 đạt trên bản web export, 390×844 |
+| Root `npx tsc --noEmit`, `npm run lint` | Đạt |
+| Root `npm test` | 26 file, 95 test đạt |
+| `git diff --check` | Đạt |
+
+Unit kiểm tra bearer/JSON/multipart/lỗi mạng, số VND/ngày Việt Nam, seed/FIFO/role/hoàn tác/lời nhắc, session lưu sẵn/concurrent sign-in/retry và chia sẻ/hủy/log lỗi. E2E kiểm tra 9 màn; giọng nói mẫu → sửa → lưu → hoàn tác/hủy; nhập hàng có hạn → lịch trả → payout → copy/nhắc 24 giờ; mở sổ mới/tạo khách; share sheet giả lập hủy rồi thành công. Mỗi ca kiểm tra pageerror/console error và không tràn ngang; khi chụp kiểm tra vùng chạm >=44px, đợi heading route và font sẵn sàng. Chân trang chủ và màn nhắc được cuộn kiểm tra nằm trong viewport phía trên tab.
+
+Vitest root vẫn có cảnh báo cấu hình CommonJS/ESM cũ; mobile dùng cấu hình `.mts` riêng. Các kiểm tra trên đều đạt. Ảnh được chụp từ web export Expo, không phải ảnh simulator/native; chưa có kết quả chạy trên iPhone thật.
+
+## Ảnh 390×844
+
+- [Sổ hôm nay](screens/iphone-overview.png)
+- [Khách hàng](screens/iphone-customers.png)
+- [Ghi bằng giọng nói](screens/iphone-entry.png)
+- [Nhà cung cấp](screens/iphone-suppliers.png)
+- [Báo cáo](screens/iphone-reports.png)
+- [Nhắc thanh toán](screens/iphone-remind.png)
+- [Đang nghe](screens/iphone-listening.png)
+- [Kiểm tra khoản ghi](screens/iphone-review.png)
+- [Nhập bằng tay](screens/iphone-manual.png)
+
+## Chạy trên iPhone và việc tích hợp
+
+Xem đầy đủ tại [mobile/README.md](../mobile/README.md). Bắt đầu:
+
+```sh
+cd /Users/phamduythai/so-no-b/mobile
+npm ci
+EXPO_PUBLIC_MOCK=1 npx expo start --go --port 8081
+```
+
+Mở Expo Go hỗ trợ SDK 58, cùng mạng với máy tính, quét QR Metro bằng Camera. Bản clone mới copy `.env.example` thành `.env.local`. Khi Track A đã triển khai bearer/transcribe, điền URL/key Supabase công khai và chạy `EXPO_PUBLIC_MOCK=0 npx expo start --go --clear --port 8081` để dùng backend thật.
+
+Lead cần thử micrô thật, quyền hệ thống và share sheet/Zalo/SMS trên iPhone, cùng anonymous bearer/transcribe/backend thật sau tích hợp. Bản Expo Go dùng lời xin quyền của Expo Go; câu giải thích tiếng Việt có trong UI, còn `NSMicrophoneUsageDescription` trong config áp dụng khi build app riêng. Không cần module native ngoài Expo Go.
+
+Không sửa contract. Hai giới hạn cần lưu ý khi tích hợp: `channel` của reminders chỉ phản ánh nút Zalo/SMS được chọn (share sheet không đảm bảo người dùng chọn đúng ứng dụng hoặc đã giao tin); dấu nhắc trong 24 giờ nằm trên thiết bị này qua AsyncStorage. Muốn đồng bộ đa thiết bị cần endpoint đọc lần nhắc gần nhất. Lịch hẹn hôm nay tải từ chi tiết khách vì summary chưa có promises; backend tổng hợp sẽ giảm request. Transcript thật chỉ hiện sau khi dừng và transcribe, vì endpoint hiện không stream nhận dạng trực tiếp.
+
+## Commit iPhone Expo
+
+- `82d029d` — Expo 58, font/assets, contract sinh chung, anonymous bearer client và SME mock, unit API/format/mock.
+- `4f3e48b` — khung iPhone, tab dưới, mở sổ, các sổ và nhập tay.
+- `9d07ea8` — ghi âm/transcribe/parse/kiểm tra/xác nhận, hoàn tác và giới hạn audio.
+- `53ededf` — share sheet, clipboard, nhắc 24 giờ và unit chia sẻ.
+- `eb3d503` — dọn draft khi hủy/nói lại, tạo đối tác trong sổ có sẵn và lỗi phiên tiếng Việt.
+- `844229a` — session/e2e và 9 ảnh 390×844; e2e cuối 5/5 đạt trong 39,3 giây.
+- Commit tài liệu kế tiếp — hướng dẫn Expo Go và báo cáo iPhone (phần này).
