@@ -562,9 +562,16 @@ export function Incoming() {
   const [weekly, setWeekly] = useState<Weekly>();
   const [status, setStatus] = useState("");
   const [simulate, setSimulate] = useState(false);
+  const [canWrite, setCanWrite] = useState(false);
   useEffect(() => {
-    Promise.all([round3.incoming(), round3.weekly(), api.getShop()])
-      .then(([r, w, s]) => {
+    Promise.all([
+      round3.incoming(),
+      round3.weekly(),
+      api.getShop(),
+      round3.members(),
+    ])
+      .then(([r, w, s, m]) => {
+        setCanWrite(m.me.role !== "viewer");
         setRows(r);
         setWeekly(w);
         setSimulate(
@@ -596,7 +603,7 @@ export function Incoming() {
         </button>
       )}
       <p role="status">{status}</p>
-      {simulate && (
+      {simulate && canWrite && (
         <button
           onClick={async () => {
             try {
@@ -616,23 +623,24 @@ export function Incoming() {
             {money(r.amount)} · {r.memo}
           </h3>
           <p>AI gợi ý, bạn kiểm tra lại</p>
-          {r.candidates.map((c) => (
-            <button
-              key={c.customerId}
-              onClick={async () => {
-                try {
-                  const result = await round3.confirm(r.id, c.customerId);
-                  setUndo(result.entry?.id);
-                  setRows(await round3.incoming());
-                  ledgerChanged();
-                } catch (e) {
-                  setStatus((e as Error).message);
-                }
-              }}
-            >
-              Xác nhận {c.name}
-            </button>
-          ))}
+          {canWrite &&
+            r.candidates.map((c) => (
+              <button
+                key={c.customerId}
+                onClick={async () => {
+                  try {
+                    const result = await round3.confirm(r.id, c.customerId);
+                    setUndo(result.entry?.id);
+                    setRows(await round3.incoming());
+                    ledgerChanged();
+                  } catch (e) {
+                    setStatus((e as Error).message);
+                  }
+                }}
+              >
+                Xác nhận {c.name}
+              </button>
+            ))}
           <button
             onClick={async () => {
               try {

@@ -150,3 +150,37 @@ Cần lead apply migration và kiểm database thật. Track B cần hoàn thi�
 - Smoke test dev cổng 3102 với env thật: bearer sai GET /api/shop và POST /api/ai/transcribe đều 401; Supabase anonymous sign-in và bearer GET /api/shop trả 200. Tạo một anonymous user và shop tương ứng cho smoke test. Không gọi OpenAI thật.
 - Chưa kiểm tra trên thiết bị iPhone hoặc audio thật qua OpenAI. Cookie được kiểm thử bằng fake. Giới hạn thời lượng 60 giây trong comment contract chưa được đo ở backend, chỉ kiểm tra 4 MiB theo brief. Multipart chưa có streaming hard cap khi không có Content-Length.
 - Không thay contract, mobile, migration hoặc giao diện. Không apply migration hay xóa dữ liệu.
+
+## Vòng 3 — Backend và webapp
+
+### Phạm vi
+
+Các hàm thuần trong lib/core/finance.ts tính ngăn kéo, lời lỗ, dòng tiền 14 ngày, gợi ý nhập hàng và khớp chuyển khoản. Các route cash, profit, ai/ask-buy, ai/scan, import, incoming, weekly và members dùng chung xác thực cookie/Bearer. Ghi nhiều khoản từ ảnh và xác nhận tiền về được thực hiện bằng RPC trong một giao dịch. Scan có giới hạn 4 MiB, 20 lượt/user/giờ và structured output. Ảnh chỉ ở bộ nhớ trong thời gian xử lý.
+
+Webapp thêm /cashflow, /ask, /import, /join, menu và quản lý người dùng chung trong /settings. /so có tiền về, xác nhận, hoàn tác qua voidEntry và tóm tắt tuần. Mock vòng 3 dùng cùng ledger mock hiện có. Các nút mở ghi khoản trong menu và phần hành động của sổ đối tác được ẩn với viewer, API ghi được bảo vệ bằng RLS. Số liệu tháng và tiền đang có sửa bằng form. Bảng nhập ảnh cho phép sửa tên, số tiền và hạn trả trước khi duyệt.
+
+### Migration cần lead apply
+
+supabase/migrations/20261129000004_round3.sql tạo các bảng tài chính, membership, lời mời, bổ sung nguồn scan/bank và mặc định created_by. Backfill owner, trigger đăng ký owner cho sổ mới, RLS theo membership và RPC join_shop có khóa giao dịch, mã dùng một lần, hạn 24 giờ và kiểm tra sổ cá nhân trống. Chỉ owner đọc mã mời. RPC import_lines và confirm_incoming giữ thao tác nguyên tử. reset_seed_shop và demo/seed bổ sung tiền 1.800.000 + 2.400.000, doanh thu 62.400.000, giá vốn 53.000.000, chi phí 3.100.000 cho tháng Việt Nam hiện tại. Tháng trước giữ thiếu dữ liệu.
+
+Đã viết supabase/tests/round3.sql để kiểm tra B chưa join không đọc A, mã hết hạn bị từ chối và viewer chỉ đọc. File kiểm thử chạy trong transaction rồi rollback trên database local dành riêng cho test. Chưa chạy SQL hoặc apply migration lên Supabase. Cần lead xác minh migration, RLS và RPC trên database sau khi apply.
+
+### Env
+
+OPENAI_VISION_MODEL là env tùy chọn mới. Mặc định lấy OPENAI_MODEL, sau đó gpt-4o-mini. OPENAI_API_KEY dùng cấu hình hiện có. Thiếu key thì scan trả 503 tiếng Việt, ask-buy trả kết quả tính bằng luật. Khi có cấu hình AI, ask-buy chỉ nhờ AI viết headline từ kết quả tính, các số tiền và lý do vẫn được tính bằng code.
+
+PLAYWRIGHT_PORT là env tùy chọn của test, dùng 3102 cho worktree Track A, mặc định cũ 3101. Không có env bắt buộc mới cho cơ sở dữ liệu hoặc xác thực.
+
+### Quyết định và giới hạn
+
+- Công thức CashDrawer trong contract lấy min(lời tháng, phần tiền còn lại sau giữ trả nhà cung cấp). Với lời tháng 6.300.000đ, tiền đang có 4.200.000đ và cần trả 2.650.000đ, profitEstimate bằng 1.550.000đ và capital bằng 0. Điều này khác bộ minh họa 500.000đ lời + 1.050.000đ vốn. Code tuân theo contract, đề xuất lead xác nhận lại công thức hoặc dữ liệu minh họa.
+- Gợi ý 3 triệu cho khoản nhập 8 triệu dùng phần tiền sau giữ hạn trả cộng một phần bảo thủ của khoản khách chưa thanh toán. Lý do hiển thị rõ điều kiện phải thu được tiền khách trước khi nhập. Đây là ước tính có điều kiện.
+- Rate limit nằm trong bộ nhớ từng tiến trình, reset khi tiến trình khởi động lại. Khi triển khai nhiều instance cần bộ đếm dùng chung.
+- Chưa gọi OpenAI thật cho ảnh hoặc gợi ý nhập hàng. HEIC có thể bị model upstream từ chối, khi đó trả lỗi 502 có hướng dẫn thử ảnh rõ hơn.
+- Request multipart chưa có streaming hard cap cho trường hợp thiếu Content-Length, tệp được kiểm tra sau parse.
+- Mock nhập ảnh, thành viên và giả lập tiền về hoạt động trong bộ nhớ của phiên trình duyệt. Vai trò và giao dịch thật cần migration.
+- Backend không triển khai OTP theo phạm vi brief. Khôi phục quyền trên máy mới dùng mã mời.
+
+### Kiểm tra
+
+npm test đạt 33 file / 118 test. npx tsc --noEmit đạt. npm run lint đạt, không có lỗi hoặc cảnh báo. Luồng round3 Playwright nhập ảnh, ngăn kéo, hỏi nhập hàng và xác nhận chuyển khoản đạt ở desktop 1440 và mobile 390. Ảnh nằm tại docs/screens/r3-{import,cashflow,ask}-SME-{Desktop,Mobile}.png. Bộ test SQL được giao kèm để lead chạy sau migration.
