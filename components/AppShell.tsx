@@ -21,7 +21,7 @@ export const DISCLAIMER =
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const publicPage = path.startsWith("/s/");
-  const { openEntry, openReminder } = useLedgerActions();
+  const { openEntry, openReminder, canWrite } = useLedgerActions();
   const shop = useLedgerLoad(
     useCallback(
       () => (publicPage ? Promise.resolve(null) : api.getShop()),
@@ -78,17 +78,19 @@ function Shell({ children }: { children: React.ReactNode }) {
   function navigation() {
     return (
       <>
-        <button
-          className="primary new-entry"
-          onClick={() => {
-            setMenu(false);
-            if (search.current) search.current.open = false;
-            openEntry("credit");
-          }}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Ghi khoản mới<kbd>N</kbd>
-        </button>
+        {canWrite && (
+          <button
+            className="primary new-entry"
+            onClick={() => {
+              setMenu(false);
+              if (search.current) search.current.open = false;
+              openEntry("credit");
+            }}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Ghi khoản mới<kbd>N</kbd>
+          </button>
+        )}
         <nav aria-label="Menu Modebt">
           {links.map(({ href, label, icon: Icon }) =>
             href === "/reminders" ? (

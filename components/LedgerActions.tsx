@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Undo2, X } from "lucide-react";
 import type { Entry, EntryKind } from "@/lib/contracts";
 import { LedgerContext } from "@/lib/client/LedgerContext";
+import { round3 } from "@/lib/client/round3";
 import { api } from "@/lib/client/api";
 import { useLoad } from "@/lib/client/useLoad";
 import { formatVnd } from "@/lib/core/format";
@@ -47,6 +48,13 @@ export function LedgerActionsProvider({
 }: {
   children: React.ReactNode;
 }) {
+  const [canWrite, setCanWrite] = useState(false);
+  useEffect(() => {
+    round3
+      .members()
+      .then((m) => setCanWrite(m.me.role !== "viewer"))
+      .catch(() => setCanWrite(false));
+  }, []);
   const [entry, setEntry] = useState<{ kind: EntryKind; id?: string }>();
   const [remind, setRemind] = useState(false);
   const [toast, setToast] = useState<{ entry: Entry; name?: string }>();
@@ -65,8 +73,13 @@ export function LedgerActionsProvider({
   return (
     <LedgerContext.Provider
       value={{
-        openEntry: (kind, id) => setEntry({ kind, id }),
-        openQuick: () => setEntry({ kind: "credit" }),
+        canWrite,
+        openEntry: (kind, id) => {
+          if (canWrite) setEntry({ kind, id });
+        },
+        openQuick: () => {
+          if (canWrite) setEntry({ kind: "credit" });
+        },
         openReminder: () => setRemind(true),
         notify,
       }}

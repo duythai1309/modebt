@@ -12,7 +12,6 @@ p.on("response", async r => { if (r.url().includes("/api/ai/")) { try { console.
 p.on("request", r => { if (r.url().includes("/api/ai/transcribe")) console.log("   upload bytes:", r.postDataBuffer()?.length, r.headers()["content-type"]?.slice(0, 40)); });
 p.on("pageerror", e => jsErr.push(e.message));
 const tab = async n => { for (let i = 0; i < 3; i++) { const t = p.getByRole("button", { name: "Đóng thông báo", exact: true }); if (await t.isVisible().catch(() => false)) await t.click().catch(() => {}); await p.getByRole("tab", { name: n, exact: true }).click(); await p.waitForTimeout(800); if ((await p.getByRole("tab", { name: n, exact: true }).getAttribute("aria-selected")) === "true") return; } };
-const amt = async () => (await p.getByTestId("summary-amount").first().innerText()).trim();
 const waitAmt = v => p.waitForFunction(v => [...document.querySelectorAll('[data-testid="summary-amount"]')].some(e => e.offsetParent && e.textContent.trim() === v), v, { timeout: 20000 });
 const closeToast = async () => { const t = p.getByRole("button", { name: "Đóng thông báo", exact: true }); if (await t.isVisible().catch(() => false)) await t.click(); };
 let n = 0;

@@ -26,3 +26,9 @@ it("maps customer snake case", () =>
   }));
 it("rejects unsafe numeric amounts", () =>
   expect(() => toEntry({ amount: "9007199254740993" })).toThrow());
+
+it("accepts imported and bank payment entry sources", () => {
+  const base = { id:"e",customer_id:"c",kind:"payment",amount:330000,items:[],note:null,occurred_at:"2026-11-29T00:00:00Z",voided_at:null,void_reason:null,replaces_entry_id:null,due_date:null };
+  expect(toEntry({...base,source:"bank"}).source).toBe("bank");
+  expect(toEntry({...base,source:"scan"}).source).toBe("scan");
+});

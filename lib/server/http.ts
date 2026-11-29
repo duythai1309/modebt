@@ -43,13 +43,15 @@ export function dbResult<T>(result: {
 }): T {
   if (result.error)
     throw new HttpError(
-      result.error.code === "P0002"
-        ? 404
-        : ["23503", "23514", "23505", "P0001", "22007", "22008"].includes(
-              result.error.code || "",
-            )
-          ? 400
-          : 500,
+      result.error.code === "42501"
+        ? 403
+        : result.error.code === "P0002"
+          ? 404
+          : ["23503", "23514", "23505", "P0001", "22007", "22008"].includes(
+                result.error.code || "",
+              )
+            ? 400
+            : 500,
       "Không thể thực hiện yêu cầu",
     );
   return result.data;

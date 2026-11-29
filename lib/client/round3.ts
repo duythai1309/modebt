@@ -1,4 +1,5 @@
 import type {
+  Entry,
   CashDrawer,
   Profit,
   AskBuyResponse,
@@ -66,7 +67,7 @@ async function mocked(
       cashValue.bank,
       r.totalPayable,
       r.dueWithin7Days,
-      500000,
+      Math.max(0, figures.revenue - figures.cogs - figures.expenses),
       new Date().toISOString(),
     );
   }
@@ -150,7 +151,7 @@ async function mocked(
         ...matchIncoming(b.amount, b.memo, cs),
       });
     }
-    return method === "GET" ? payments : payments[0];
+    return method === "GET" ? [...payments] : payments[0];
   }
   if (path.startsWith("incoming/")) {
     const p = payments.find((p) => p.id === path.split("/")[1])!;
@@ -209,7 +210,11 @@ export const round3 = {
       memo: "GOC PHO TT",
     }),
   confirm: (id: string, customerId: string | null) =>
-    request("incoming/" + id + "/confirm", "POST", { customerId }),
+    request<{ incoming: IncomingPayment; entry: Entry | null }>(
+      "incoming/" + id + "/confirm",
+      "POST",
+      { customerId },
+    ),
   members: () => request<{ me: Member; members: Member[] }>("members"),
   invite: (role: string, label: string) =>
     request<Invite>("members/invite", "POST", { role, label }),

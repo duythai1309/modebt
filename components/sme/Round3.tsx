@@ -30,7 +30,7 @@ export function FinancePage() {
       .catch((e) => setError(e.message));
   }, []);
   return (
-    <div className="page-content">
+    <div className="page-content round3">
       <h1>Dòng tiền cửa hàng</h1>
       <p role="alert">{error}</p>
       {cash && (
@@ -129,8 +129,29 @@ export function FinancePage() {
           )}
         </section>
       )}
-      <AskPage compact />
+      <CashflowPreview />
     </div>
+  );
+}
+function CashflowPreview() {
+  const [data, setData] = useState<AskBuyResponse>();
+  const [error, setError] = useState("");
+  useEffect(() => {
+    round3
+      .ask("Lịch trả 14 ngày tới")
+      .then(setData)
+      .catch((e) => setError(e.message));
+  }, []);
+  return (
+    <section className="card">
+      <h2>Dòng tiền 14 ngày tới</h2>
+      <p role="alert">{error}</p>
+      {data?.cashflow.map((d) => (
+        <p key={d.date}>
+          {d.date} · Dự kiến thu {money(d.inflow)} · Cần trả {money(d.outflow)}
+        </p>
+      ))}
+    </section>
   );
 }
 export function AskPage({ compact = false }: { compact?: boolean }) {
@@ -138,7 +159,7 @@ export function AskPage({ compact = false }: { compact?: boolean }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <section className="page-content">
+    <section className="page-content round3">
       {!compact && <h1>Hỏi trước khi nhập hàng</h1>}
       <form
         onSubmit={async (e) => {
@@ -210,8 +231,15 @@ export function ImportPage() {
   const [kind, setKind] = useState("book");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [canWrite, setCanWrite] = useState(false);
+  useEffect(() => {
+    round3
+      .members()
+      .then((m) => setCanWrite(m.me.role !== "viewer"))
+      .catch((e) => setStatus(e.message));
+  }, []);
   async function scan(image?: File) {
-    if (!image) return;
+    if (!image || !canWrite) return;
     setBusy(true);
     try {
       setLines((await round3.scan(image, kind)).lines);
@@ -222,7 +250,7 @@ export function ImportPage() {
     }
   }
   return (
-    <div className="page-content">
+    <div className="page-content round3">
       <h1>Nhập từ ảnh</h1>
       <p>AI gợi ý, bạn kiểm tra lại</p>
       <label>
@@ -251,7 +279,7 @@ export function ImportPage() {
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/heic"
-            disabled={busy}
+            disabled={busy || !canWrite}
             onChange={(e) => void scan(e.target.files?.[0])}
           />
         </label>
@@ -365,6 +393,20 @@ export function Members({ join = false }: { join?: boolean }) {
   return (
     <section className="card">
       <h2>{join ? "Vào sổ bằng mã mời" : "Người dùng chung"}</h2>
+      {!join && (
+        <label>
+          <input
+            type="checkbox"
+            onChange={(e) =>
+              localStorage.setItem(
+                "modebt-simulate",
+                e.target.checked ? "1" : "0",
+              )
+            }
+          />{" "}
+          Bật giả lập tiền về trên máy này
+        </label>
+      )}
       <p role="status">{status}</p>
       {join ? (
         <form
@@ -477,6 +519,7 @@ export function Members({ join = false }: { join?: boolean }) {
   );
 }
 export function Incoming() {
+  const [undo, setUndo] = useState<string>();
   const [rows, setRows] = useState<IncomingPayment[]>([]);
   const [weekly, setWeekly] = useState<Weekly>();
   const [status, setStatus] = useState("");
@@ -496,6 +539,24 @@ export function Incoming() {
   return (
     <section className="card">
       <h2>Tiền về chờ gạch sổ</h2>
+      {undo && (
+        <button
+          onClick={async () => {
+            try {
+              await api.voidEntry(undo, {
+                reason: "Hoàn tác gạch sổ từ tiền về",
+              });
+              setUndo(undefined);
+              ledgerChanged();
+              setStatus("Đã hoàn tác khoản nhận tiền");
+            } catch (e) {
+              setStatus((e as Error).message);
+            }
+          }}
+        >
+          Hoàn tác gạch sổ
+        </button>
+      )}
       <p role="status">{status}</p>
       {simulate && (
         <button
@@ -522,7 +583,8 @@ export function Incoming() {
               key={c.customerId}
               onClick={async () => {
                 try {
-                  await round3.confirm(r.id, c.customerId);
+                  const result = await round3.confirm(r.id, c.customerId);
+                  setUndo(result.entry?.id);
                   setRows(await round3.incoming());
                   ledgerChanged();
                 } catch (e) {
