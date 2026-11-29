@@ -726,93 +726,136 @@ export function Incoming() {
       .catch((e) => setStatus(e.message));
   }, []);
   return (
-    <section className="card">
-      <h2>Tiền về chờ gạch sổ</h2>
-      {undo && (
-        <button
-          onClick={async () => {
-            try {
-              await api.voidEntry(undo, {
-                reason: "Hoàn tác gạch sổ từ tiền về",
-              });
-              setUndo(undefined);
-              ledgerChanged();
-              setStatus("Đã hoàn tác khoản nhận tiền");
-            } catch (e) {
-              setStatus((e as Error).message);
-            }
-          }}
-        >
-          Hoàn tác gạch sổ
-        </button>
-      )}
-      <p role="status">{status}</p>
-      {simulate && canWrite && (
-        <button
-          onClick={async () => {
-            try {
-              await round3.simulate();
-              setRows(await round3.incoming());
-            } catch (e) {
-              setStatus((e as Error).message);
-            }
-          }}
-        >
-          Giả lập tiền về
-        </button>
-      )}
-      {rows.map((r) => (
-        <div key={r.id}>
-          <h3>
-            {money(r.amount)} · {r.memo}
-          </h3>
-          <p>AI gợi ý, bạn kiểm tra lại</p>
-          {canWrite &&
-            r.candidates.map((c) => (
-              <button
-                key={c.customerId}
-                onClick={async () => {
-                  try {
-                    const result = await round3.confirm(r.id, c.customerId);
-                    setUndo(result.entry?.id);
-                    setRows(await round3.incoming());
-                    ledgerChanged();
-                  } catch (e) {
-                    setStatus((e as Error).message);
-                  }
-                }}
-              >
-                Xác nhận {c.name}
-              </button>
-            ))}
+    <div className="round3 r3-dashboard-grid">
+      <section className="card r3-incoming">
+        <header className="r3-card-heading">
+          <ArrowDownLeft size={24} aria-hidden="true" />
+          <h2>Tiền về chờ gạch sổ</h2>
+        </header>
+        <p className="r3-section-intro">
+          Đối chiếu chuyển khoản và xác nhận khoản khách đã thanh toán.
+        </p>
+        {undo && (
           <button
             onClick={async () => {
               try {
-                await round3.confirm(r.id, null);
+                await api.voidEntry(undo, {
+                  reason: "Hoàn tác gạch sổ từ tiền về",
+                });
+                setUndo(undefined);
+                ledgerChanged();
+                setStatus("Đã hoàn tác khoản nhận tiền");
+              } catch (e) {
+                setStatus((e as Error).message);
+              }
+            }}
+          >
+            Hoàn tác gạch sổ
+          </button>
+        )}
+        <p role="status">{status}</p>
+        {simulate && canWrite && (
+          <button
+            onClick={async () => {
+              try {
+                await round3.simulate();
                 setRows(await round3.incoming());
               } catch (e) {
                 setStatus((e as Error).message);
               }
             }}
           >
-            Không phải tiền của khách
+            Giả lập tiền về
           </button>
-        </div>
-      ))}
-      {weekly && (
-        <>
-          <h2>Tóm tắt tuần</h2>
-          <p>
-            Đã thu {money(weekly.collected)} · Đã trả nhà cung cấp{" "}
-            {money(weekly.paidSuppliers)}
+        )}
+        {rows.map((r) => (
+          <div className="r3-payment" key={r.id}>
+            <span className="r3-payment-label">
+              {r.confident ? "Khớp với sổ" : "Cần bạn đối chiếu"}
+            </span>
+            <h3>{money(r.amount)}</h3>
+            <p className="r3-payment-memo">Nội dung chuyển khoản · {r.memo}</p>
+            <p>AI gợi ý, bạn kiểm tra lại</p>
+            {canWrite &&
+              r.candidates.map((c) => (
+                <button
+                  className={r.confident ? "primary" : "outline"}
+                  key={c.customerId}
+                  onClick={async () => {
+                    try {
+                      const result = await round3.confirm(r.id, c.customerId);
+                      setUndo(result.entry?.id);
+                      setRows(await round3.incoming());
+                      ledgerChanged();
+                    } catch (e) {
+                      setStatus((e as Error).message);
+                    }
+                  }}
+                >
+                  Xác nhận {c.name}
+                </button>
+              ))}
+            <button
+              onClick={async () => {
+                try {
+                  await round3.confirm(r.id, null);
+                  setRows(await round3.incoming());
+                } catch (e) {
+                  setStatus((e as Error).message);
+                }
+              }}
+            >
+              Không phải tiền của khách
+            </button>
+          </div>
+        ))}
+        {!rows.length && (
+          <p className="r3-empty">
+            Các khoản tiền về chờ xác nhận sẽ hiện ở đây.
           </p>
+        )}
+      </section>
+      {weekly && (
+        <section className="card r3-weekly">
+          <header className="r3-card-heading">
+            <CalendarDays size={24} aria-hidden="true" />
+            <h2>Tóm tắt tuần</h2>
+          </header>
+          <p className="r3-section-intro">
+            {shortDate(weekly.weekStart)} – {shortDate(weekly.weekEnd)}
+          </p>
+          <div className="r3-week-metrics">
+            <div>
+              <span>Đã thu</span>
+              <strong>{money(weekly.collected)}</strong>
+            </div>
+            <div>
+              <span>Đã trả nhà cung cấp</span>
+              <strong>{money(weekly.paidSuppliers)}</strong>
+            </div>
+          </div>
+          <h3>Nên thu trước tuần này</h3>
           {weekly.collectFirst.map((c) => (
-            <p key={c.id}>
-              {c.name} · nên thu {money(c.balance)}
-            </p>
+            <div className="r3-value-row" key={c.id}>
+              <span>{c.name}</span>
+              <strong>{money(c.balance)}</strong>
+            </div>
           ))}
-        </>
+          {!!weekly.dueSoon.length && (
+            <>
+              <h3>Khoản sắp đến hạn</h3>
+              {weekly.dueSoon.map((d, i) => (
+                <div className="r3-value-row" key={d.supplierId + "-" + i}>
+                  <span>
+                    {shortDate(d.dueDate)} · {d.supplierName}
+                  </span>
+                  <strong>{money(d.amount)}</strong>
+                </div>
+              ))}
+            </>
+          )}
+        </section>
       )}
-    </section>
+    </div>
   );
 }
