@@ -316,3 +316,38 @@ test("share sheet: hủy không ghi nhật ký; chia sẻ thành công mới b�
   ).toBeVisible();
   await page.getByRole("button", { name: "Để sau", exact: true }).click();
 });
+
+test("tên nghe sai có candidate: chọn đúng khách, đổi cùng vai trò và lưu không cần ngày trả", async ({
+  page,
+}) => {
+  await demo(page);
+  await page.getByRole("button", { name: "Bắt đầu nói", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Nói xong · Kiểm tra", exact: true })
+    .click();
+  await expect(
+    page.getByText("“Ăn cơm bìm dân trả bảy mươi nghìn.”", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Khách hàng", exact: true }),
+  ).toContainText("Quán cơm Bình Dân");
+  await expect(page.getByLabel("Tên khách mới")).toHaveCount(0);
+  await choice(page, "Loại khoản", "Nhận tiền");
+  await expect(
+    page.getByRole("button", { name: "Khách hàng", exact: true }),
+  ).toContainText("Quán cơm Bình Dân");
+  await choice(page, "Loại khoản", "Bán chịu");
+  await expect(
+    page.getByRole("button", { name: "Khách hàng", exact: true }),
+  ).toContainText("Quán cơm Bình Dân");
+  await choice(page, "Loại khoản", "Nhận tiền");
+  await expect(page.getByLabel("Ngày trả (YYYY-MM-DD)")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Xác nhận ghi sổ", exact: true })
+    .click();
+  await expect(page.getByTestId("toast")).toContainText(
+    "Nhận tiền 70.000đ · Quán cơm Bình Dân",
+  );
+  await tab(page, "Khách");
+  await expect(page.getByTestId("summary-amount")).toHaveText("660.000đ");
+});

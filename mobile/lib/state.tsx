@@ -13,39 +13,13 @@ import type {
   CustomerSummary,
   Reports,
   Entry,
-  EntryKind,
-  Item,
   ParseEntryResponse,
 } from "../shared/contracts";
 import { api, MOCK } from "./client";
 import { ensureSession, supabase } from "./session";
-import { addDays, today } from "./format";
-export type Draft = {
-  kind: EntryKind;
-  customerId: string;
-  customerName: string;
-  amountText: string;
-  note: string;
-  dueDate: string;
-  source: "manual" | "voice";
-  transcript: string;
-  items: Item[];
-  confidence: number;
-  warnings: string[];
-};
-export const emptyDraft = (): Draft => ({
-  kind: "credit",
-  customerId: "",
-  customerName: "",
-  amountText: "",
-  note: "",
-  dueDate: addDays(15),
-  source: "manual",
-  transcript: "",
-  items: [],
-  confidence: 1,
-  warnings: [],
-});
+import { today } from "./format";
+import { draftFromParsed, emptyDraft, type Draft, roleForKind } from "./draft";
+export { emptyDraft, type Draft } from "./draft";
 type Data = {
   shop: Shop;
   customers: CustomerSummary[];
@@ -60,7 +34,7 @@ type State = {
   refresh: () => Promise<void>;
   draft: Draft;
   setDraft: React.Dispatch<React.SetStateAction<Draft>>;
-  acceptParsed: (text: string, result: ParseEntryResponse) => void;
+  acceptParsed: (text: string, result: ParseEntryResponse) => Promise<void>;
   notify: (text: string, entry?: Entry) => void;
 };
 const Context = createContext<State | null>(null);
@@ -133,30 +107,18 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
-  function acceptParsed(text: string, result: ParseEntryResponse) {
-    const p = result.parsed;
-    const supplier = p.kind === "purchase" || p.kind === "payout";
-    const pool = supplier ? data?.suppliers : data?.customers;
-    const found =
-      pool?.find((c) => c.id === result.candidates[0]?.id) ||
-      pool?.find(
-        (c) =>
-          c.name.toLocaleLowerCase("vi") ===
-          p.customerName?.toLocaleLowerCase("vi"),
-      );
-    setDraft({
-      ...emptyDraft(),
-      kind: p.kind,
-      customerId: found?.id ?? "",
-      customerName: found?.name ?? p.customerName ?? "",
-      amountText: p.amount ? String(p.amount) : "",
-      dueDate: p.dueDate ?? addDays(15),
-      source: "voice",
-      transcript: text,
-      items: p.items,
-      confidence: p.confidence,
-      warnings: result.warnings,
-    });
+  async function acceptParsed(text: string, result: ParseEntryResponse) {
+    const role = roleForKind(result.parsed.kind);
+    const parties = await api.listCustomers({ role });
+    setData((current) =>
+      current
+        ? {
+            ...current,
+            [role === "supplier" ? "suppliers" : "customers"]: parties,
+          }
+        : current,
+    );
+    setDraft(draftFromParsed(text, result, parties));
   }
   async function undo() {
     if (!toast?.entry || undoing) return;

@@ -11,7 +11,11 @@ import { router } from "expo-router";
 import { Page, Title, T, Card, Btn, ErrorNote } from "../../components/ui";
 import { useLedger, emptyDraft } from "../../lib/state";
 import { api, MOCK } from "../../lib/client";
-import { SAMPLE_TRANSCRIPT } from "../../lib/mock";
+import {
+  SAMPLE_TRANSCRIPT,
+  MISHEARD_TRANSCRIPT,
+  MOCK_MISHEARD,
+} from "../../lib/mock";
 import { audioForm, discardAudio } from "../../lib/audio-upload";
 const heights = [
   8, 16, 11, 25, 38, 20, 48, 26, 54, 36, 15, 32, 46, 24, 18, 43, 28, 12, 35, 21,
@@ -171,7 +175,8 @@ export default function Listening() {
       setPhase("parse");
       const parsed = await api.parseEntry(text);
       if (!active.current) return;
-      acceptParsed(text, parsed);
+      await acceptParsed(text, parsed);
+      if (!active.current) return;
       router.replace("/review");
     } catch (e) {
       if (active.current) {
@@ -231,7 +236,7 @@ export default function Listening() {
           }}
         >
           {MOCK
-            ? `“${SAMPLE_TRANSCRIPT}”`
+            ? `“${MOCK_MISHEARD ? MISHEARD_TRANSCRIPT : SAMPLE_TRANSCRIPT}”`
             : "Nói tên đối tác, loại khoản và số tiền. Nội dung sẽ hiện sau khi chuyển thành chữ."}
         </T>
         <Btn

@@ -2,6 +2,7 @@ import { View } from "react-native";
 import { Choice, Field, T, Btn, s } from "./ui";
 import { useLedger } from "../lib/state";
 import { labels, addDays } from "../lib/format";
+import { changeDraftKind } from "../lib/draft";
 import type { EntryKind } from "../shared/contracts";
 export function DraftFields({
   withKind = true,
@@ -23,14 +24,7 @@ export function DraftFields({
             value,
             label,
           }))}
-          onChange={(v) =>
-            setDraft((p) => ({
-              ...p,
-              kind: v as EntryKind,
-              customerId: "",
-              customerName: "",
-            }))
-          }
+          onChange={(v) => setDraft((p) => changeDraftKind(p, v as EntryKind))}
         />
       )}
       <Choice

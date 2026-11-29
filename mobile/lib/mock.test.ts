@@ -61,3 +61,21 @@ it("saves purchase/payment, updates reminder balance and supports non-destructiv
   ).rejects.toThrow();
   await expect(m.draftReminder(SME_IDS.supplier, "gentle")).rejects.toThrow();
 });
+
+it("reproduces the real-backend misheard name with a ranked candidate", async () => {
+  const { MISHEARD_TRANSCRIPT } = await import("./mock");
+  const m = createMobileMock(clock, { misheard: true });
+  await m.seedDemo();
+  const { text } = await m.transcribe(new FormData());
+  expect(text).toBe(MISHEARD_TRANSCRIPT);
+  const parsed = await m.parseEntry(text);
+  expect(parsed.parsed).toMatchObject({
+    customerName: "Ăn cơm bìm dân",
+    kind: "payment",
+    amount: 70000,
+    confidence: 0.94,
+  });
+  expect(parsed.candidates).toEqual([
+    { id: SME_IDS.riceShop, name: "Quán cơm Bình Dân" },
+  ]);
+});

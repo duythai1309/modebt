@@ -42,7 +42,11 @@ export default function Review() {
       ...(d.kind === "purchase" ? { dueDate: d.dueDate } : {}),
     });
     if (!p.success) {
-      setError("Kiểm tra lại đối tác, số tiền và ngày trả (YYYY-MM-DD).");
+      setError(
+        d.kind === "purchase"
+          ? "Kiểm tra lại đối tác, số tiền và ngày trả (YYYY-MM-DD)."
+          : "Kiểm tra lại đối tác và số tiền.",
+      );
       return;
     }
     if (!parties?.some((c) => c.id === d.customerId)) {
