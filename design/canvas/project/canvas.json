@@ -161,6 +161,126 @@
       "h": 844,
       "expand": "fill",
       "title": "iPhone · Nhập bằng tay"
+    },
+    "iPhone-ScanBook.dc.html": {
+      "x": 6600,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Chụp sổ cũ",
+      "expand": "fill"
+    },
+    "iPhone-ScanBookReview.dc.html": {
+      "x": 7080,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Duyệt trang sổ",
+      "expand": "fill"
+    },
+    "iPhone-ScanInvoice.dc.html": {
+      "x": 7560,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Chụp hóa đơn",
+      "expand": "fill"
+    },
+    "iPhone-Drawer.dc.html": {
+      "x": 8040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Ngăn kéo ảo",
+      "expand": "fill"
+    },
+    "iPhone-AutoMatch.dc.html": {
+      "x": 6600,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Đối chiếu tiền về",
+      "expand": "fill"
+    },
+    "iPhone-AskBuy.dc.html": {
+      "x": 7080,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Hỏi trước khi nhập hàng",
+      "expand": "fill"
+    },
+    "iPhone-Paylater.dc.html": {
+      "x": 7560,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Trả sau nhập hàng",
+      "expand": "fill"
+    },
+    "iPhone-Profit.dc.html": {
+      "x": 8040,
+      "y": 960,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Lời lỗ tháng",
+      "expand": "fill"
+    },
+    "iPhone-DueAlert.dc.html": {
+      "x": 6600,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Lịch trả nhà cung cấp",
+      "expand": "fill"
+    },
+    "iPhone-Weekly.dc.html": {
+      "x": 7080,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Tóm tắt tuần",
+      "expand": "fill"
+    },
+    "iPhone-Family.dc.html": {
+      "x": 7560,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Người dùng chung",
+      "expand": "fill"
+    },
+    "iPhone-Login.dc.html": {
+      "x": 8040,
+      "y": 1920,
+      "w": 390,
+      "h": 844,
+      "title": "iPhone · Đăng nhập và sao lưu",
+      "expand": "fill"
+    },
+    "SME-Cashflow.dc.html": {
+      "x": 8640,
+      "y": 0,
+      "w": 1440,
+      "h": 1270,
+      "title": "Modebt SME · Dòng tiền",
+      "expand": "fill"
+    },
+    "SME-AskBuy.dc.html": {
+      "x": 8640,
+      "y": 1390,
+      "w": 1440,
+      "h": 1270,
+      "title": "Modebt SME · Hỏi trước khi nhập hàng",
+      "expand": "fill"
+    },
+    "SME-Import.dc.html": {
+      "x": 8640,
+      "y": 2780,
+      "w": 1440,
+      "h": 1270,
+      "title": "Modebt SME · Nhập từ ảnh",
+      "expand": "fill"
     }
   },
   "createdOnFiles": {
@@ -176,7 +296,8 @@
     "t-app",
     "t-final",
     "t-logo",
-    "t-iphone"
+    "t-iphone",
+    "t-new"
   ],
   "notes": {
     "t-app": {
@@ -216,6 +337,13 @@
       "text": "Ứng dụng iPhone (Codex)",
       "x": 5040,
       "y": -300
+    },
+    "t-new": {
+      "kind": "title1",
+      "maxW": 3500,
+      "text": "Tính năng mới (thiết kế)",
+      "x": 6600,
+      "y": -300
     }
   },
   "order": [
@@ -238,7 +366,22 @@
     "iPhone-Remind.dc.html",
     "iPhone-Listening.dc.html",
     "iPhone-Review.dc.html",
-    "iPhone-Manual.dc.html"
+    "iPhone-Manual.dc.html",
+    "iPhone-ScanBook.dc.html",
+    "iPhone-ScanBookReview.dc.html",
+    "iPhone-ScanInvoice.dc.html",
+    "iPhone-Drawer.dc.html",
+    "iPhone-AutoMatch.dc.html",
+    "iPhone-AskBuy.dc.html",
+    "iPhone-Paylater.dc.html",
+    "iPhone-Profit.dc.html",
+    "iPhone-DueAlert.dc.html",
+    "iPhone-Weekly.dc.html",
+    "iPhone-Family.dc.html",
+    "iPhone-Login.dc.html",
+    "SME-Cashflow.dc.html",
+    "SME-AskBuy.dc.html",
+    "SME-Import.dc.html"
   ],
   "pages": [],
   "title": "Modebt — Webapp máy tính & Landing page"

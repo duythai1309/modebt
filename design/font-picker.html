@@ -1,0 +1,145 @@
+<title>Font chữ Modebt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Momo+Trust+Sans:wght@400;600;800&family=Be+Vietnam+Pro:wght@400;600;800&family=Inter:wght@400;600;800&family=Lexend:wght@400;600;800&family=Nunito:wght@400;600;800&family=Mulish:wght@400;600;800&family=Montserrat:wght@400;600;800&family=Quicksand:wght@400;600;700&display=swap">
+<style>
+/* Layout: một hàng điều khiển, rồi lưới thẻ mẫu, mỗi thẻ là một mảnh app Modebt dựng bằng font đó */
+:root {
+  --bg: #F6F3F5; --card: #FFFFFF; --fg: #281923; --muted: #6A5662; --line: #E7DCE2;
+  --brand: #A50064; --brand-soft: #FDF2F8; --owe: #B42318; --pay: #93370D; --ok: #15803D;
+  --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #17111A; --card: #221A25; --fg: #F3EAF0; --muted: #BBA8B4; --line: #3A2D3D;
+  --brand: #F06AB4; --brand-soft: #3A1E31; --owe: #FF8A7A; --pay: #F0A36E; --ok: #5FD08A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #17111A; --card: #221A25; --fg: #F3EAF0; --muted: #BBA8B4; --line: #3A2D3D;
+  --brand: #F06AB4; --brand-soft: #3A1E31; --owe: #FF8A7A; --pay: #F0A36E; --ok: #5FD08A; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 15px; line-height: 1.5 }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px }
+h1 { margin: 0; font-size: 26px; text-wrap: balance }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 65ch }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end }
+.controls label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0 }
+.controls input[type=text] { width: min(460px, 100%); font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg) }
+.controls label.grow { flex: 1 1 280px }
+.controls label.grow input { width: 100% }
+.chips { display: flex; gap: 6px }
+.chips button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer }
+.chips button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; min-width: 0; position: relative }
+.card.pick { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand) inset }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--ui) }
+.name { font-weight: 700; font-size: 15px }
+.tag { font-size: 12px; color: var(--muted) }
+.tag.now { color: var(--brand); font-weight: 700 }
+.note { font-family: var(--ui); font-size: 13px; color: var(--muted); margin: -6px 0 0 }
+.sample { display: grid; gap: 10px; min-width: 0 }
+.s-title { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15 }
+.s-label { font-size: 14px; color: var(--muted) }
+.s-big { font-size: 38px; font-weight: 800; color: var(--owe); line-height: 1.05; font-variant-numeric: tabular-nums }
+.row { display: flex; justify-content: space-between; gap: 12px; padding-block: 8px; border-top: 1px solid var(--line); font-size: 16px; font-variant-numeric: tabular-nums }
+.row b { font-weight: 600 }
+.row .p { color: var(--pay); font-weight: 600 }
+.s-body { font-size: 16px; overflow-wrap: anywhere }
+.s-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 14px; background: var(--brand); color: #fff; font-weight: 600; font-size: 17px; padding: 0 18px }
+.choose { font: inherit; font-family: var(--ui); font-size: 14px; padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer }
+.card.pick .choose { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); font-weight: 700 }
+.result { font-size: 14px; color: var(--muted); min-height: 1.5em }
+.result b { color: var(--fg) }
+.foot { font-size: 12px; color: var(--muted) }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Chọn font chữ cho Modebt</h1>
+    <p class="lede">Mỗi thẻ là cùng một mảnh màn "Sổ cuối ngày" dựng bằng một font khác. Cả 8 font đều miễn phí trên Google Fonts và hiển thị đủ dấu tiếng Việt. Gõ câu của bạn vào ô bên dưới để thử.</p>
+  </header>
+
+  <div class="controls">
+    <label class="grow" for="txt">Câu thử
+      <input id="txt" type="text" value="Quán cơm Bình Dân hẹn thanh toán 70.000đ hôm nay, nhớ nhắc khéo nhé.">
+    </label>
+    <div>
+      <div class="tag" id="szlbl" style="margin-bottom:4px">Cỡ chữ</div>
+      <div class="chips" role="group" aria-labelledby="szlbl">
+        <button type="button" data-z="0.9" aria-pressed="false">Nhỏ</button>
+        <button type="button" data-z="1" aria-pressed="true">Vừa</button>
+        <button type="button" data-z="1.2" aria-pressed="false">Lớn (người lớn tuổi)</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="result" id="result" aria-live="polite">Đang dùng: <b>Momo Trust Sans</b>. Bấm "Chọn font này" ở thẻ bạn thích, rồi nhắn tên font cho Claude.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="foot">Ý tưởng dự thi MoMo Techday · Không phải sản phẩm chính thức của MoMo</p>
+</div>
+
+<script>
+const FONTS = [
+  ["Momo Trust Sans", "Font MoMo dùng trên momo.vn. Đậm, hơi bo tròn, hợp nhận diện thương hiệu.", true],
+  ["Be Vietnam Pro", "Do nhóm thiết kế Việt làm riêng cho tiếng Việt. Dấu đặt gọn, rất dễ đọc.", false],
+  ["Inter", "Trung tính, rõ ở cỡ nhỏ, số tiền thẳng hàng tốt. Phổ biến trong app tài chính.", false],
+  ["Lexend", "Thiết kế để dễ đọc, chữ rộng và thoáng. Hợp người lớn tuổi.", false],
+  ["Nunito", "Đầu nét tròn, thân thiện và mềm. Ít trang trọng hơn.", false],
+  ["Mulish", "Gọn, nhẹ, hiện đại. Đậm vừa phải, không quá nặng.", false],
+  ["Montserrat", "Hình học, chữ hoa rộng, tiêu đề nổi. Thân chữ dài hơi tốn chỗ.", false],
+  ["Quicksand", "Tròn, nét mảnh, rất mềm. Đẹp cho tiêu đề, khó đọc hơn ở chữ nhỏ.", false],
+];
+const grid = document.getElementById("grid");
+const txt = document.getElementById("txt");
+const result = document.getElementById("result");
+let picked = null;
+try { picked = localStorage.getItem("modebt-font"); } catch (e) {}
+
+function esc(s){ return s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+grid.innerHTML = FONTS.map(([f, note, now]) => `
+  <article class="card" data-font="${f}">
+    <div class="head"><span class="name">${f}</span>${now ? '<span class="tag now">Đang dùng</span>' : ''}</div>
+    <p class="note">${note}</p>
+    <div class="sample" style="font-family:'${f}', var(--ui)">
+      <div class="s-title">Sổ cuối ngày</div>
+      <div><div class="s-label">Khách chưa thanh toán</div><div class="s-big">730.000đ</div></div>
+      <div>
+        <div class="row"><span>Quán cà phê Góc Phố</span><b>330.000đ</b></div>
+        <div class="row"><span>Nhà phân phối mì Sao Mai</span><span class="p">850.000đ</span></div>
+      </div>
+      <div class="s-body" data-live></div>
+      <span class="s-btn">Ghi bằng giọng nói</span>
+    </div>
+    <button type="button" class="choose">Chọn font này</button>
+  </article>`).join("");
+
+function syncText(){ const v = esc(txt.value || " "); grid.querySelectorAll("[data-live]").forEach(n => n.innerHTML = v); }
+txt.addEventListener("input", syncText); syncText();
+
+function mark(){
+  grid.querySelectorAll(".card").forEach(c => {
+    const on = c.dataset.font === picked;
+    c.classList.toggle("pick", on);
+    c.querySelector(".choose").textContent = on ? "Đã chọn" : "Chọn font này";
+  });
+  if (picked) result.innerHTML = `Bạn chọn: <b>${esc(picked)}</b>. Nhắn "dùng ${esc(picked)}" cho Claude để đổi cả canvas và app.`;
+}
+grid.addEventListener("click", e => {
+  const b = e.target.closest(".choose"); if (!b) return;
+  picked = b.closest(".card").dataset.font;
+  try { localStorage.setItem("modebt-font", picked); } catch (err) {}
+  mark();
+});
+mark();
+
+document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".chips button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  grid.querySelectorAll(".sample").forEach(s => s.style.zoom = b.dataset.z);
+}));
+</script>
