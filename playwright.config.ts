@@ -1,10 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 3101);
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   workers: 1,
   timeout: 60000,
-  use: { baseURL: "http://localhost:3101", trace: "retain-on-failure" },
+  use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
     {
       name: "SME Desktop",
@@ -26,8 +27,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "NEXT_PUBLIC_MOCK=1 npx next dev -p 3101",
-    port: 3101,
+    command: `NEXT_PUBLIC_MOCK=1 npx next dev -p ${port}`,
+    port,
     reuseExistingServer: true,
   },
   reporter: "list",

@@ -80,5 +80,6 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
   }
   if (Object.keys(patch).length)
     dbResult(await supabase.from("shops").update(patch).eq("id", shop.id));
+  dbResult(await supabase.rpc("seed_round3_finances", {sid:shop.id}));
   return { created: customers.length };
 });

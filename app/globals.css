@@ -1460,3 +1460,13 @@ dialog::backdrop {
 .composer-card textarea {
   font-weight: 400;
 }
+
+/* Round 3 finance forms keep labels and controls readable on narrow screens. */
+.round3 { min-width: 0; }
+.round3 form { display: grid; gap: 16px; width: 100%; }
+.round3 label { display: grid; gap: 7px; min-width: 0; }
+.round3 input, .round3 select { width: 100%; min-width: 0; min-height: 46px; font-size: 16px; }
+.round3 button { min-height: 44px; }
+.round3 .card { width: 100%; }
+.round3 h1 { overflow-wrap: anywhere; }
+.round3 details { margin: 16px 0; }

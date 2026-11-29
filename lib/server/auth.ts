@@ -8,6 +8,28 @@ export async function requireShop() {
     error,
   } = await supabase.auth.getUser();
   if (error || !user) throw new HttpError(401, "Vui lòng đăng nhập");
+  const membership = dbResult(
+    await supabase
+      .from("shop_members")
+      .select("*")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  );
+  if (membership?.shop_id) {
+    const row = dbResult(
+      await supabase
+        .from("shops")
+        .select("*")
+        .eq("id", membership.shop_id)
+        .single(),
+    );
+    return {
+      supabase,
+      userId: user.id,
+      shop: toShop(row),
+      role: membership.role as "owner" | "editor" | "viewer",
+    };
+  }
   let row = dbResult(
     await supabase
       .from("shops")
@@ -28,5 +50,10 @@ export async function requireShop() {
       await supabase.from("shops").select("*").eq("owner_id", user.id).single(),
     );
   }
-  return { supabase, userId: user.id, shop: toShop(row) };
+  return {
+    supabase,
+    userId: user.id,
+    shop: toShop(row),
+    role: "owner" as const,
+  };
 }

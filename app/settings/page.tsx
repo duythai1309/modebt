@@ -7,6 +7,7 @@ import { useLedgerLoad, ledgerChanged } from "@/lib/client/useLedgerLoad";
 import { BANKS } from "@/lib/client/banks";
 import { useQrData } from "@/lib/client/useQrData";
 import { vietqrPayload } from "@/lib/core/vietqr";
+import { Members } from "@/components/sme/Round3";
 export default function Page() {
   const { data, error } = useLedgerLoad(useCallback(() => api.getShop(), []));
   const [status, setStatus] = useState("");
@@ -18,6 +19,7 @@ export default function Page() {
   const qr = useQrData(payload);
   return (
     <>
+      <Members/>
       <header className="page-header">
         <div>
           <h1>Cài đặt</h1>

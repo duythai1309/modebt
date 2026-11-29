@@ -21,7 +21,7 @@ export const DISCLAIMER =
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const publicPage = path.startsWith("/s/");
-  const { openEntry, openReminder } = useLedgerActions();
+  const { openEntry, openReminder, canWrite } = useLedgerActions();
   const shop = useLedgerLoad(
     useCallback(
       () => (publicPage ? Promise.resolve(null) : api.getShop()),
@@ -70,22 +70,27 @@ function Shell({ children }: { children: React.ReactNode }) {
     { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
     { href: "/reminders", label: "Nhắc thanh toán", icon: Bell },
     { href: "/reports", label: "Báo cáo", icon: ChartNoAxesCombined },
+    { href: "/cashflow", label: "Dòng tiền", icon: ChartNoAxesCombined },
+    { href: "/ask", label: "Hỏi nhập hàng", icon: Bell },
+    { href: "/import", label: "Nhập từ ảnh", icon: Plus },
     { href: "/settings", label: "Cài đặt", icon: Settings2 },
   ];
   function navigation() {
     return (
       <>
-        <button
-          className="primary new-entry"
-          onClick={() => {
-            setMenu(false);
-            if (search.current) search.current.open = false;
-            openEntry("credit");
-          }}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Ghi khoản mới<kbd>N</kbd>
-        </button>
+        {canWrite && (
+          <button
+            className="primary new-entry"
+            onClick={() => {
+              setMenu(false);
+              if (search.current) search.current.open = false;
+              openEntry("credit");
+            }}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Ghi khoản mới<kbd>N</kbd>
+          </button>
+        )}
         <nav aria-label="Menu Modebt">
           {links.map(({ href, label, icon: Icon }) =>
             href === "/reminders" ? (

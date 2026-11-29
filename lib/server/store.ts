@@ -28,7 +28,17 @@ export async function rowsFor(
     if (table === "customers") query = query.is("archived_at", null);
     const page: Row[] = dbResult(await query) ?? [];
     rows.push(...page);
-    if (page.length < 1000) return rows;
+    if (page.length < 1000) {
+      if (table === "entries") {
+        const members = await rowsFor(supabase, "shop_members", shopId);
+        if (members.length > 1)
+          for (const entry of rows)
+            entry.created_by_label =
+              members.find((m) => m.user_id === entry.created_by)?.label ??
+              null;
+      }
+      return rows;
+    }
   }
 }
 export async function requireCustomer(ctx: ShopContext, id: string) {
