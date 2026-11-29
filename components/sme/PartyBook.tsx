@@ -70,14 +70,16 @@ export function PartyBook({
             </p>
           )}
         </div>
-        <button
-          onClick={() =>
-            supplier ? actions.openEntry("purchase") : setAdd(true)
-          }
-        >
-          <Plus size={18} aria-hidden="true" />
-          {supplier ? "Nhập hàng chịu" : "Khách mới"}
-        </button>
+        {actions.canWrite && (
+          <button
+            onClick={() =>
+              supplier ? actions.openEntry("purchase") : setAdd(true)
+            }
+          >
+            <Plus size={18} aria-hidden="true" />
+            {supplier ? "Nhập hàng chịu" : "Khách mới"}
+          </button>
+        )}
       </header>
       <div className="book-layout">
         <section className="party-master">
@@ -275,7 +277,7 @@ function PartyDetail({
   scrollOnLoad: boolean;
 }) {
   const supplier = role === "supplier";
-  const { openEntry, notify } = useLedgerActions();
+  const { openEntry, notify, canWrite } = useLedgerActions();
   const [voided, setVoided] = useState<Entry>();
   const [promise, setPromise] = useState(false);
   const [share, setShare] = useState(false);
@@ -367,7 +369,7 @@ function PartyDetail({
             <p className="explanation">{c.risk.explanation}</p>
           )
         )}
-        <div className="actions">
+        <div className="actions" hidden={!canWrite}>
           {supplier ? (
             <>
               <button

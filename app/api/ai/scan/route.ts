@@ -9,6 +9,13 @@ import { rowsFor, validateEntryRole } from "@/lib/server/store";
 import { normalizeVi } from "@/lib/core/vi";
 const limit = createRateLimit(20, 3600000);
 const Line = ImportLine.omit({ partyId: true, occurredAt: true }).extend({
+  items: z.array(
+    z.object({
+      name: z.string(),
+      qty: z.number().positive(),
+      unitPrice: z.number().int().nonnegative().nullable(),
+    }),
+  ),
   amount: z.number().int().nonnegative().nullable(),
   date: z.string().nullable(),
   dueDate: z.string().nullable(),
@@ -85,6 +92,10 @@ export const POST = route(async (request: Request) => {
       throw new HttpError(502, "Vui lòng kiểm tra loại đối tác");
     return {
       ...l,
+      items: l.items.map((item) => ({
+        ...item,
+        unitPrice: item.unitPrice ?? undefined,
+      })),
       partyId:
         parties.find(
           (p) =>

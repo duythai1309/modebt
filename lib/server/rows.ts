@@ -51,6 +51,9 @@ export function toEntry(r: Row): Entry {
     voidedAt: nullable(r.voided_at),
     voidReason: nullable(r.void_reason),
     replacesEntryId: nullable(r.replaces_entry_id),
+    ...(r.created_by_label !== undefined
+      ? { createdByLabel: nullable(r.created_by_label) }
+      : {}),
   };
 }
 export function toPromise(r: Row): Promise_ {

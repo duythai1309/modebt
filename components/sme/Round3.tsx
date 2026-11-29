@@ -286,61 +286,99 @@ export function ImportPage() {
       </section>
       {busy && <p>Đang đọc ảnh…</p>}
       <p role="status">{status}</p>
-      {lines.map((l, i) => (
-        <section className="card" key={i}>
-          <p>
-            {l.confidence < 0.6 ? "Cần kiểm tra chữ mờ" : "Khoản " + (i + 1)}
-          </p>
-          <label>
-            Tên đối tác
-            <input
-              value={l.partyName}
-              onChange={(e) =>
-                setLines(
-                  lines.map((v, j) =>
-                    j === i
-                      ? { ...v, partyName: e.target.value, partyId: null }
-                      : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <label>
-            Số tiền
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={l.amount ?? ""}
-              onChange={(e) =>
-                setLines(
-                  lines.map((v, j) =>
-                    j === i ? { ...v, amount: Number(e.target.value) } : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <label>
-            Hạn trả
-            <input
-              type="date"
-              value={l.dueDate ?? ""}
-              onChange={(e) =>
-                setLines(
-                  lines.map((v, j) =>
-                    j === i ? { ...v, dueDate: e.target.value || null } : v,
-                  ),
-                )
-              }
-            />
-          </label>
-          <button onClick={() => setLines(lines.filter((_, j) => j !== i))}>
-            Bỏ dòng này
-          </button>
-        </section>
-      ))}
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <caption>Các khoản đọc từ ảnh</caption>
+          <thead>
+            <tr>
+              <th>Kiểm tra</th>
+              <th>Đối tác</th>
+              <th>Số tiền</th>
+              <th>Hạn trả</th>
+              <th>Duyệt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((l, i) => (
+              <tr key={i}>
+                <td>
+                  <p>
+                    {l.confidence < 0.6
+                      ? "Cần kiểm tra chữ mờ"
+                      : "Khoản " + (i + 1)}
+                  </p>
+                </td>
+                <td>
+                  <label>
+                    Tên đối tác
+                    <input
+                      value={l.partyName}
+                      onChange={(e) =>
+                        setLines(
+                          lines.map((v, j) =>
+                            j === i
+                              ? {
+                                  ...v,
+                                  partyName: e.target.value,
+                                  partyId: null,
+                                }
+                              : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                </td>
+                <td>
+                  <label>
+                    Số tiền
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={l.amount ?? ""}
+                      onChange={(e) =>
+                        setLines(
+                          lines.map((v, j) =>
+                            j === i
+                              ? { ...v, amount: Number(e.target.value) }
+                              : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                </td>
+                <td>
+                  <label>
+                    Hạn trả
+                    <input
+                      type="date"
+                      value={l.dueDate ?? ""}
+                      onChange={(e) =>
+                        setLines(
+                          lines.map((v, j) =>
+                            j === i
+                              ? { ...v, dueDate: e.target.value || null }
+                              : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                </td>
+                <td>
+                  <button
+                    onClick={() => setLines(lines.filter((_, j) => j !== i))}
+                  >
+                    Bỏ dòng này
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {!!lines.length && (
         <button
           disabled={busy || lines.some((l) => !l.amount)}

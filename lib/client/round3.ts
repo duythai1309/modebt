@@ -81,19 +81,28 @@ async function mocked(
       cashValue.cash + cashValue.bank,
       r.dueWithin7Days,
       r.totalOutstanding,
-      cashflow(month + "-01", r.payableSchedule, []),
+      cashflow(
+        new Intl.DateTimeFormat("sv-SE", {
+          timeZone: "Asia/Ho_Chi_Minh",
+        }).format(new Date()),
+        r.payableSchedule,
+        [],
+      ),
     );
   if (path === "ai/scan") {
-    const cs = await mock.listCustomers();
+    const scanKind = (body as FormData).get("kind");
+    const cs = await mock.listCustomers(
+      scanKind === "invoice" ? { role: "supplier" } : {},
+    );
     return {
-      kind: (body as FormData).get("kind"),
+      kind: scanKind,
       usedAi: false,
       warnings: ["Ảnh mẫu mô phỏng"],
       lines: cs.map((c, i) => ({
         partyName: c.name,
         partyId: c.id,
         role: c.role,
-        kind: "credit",
+        kind: scanKind === "invoice" ? "purchase" : "credit",
         amount: c.balance || 10000,
         date: null,
         dueDate: null,

@@ -55,7 +55,7 @@ begin
    execute 'create policy shop_create on public.shops for insert to authenticated with check(owner_id=auth.uid() and not exists(select 1 from public.shop_members where user_id=auth.uid()))';
    execute 'create policy shop_edit on public.shops for update to authenticated using(public.is_shop_member(id,''owner'')) with check(public.is_shop_member(id,''owner''))';
   else
-   execute format('create policy member_read on public.%I for select to authenticated using(public.is_shop_member(shop_id))',t);
+   execute format('create policy member_read on public.%I for select to authenticated using(public.is_shop_member(shop_id,%L))',t,case when t='shop_invites' then 'owner' else 'viewer' end);
    execute format('create policy member_write on public.%I for all to authenticated using(public.is_shop_member(shop_id,%L)) with check(public.is_shop_member(shop_id,%L))',t,
     case when t in ('shop_members','shop_invites') then 'owner' else 'editor' end,
     case when t in ('shop_members','shop_invites') then 'owner' else 'editor' end);
