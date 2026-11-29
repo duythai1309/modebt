@@ -95,3 +95,41 @@ begin
 end $$;
 revoke all on function public.join_shop(text) from public,anon;
 grant execute on function public.join_shop(text) to authenticated;
+
+create function public.import_lines(sid uuid,lines jsonb) returns jsonb language plpgsql security invoker set search_path=public as $$
+declare line jsonb;pid uuid;eid uuid;ids jsonb:='[]';parties int:=0;
+begin
+ if not public.is_shop_member(sid,'editor') then raise exception 'forbidden' using errcode='42501';end if;
+ perform 1 from public.shops where id=sid for update;
+ for line in select value from jsonb_array_elements(lines) loop
+  pid:=(line->>'partyId')::uuid;
+  if pid is null then
+   select id into pid from public.customers where shop_id=sid and role=line->>'role' and lower(name)=lower(line->>'partyName') and archived_at is null limit 1;
+   if pid is null then
+    insert into public.customers(shop_id,name,name_search,role) values(sid,line->>'partyName',lower(line->>'partyName'),line->>'role') returning id into pid;
+    parties:=parties+1;
+   end if;
+  end if;
+  if not exists(select 1 from public.customers where id=pid and shop_id=sid and role=line->>'role') then raise exception 'invalid party' using errcode='23514';end if;
+  insert into public.entries(shop_id,customer_id,kind,amount,items,note,occurred_at,source,due_date)
+  values(sid,pid,line->>'kind',(line->>'amount')::bigint,coalesce(line->'items','[]'),line->>'note',coalesce((line->>'occurredAt')::timestamptz,now()),'scan',(line->>'dueDate')::date) returning id into eid;
+  ids:=ids||jsonb_build_array(eid);
+ end loop;
+ return jsonb_build_object('createdParties',parties,'createdEntries',jsonb_array_length(ids),'entryIds',ids);
+end $$;
+create function public.confirm_incoming(sid uuid,pid uuid,cid uuid) returns jsonb language plpgsql security invoker set search_path=public as $$
+declare payment public.incoming_payments;entry public.entries;
+begin
+ if not public.is_shop_member(sid,'editor') then raise exception 'forbidden' using errcode='42501';end if;
+ select * into payment from public.incoming_payments where id=pid and shop_id=sid for update;
+ if not found then raise exception 'not found' using errcode='P0002';end if;
+ if payment.status<>'pending' then raise exception 'already confirmed' using errcode='23514';end if;
+ if cid is not null then
+  if not exists(select 1 from public.customers where id=cid and shop_id=sid and role='customer') then raise exception 'invalid customer' using errcode='23514';end if;
+  insert into public.entries(shop_id,customer_id,kind,amount,source,note) values(sid,cid,'payment',payment.amount,'bank',payment.memo) returning * into entry;
+ end if;
+ update public.incoming_payments set status=case when cid is null then 'ignored' else 'matched' end,matched_customer_id=cid,entry_id=entry.id where id=pid returning * into payment;
+ return jsonb_build_object('incoming',to_jsonb(payment),'entry',case when entry.id is null then null else to_jsonb(entry) end);
+end $$;
+revoke all on function public.import_lines(uuid,jsonb),public.confirm_incoming(uuid,uuid,uuid) from public,anon;
+grant execute on function public.import_lines(uuid,jsonb),public.confirm_incoming(uuid,uuid,uuid) to authenticated;
