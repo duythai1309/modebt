@@ -49,7 +49,7 @@ export function financeOffers({
   }
   if (askBuy === undefined || askBuy === null) {
     const idle =
-      cash.total - cash.reserveForSuppliers - Math.ceil(cash.total * 0.2);
+      cash.total - cash.reserveForSuppliers - Math.ceil(cash.total / 5);
     if (idle >= 1000000) {
       const amount = Math.floor(idle / 100000) * 100000;
       offers.push({
@@ -60,7 +60,7 @@ export function financeOffers({
         headline: `Cân nhắc dành ${formatVnd(amount)} tiền nhàn rỗi vào Túi Thần Tài`,
         reasons: [
           `Đã giữ ${formatVnd(cash.reserveForSuppliers)} trả nhà cung cấp.`,
-          `Giữ thêm ${formatVnd(Math.ceil(cash.total * 0.2))} làm vốn quay vòng từ tổng ${formatVnd(cash.total)}.`,
+          `Giữ thêm ${formatVnd(Math.ceil(cash.total / 5))} làm vốn quay vòng từ tổng ${formatVnd(cash.total)}.`,
         ],
         note: "Điều kiện do MoMo và đối tác quyết định. Lợi suất do MoMo và đối tác công bố.",
       });
