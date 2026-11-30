@@ -7,6 +7,7 @@ import { CHAT_QUESTIONS } from "@/lib/core/shop-chat";
 import { round3 } from "@/lib/client/round3";
 import { api } from "@/lib/client/api";
 import { formatVnd } from "@/lib/core/format";
+import { FinanceOfferCard } from "./FinanceOfferCard";
 import { AskBuyCard } from "./AskBuyCard";
 type Turn = ChatMessage & { response?: ChatResponse };
 export function ChatPage() {
@@ -140,6 +141,9 @@ export function ChatPage() {
                 <p className="r4-answer">{turn.content}</p>
                 {turn.response && (
                   <>
+                    {turn.response.offers?.map((offer) => (
+                      <FinanceOfferCard key={offer.id} offer={offer} />
+                    ))}
                     {turn.response.askBuy && (
                       <AskBuyCard result={turn.response.askBuy} />
                     )}
@@ -200,7 +204,11 @@ export function ChatPage() {
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   // Enter gửi, Shift+Enter xuống dòng (không gửi khi đang gõ dấu tiếng Việt)
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     if (draft.trim() && !busy && !failed) send(draft);
                   }

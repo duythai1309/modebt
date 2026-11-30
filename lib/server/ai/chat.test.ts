@@ -149,12 +149,23 @@ it("falls back on upstream rejection and preserves deterministic purchase number
 });
 it("gives the model dd/mm dates but keeps ISO dates in the askBuy card", async () => {
   const create = vi.fn().mockResolvedValue({
-    output_text: JSON.stringify({ answer: "Anh/chị chưa nên nhập đủ ngay.", linkIds: [], suggestions: ["Lời tháng này?", "Khách nào cần nhắc?"] }),
+    output_text: JSON.stringify({
+      answer: "Anh/chị chưa nên nhập đủ ngay.",
+      linkIds: [],
+      suggestions: ["Lời tháng này?", "Khách nào cần nhắc?"],
+    }),
   });
   const ctx = {
     ...sampleChatContext(),
     cashflow: [{ date: "2026-12-02", inflow: 0, outflow: 600000 }],
-    dueSoon: [{ dueDate: "2026-12-02", amount: 600000, supplierId: "s1", supplierName: "Đại lý nước giải khát Thành Công" }],
+    dueSoon: [
+      {
+        dueDate: "2026-12-02",
+        amount: 600000,
+        supplierId: "s1",
+        supplierName: "Đại lý nước giải khát Thành Công",
+      },
+    ],
   };
   const result = await answerChat(
     [{ role: "user", content: "Nhập thêm 8 triệu bánh kẹo Tết được không?" }],
@@ -166,4 +177,109 @@ it("gives the model dd/mm dates but keeps ISO dates in the askBuy card", async (
   expect(input.context.cashflow[0].date).toBe("02/12");
   expect(input.context.dueSoon[0].dueDate).toBe("02/12");
   expect(result.askBuy?.cashflow[0].date).toBe("2026-12-02");
+});
+
+it("returns the same eligible offer for the exact purchase follow-up with and without AI", async () => {
+  const messages = [
+    {
+      role: "user" as const,
+      content: "Nhập thêm 8 triệu bánh kẹo Tết được không?",
+    },
+    { role: "assistant" as const, content: "Nên nhập trước 3 triệu." },
+    { role: "user" as const, content: "Nếu tôi vẫn muốn nhập hàng thì sao" },
+  ];
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({
+      answer: "Anh/chị có thể cân nhắc chia đợt nhập.",
+      linkIds: ["cashflow"],
+      suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
+    }),
+  });
+  const ai = {
+    model: "fake",
+    client: { responses: { create } },
+  } as unknown as Ai;
+  for (const client of [null, ai]) {
+    const reply = await answerChat(messages, sampleChatContext(), client);
+    expect(reply.offers).toMatchObject([
+      { id: "paylater", name: "Ví Trả Sau", amount: 5000000 },
+    ]);
+    expect(reply.answer).toContain("Ví Trả Sau");
+    expect(reply.usedAi).toBe(client !== null);
+  }
+  expect(JSON.parse(create.mock.calls[0][0].input).offers[0].name).toBe(
+    "Ví Trả Sau",
+  );
+});
+it("only returns savings for idle cash questions and never offers with an unrelated topic", async () => {
+  const ctx = sampleChatContext();
+  ctx.cash = { ...ctx.cash, total: 6000000 };
+  expect(
+    (
+      await answerChat(
+        [{ role: "user", content: "Tiền dư trong ngăn kéo nên làm gì?" }],
+        ctx,
+        null,
+      )
+    ).offers,
+  ).toMatchObject([{ id: "savings", name: "Túi Thần Tài" }]);
+  expect(
+    (
+      await answerChat(
+        [{ role: "user", content: "Hôm nay nên nhắc khách nào?" }],
+        ctx,
+        null,
+      )
+    ).offers,
+  ).toEqual([]);
+  expect(
+    (
+      await answerChat(
+        [
+          {
+            role: "user",
+            content: "Nhập hàng 8 triệu, tôi không muốn trả sau",
+          },
+        ],
+        ctx,
+        null,
+      )
+    ).offers,
+  ).toEqual([]);
+  expect(
+    (
+      await answerChat(
+        [{ role: "user", content: "Nhập 8 triệu" }],
+        { ...ctx, profit: { ...ctx.profit, profit: null } },
+        null,
+      )
+    ).offers,
+  ).toEqual([]);
+});
+
+it("uses the rule-based offer when AI invents product rates or limits", async () => {
+  const ai = {
+    model: "fake",
+    client: {
+      responses: {
+        create: vi.fn().mockResolvedValue({
+          output_text: JSON.stringify({
+            answer: "Ví Trả Sau có lãi suất 0% và hạn mức 20 triệu.",
+            linkIds: [],
+            suggestions: ["Nhập thêm bao nhiêu?", "Lịch trả tuần này?"],
+          }),
+        }),
+      },
+    },
+  } as unknown as Ai;
+  const reply = await answerChat(
+    [{ role: "user", content: "Nhập thêm 8 triệu bánh kẹo Tết" }],
+    sampleChatContext(),
+    ai,
+  );
+  expect(reply.usedAi).toBe(false);
+  expect(reply.answer).not.toContain("%");
+  expect(reply.offers[0].note).toContain(
+    "Điều kiện do MoMo và đối tác quyết định",
+  );
 });
