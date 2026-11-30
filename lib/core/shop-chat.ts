@@ -9,6 +9,7 @@ import type {
 } from "@/lib/contracts";
 import { normalizeVi, parseAmountVi } from "./vi";
 import { askBuy } from "./finance";
+import { financeOffers } from "./offers";
 import { formatVnd } from "./format";
 
 export const CHAT_QUESTIONS = [
@@ -62,21 +63,44 @@ export function fallbackChat(
 ): ChatResponse {
   const question = messages.at(-1)!.content;
   const text = normalizeVi(question);
-  const buying =
-    /\b(nhap|lay hang|dat hang)\b/.test(text) &&
-    parseAmountVi(question) !== null;
+  const declinesPaylater =
+    /\b(khong (muon|can|dung|su dung|chon)|bo qua|tu choi)\b.*(tra sau|paylater)|\bkhong tra sau\b/.test(
+      text,
+    );
+  const declinesPurchase =
+    /\bkhong (muon |can |dinh )?(nhap|lay hang|dat hang)\b/.test(text);
+  const isPurchase = (content: string) =>
+    /\b(nhap|lay hang|dat hang)\b/.test(normalizeVi(content)) &&
+    parseAmountVi(content) !== null;
+  const followup =
+    /\b(nhap (hang|them|du)|lay hang|dat hang)\b|\b(van|tiep tuc|cu).*nhap\b|tra sau|paylater/.test(
+      text,
+    );
+  const previousPurchase =
+    !declinesPaylater && !declinesPurchase && followup
+      ? messages
+          .slice(0, -1)
+          .reverse()
+          .find((m) => m.role === "user" && isPurchase(m.content))?.content
+      : undefined;
+  const purchaseQuestion = declinesPurchase
+    ? undefined
+    : isPurchase(question)
+      ? question
+      : previousPurchase;
   const result: ChatResponse = {
     answer:
       "Mình chưa trả lời được câu này, anh/chị thử hỏi về khách, nhà cung cấp, tiền trong ngăn kéo hoặc lời lỗ tháng.",
     askBuy: null,
+    offers: [],
     links: [],
     suggestions: [CHAT_QUESTIONS[0], CHAT_QUESTIONS[1], CHAT_QUESTIONS[3]],
     usedAi: false,
   };
   const registry = chatLinks(ctx);
-  if (buying) {
+  if (purchaseQuestion !== undefined) {
     result.askBuy = askBuy(
-      question,
+      purchaseQuestion,
       ctx.cash.total,
       ctx.dueWithin7Days,
       ctx.totalOutstanding,
@@ -84,6 +108,15 @@ export function fallbackChat(
     );
     result.answer =
       "Mình đã đối chiếu khoản nhập với tiền đang có và lịch trả. Anh/chị kiểm tra gợi ý ước tính bên dưới.";
+    if (!declinesPaylater)
+      result.offers = financeOffers({
+        cash: ctx.cash,
+        profit: ctx.profit,
+        askBuy: result.askBuy,
+      }).filter((o) => o.id === "paylater");
+    if (result.offers.length)
+      result.answer +=
+        " Anh/chị có thể cân nhắc Ví Trả Sau của MoMo cho phần còn thiếu.";
     result.links = [registry.get("cashflow")!];
     result.suggestions = [CHAT_QUESTIONS[0], CHAT_QUESTIONS[1]];
   } else if (/\b(loi|lai|lo)\b/.test(text)) {
@@ -111,18 +144,16 @@ export function fallbackChat(
     result.answer = customers.length
       ? "Mình gợi ý anh/chị nhắc " +
         customers
-          .map(
-            (p) =>
-              p.name +
-              " (" +
-              formatVnd(p.balance) +
-              ")",
-          )
+          .map((p) => p.name + " (" + formatVnd(p.balance) + ")")
           .join(", ") +
         "."
       : "Mình chưa thấy khách còn số dư cần nhắc.";
     result.links = customers.map((p) => registry.get(p.id)!);
-  } else if (/\b(ngan keo|tien dang co|tien mat|dong tien)\b/.test(text)) {
+  } else if (
+    /\b(ngan keo|tien dang co|tien mat|dong tien|tien du|nhan roi|tiet kiem|tui than tai)\b/.test(
+      text,
+    )
+  ) {
     result.answer = ctx.cash.updatedAt
       ? "Mình thấy tiền đang có " +
         formatVnd(ctx.cash.total) +
@@ -130,6 +161,13 @@ export function fallbackChat(
         formatVnd(ctx.cash.reserveForSuppliers) +
         " trả nhà cung cấp."
       : "Mình chưa có số tiền đang có. Anh/chị nhập tiền mặt và tài khoản tại Dòng tiền.";
+    result.offers = financeOffers({
+      cash: ctx.cash,
+      profit: ctx.profit,
+    }).filter((o) => o.id === "savings");
+    if (result.offers.length)
+      result.answer +=
+        " Anh/chị có thể cân nhắc Túi Thần Tài của MoMo cho phần nhàn rỗi.";
     result.links = [registry.get("cashflow")!];
   }
   result.links = [...new Map(result.links.map((l) => [l.href, l])).values()];
