@@ -19,7 +19,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Upload,
-  FileImage,
   Monitor,
   UsersRound,
   ArrowDownLeft,
@@ -235,7 +234,7 @@ function CashflowPreview() {
   return (
     <section className="card">
       <h2>Dòng tiền 14 ngày tới</h2>
-      <p role="alert">{error}</p>
+      {error && <p role="alert">{error}</p>}
       {data && <CashflowChart days={data.cashflow} />}
     </section>
   );
@@ -331,7 +330,6 @@ export function ImportPage() {
             </div>
           ) : (
             <div className="r3-photo-empty">
-              <FileImage size={44} aria-hidden="true" />
               <p>{image?.name ?? "Trang giấy rõ nét giúp đọc chính xác hơn"}</p>
               <span>Đủ bốn góc, tránh lóa và bóng che chữ.</span>
             </div>
