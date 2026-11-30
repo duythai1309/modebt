@@ -224,3 +224,31 @@ Chat nhớ khoản nhập có số tiền trong tin người dùng trước đó
 GET /api/offers dùng finance() với xác thực cookie/Bearer. Web có FinanceOfferCard trong câu trả lời trước thẻ nhập hàng và mục Gợi ý tài chính trong /cashflow. Mỗi thẻ hiện note, hộp thoại Tìm hiểu thêm và Để sau. Lựa chọn Để sau lưu theo sản phẩm trong sessionStorage, áp dụng đồng thời các thẻ cùng sản phẩm trong phiên. Mock dùng cùng financeOffers và fallbackChat. Thẻ details trả sau cũ đã được gỡ khỏi AskBuyCard.
 
 Kiểm tra cuối đạt 37 file / 138 test, npx tsc --noEmit và npm run lint sạch. Playwright đạt 12/12 ở 1440 và 390 px, gồm nhập 8 triệu thấy Ví Trả Sau, hỏi tiếp giữ gợi ý, xem điều kiện, ẩn trong phiên, cập nhật tiền đang có và thấy Túi Thần Tài. Ảnh trong docs/screens/r5-ask-{1440,390}.png và r5-cashflow-{1440,390}.png. Kiểm tra giao diện dùng mock, OpenAI dùng client giả. Endpoint chưa được thử trên production trong vòng này.
+
+## Dùng chung sổ bằng số điện thoại — 30/11/2026
+
+Đã phối hợp panel Codex qua Herdr. Backend và web dùng POST /api/auth/phone, ứng dụng iPhone lưu phiên Supabase nhận từ cùng endpoint. Số di động Việt Nam được chuẩn hóa về +84. Bảng modebt_phone_accounts dùng phone làm primary key và user_id duy nhất. UUID của tài khoản tiếp tục liên kết với dữ liệu sổ.
+
+Lần gắn số đầu tiên giữ UUID và sổ của phiên ẩn danh hoặc tài khoản email đang đăng nhập. Tài khoản email giữ địa chỉ email cũ. Khi số đã có tài khoản, thiết bị mở tài khoản đã được ánh xạ. Sổ riêng đang có trên thiết bị được giữ trong cơ sở dữ liệu và không được tự động gộp. Các lượt đăng nhập đồng thời dùng reservation và khóa giao dịch để nhận đúng UUID. Khi provisioning lỗi, lần thử tiếp theo dùng lại reservation đó.
+
+Web và iPhone có form nhập số, thông báo giới hạn truy cập, lưu phiên và đăng xuất trên thiết bị. Các provider dữ liệu được khởi tạo lại khi đổi tài khoản. Các màn web dùng useLedgerLoad tải lại khi tab được focus hoặc hiển thị trở lại. iPhone tải lại khi ứng dụng trở về foreground. Dữ liệu của hai thiết bị dùng chung backend được đọc lại từ cùng sổ.
+
+Theo yêu cầu, đăng nhập chỉ dựa vào số điện thoại. Ai biết số điện thoại đều có thể mở sổ của số đó. Rate limit giảm số lần thử, nhưng quyền sở hữu số điện thoại chưa được kiểm chứng.
+
+### Cấu hình để dùng dữ liệu thật
+
+Cần review và áp dụng supabase/migrations/20261130000007_phone_accounts.sql trước khi dùng API mới. Migration tạo registry số điện thoại, reservation RPC và rate limit trong cơ sở dữ liệu, giới hạn quyền gọi cho service_role. Migration chưa được áp dụng trong lần làm việc này.
+
+Backend dùng các biến sẵn có NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY và SUPABASE_SERVICE_ROLE_KEY. iPhone dùng EXPO_PUBLIC_API_URL trỏ tới backend có endpoint mới, cùng project Supabase qua EXPO_PUBLIC_SUPABASE_URL và EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Khi dùng thật cần NEXT_PUBLIC_MOCK=0 trên web và EXPO_PUBLIC_MOCK=0 trên app. Khóa service role chỉ nằm trên server. Supabase cần bật Email Auth provider để server tạo và đổi token nội bộ, không gửi email hoặc SMS.
+
+Bản demo mock lưu dữ liệu riêng và bỏ qua đăng nhập. Việc triển khai lên môi trường thật và thử đồng bộ trên Supabase thật vẫn còn chờ migration và phát hành backend/app tương ứng.
+
+### Kiểm tra đăng nhập
+
+Web/backend đạt 177 test ở 42 file, npx tsc --noEmit và npm run lint sạch. Các test dùng Supabase giả để kiểm tra chuẩn hóa số, phiên Bearer/cookie, cùng số nhận cùng UUID, tài khoản cũ, lỗi sau reservation, rate limit và phản hồi no-store. Các test concurrency mô phỏng registry. Khóa giao dịch SQL chưa được chạy trên Supabase thật.
+
+Mobile đạt 70 test ở 15 file, npm run typecheck và npm run lint sạch. Bộ E2E mobile hiện có đạt 16/16 ở 390 px. Đã kiểm tra thêm màn đăng nhập mobile với API/Auth giả, gồm lỗi nhập số, lưu phiên thành công và tải dữ liệu bằng token của tài khoản vừa đăng nhập.
+
+Bộ E2E web riêng chạy bằng npx playwright test --config playwright.phone.config.ts, dùng cổng 3102 và dịch vụ Auth giả tại cổng 3114. Cần dừng dev server 3102 trước khi chạy bộ này để Playwright tự khởi động đúng cấu hình kiểm thử.
+
+Kết quả E2E web cuối đạt 12/12 luồng hiện có ở 1440 và 390 px, cùng 1/1 bài đăng nhập riêng bằng Auth giả ở 390 px. Bài đăng nhập kiểm tra giữ Bearer ẩn danh, không tải sổ trước đăng nhập, hiển thị lỗi để thử lại, lưu phiên đã gắn số, tải lại dữ liệu khi focus và đăng xuất. Dev server cổng 3102 được khôi phục ở chế độ mock sau khi kiểm tra.

@@ -39,3 +39,12 @@ export function createAdminClient() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+// Separate public Auth client: verifyOtp must never run with service-role privileges
+// or share a mutable session/cookies with another HTTP request.
+export function createPhonePublicClient() {
+  const { url, key } = supabaseEnv();
+  return supabaseClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}

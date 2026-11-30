@@ -185,7 +185,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="shop-card">
             <strong>{shop.data?.name ?? "Sổ mới"}</strong>
-            <span>Sổ riêng trên trình duyệt này</span>
+            <span>{process.env.NEXT_PUBLIC_MOCK === "1" ? "Sổ mẫu trên thiết bị này" : "Cùng một sổ trên web và điện thoại"}</span>
           </div>
           {navigation()}
         </div>
@@ -207,6 +207,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  if (path === "/login") return <main className="session-screen">{children}</main>;
   return (
     <LedgerActionsProvider>
       <Shell>{children}</Shell>

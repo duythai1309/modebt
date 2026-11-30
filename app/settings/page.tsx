@@ -1,4 +1,5 @@
 "use client";
+import { PhoneAccount } from "@/components/PhoneAccount";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 import { UpdateShop } from "@/lib/contracts";
@@ -161,6 +162,7 @@ export default function Page() {
               </p>
             )}
           </section>
+          <PhoneAccount />
           <div className="r3-settings-members">
             <Members />
           </div>

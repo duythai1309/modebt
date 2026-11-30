@@ -4,6 +4,7 @@ export async function proxy(request: NextRequest) {
   if (request.headers.has("authorization")) return NextResponse.next({ request });
   const path = request.nextUrl.pathname;
   if (
+    path === "/api/auth/phone" ||
     path === "/login" ||
     path === "/auth/callback" ||
     path.startsWith("/s/") ||

@@ -4,8 +4,8 @@ export default function Page() {
   return (
     <section className="card">
       <p className="eyebrow">CHÀO CHỦ TIỆM</p>
-      <h1>Sổ nhỏ, an tâm lớn.</h1>
-      <p className="muted">Ghi sổ rõ ràng, giữ trọn tình quen.</p>
+      <h1>Mở sổ bằng số điện thoại</h1>
+      <p className="muted">Dùng cùng số điện thoại trên web và ứng dụng Modebt.</p>
       <Suspense>
         <LoginForm />
       </Suspense>

@@ -1,22 +1,12 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { auth } from "@/lib/client/auth";
-
-// Email sign-in. Supabase's default email (no custom SMTP) contains a sign-in link, so the link is the main path.
-// The 6-digit code field is kept for when a custom SMTP template includes {{ .Token }}.
+import { loginWithPhone } from "@/lib/client/phone-login";
 export function LoginForm() {
   const router = useRouter();
-  const linkError = useSearchParams().get("error") === "link";
-  const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [sent, setSent] = useState(false);
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(
-    linkError
-      ? "Link đăng nhập đã hết hạn hoặc mở ở trình duyệt khác. Bạn gửi lại link nhé."
-      : "",
-  );
+  const [error, setError] = useState("");
   if (process.env.NEXT_PUBLIC_MOCK === "1")
     return (
       <button className="primary" onClick={() => router.replace("/so")}>
@@ -28,88 +18,60 @@ export function LoginForm() {
       className="stack"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
         setBusy(true);
         setError("");
         try {
-          const { error } = sent
-            ? await auth().auth.verifyOtp({ email, token, type: "email" })
-            : await auth().auth.signInWithOtp({
-                email,
-                options: {
-                  shouldCreateUser: true,
-                  emailRedirectTo: `${window.location.origin}/auth/callback`,
-                },
-              });
-          if (error) throw error;
-          if (sent) router.replace("/so");
-          else setSent(true);
-        } catch {
-          setError(
-            sent
-              ? "Mã không đúng hoặc đã hết hạn"
-              : "Chưa gửi được email. Bạn kiểm tra địa chỉ và thử lại sau ít phút.",
+          await loginWithPhone(phone);
+          // Full navigation clears all account-scoped client data, including sheets
+          // and the AI conversation, after setSession has written the SSR cookies.
+          window.location.assign(
+            window.location.pathname === "/login"
+              ? "/so"
+              : window.location.href,
           );
-        } finally {
+        } catch (e) {
+          setError(
+            e instanceof Error
+              ? e.message
+              : "Chưa đăng nhập được. Bạn thử lại nhé.",
+          );
           setBusy(false);
         }
       }}
     >
-      <label>
-        Email
+      <label htmlFor="modebt-phone">
+        Số điện thoại
         <input
-          type="email"
+          id="modebt-phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="0912 345 678"
+          maxLength={64}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
           required
-          value={email}
-          disabled={sent}
-          onChange={(e) => setEmail(e.target.value)}
+          disabled={busy}
+          aria-describedby="phone-warning phone-preserve"
         />
       </label>
-      {sent && (
-        <p className="muted">
-          Đã gửi email tới {email}. Mở email trên{" "}
-          <strong>trình duyệt này</strong> và bấm link đăng nhập. Nếu email có
-          mã 6 số, bạn nhập mã bên dưới.
-        </p>
-      )}
-      {sent && (
-        <label>
-          Mã xác nhận (nếu có)
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-        </label>
-      )}
+      <p id="phone-warning" className="muted">
+        Không có OTP hay mật khẩu. Ai biết số điện thoại này đều có thể truy cập
+        sổ.
+      </p>
+      <p id="phone-preserve" className="muted">
+        Khi liên kết số lần đầu, sổ hiện tại được giữ lại. Nếu số đã có tài
+        khoản, bạn mở sổ của số đó; hai sổ không tự trộn.
+      </p>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      {!sent && (
-        <button disabled={busy} className="primary">
-          {busy ? "Đang gửi…" : "Gửi link đăng nhập"}
-        </button>
-      )}
-      {sent && token.length === 6 && (
-        <button disabled={busy} className="primary">
-          {busy ? "Đang xử lý…" : "Vào sổ chưa thu"}
-        </button>
-      )}
-      {sent && (
-        <button
-          type="button"
-          onClick={() => {
-            setSent(false);
-            setToken("");
-          }}
-        >
-          Đổi email / gửi lại
-        </button>
-      )}
+      <button className="primary" disabled={busy}>
+        {busy ? "Đang mở sổ…" : "Tiếp tục bằng số điện thoại"}
+      </button>
     </form>
   );
 }
