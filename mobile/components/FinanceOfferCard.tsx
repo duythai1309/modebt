@@ -39,10 +39,12 @@ export function OfferContent({ offer }: { offer: FinanceOffer }) {
   );
 }
 export function FinanceOfferCard({ offer }: { offer: FinanceOffer }) {
-  const { hidden, dismiss, select } = useOffers();
+  const { select } = useOffers();
   const [open, setOpen] = useState(false);
+  // "Để sau" hides only this card; a later answer that suggests the product shows it again.
+  const [dismissed, setDismissed] = useState(false);
   const insets = useSafeAreaInsets();
-  if (hidden.includes(offer.id)) return null;
+  if (dismissed) return null;
   return (
     <View
       testID={`offer-${offer.id}`}
@@ -57,7 +59,7 @@ export function FinanceOfferCard({ offer }: { offer: FinanceOffer }) {
     >
       <OfferContent offer={offer} />
       <Btn onPress={() => setOpen(true)}>Tìm hiểu thêm</Btn>
-      <Btn tone="outline" onPress={() => dismiss(offer.id)}>
+      <Btn tone="outline" onPress={() => setDismissed(true)}>
         Để sau
       </Btn>
       <Modal
@@ -114,12 +116,11 @@ export function FinanceOfferCard({ offer }: { offer: FinanceOffer }) {
 }
 export function FinanceOffers({ version }: { version?: unknown }) {
   const { data } = useLedger();
-  const { hidden } = useOffers();
   const load = useResource(
     useCallback(() => api.getOffers(), []),
     version ?? data,
   );
-  const offers = (load.value ?? []).filter((o) => !hidden.includes(o.id));
+  const offers = load.value ?? [];
   return (
     <View style={{ gap: 12, marginVertical: 12 }}>
       <H>Gợi ý tài chính</H>

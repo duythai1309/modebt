@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("MoMo offers retain buying context, show terms and dismiss within the session", async ({
+test("MoMo offers retain buying context, show terms and dismiss only the chosen card", async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -57,10 +57,11 @@ test("MoMo offers retain buying context, show terms and dismiss within the sessi
     path: "docs/screens/r5-ask-" + page.viewportSize()!.width + ".png",
     fullPage: true,
   });
+  // "Để sau" hides only the card that was dismissed; the other answer keeps its card.
   await offer.getByRole("button", { name: "Để sau", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Gợi ý Ví Trả Sau" }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
   await go("/cashflow");
   const cash = page
     .locator(".r3-drawer .r3-money-input input[type=text]")
@@ -87,9 +88,10 @@ test("MoMo offers retain buying context, show terms and dismiss within the sessi
   await expect(page.getByRole("article", { name: "AI trả lời" })).toHaveCount(
     3,
   );
+  // A new answer suggests the product again even after an earlier card was dismissed.
   await expect(
     page.getByRole("region", { name: "Gợi ý Ví Trả Sau" }),
-  ).toHaveCount(0);
+  ).toHaveCount(2);
   await page
     .getByLabel("Câu hỏi của anh/chị")
     .fill("Tiền dư trong ngăn kéo nên làm gì?");

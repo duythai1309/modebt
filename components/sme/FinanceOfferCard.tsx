@@ -1,25 +1,13 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { FinanceOffer } from "@/lib/contracts";
 import { formatVnd } from "@/lib/core/format";
 import { Sheet } from "@/components/ui/Sheet";
 
-const eventName = "modebt-offer-dismissed";
-function subscribe(callback: () => void) {
-  window.addEventListener(eventName, callback);
-  window.addEventListener("storage", callback);
-  return () => {
-    window.removeEventListener(eventName, callback);
-    window.removeEventListener("storage", callback);
-  };
-}
 export function FinanceOfferCard({ offer }: { offer: FinanceOffer }) {
   const [details, setDetails] = useState(false);
-  const dismissed = useSyncExternalStore(
-    subscribe,
-    () => sessionStorage.getItem("modebt-offer-" + offer.id) === "1",
-    () => false,
-  );
+  // "Để sau" hides only this card; a later answer that suggests the product shows it again.
+  const [dismissed, setDismissed] = useState(false);
   if (dismissed) return null;
   return (
     <section className="r5-offer" aria-label={"Gợi ý " + offer.name}>
@@ -52,10 +40,7 @@ export function FinanceOfferCard({ offer }: { offer: FinanceOffer }) {
         </button>
         <button
           type="button"
-          onClick={() => {
-            sessionStorage.setItem("modebt-offer-" + offer.id, "1");
-            window.dispatchEvent(new Event(eventName));
-          }}
+          onClick={() => setDismissed(true)}
         >
           Để sau
         </button>

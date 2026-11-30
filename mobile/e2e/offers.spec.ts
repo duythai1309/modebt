@@ -96,10 +96,6 @@ test("Ví Trả Sau giữ ngữ cảnh nhập hàng, hộp thông tin, trang s�
   await expect(
     p.getByRole("heading", { name: "Hỏi AI", exact: true }),
   ).toBeVisible();
-  await expect(p.getByTestId("offer-paylater")).toHaveCount(0);
-  await p.getByRole("tab", { name: "Hôm nay", exact: true }).click();
-  await p.getByRole("button", { name: "Hỏi AI →", exact: true }).click();
-  await expect(p.getByTestId("offer-paylater")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 test("Túi Thần Tài chỉ hiện khi đủ tiền dư, ở ngăn kéo, lời lỗ và hội thoại; 390/1440px", async ({
@@ -146,7 +142,6 @@ test("Túi Thần Tài chỉ hiện khi đủ tiền dư, ở ngăn kéo, lời 
     .scrollIntoViewIfNeeded();
   await shot(p, "wide");
   await savings.getByRole("button", { name: "Để sau", exact: true }).click();
-  await more(p, "Ngăn kéo ảo");
   await expect(savings).toHaveCount(0);
   expect(errors).toEqual([]);
 });
