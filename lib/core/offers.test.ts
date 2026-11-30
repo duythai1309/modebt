@@ -96,3 +96,23 @@ it("always includes the terms note without invented rates or limits", () => {
     expect(offer.note).not.toMatch(/\d|%/);
   }
 });
+
+it("keeps an unreadable purchase amount separate from overview offers", () => {
+  const shortCash = { ...cash, total: 1000000, reserveForSuppliers: 1000000 };
+  expect(
+    financeOffers({
+      cash: shortCash,
+      profit: monthly,
+      askBuy: askBuy("nhập hàng", 1000000, 1450000, 730000, []),
+    }),
+  ).toEqual([]);
+  expect(
+    financeOffers({ cash: shortCash, profit: { ...monthly, profit: null } }),
+  ).toEqual([]);
+  expect(
+    financeOffers({
+      cash: { ...cash, total: 6000000 },
+      profit: { ...monthly, profit: null },
+    })[0].id,
+  ).toBe("savings");
+});

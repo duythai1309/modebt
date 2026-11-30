@@ -16,6 +16,7 @@ export function financeOffers({
   askBuy,
 }: OfferContext): FinanceOffer[] {
   const offers: FinanceOffer[] = [];
+  if (askBuy && askBuy.requestedAmount === null) return offers;
   const available = Math.max(0, cash.total - cash.dueWithin7Days);
   const purchase = askBuy?.requestedAmount;
   const shortfall =
