@@ -1,3 +1,5 @@
+import { usePhoneNumber } from "../../components/PhoneSessionGate";
+import { supabase } from "../../lib/session";
 import { Nav } from "../../components/r3";
 import { useState } from "react";
 import {
@@ -10,9 +12,10 @@ import {
   ErrorNote,
 } from "../../components/ui";
 import { useLedger } from "../../lib/state";
-import { api } from "../../lib/client";
+import { api, MOCK } from "../../lib/client";
 import { UpdateShop } from "../../shared/contracts";
 export default function Settings() {
+  const phoneNumber = usePhoneNumber();
   const { data, refresh, notify } = useLedger();
   const [name, setName] = useState(data?.shop.name ?? "");
   const [bin, setBin] = useState(data?.shop.bankBin ?? "");
@@ -52,6 +55,18 @@ export default function Settings() {
   return (
     <Page>
       <Title title="Thông tin cửa hàng" />
+      {!MOCK && <Card>
+        <T weight="bold">Số điện thoại · {phoneNumber}</T>
+        <T>Dùng cùng số điện thoại trên máy tính để mở sổ này.</T>
+        <Btn tone="outline" disabled={busy} onPress={async () => {
+          setBusy(true);
+          try {
+            const result = await supabase().auth.signOut({ scope: "local" });
+            if (result.error) throw result.error;
+          } catch { setError("Chưa đăng xuất được. Bạn thử lại nhé."); }
+          finally { setBusy(false); }
+        }}>Đăng xuất</Btn>
+      </Card>}
       <Card>
         <Field
           label="Tên cửa hàng"

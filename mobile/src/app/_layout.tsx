@@ -1,3 +1,4 @@
+import { PhoneSessionGate } from "../../components/PhoneSessionGate";
 import { useKeyboardVisible } from "../../lib/keyboard";
 import { ChatProvider } from "../../lib/chat-state";
 import { useEffect } from "react";
@@ -238,11 +239,13 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
-      <LedgerProvider>
-        <ChatProvider>
-          <Shell />
-        </ChatProvider>
-      </LedgerProvider>
+      <PhoneSessionGate>
+        <LedgerProvider>
+          <ChatProvider>
+            <Shell />
+          </ChatProvider>
+        </LedgerProvider>
+      </PhoneSessionGate>
     </SafeAreaProvider>
   );
 }
