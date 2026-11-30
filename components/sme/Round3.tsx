@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type {
+  FinanceOffer,
   CashDrawer,
   Profit,
   AskBuyResponse,
@@ -24,6 +25,7 @@ import {
   ArrowDownLeft,
   CalendarDays,
 } from "lucide-react";
+import { FinanceOfferCard } from "./FinanceOfferCard";
 import { MoneyInput, CashflowChart, shortDate } from "./FinanceVisuals";
 import { ledgerChanged } from "@/lib/client/useLedgerLoad";
 const money = (n: number | null) => (n === null ? "Chưa nhập" : formatVnd(n));
@@ -177,8 +179,48 @@ export function FinancePage() {
           </section>
         )}
       </div>
+      <FinancialOffers cash={cash} monthly={p} />
       <CashflowPreview />
     </div>
+  );
+}
+function FinancialOffers({
+  cash,
+  monthly,
+}: {
+  cash: CashDrawer | undefined;
+  monthly: Profit | undefined;
+}) {
+  const [offers, setOffers] = useState<FinanceOffer[]>([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    round3
+      .offers()
+      .then((value) => {
+        if (active) {
+          setOffers(value);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [cash, monthly]);
+  return (
+    <section className="card">
+      <h2>Gợi ý tài chính</h2>
+      {error && <p role="alert">{error}</p>}
+      {!error && !offers.length && (
+        <p>Chưa có gợi ý phù hợp từ số liệu hiện tại.</p>
+      )}
+      {offers.map((offer) => (
+        <FinanceOfferCard key={offer.id} offer={offer} />
+      ))}
+    </section>
   );
 }
 function CashflowPreview() {

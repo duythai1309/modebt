@@ -23,19 +23,6 @@ export function AskBuyCard({ result }: { result: AskBuyResponse }) {
       ))}
       <h3>Dòng tiền 14 ngày tới</h3>
       <CashflowChart days={result.cashflow} />
-      {result.paylaterSuggested && (
-        <details className="r3-paylater">
-          <summary>Thông tin trả sau nhập hàng</summary>
-          <h3>Cân nhắc cho đợt nhập tiếp theo</h3>
-          <p>
-            Hạn mức [Đang cập nhật] · Phí [Đang cập nhật] · Lãi [Đang cập nhật]
-          </p>
-          <p>
-            Điều kiện do đơn vị cung cấp dịch vụ quyết định. Chỉ cân nhắc khi
-            chắc mình trả đúng hạn.
-          </p>
-        </details>
-      )}
     </section>
   );
 }

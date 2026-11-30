@@ -1671,3 +1671,15 @@ dialog::backdrop {
 @media(max-width:1100px) { .r4-layout { grid-template-columns:minmax(0,1fr); max-width:760px; margin:auto; width:100%; } .r4-context { display:none; } }
 @media(max-width:600px) { .r4-messages { padding:14px; height:56vh; } .r4-prompts { grid-template-columns:1fr; } .r4-welcome h2 { font-size:25px; } .r4-turn { max-width:100%; padding:14px; } .r4-composer > div { flex-wrap:wrap; } .r4-composer textarea { flex-basis:100%; } .r4-composer button { width:100%; } }
 @media(max-width:600px) { .r4-messages { height:clamp(250px,calc(100dvh - 430px),560px); } }
+.r5-offer { min-width:0; border:1px solid #E8BCD5; background:#FDF2F8; padding:20px; border-radius:18px; margin:16px 0; }
+.r5-provider { display:block; font-size:16px; color:#850553; font-weight:600; }
+.r5-offer h3 { font-size:27px; line-height:1.2; color:#850553; margin:10px 0; letter-spacing:-.025em; }
+.r5-headline { font-weight:600; line-height:1.6; }
+.r5-amount { display:grid; gap:6px; padding:16px; background:#FFF; border-radius:12px; }
+.r5-amount strong { font-size:28px; color:#850553; font-variant-numeric:tabular-nums; }
+.r5-offer ul { padding-left:20px; line-height:1.65; }
+.r5-offer li { margin:10px 0; }
+.r5-note { padding-top:14px; border-top:1px solid #EACDDD; color:#614254; line-height:1.65; }
+.r5-offer-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.r5-offer-actions button { min-height:44px; flex:1; }
+@media(max-width:600px) { .r5-offer { padding:16px; } .r5-offer-actions { flex-direction:column; } }

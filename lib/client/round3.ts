@@ -1,4 +1,5 @@
 import type {
+  FinanceOffer,
   ChatMessage,
   ChatResponse,
   Entry,
@@ -14,6 +15,7 @@ import type {
   Shop,
   Weekly,
 } from "@/lib/contracts";
+import { financeOffers } from "@/lib/core/offers";
 import { fallbackChat } from "@/lib/core/shop-chat";
 import { mock } from "./mock";
 import {
@@ -77,6 +79,12 @@ async function mocked(
   if (path === "profit") {
     if (method === "PUT") figures = body as typeof figures;
     return profit(month, figures, null);
+  }
+  if (path === "offers") {
+    return financeOffers({
+      cash: (await mocked("cash", "GET", undefined)) as CashDrawer,
+      profit: (await mocked("profit", "GET", undefined)) as Profit,
+    });
   }
   if (path === "ai/chat") {
     const cash = (await mocked("cash", "GET", undefined)) as CashDrawer;
@@ -229,6 +237,7 @@ async function mocked(
   throw new Error("Chưa hỗ trợ đường dẫn");
 }
 export const round3 = {
+  offers: () => request<FinanceOffer[]>("offers"),
   chat: (messages: ChatMessage[]) =>
     request<ChatResponse>("ai/chat", "POST", { messages: messages.slice(-20) }),
   cash: () => request<CashDrawer>("cash"),
