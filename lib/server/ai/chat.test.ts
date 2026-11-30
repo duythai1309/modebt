@@ -188,15 +188,13 @@ it("returns the same eligible offer for the exact purchase follow-up with and wi
     { role: "assistant" as const, content: "Nên nhập trước 3 triệu." },
     { role: "user" as const, content: "Nếu tôi vẫn muốn nhập hàng thì sao" },
   ];
-  const create = vi
-    .fn()
-    .mockResolvedValue({
-      output_text: JSON.stringify({
-        answer: "Anh/chị có thể cân nhắc chia đợt nhập.",
-        linkIds: ["cashflow"],
-        suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
-      }),
-    });
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({
+      answer: "Anh/chị có thể cân nhắc chia đợt nhập.",
+      linkIds: ["cashflow"],
+      suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
+    }),
+  });
   const ai = {
     model: "fake",
     client: { responses: { create } },
@@ -257,4 +255,31 @@ it("only returns savings for idle cash questions and never offers with an unrela
       )
     ).offers,
   ).toEqual([]);
+});
+
+it("uses the rule-based offer when AI invents product rates or limits", async () => {
+  const ai = {
+    model: "fake",
+    client: {
+      responses: {
+        create: vi.fn().mockResolvedValue({
+          output_text: JSON.stringify({
+            answer: "Ví Trả Sau có lãi suất 0% và hạn mức 20 triệu.",
+            linkIds: [],
+            suggestions: ["Nhập thêm bao nhiêu?", "Lịch trả tuần này?"],
+          }),
+        }),
+      },
+    },
+  } as unknown as Ai;
+  const reply = await answerChat(
+    [{ role: "user", content: "Nhập thêm 8 triệu bánh kẹo Tết" }],
+    sampleChatContext(),
+    ai,
+  );
+  expect(reply.usedAi).toBe(false);
+  expect(reply.answer).not.toContain("%");
+  expect(reply.offers[0].note).toContain(
+    "Điều kiện do MoMo và đối tác quyết định",
+  );
 });

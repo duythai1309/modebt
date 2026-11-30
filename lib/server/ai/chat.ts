@@ -6,6 +6,7 @@ import {
   chatLinks,
   type ShopChatContext,
 } from "@/lib/core/shop-chat";
+import { normalizeVi } from "@/lib/core/vi";
 import { getAi, type Ai } from "./client";
 
 const Output = z.object({
@@ -66,6 +67,14 @@ export async function answerChat(
       max_output_tokens: 1500,
     });
     const value = Output.parse(JSON.parse(response.output_text));
+    const copy = normalizeVi([value.answer, ...value.suggestions].join(" "));
+    if (
+      fallback.offers.length &&
+      /%|\b(lai suat|loi suat|han muc|mien phi|khong mat phi|ky han|thoi han)\b|\bphi\s*(?:la\s*)?\d/.test(
+        copy,
+      )
+    )
+      return fallback;
     let answer = value.answer.replace(/\*\*/g, "").trim();
     if (
       forbidden.test(answer) ||
