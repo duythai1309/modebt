@@ -212,3 +212,15 @@ Cột Số liệu đang dùng hiện trên desktop, ẩn trên màn nhỏ. Nhãn
 - Test dùng client AI giả kiểm tra số liệu mẫu, askBuy gợi ý 3 triệu, link ID thực, loại từ bị cấm, fallback khi output sai hoặc upstream lỗi. Route test kiểm tra 401, 400, 429. Mock client test kiểm tra chỉ gửi 20 tin cuối.
 - Hai ảnh docs/screens/r4-ask-1440.png và r4-ask-390.png dùng sổ mẫu mới, trước khi nhập thêm ảnh. Kiểm tra chiều rộng không tràn ngang.
 - Chưa gọi OpenAI thật hoặc kiểm thử endpoint chat trên Supabase thật trong vòng này. Kiểm tra giao diện và e2e dùng mock.
+
+## Vòng 5 — Gợi ý sản phẩm tài chính MoMo
+
+financeOffers trong lib/core/offers.ts tính sản phẩm từ số liệu thật. Với câu nhập hàng, phần thiếu lấy từ số muốn nhập trừ số askBuy gợi ý để khớp mẫu 8.000.000 − 3.000.000 = 5.000.000đ. Ví Trả Sau yêu cầu tiền sau giữ lịch trả 7 ngày thiếu cho khoản nhập, lời tháng dương và phần thiếu tối đa hai lần lời tháng. Không có câu hỏi, GET /api/offers chỉ gợi ý Ví Trả Sau khi tổng tiền nhỏ hơn số cần trả 7 ngày, với cùng điều kiện lời tháng và giới hạn phần thiếu. Khoản nhập chưa đọc được số tiền không tạo gợi ý.
+
+Túi Thần Tài tính tiền nhàn rỗi bằng tổng tiền trừ reserveForSuppliers và 20% tổng tiền giữ làm vốn. Đủ 1.000.000đ mới tạo offer, số tiền làm tròn xuống 100.000đ. Bộ mẫu 4.200.000đ, reserve 2.650.000đ cho nhàn rỗi 710.000đ nên không hiện savings. Khi tổng tiền là 6.000.000đ, cùng reserve, số tiền gợi ý là 2.100.000đ. Đây là kết quả theo công thức contract.
+
+Chat nhớ khoản nhập có số tiền trong tin người dùng trước đó khi câu hỏi tiếp còn nói về nhập hàng. Đã kiểm thử “Nếu tôi vẫn muốn nhập hàng thì sao” với fallback và client AI giả. Chat nhập hàng trả offers paylater khi đủ điều kiện, câu tiền dư/ngăn kéo trả savings khi đủ điều kiện. Model nhận offers tính sẵn và được nhắc tên sản phẩm như lựa chọn để chủ tiệm cân nhắc. Lời model có lãi suất, phần trăm hoặc hạn mức không có nguồn được thay bằng fallback. Nội dung thẻ và note do code dựng.
+
+GET /api/offers dùng finance() với xác thực cookie/Bearer. Web có FinanceOfferCard trong câu trả lời trước thẻ nhập hàng và mục Gợi ý tài chính trong /cashflow. Mỗi thẻ hiện note, hộp thoại Tìm hiểu thêm và Để sau. Lựa chọn Để sau lưu theo sản phẩm trong sessionStorage, áp dụng đồng thời các thẻ cùng sản phẩm trong phiên. Mock dùng cùng financeOffers và fallbackChat. Thẻ details trả sau cũ đã được gỡ khỏi AskBuyCard.
+
+Kiểm tra cuối đạt 37 file / 138 test, npx tsc --noEmit và npm run lint sạch. Playwright đạt 12/12 ở 1440 và 390 px, gồm nhập 8 triệu thấy Ví Trả Sau, hỏi tiếp giữ gợi ý, xem điều kiện, ẩn trong phiên, cập nhật tiền đang có và thấy Túi Thần Tài. Ảnh trong docs/screens/r5-ask-{1440,390}.png và r5-cashflow-{1440,390}.png. Kiểm tra giao diện dùng mock, OpenAI dùng client giả. Endpoint chưa được thử trên production trong vòng này.
