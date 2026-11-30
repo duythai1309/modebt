@@ -367,8 +367,28 @@ export const ChatRequest = z.object({
 export type ChatRequest = z.infer<typeof ChatRequest>;
 export type ChatResponse = {
   answer: string;                  // plain Vietnamese text, no markdown, ≤ ~120 words
-  askBuy: AskBuyResponse | null;   // present for "nên nhập hàng không" questions
+  askBuy: AskBuyResponse | null;   // present for "nên nhập hàng không" questions (also follow-ups in the same conversation)
+  offers: FinanceOffer[];          // round 5: MoMo product suggestions that fit this answer (may be empty)
   links: { label: string; href: string }[]; // e.g. { label: "Xem Quán cà phê Góc Phố", href: "/customers/<id>" } (web paths; app maps them)
   suggestions: string[];           // 2-3 follow-up questions
   usedAi: boolean;                 // false = rule-based fallback answer
+};
+
+// ---- Gợi ý sản phẩm tài chính MoMo (round 5) ----
+// Deterministic rules on the server (lib/core), never invented by the model. Terms/rates are NOT known:
+// the UI shows "Điều kiện do MoMo và đối tác quyết định" and never prints a rate, fee or limit.
+//   paylater ("Ví Trả Sau"): buying stock, cash after the 7-day supplier reserve is short of the purchase,
+//     the shop is profitable this month (profit > 0) and the shortfall ≤ 2 × monthly profit. amount = the short part.
+//   savings ("Túi Thần Tài"): idle money = drawer total − reserveForSuppliers − capital buffer (20% of total) ≥ 1.000.000đ.
+//     amount = that idle money rounded down to 100.000đ.
+// GET /api/offers -> FinanceOffer[]   (for the Cash flow / Drawer screens)
+export type FinanceOfferId = "paylater" | "savings";
+export type FinanceOffer = {
+  id: FinanceOfferId;
+  provider: "MoMo";
+  name: string;                // "Ví Trả Sau" | "Túi Thần Tài"
+  headline: string;            // "Nhập đủ 8 triệu ngay, trả phần 5 triệu sau"
+  reasons: string[];           // 2-3 short sentences with real numbers from the ledger
+  amount: number | null;       // VND the suggestion is about
+  note: string;                // "Điều kiện do MoMo và đối tác quyết định. Chỉ dùng khi chắc trả đúng hạn." (savings: "Lợi suất do MoMo và đối tác công bố.")
 };
