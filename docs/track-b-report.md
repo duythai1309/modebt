@@ -529,3 +529,23 @@ Bộ ảnh trước giữ nguyên. Bộ mới từ Expo web export:
 - `8cd5ded` — màn hội thoại, composer, giọng nói, thẻ nhập hàng và đổi lối vào Hỏi AI.
 - `be295a2` — E2E hội thoại, cập nhật hồi quy vòng 3 và bốn ảnh.
 - Commit tài liệu kế tiếp — README và báo cáo Vòng 4 (phần này).
+
+## Vòng 5 — Gợi ý sản phẩm MoMo trên iPhone (30/11/2026)
+
+- Đồng bộ `FinanceOffer`/`ChatResponse.offers` bằng `sync:shared`, thêm bearer `GET /api/offers`. Không sửa backend hay contract gốc; không thêm dependency.
+- Thẻ hồng nhạt `FinanceOfferCard`: nhãn “Gợi ý từ MoMo”, tên, headline, reasons, số tiền, nguyên văn note từ API. “Tìm hiểu thêm” mở hộp thông tin trong app; trang `/paylater` dùng offer đã chọn, không còn các ô điều kiện đang cập nhật. Không mở link ngoài, không dùng logo MoMo.
+- Hiện offer trong câu trả lời Hỏi AI và mục Gợi ý tài chính trên Ngăn kéo ảo/Lời lỗ. Sau cập nhật tiền hoặc lời lỗ, gọi lại offers. “Để sau” ẩn sản phẩm trong phiên, giữ qua đổi màn; đổi sổ/người dùng thì tạo phiên mới.
+- Mock nhớ số tiền nhập hàng gần nhất từ tin người dùng có ngữ cảnh nhập/lấy/đặt hàng. Hỏi nhập 8 triệu rồi “Nếu tôi vẫn muốn nhập hàng thì sao” đều có Ví Trả Sau 5 triệu (8 triệu trừ khoản nhập trước gợi ý 3 triệu). Không lấy số tiền từ câu trả lời AI hay câu hỏi thu tiền của khách.
+- Điều kiện mock: paylater cần thiếu tiền sau phần giữ trả nhà cung cấp trong 7 ngày, tháng có lời và phần thiếu không quá hai lần lời tháng; GET không có câu hỏi chỉ gợi ý paylater khi tiền đang có nhỏ hơn khoản cần trả trong 7 ngày. Savings trừ `reserveForSuppliers` và 20% vốn, còn ít nhất 1 triệu mới hiện, làm tròn xuống 100.000đ. Không cộng tiền khách hẹn vào tiền thực có.
+- Lưu ý số mẫu: mock hiện có tổng tiền 4.200.000đ, giữ **2.650.000đ** cho tất cả nhà cung cấp (trong đó 1.450.000đ đến hạn trong 7 ngày). Công thức savings trong contract cho 710.000đ, nên chưa đủ điều kiện. E2E tăng tổng tiền thực có lên 6.000.000đ, gợi ý đúng 2.100.000đ; không đổi số liệu sổ để ép hiện sản phẩm.
+- Unit: **77/77**, 15 file; e2e mock đầy đủ **18/18**; `tsc --noEmit`, `eslint .`, `check:shared` sạch. Kiểm tra backend thật và bản Release iPhone chưa thực hiện trong vòng này; chạy mock khi Track A làm API song song. Không deploy.
+
+Ảnh mock 390×844 (riêng wide 1440×900):
+[Hỏi nhập hàng](screens/iphone-r5-paylater-chat.png),
+[hỏi tiếp](screens/iphone-r5-followup.png),
+[hộp thông tin](screens/iphone-r5-offer-dialog.png),
+[trang sản phẩm](screens/iphone-r5-product.png),
+[savings ở ngăn kéo](screens/iphone-r5-savings-drawer.png),
+[savings ở lời lỗ](screens/iphone-r5-savings-profit.png),
+[savings trong chat](screens/iphone-r5-savings-chat.png),
+[1440px](screens/iphone-r5-wide.png).

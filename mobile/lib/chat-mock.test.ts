@@ -62,3 +62,23 @@ it("rejects out-of-contract history instead of silently dropping questions", asy
     m.chat({ messages: [{ role: "assistant", content: "Hỏi" }] }),
   ).rejects.toThrow("Tin cuối");
 });
+it("keeps the latest user stock amount for the follow-up without borrowing unrelated amounts", async () => {
+  const m = createMobileMock(now);
+  await m.seedDemo();
+  const first = await m.chat(q("Nhập 8 triệu bánh kẹo Tết được không?"));
+  expect(first.offers).toMatchObject([{ id: "paylater", amount: 5000000 }]);
+  const next = await m.chat({
+    messages: [
+      { role: "user", content: "Nhập 8 triệu bánh kẹo Tết được không?" },
+      { role: "assistant", content: first.answer },
+      { role: "user", content: "Thu của khách 70 triệu được không?" },
+      { role: "user", content: "Nếu tôi vẫn muốn nhập hàng thì sao" },
+    ],
+  });
+  expect(next.askBuy?.requestedAmount).toBe(8000000);
+  expect(next.offers).toMatchObject([{ id: "paylater", amount: 5000000 }]);
+  expect(next.answer).toContain("Ví Trả Sau của MoMo");
+  const none = await m.chat(q("Nếu tôi vẫn muốn nhập hàng thì sao"));
+  expect(none.askBuy?.requestedAmount).toBeNull();
+  expect(none.offers).toEqual([]);
+});

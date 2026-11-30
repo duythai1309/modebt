@@ -7,6 +7,7 @@ const response: ChatResponse = {
   suggestions: [],
   usedAi: false,
   askBuy: null,
+  offers: [],
 };
 describe("session-only chat", () => {
   it("sends history with at most 20 messages, last user, bounded content", () => {

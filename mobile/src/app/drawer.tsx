@@ -1,3 +1,4 @@
+import { FinanceOffers } from "../../components/FinanceOfferCard";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import {
@@ -167,6 +168,7 @@ export default function Drawer() {
           </Card>
           <Nav label="Lời lỗ tháng" path="/profit" />
           <Nav label="Hỏi AI" path="/ask" />
+          <FinanceOffers version={c} />
         </>
       )}
     </Page>

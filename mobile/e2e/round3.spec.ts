@@ -97,10 +97,12 @@ test("vòng 3: các màn ngăn kéo, hỏi nhập hàng, trả sau, lời lỗ, 
   ).toBeVisible();
   await shot(p, "ask-buy", "Hỏi AI");
   await p
-    .getByRole("button", { name: "Cân nhắc trả sau", exact: true })
+    .getByRole("button", { name: "Tìm hiểu thêm", exact: true })
     .click();
+  await p.getByRole("button", { name: "Xem thông tin sản phẩm", exact: true }).click();
+  await expect(p.getByRole("heading", { name: "Ví Trả Sau", exact: true })).toBeVisible();
   await expect(p.getByText("5.000.000đ", { exact: true })).toBeVisible();
-  await shot(p, "paylater", "Trả sau nhập hàng");
+  await shot(p, "paylater", "Ví Trả Sau");
   await home(p);
   await more(p, "Lời lỗ tháng");
   await expect(p.getByText(/tiệm lời khoảng 6.300.000đ/)).toBeVisible();

@@ -1,6 +1,7 @@
 import { View, Pressable, StyleSheet } from "react-native";
 import { router } from "expo-router";
-import { T, C, Btn } from "./ui";
+import { FinanceOfferCard } from "./FinanceOfferCard";
+import { T, C } from "./ui";
 import { Hero, Cashflow } from "./r3";
 import { useLedger } from "../lib/state";
 import { chatRoute, CHAT_NOTE, type ChatTurn } from "../lib/chat";
@@ -47,7 +48,7 @@ export function ChatAnswer({
   onAsk: (text: string) => void;
   disabled: boolean;
 }) {
-  const { canWrite, setBuy } = useLedger();
+  const { canWrite } = useLedger();
   const r = turn.response;
   if (!r) return null;
   return (
@@ -81,25 +82,13 @@ export function ChatAnswer({
             . Anh/chị kiểm tra lại trước khi quyết định.
           </T>
           <Cashflow days={r.askBuy.cashflow} />
-          {r.askBuy.paylaterSuggested && (
-            <View
-              style={{ padding: 12, borderRadius: 16, backgroundColor: C.tint }}
-            >
-              <T weight="bold">Cân nhắc cho đợt sau</T>
-              <T>Chỉ cân nhắc trả sau khi chắc mình trả đúng hạn.</T>
-              <Btn
-                tone="outline"
-                onPress={() => {
-                  setBuy(r.askBuy);
-                  router.push("/paylater");
-                }}
-              >
-                Cân nhắc trả sau
-              </Btn>
-            </View>
-          )}
         </View>
       )}
+      <View style={{ gap: 12, marginTop: 14 }}>
+        {(r.offers ?? []).map((offer) => (
+          <FinanceOfferCard key={offer.id} offer={offer} />
+        ))}
+      </View>
       <View style={{ gap: 8, marginTop: 12 }}>
         {r.links.map((link, i) => {
           const href = chatRoute(link.href, canWrite);

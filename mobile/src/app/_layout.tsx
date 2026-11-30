@@ -1,4 +1,5 @@
 import { useKeyboardVisible } from "../../lib/keyboard";
+import { OfferProvider } from "../../lib/offer-state";
 import { ChatProvider } from "../../lib/chat-state";
 import { useEffect } from "react";
 import {
@@ -239,9 +240,11 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <LedgerProvider>
-        <ChatProvider>
-          <Shell />
-        </ChatProvider>
+        <OfferProvider>
+          <ChatProvider>
+            <Shell />
+          </ChatProvider>
+        </OfferProvider>
       </LedgerProvider>
     </SafeAreaProvider>
   );

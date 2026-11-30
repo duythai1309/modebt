@@ -148,8 +148,10 @@ test("câu nhập hàng có kết luận, 14 ngày và trả sau trong bong bón
     .scrollIntoViewIfNeeded();
   await shot(p, "-cashflow");
   await p
-    .getByRole("button", { name: "Cân nhắc trả sau", exact: true })
+    .getByRole("button", { name: "Tìm hiểu thêm", exact: true })
     .click();
+  await p.getByRole("button", { name: "Xem thông tin sản phẩm", exact: true }).click();
+  await expect(p.getByRole("heading", { name: "Ví Trả Sau", exact: true })).toBeVisible();
   await expect(p.getByText("5.000.000đ", { exact: true })).toBeVisible();
   await p.getByRole("button", { name: "Để sau", exact: true }).click();
   await expect(

@@ -35,6 +35,7 @@ import type {
   JoinShop,
   ChatRequest,
   ChatResponse,
+  FinanceOffer,
 } from "../shared/contracts";
 import type { z } from "zod";
 export class ApiError extends Error {
@@ -106,6 +107,7 @@ export function createApi(
     }
   }
   return {
+    getOffers: () => request<FinanceOffer[]>("offers"),
     chat: (body: ChatRequest, signal?: AbortSignal) =>
       request<ChatResponse>("ai/chat", "POST", body, false, signal),
     scan: (image: FormData, kind: ScanKind) => {
