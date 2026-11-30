@@ -1,3 +1,4 @@
+import { FinanceOffers } from "../../components/FinanceOfferCard";
 import { useCallback, useState } from "react";
 import {
   Page,
@@ -144,6 +145,7 @@ export default function Profit() {
             )}
             <AiNote />
           </Card>
+          <FinanceOffers version={p} />
         </>
       )}
     </Page>

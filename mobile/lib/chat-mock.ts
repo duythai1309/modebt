@@ -2,6 +2,7 @@ import { ChatRequest, type ChatResponse } from "../shared/contracts";
 import type { createMock } from "../shared/mock";
 import type { round3Mock } from "./r3-mock";
 import { normalizeVi, amount, formatVnd, reason } from "./format";
+import { mockFinanceOffers } from "./offers-mock";
 import { CHAT_PROMPTS } from "./chat";
 export function chatMock(
   store: ReturnType<typeof createMock>,
@@ -19,6 +20,7 @@ export function chatMock(
       const text = normalizeVi(question.content);
       const reports = await store.getReports();
       const base = {
+        offers: [],
         usedAi: false,
         suggestions: CHAT_PROMPTS.filter((s) => s !== question.content).slice(
           0,
@@ -26,11 +28,34 @@ export function chatMock(
         ),
         askBuy: null,
       };
-      if (/nhap|lay hang|dat hang/.test(text) && amount(question.content) > 0) {
-        const buy = await finance.askBuy({ question: question.content });
+      if (/nhap|lay hang|dat hang/.test(text)) {
+        const previous = [...p.messages.slice(0, -1)]
+          .reverse()
+          .find(
+            (m) =>
+              m.role === "user" &&
+              /nhap|lay hang|dat hang/.test(normalizeVi(m.content)) &&
+              amount(m.content) > 0,
+          );
+        const requested =
+          amount(question.content) || (previous ? amount(previous.content) : 0);
+        const buy = await finance.askBuy({
+          question: requested ? `Nhập hàng ${requested}đ` : question.content,
+        });
+        const offers = mockFinanceOffers(
+          await finance.getCash(),
+          await finance.getProfit(),
+          buy,
+        ).filter((o) => o.id === "paylater");
         return {
           ...base,
-          answer: `Mình gợi ý anh/chị cân nhắc nhập từng đợt, sau khi kiểm tra tiền thực có và lịch trả. ${buy.headline}.`,
+          offers,
+          suggestions: [
+            "Nếu tôi vẫn muốn nhập hàng thì sao",
+            "Tiền trong ngăn kéo còn bao nhiêu?",
+            "Hôm nay nên nhắc khách nào?",
+          ],
+          answer: `Mình gợi ý anh/chị cân nhắc nhập từng đợt, sau khi kiểm tra tiền thực có và lịch trả. ${buy.headline}.${offers.length ? " Nếu vẫn muốn nhập hàng, anh/chị có thể cân nhắc Ví Trả Sau của MoMo và kiểm tra khả năng trả đúng hạn." : " Anh/chị kiểm tra khả năng trả trước khi quyết định nhé."}`,
           askBuy: buy,
           links: [
             { label: "Xem ngăn kéo", href: "/cashflow" },
@@ -87,10 +112,15 @@ export function chatMock(
             : [{ label: "Xem báo cáo", href: "/reports" }],
         };
       }
-      if (/ngan keo|tien dang co|tien mat|tai khoan/.test(text)) {
+      if (
+        /ngan keo|tien dang co|tien mat|tai khoan|tien du|nhan roi/.test(text)
+      ) {
         const cash = await finance.getCash();
         return {
           ...base,
+          offers: mockFinanceOffers(cash, await finance.getProfit()).filter(
+            (o) => o.id === "savings",
+          ),
           answer: cash.updatedAt
             ? `Tiền đang có ${formatVnd(cash.total)}, gồm tiền mặt ${formatVnd(cash.cash)} và tài khoản ${formatVnd(cash.bank)}. Mình thấy ${formatVnd(cash.reserveForSuppliers)} cần dành trả hàng; anh/chị kiểm tra tiền thực tế trước khi chi nhé.`
             : "Mình chưa có số tiền đang có. Anh/chị nhập tiền mặt và tài khoản trong Ngăn kéo ảo nhé.",

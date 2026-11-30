@@ -120,3 +120,11 @@ it("posts chat history with bearer and accepts cancellation from a new conversat
   );
   expect(f.mock.calls[1][1].signal.aborted).toBe(true);
 });
+it("gets finance offers with fresh bearer and no fabricated query context", async () => {
+  const f = vi.fn().mockResolvedValue(new Response("[]"));
+  const a = createApi("https://example.test", async () => "offers-token", f);
+  expect(await a.getOffers()).toEqual([]);
+  expect(f.mock.calls[0][0]).toBe("https://example.test/api/offers");
+  expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer offers-token");
+  expect(f.mock.calls[0][1].method).toBe("GET");
+});
