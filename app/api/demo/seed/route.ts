@@ -1,8 +1,12 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import type { DemoSeedResponse } from "@/lib/contracts";
 import { normalizeVi, stripHonorific } from "@/lib/core/vi";
 import { requireShop } from "@/lib/server/auth";
-import { demoCustomers, DEMO_SHOP } from "@/lib/server/demo-data";
+import {
+  demoCustomers,
+  demoSupportingData,
+  DEMO_SHOP,
+} from "@/lib/server/demo-data";
 import { dbResult, HttpError, route } from "@/lib/server/http";
 
 // Stable UUIDv8 IDs make concurrent attempts collide at the first batch insert,
@@ -26,7 +30,9 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
   if (existing.count === null)
     throw new HttpError(500, "Không kiểm tra được sổ");
   if (existing.count > 0) throw new HttpError(409, "Sổ đã có khách");
-  const fixtures = demoCustomers(new Date());
+  const now = new Date();
+  const fixtures = demoCustomers(now);
+  const support = demoSupportingData(now);
   const customers = fixtures.map((c, index) => ({
     id: customerId(shop.id, index),
     shop_id: shop.id,
@@ -41,24 +47,22 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
   if (inserted.error?.code === "23505")
     throw new HttpError(409, "Sổ đã có khách");
   dbResult(inserted);
-  dbResult(
-    await supabase.from("entries").insert(
-      fixtures.flatMap((c, index) =>
-        c.entries.map((e) => ({
-          shop_id: shop.id,
-          customer_id: customers[index].id,
-          kind: e.kind,
-          due_date: e.dueDate,
-          amount: e.amount,
-          items: e.items,
-          note: e.note,
-          occurred_at: e.occurredAt,
-          source: e.source,
-          created_by: userId,
-        })),
-      ),
-    ),
+  const entries = fixtures.flatMap((c, index) =>
+    c.entries.map((e, entryIndex) => ({
+      id: customerId(shop.id + ":entry:" + index, entryIndex),
+      shop_id: shop.id,
+      customer_id: customers[index].id,
+      kind: e.kind,
+      due_date: e.dueDate,
+      amount: e.amount,
+      items: e.items,
+      note: e.note,
+      occurred_at: e.occurredAt,
+      source: e.source,
+      created_by: userId,
+    })),
   );
+  dbResult(await supabase.from("entries").insert(entries));
   const promises = fixtures.flatMap((c, index) =>
     c.promises.map((p) => ({
       shop_id: shop.id,
@@ -80,6 +84,56 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
   }
   if (Object.keys(patch).length)
     dbResult(await supabase.from("shops").update(patch).eq("id", shop.id));
-  dbResult(await supabase.rpc("seed_round3_finances", {sid:shop.id}));
+  dbResult(
+    await supabase
+      .from("cash_snapshots")
+      .upsert({ shop_id: shop.id, ...support.cash }, { onConflict: "shop_id" }),
+  );
+  dbResult(
+    await supabase.from("monthly_figures").upsert(
+      support.monthlyFigures.map((row) => ({ shop_id: shop.id, ...row })),
+      { onConflict: "shop_id,month" },
+    ),
+  );
+  dbResult(
+    await supabase.from("reminders").insert(
+      support.reminders.map(({ customerIndex, ...row }) => ({
+        shop_id: shop.id,
+        customer_id: customers[customerIndex].id,
+        ...row,
+      })),
+    ),
+  );
+  dbResult(
+    await supabase.from("incoming_payments").insert(
+      support.incoming.map(({ customerIndex, ...row }) => {
+        const customer =
+          customerIndex === null ? null : customers[customerIndex];
+        const matched = customer
+          ? entries.find(
+              (e) =>
+                e.customer_id === customer.id &&
+                e.kind === "payment" &&
+                e.source === "bank",
+            )
+          : null;
+        if (customer && !matched)
+          throw new HttpError(500, "Thiếu khoản thanh toán mẫu");
+        return {
+          shop_id: shop.id,
+          ...row,
+          matched_customer_id: customer?.id ?? null,
+          entry_id: matched?.id ?? null,
+        };
+      }),
+    ),
+  );
+  dbResult(
+    await supabase.from("share_links").insert({
+      shop_id: shop.id,
+      customer_id: customers[0].id,
+      token: randomBytes(24).toString("base64url"),
+    }),
+  );
   return { created: customers.length };
 });

@@ -62,7 +62,11 @@ it("reports separate receivables and payables, and aggregates only due portions"
   expect(r.status).toBe(200);
   const body = await r.json();
   expect(body.totalOutstanding).toBe(3860000);
-  expect(body.aging).toEqual({ d0_7: 860000, d8_30: 1150000, d31plus: 1850000 });
+  expect(body.aging).toEqual({
+    d0_7: 860000,
+    d8_30: 1150000,
+    d31plus: 1850000,
+  });
   expect(body.totalPayable).toBe(3100000);
   expect(body.dueWithin7Days).toBe(1900000);
   expect(body.payableSchedule).toHaveLength(6);
@@ -84,7 +88,7 @@ it("filters supplier query and orders next due", async () => {
 });
 it("rejects customer-kind writes and sharing for suppliers before any insert", async () => {
   const { data, inserted } = context();
-  const customerId = data.customers.find(c => c.role === "supplier")!.id;
+  const customerId = data.customers.find((c) => c.role === "supplier")!.id;
   const req = (body: unknown) =>
     new Request("http://test", { method: "POST", body: JSON.stringify(body) });
   expect(
