@@ -567,3 +567,12 @@ Bộ ảnh trước giữ nguyên. Bộ mới từ Expo web export:
 - Sync đã chép cả core calendar của vòng 6 để shared mock chạy sau merge, bỏ seed lịch trùng. Generator sẵn sàng chép core todos nếu file đó có sau merge; chưa thay mock tạm bằng luật Track A chưa có trong branch này.
 - Unit 95/95 (18 file), full e2e mock 21/21, tsc/lint/check:shared sạch. Không thêm dependency, không sửa backend, không dùng 3100/3102, không deploy. E2E mock cổng 8084; chưa xác nhận backend thật/iPhone thật ở vòng này.
 - Ảnh 390×844: `docs/screens/iphone-r7-{overview,progress,empty,promise}.png`. Commit QA tiếp theo chứa e2e và ảnh.
+
+## Vòng 8 — Modebt AI: variant, client/state/voice (02/12/2026)
+
+- Commit sớm `4cca2f0` (variant + AiShell stub), `1a656b4` (đúng contract useAgent + API/mock/history), `c28d4e9` (useVoiceCommand + lifecycle/test). Bàn giao chi tiết cho lead ở [track-b-ai-handoff.md](track-b-ai-handoff.md).
+- `EXPO_PUBLIC_APP_VARIANT=ai`: Modebt AI, bundle `com.duythai201.modebt.ai`, scheme modebtai. App cũ mặc định giữ nguyên. AiShell chỉ stub, không dựng thay UI lead. Không thêm package.
+- Confirm/undo/cancel có single-flight, giữ history 20 lượt theo shop/ngày, chặn viewer/expiry/ambiguity/amount/date không hợp lệ; chỉ ghi sau confirm, refresh sổ sau confirm/undo, reminder mở share sheet sau xác nhận. History mount mới chờ các lần ghi còn bay để không mất câu trả lời. Voice tái dùng mic/transcribe + File upload, start/stop theo đúng shape, cleanup và chống kết quả cũ can thiệp bản ghi mới.
+- Mock agent là adapter tạm đúng type khi shared core Track A chưa có trong branch; cần thay/đối chiếu khi merge. Có test thật trên mock ledger cho không tự ghi, chọn tên mơ hồ, sửa tiền/ngày, idempotence, undo, TTL/cancel/khác scope và viewer.
+- Kiểm tra: unit **118/118** (22 file), tsc/lint/check:shared sạch; classic e2e **21/21**, AI stub smoke **1/1** ở 390 và 1440px. Theo điều phối, chưa có commit UI AI và đã chọn bàn giao hook + smoke trước; e2e UI AI toàn luồng sẽ chạy sau khi lead thay stub. Chưa thử backend thật/native microphone ở vòng này.
+- Chỉ dùng cổng 8084/8085/8086; không dùng 3100/3102, không deploy/apply migration. Không giữ screenshot cũ do classic regression tạo lại.

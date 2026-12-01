@@ -111,6 +111,8 @@ export function validateAgentEdits(
     throw new Error("Bạn nhập nội dung lời nhắc trước khi chia sẻ.");
   return e;
 }
+// A remounted provider must wait for the previous instance's queued writes.
+const storedWrites = new Map<string, Promise<unknown>>();
 export class AgentSession {
   private snapshot: AgentSnapshot = {
     turns: [],
@@ -160,7 +162,7 @@ export class AgentSession {
     this.publish({ busy: true });
     this.loading = (async () => {
       try {
-        await this.writes;
+        await (storedWrites.get(this.deps.key) ?? this.writes);
         const raw = await this.deps.storage.getItem(this.deps.key);
         if (gen !== this.generation) return false;
         let turns: AgentTurn[] = [],
@@ -244,7 +246,7 @@ export class AgentSession {
       actions: this.snapshot.actions,
     });
     const gen = this.generation;
-    this.writes = this.writes
+    this.writes = (storedWrites.get(this.deps.key) ?? this.writes)
       .catch(() => {})
       .then(() => this.deps.storage.setItem(this.deps.key, raw))
       .catch(() => {
@@ -254,6 +256,12 @@ export class AgentSession {
               "Chưa lưu được hội thoại trên máy. Bạn kiểm tra lại khi mở ứng dụng.",
           });
       });
+    const writing = this.writes;
+    storedWrites.set(this.deps.key, writing);
+    void writing.finally(() => {
+      if (storedWrites.get(this.deps.key) === writing)
+        storedWrites.delete(this.deps.key);
+    });
   }
   send = async (
     input: string,

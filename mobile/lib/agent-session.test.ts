@@ -167,7 +167,7 @@ it("reset ignores a late response and clears stored turns", async () => {
     expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toEqual([]),
   );
 });
-it("restores confirming as pending, retries storage failure and shares only after reminder confirmation", async () => {
+it("retries storage failure and shares only after reminder confirmation", async () => {
   const a: ProposedAction = {
     ...action(),
     kind: "reminder",
@@ -194,4 +194,55 @@ it("restores confirming as pending, retries storage failure and shares only afte
     role: "user",
     source: "text",
   } satisfies Partial<AgentTurn>);
+});
+it("a remounted provider waits for the previous instance's pending storage writes", async () => {
+  const f = fixture();
+  let release!: () => void;
+  f.deps.storage.setItem.mockImplementationOnce(
+    (key, value) =>
+      new Promise<void>((resolve) => {
+        release = () => {
+          f.memory.set(key, value);
+          resolve();
+        };
+      }),
+  );
+  await f.session.send("Hỏi rồi đóng màn ngay");
+  await vi.waitFor(() => expect(release).toBeDefined());
+  const restored = new AgentSession(f.deps);
+  const loading = restored.load();
+  expect(restored.getSnapshot().busy).toBe(true);
+  release();
+  await loading;
+  expect(restored.getSnapshot().turns).toHaveLength(2);
+});
+it("restores an interrupted confirmation as pending and retries the same action ID", async () => {
+  const f = fixture();
+  await f.session.send("Ghi khoản");
+  await vi.waitFor(() =>
+    expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toHaveLength(2),
+  );
+  f.memory.set(
+    f.deps.key,
+    JSON.stringify({
+      turns: f.session.getSnapshot().turns,
+      actions: {
+        action: {
+          status: "confirming",
+          edits: { partyId: party, amount: 50000, dueDate: null },
+        },
+      },
+    }),
+  );
+  const restored = new AgentSession(f.deps);
+  await restored.load();
+  expect(restored.actionState("action")).toMatchObject({
+    status: "pending",
+    edits: { amount: 50000 },
+  });
+  await restored.confirm("action");
+  expect(f.deps.confirmAction).toHaveBeenCalledExactlyOnceWith(
+    "action",
+    expect.objectContaining({ amount: 50000 }),
+  );
 });
