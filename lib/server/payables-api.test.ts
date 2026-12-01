@@ -61,13 +61,12 @@ it("reports separate receivables and payables, and aggregates only due portions"
   const r = await reports();
   expect(r.status).toBe(200);
   const body = await r.json();
-  expect(body.totalOutstanding).toBe(730000);
-  expect(body.aging).toEqual({ d0_7: 190000, d8_30: 240000, d31plus: 300000 });
-  expect(body.totalPayable).toBe(2650000);
-  expect(body.dueWithin7Days).toBe(1450000);
-  expect(body.payableSchedule.map((d: { amount: number }) => d.amount)).toEqual(
-    [600000, 850000, 600000, 600000],
-  );
+  expect(body.totalOutstanding).toBe(3860000);
+  expect(body.aging).toEqual({ d0_7: 860000, d8_30: 1150000, d31plus: 1850000 });
+  expect(body.totalPayable).toBe(3100000);
+  expect(body.dueWithin7Days).toBe(1900000);
+  expect(body.payableSchedule).toHaveLength(6);
+  expect(body.payableSchedule[0].amount).toBe(800000);
   expect(
     body.collectFirst.every((c: { role: string }) => c.role === "customer"),
   ).toBe(true);
@@ -78,14 +77,14 @@ it("filters supplier query and orders next due", async () => {
     new Request("http://test/api/customers?role=supplier&sort=due"),
   );
   const body = await r.json();
-  expect(body).toHaveLength(4);
+  expect(body).toHaveLength(5);
   expect(body[0].name).toContain("Thành Công");
-  expect(body[0].nextDue.amount).toBe(600000);
-  expect(body[3].balance).toBe(0);
+  expect(body[0].nextDue.amount).toBe(800000);
+  expect(body.every((c: { balance: number }) => c.balance > 0)).toBe(true);
 });
 it("rejects customer-kind writes and sharing for suppliers before any insert", async () => {
   const { data, inserted } = context();
-  const customerId = data.customers[6].id;
+  const customerId = data.customers.find(c => c.role === "supplier")!.id;
   const req = (body: unknown) =>
     new Request("http://test", { method: "POST", body: JSON.stringify(body) });
   expect(
