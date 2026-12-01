@@ -75,5 +75,5 @@ export async function loadDashboard(
       "risk",
     ).slice(0, 5),
   };
-  return { reports, customers: summaries, promises };
+  return { reports, customers: summaries, promises, entries };
 }
