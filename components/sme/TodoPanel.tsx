@@ -102,6 +102,26 @@ export function TodoPanel({
       ? fresh
       : load.data;
 
+  // The API answers instantly with rule-based todos and rewrites them with AI in
+  // the background; pick up the AI version once, a little later.
+  const ruleBasedAt = data && !data.usedAi ? data.generatedAt : null;
+  useEffect(() => {
+    if (!ruleBasedAt) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      api
+        .getTodos()
+        .then((next) => {
+          if (alive && next.usedAi) setFresh(next);
+        })
+        .catch(() => {});
+    }, 15000);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [ruleBasedAt]);
+
   const [marks, setMarks] = useState<Marks>(emptyMarks);
   useEffect(() => {
     const m = readMarks(shopId);
