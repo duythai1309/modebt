@@ -246,3 +246,28 @@ it("restores an interrupted confirmation as pending and retries the same action 
     expect.objectContaining({ amount: 50000 }),
   );
 });
+it("an entry without a known party or candidates defaults to explicit createParty", async () => {
+  const a = action();
+  a.entry = {
+    ...a.entry!,
+    partyId: null,
+    partyName: "Anh Tuấn",
+    kind: "credit",
+    amount: 50000,
+    dueDate: "2026-12-04",
+  };
+  const f = fixture(a);
+  await f.session.send("Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả");
+  expect(f.session.actionState(a.id).edits).toMatchObject({
+    createParty: true,
+    partyId: null,
+    amount: 50000,
+    dueDate: "2026-12-04",
+  });
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  await f.session.confirm(a.id);
+  expect(f.deps.confirmAction).toHaveBeenCalledWith(
+    a.id,
+    expect.objectContaining({ createParty: true, partyId: null }),
+  );
+});

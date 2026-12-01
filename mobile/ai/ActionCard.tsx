@@ -160,7 +160,8 @@ export function ActionCard({
         </T>
       </View>
       <View style={{ padding: 14, gap: 12 }}>
-        {action.candidates.length > 0 && (
+        {(action.candidates.length > 0 ||
+          (action.entry && !action.entry.partyId)) && (
           <View style={{ gap: 6 }}>
             <T weight="semi" style={{ fontSize: 14, color: A.muted }}>
               {needsParty ? "Bạn muốn ghi cho ai?" : "Ghi cho"}
@@ -172,6 +173,7 @@ export function ActionCard({
                   key={c.partyId}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on, disabled: locked }}
+                  aria-checked={on}
                   accessibilityLabel={`${c.name}, ${c.role === "supplier" ? "nhà cung cấp" : "khách"}, số dư ${vnd(c.balance)}`}
                   disabled={locked}
                   onPress={() =>
@@ -203,6 +205,7 @@ export function ActionCard({
                   checked: !!e.createParty,
                   disabled: locked,
                 }}
+                aria-checked={!!e.createParty}
                 accessibilityLabel={`Tạo mới ${action.entry?.partyName ?? action.party?.name ?? ""}`}
                 disabled={locked}
                 onPress={() =>
@@ -509,6 +512,7 @@ function DateChip({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: on, disabled }}
+      aria-selected={on}
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}

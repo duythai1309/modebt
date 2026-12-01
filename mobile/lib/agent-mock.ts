@@ -34,6 +34,28 @@ export function mockAgentDate(text: string, now: Date): string | null {
   }
   return null;
 }
+// Strip the due clause before deciding the entry kind: "hẹn thứ 6 trả"
+// must not turn a sale on credit into a payment.
+export function mockAgentPartyName(text: string): string {
+  const main = text.split(/[,;]?\s+(?:hẹn|hạn)\b/iu)[0].trim();
+  const afterOf = main.match(/(?:của|từ|cho)\s+(.+)$/iu)?.[1];
+  let name =
+    afterOf ??
+    main.replace(
+      /^(?:ghi\s+)?(?:nhắc\s+|nhập\s+|đã\s+trả\s+|nhận\s+tiền\s+|trả\s+|ghi\s+)/iu,
+      "",
+    );
+  name = name.split(
+    /\s+(?:mua\s+chịu|bán\s+chịu|mua|trả|thanh\s+toán|nhận\s+tiền)(?=\s|$)/iu,
+  )[0];
+  return name
+    .replace(
+      /\s+\d[\d.,]*(?:\s*(?:nghìn|ngàn|triệu|đồng|k|tr|đ))(?=\s|[,;.!?]|$).*$/iu,
+      "",
+    )
+    .replace(/[,.!?;]+$/g, "")
+    .trim();
+}
 export function createAgentMock(
   store: ReturnType<typeof createMock>,
   finance: ReturnType<typeof round3Mock>,
@@ -146,31 +168,25 @@ export function createAgentMock(
         ? "supplier"
         : "customer";
       const pool = role === "supplier" ? suppliers : customers;
-      let found = pool.filter((p) => q.includes(normalizeVi(p.name)));
+      const spokenName = mockAgentPartyName(text.text);
+      const nameKey = normalizeVi(spokenName);
+      const exact = pool.filter((p) => normalizeVi(p.name) === nameKey);
+      let found = exact;
       if (!found.length) {
-        const words = q
+        const generic = new Set([
+          "anh",
+          "chi",
+          "co",
+          "chu",
+          "bac",
+          "quan",
+          "tiem",
+          "dai",
+          "ly",
+        ]);
+        const words = nameKey
           .split(/\s+/)
-          .filter(
-            (w) =>
-              w.length > 2 &&
-              ![
-                "nhac",
-                "ghi",
-                "tien",
-                "hom",
-                "nay",
-                "tra",
-                "nhan",
-                "ngay",
-                "hang",
-                "nhap",
-                "thanh",
-                "toan",
-                "khach",
-                "thung",
-                "han",
-              ].includes(w),
-          );
+          .filter((w) => w.length > 1 && !generic.has(w));
         const scored = pool.map((p) => ({
           p,
           n: normalizeVi(p.name)
@@ -215,14 +231,14 @@ export function createAgentMock(
           party: { role, name, phone: null },
         };
       } else {
-        if (!found.length)
-          return reply(
-            "Mình chưa tìm thấy đối tác. Bạn cho biết rõ tên hoặc nói thêm khách mới nhé.",
-            { toolsUsed: ["find_party"] },
-          );
         const p = found[0];
         const amount = parseAmount(text.text);
         if (/nhac/.test(q)) {
+          if (!p)
+            return reply(
+              "Mình chưa có số dư của khách này. Bạn ghi khoản hoặc thêm khách trước nhé.",
+              { toolsUsed: ["find_party"] },
+            );
           if (found.length > 1)
             return reply(
               "Có nhiều đối tác cùng tên. Bạn nói rõ tên đầy đủ để mình soạn lời nhắc nhé.",
@@ -245,7 +261,7 @@ export function createAgentMock(
             },
           };
         } else if (/hen/.test(q) && !/ghi|mua|nhap|nhan|tra /.test(q)) {
-          if (found.length > 1 || amount <= 0)
+          if (found.length !== 1 || amount <= 0)
             return reply("Bạn nói rõ tên khách và số tiền hẹn nhé.");
           const dueDate = mockAgentDate(text.text, now()) ?? addDays(3, now());
           action = {
@@ -264,30 +280,44 @@ export function createAgentMock(
             return reply(
               "Bạn cho biết số tiền cần ghi nhé. Mình chưa ghi gì vào sổ.",
             );
+          if (!spokenName || spokenName.length > 60)
+            return reply("Bạn nói rõ tên đối tác, tối đa 60 ký tự nhé.");
+          const main = q.split(/[,;]?\s+(?:hen|han)\b/)[0];
           const kind =
             role === "supplier"
-              ? /da tra|tra ncc|thanh toan/.test(q)
+              ? /da tra|tra ncc|thanh toan/.test(main)
                 ? "payout"
                 : "purchase"
-              : /tra|nhan tien|thanh toan/.test(q)
-                ? "payment"
-                : "credit";
+              : /mua chiu|ban chiu/.test(main)
+                ? "credit"
+                : /\btra\b|nhan tien|thanh toan/.test(main)
+                  ? "payment"
+                  : "credit";
+          const selected = exact.length === 1 ? exact[0] : null;
+          const partyName = selected?.name ?? spokenName;
+          const titles = {
+            credit: `Ghi ${partyName} mua chịu ${formatVnd(amount)}`,
+            payment: `Nhận ${formatVnd(amount)} từ ${partyName}`,
+            purchase: `Nhập hàng ${formatVnd(amount)} từ ${partyName}`,
+            payout: `Trả ${formatVnd(amount)} cho ${partyName}`,
+          };
           action = {
             ...base,
             kind: "entry",
-            title: `Kiểm tra khoản ${formatVnd(amount)}`,
+            title: titles[kind],
             entry: {
-              partyId: found.length === 1 ? p.id : null,
-              partyName: found.length === 1 ? p.name : "Chọn đối tác",
+              partyId: selected?.id ?? null,
+              partyName,
               role,
               kind,
               amount,
               note: null,
-              dueDate:
-                kind === "purchase" ? mockAgentDate(text.text, now()) : null,
+              dueDate: ["purchase", "credit"].includes(kind)
+                ? mockAgentDate(text.text, now())
+                : null,
             },
             candidates:
-              found.length > 1
+              !selected && found.length > 0
                 ? found.map((c) => ({
                     partyId: c.id,
                     name: c.name,
@@ -295,10 +325,13 @@ export function createAgentMock(
                     balance: c.balance,
                   }))
                 : [],
-            warnings:
-              found.length > 1
-                ? ["Có nhiều đối tác phù hợp. Bạn chọn trước khi xác nhận."]
-                : [],
+            warnings: !selected
+              ? [
+                  found.length
+                    ? "Có tên gần giống. Bạn chọn đối tác hoặc tạo mới trước khi xác nhận."
+                    : "Chưa có đối tác này. Tạo mới khi bạn xác nhận ghi sổ.",
+                ]
+              : [],
           };
         }
       }
@@ -353,16 +386,13 @@ export function createAgentMock(
         if (a.entry) {
           let partyId = edits.partyId ?? a.entry.partyId;
           if (edits.createParty) {
-            if (a.entry.partyName === "Chọn đối tác")
-              throw new Error(
-                "Bạn nói tên đối tác mới trong một yêu cầu riêng nhé.",
-              );
             if (edits.partyId) throw new Error("Chọn đối tác hoặc tạo mới.");
             const made = await store.createCustomer({
               name: a.entry.partyName,
               role: a.entry.role,
             });
             partyId = made.id;
+            result.party = made;
           }
           if (
             !partyId ||
@@ -374,20 +404,30 @@ export function createAgentMock(
           const c = (await store.getCustomer(partyId)).customer;
           if (c.role !== a.entry.role)
             throw new Error("Đối tác chưa đúng vai trò.");
+          const dueDate =
+            edits.dueDate === undefined ? a.entry.dueDate : edits.dueDate;
           const e = await store.createEntry({
             customerId: partyId,
             kind: a.entry.kind,
             amount: edits.amount ?? a.entry.amount,
-            dueDate:
-              edits.dueDate === undefined ? a.entry.dueDate : edits.dueDate,
+            dueDate: a.entry.kind === "purchase" ? dueDate : null,
             note: a.entry.note,
             source: "voice",
           });
           await finance.stamp(e);
+          const promise =
+            a.entry.kind === "credit" && dueDate
+              ? await store.createPromise({
+                  customerId: partyId,
+                  amount: e.amount,
+                  dueDate,
+                })
+              : undefined;
           result = {
             ...result,
             summary: `Đã ghi ${formatVnd(e.amount)} · ${c.name}.`,
             entry: e,
+            ...(promise ? { promise } : {}),
             undo: { entryId: e.id },
           };
         } else if (a.promise) {
