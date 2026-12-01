@@ -1,3 +1,4 @@
+import { createAgentMock } from "./agent-mock";
 import { mockTodoResponse } from "./todos-mock";
 import { buildMockCalendar } from "./calendar";
 import { today, addDays, dueFromText, spokenAmount } from "./format";
@@ -22,6 +23,7 @@ export function createMobileMock(
     ...store,
     ...r3,
     ...chatMock(store, r3),
+    ...createAgentMock(store, r3, now),
     async getTodos(_refresh = false) {
       const customers = await store.listCustomers();
       const promises = (
@@ -116,7 +118,7 @@ export function createMobileMock(
       r3.ownerOnly();
       return store.updateShop(body);
     },
-    async transcribe(_audio: FormData): Promise<TranscribeResponse> {
+    async transcribe(_audio: FormData, _signal?: AbortSignal): Promise<TranscribeResponse> {
       return {
         text: options.misheard ? MISHEARD_TRANSCRIPT : SAMPLE_TRANSCRIPT,
       };

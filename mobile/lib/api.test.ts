@@ -145,3 +145,12 @@ it("todo endpoint supports refresh and uses bearer; promise action posts contrac
   await a.createPromise({ customerId: "party", amount: 100000, dueDate: "2026-12-03" });
   expect(f.mock.calls[2][0]).toBe("https://example.test/api/promises");
 });
+it("agent endpoints send bearer, JSON edits and encoded action identifiers", async () => {
+  const f = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')));
+  const a = createApi("https://example.test",async () => "agent-token",f);
+  await a.agent({ messages: [{ role: "user", text: "Nhận tiền" }], source: "voice" });
+  await a.confirmAction("id/with space",{ amount: 50000, dueDate: null }); await a.cancelAction("id/with space");
+  expect(f.mock.calls[0][0]).toBe("https://example.test/api/ai/agent"); expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer agent-token");
+  expect(f.mock.calls[1][0]).toContain("id%2Fwith%20space/confirm"); expect(JSON.parse(f.mock.calls[1][1].body)).toEqual({ amount: 50000, dueDate: null });
+  expect(f.mock.calls[2][0]).toContain("/cancel");
+});

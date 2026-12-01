@@ -465,3 +465,85 @@ export type TodoResponse = {
   usedAi: boolean;
 };
 // Không dùng chữ "nợ"/"trả nợ". Trạng thái "đã xong / để sau" do client giữ (localStorage theo shop + ngày), không cần API.
+
+// =====================================================================
+// Round 8 (2026-12-02): "Modebt AI" — app AI-first, AI làm thay bằng lời qua tools
+// =====================================================================
+// POST /api/ai/agent  AgentRequest -> AgentResponse   (cookie hoặc Bearer)
+// Server chạy model có tool calling. Tool ĐỌC chạy ngay trên sổ của người gọi; tool GHI KHÔNG ghi gì,
+// chỉ tạo ProposedAction (lưu tạm phía server, TTL 15 phút, gắn shop + user). Mọi số tiền/ngày do code
+// parse + validate (zod) từ tham số tool; model không được tự tính tổng. Không có OPENAI key → bộ hiểu
+// câu theo luật (dùng parse-entry hiện có) vẫn đề xuất được các thao tác cơ bản, usedAi=false.
+// Tên đối tác khớp bằng normalizeVi; nhiều ứng viên → action có `candidates`, người dùng chọn trước khi xác nhận.
+export const AgentMessage = z.object({
+  role: z.enum(["user", "assistant"]),
+  text: z.string().trim().min(1).max(1000),
+});
+export type AgentMessage = z.infer<typeof AgentMessage>;
+export const AgentRequest = z.object({
+  messages: z.array(AgentMessage).min(1).max(20),   // client gửi tối đa 20 lượt gần nhất
+  source: z.enum(["text", "voice"]).default("text"),
+});
+export type AgentRequest = z.infer<typeof AgentRequest>;
+
+export type AgentToolName =
+  // đọc (chạy ngay)
+  | "find_party" | "get_party" | "list_due" | "get_reports" | "get_cash" | "get_weekly"
+  // ghi (chỉ đề xuất)
+  | "record_entry" | "create_promise" | "draft_reminder" | "create_party" | "update_cash" | "void_entry";
+
+export type ActionKind = "entry" | "promise" | "reminder" | "party" | "cash" | "void";
+export type ActionCandidate = { partyId: string; name: string; role: PartyRole; balance: number };
+export type ProposedAction = {
+  id: string;                    // id phía server, dùng để xác nhận
+  kind: ActionKind;
+  title: string;                 // "Ghi Anh Tuấn mua chịu 50.000đ"
+  lines: { label: string; value: string }[]; // hiển thị để kiểm tra: Đối tác, Loại, Số tiền, Hẹn trả, Ghi chú…
+  // dữ liệu thật sẽ ghi (client hiển thị/cho sửa số tiền & ngày trước khi xác nhận):
+  entry?: { partyId: string | null; partyName: string; role: PartyRole; kind: EntryKind; amount: number; note: string | null; dueDate: string | null };
+  promise?: { customerId: string; customerName: string; amount: number; dueDate: string };
+  reminder?: { customerId: string; customerName: string; tone: Tone; message: string; balance: number };
+  party?: { role: PartyRole; name: string; phone: string | null };
+  cash?: { cash: number; bank: number };
+  void?: { entryId: string; reason: string; summary: string };
+  candidates: ActionCandidate[]; // > 0 khi tên mơ hồ / chưa có: client bắt chọn (hoặc "Tạo mới") trước khi xác nhận
+  warnings: string[];            // "Số tiền lớn hơn số dư hiện tại 120.000đ", "Ngày hẹn đã qua"…
+  expiresAt: string;
+};
+export type AgentCard =
+  | { type: "party"; party: CustomerSummary }
+  | { type: "due_list"; title: string; items: CalendarEvent[] }
+  | { type: "totals"; title: string; rows: { label: string; amount: number; tone?: "in" | "out" | "neutral" }[] };
+export type AgentResponse = {
+  reply: string;                 // câu trả lời ngắn, tiếng Việt, không dùng chữ "nợ"
+  actions: ProposedAction[];     // 0..3 thao tác chờ xác nhận
+  cards: AgentCard[];            // dữ liệu thật để client vẽ (không để AI tự viết số)
+  toolsUsed: AgentToolName[];
+  suggestions: string[];         // 2–4 câu gợi ý tiếp theo ("Nhắc luôn cô Lan?", "Xem tuần này cần trả bao nhiêu")
+  usedAi: boolean;
+};
+
+// POST /api/ai/agent/actions/:id/confirm  ConfirmAction -> ConfirmResult
+// Server lấy action đã lưu (đúng shop/user, chưa hết hạn, chưa dùng), áp các chỉnh sửa cho phép, validate lại
+// bằng schema hiện có (CreateEntry, CreatePromise, CreateCustomer, UpdateCash, VoidEntry) rồi mới ghi. Idempotent:
+// xác nhận lần 2 trả lại cùng kết quả.
+export const ConfirmAction = z.object({
+  partyId: z.string().uuid().nullable().optional(),        // chọn từ candidates; null + createParty = tạo mới
+  createParty: z.boolean().optional(),
+  amount: PositiveVnd.optional(),                          // sửa số tiền
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  message: z.string().trim().max(1000).optional(),         // sửa lời nhắc
+});
+export type ConfirmAction = z.infer<typeof ConfirmAction>;
+export type ConfirmResult = {
+  actionId: string;
+  kind: ActionKind;
+  summary: string;               // "Đã ghi Anh Tuấn mua chịu 50.000đ. Chưa thu còn 270.000đ."
+  entry?: Entry;
+  promise?: Promise_;
+  reminder?: { message: string; shareUrl: string; phone: string | null }; // client mở Zalo/SMS share sheet
+  party?: Customer;
+  cash?: CashDrawer;
+  undo: { entryId: string } | null; // hoàn tác = POST /api/entries/:id/void (đã có)
+};
+// POST /api/ai/agent/actions/:id/cancel -> { ok: true }

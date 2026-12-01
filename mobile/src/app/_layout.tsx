@@ -1,3 +1,4 @@
+import { AgentProvider } from "../../lib/agent-state";
 import AiShell from "../../ai/AiShell";
 import { useKeyboardVisible } from "../../lib/keyboard";
 import { OfferProvider } from "../../lib/offer-state";
@@ -249,7 +250,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <LedgerProvider>
-        {process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? <AiShell /> : <OfferProvider>
+        {process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? <AgentProvider><AiShell /></AgentProvider> : <OfferProvider>
           <ChatProvider>
             <Shell />
           </ChatProvider>

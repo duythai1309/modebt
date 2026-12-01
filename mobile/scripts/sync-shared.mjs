@@ -37,6 +37,8 @@ for (const [name, source] of Object.entries(files)) {
           /^export \{ round3 as round3Mock \} from \"\.\/round3\";\n?/m,
           "// Web-only round3 re-export omitted; mobile uses lib/r3-mock.ts.\n",
         )
+        .replace(/^import \{ mockTodoFinances \} from "\.\/round3";\n?/m, "// Web finance bridge omitted; native API overrides getTodos with its finance store.\n")
+        .replace("...mockTodoFinances(),", "cash: { total: 0, updatedAt: null }, pendingCount: 0,")
         .replaceAll("crypto.randomUUID()", "randomUUID()")
         .replace(
           '${typeof window === "undefined" ? "http://localhost:3101" : window.location.origin}',
