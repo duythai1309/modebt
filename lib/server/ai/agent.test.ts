@@ -60,3 +60,15 @@ it("caps the tool loop at four model calls and ignores unverified model text", a
   expect(JSON.stringify(response)).not.toContain("500 tỷ");
   expect(response.actions).toEqual([]);
 });
+
+it("proposes a credit for a new named customer through the backend fallback", async () => {
+  const response = await runAgent({ source: "voice", messages: [{role: "user",text: "Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả"}]},ctx,null);
+  expect(response.actions[0]).toMatchObject({kind:"entry",title:"Ghi Anh Tuấn mua chịu 50.000đ",entry:{partyId:null,partyName:"Anh Tuấn",amount:50000,kind:"credit",dueDate:"2026-12-04"}});
+});
+
+it("still proposes an unknown customer after the model only searches for a name", async () => {
+  const create=vi.fn(async()=>({choices:[{message:{role:"assistant",content:null,tool_calls:[{id:"find",type:"function",function:{name:"find_party",arguments:JSON.stringify({partyName:"Anh Tuấn"})}}]}}]}));
+  const ai={client:{chat:{completions:{create}}},model:"fake"} as unknown as Ai;
+  const response=await runAgent({source:"text",messages:[{role:"user",text:"Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả"}]},ctx,ai);
+  expect(response.actions[0]).toMatchObject({entry:{partyId:null,partyName:"Anh Tuấn",kind:"credit",amount:50000}});
+});

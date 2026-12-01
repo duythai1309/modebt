@@ -194,3 +194,15 @@ it("confirms edited credit and promise together, replays exact result, and suppo
     voided: { id: eid, voidReason: "Hoàn tác" },
   });
 });
+
+it("sends new party, credit and promise in a single atomic confirmation", async () => {
+  const {ctx,rpc,stored}=fixture();
+  stored.proposal={...proposal,entry:{...proposal.entry,partyId:null,partyName:"Anh Tuấn",dueDate:"2026-12-04"}};
+  await confirmAction(ctx,id,{createParty:true});
+  const command=rpc.mock.calls[0][1].cmd as {party:RecordRow;entry:RecordRow;promise:RecordRow};
+  expect(command.party).toMatchObject({name:"Anh Tuấn",role:"customer",shop_id:"mine"});
+  expect(command.entry).toMatchObject({customer_id:command.party.id,amount:50000});
+  expect(command.promise).toMatchObject({customer_id:command.party.id,due_date:"2026-12-04"});
+  expect(rpc).toHaveBeenCalledTimes(1);
+  expect(fake.ledger).not.toHaveBeenCalled();
+});

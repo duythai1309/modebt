@@ -103,6 +103,7 @@ export async function runAgent(
   } catch {
     /* Keep completed tools, otherwise use the deterministic interpreter. */
   }
+  if (intent === "record_entry" && !answer?.actions.length) return fallback();
   if (answer) {
     answer.actions = answer.actions.slice(0, 3);
     return answer;

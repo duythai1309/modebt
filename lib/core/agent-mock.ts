@@ -10,7 +10,7 @@ import type {
 import { calendarToday, shiftDay } from "./calendar";
 import { fallbackParse } from "./fallback-entry";
 import { formatVnd } from "./format";
-import { normalizeVi, matchCustomer, parseAmountVi } from "./vi";
+import { normalizeVi, stripHonorific, matchCustomer, parseAmountVi } from "./vi";
 
 export type AgentContext = {
   now: string;
@@ -142,7 +142,7 @@ export function mockAgent(
         ? /^tra/.test(s)
           ? "payout"
           : "purchase"
-        : parsed.kind);
+        : /\b(mua chiu|ban chiu)\b/.test(s) ? "credit" : parsed.kind);
   const supplier = kind === "purchase" || kind === "payout";
   let name =
     hints.partyName ??
@@ -170,10 +170,10 @@ export function mockAgent(
   );
   const matches = matchCustomer(name, pool, pool.length);
   const exact = matches.filter(
-    (p) => normalizeVi(p.name) === normalizeVi(name),
+    (p) => normalizeVi(stripHonorific(p.name)) === normalizeVi(stripHonorific(name)),
   );
   const choices = exact.length ? exact : matches;
-  const chosen = choices.length === 1 ? choices[0] : null;
+  const chosen = exact.length === 1 ? exact[0] : null;
   const sums = (title: string, rows: { label: string; amount: number }[]) =>
     result.cards.push({ type: "totals", title, rows });
   if (tool === "list_due") {
@@ -245,7 +245,7 @@ export function mockAgent(
     ) {
       if (!name) return agentReply("Anh/chị muốn ghi cho đối tác nào?", tool);
       if (!chosen) {
-        a.candidates = (choices.length ? choices : pool).map(
+        a.candidates = choices.map(
           ({ id: partyId, name, role, balance }) => ({
             partyId,
             name,
@@ -270,7 +270,9 @@ export function mockAgent(
         purchase: "Nhập hàng chịu",
         payout: "Trả tiền hàng",
       }[kind];
-      a.title = verb + " · " + label;
+      a.title = kind === "credit"
+        ? "Ghi " + label + " mua chịu " + formatVnd(amount)
+        : verb + " cho " + label + " " + formatVnd(amount);
       a.entry = {
         kind,
         partyId: chosen?.id ?? null,
