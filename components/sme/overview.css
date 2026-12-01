@@ -1342,3 +1342,11 @@
 .ov-incoming summary > .ov-link {
   display: none;
 }
+@media (max-width: 1180px) {
+  .ov .ov-side > .oi-holders {
+    order: 2;
+  }
+}
+.ov .ov-side .ov-events {
+  max-height: 300px;
+}

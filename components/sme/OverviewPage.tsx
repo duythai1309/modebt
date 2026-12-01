@@ -17,6 +17,7 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
+import { HoldersCard, WeeksCard } from "./OverviewInsights";
 import "./overview.css";
 
 // ---------------- helpers ----------------
@@ -349,10 +350,12 @@ export function OverviewPage() {
               />
             </div>
           )}
+          <WeeksCard upcoming={data.upcoming} today={data.today} />
         </section>
         <aside className="ov-side">
           <TodoPanel shopId={data.shopId} customers={data.customers} compact />
           <DayPanel day={selected} today={data.today} />
+          <HoldersCard customers={data.customers} reports={data.reports} />
         </aside>
       </div>
 
