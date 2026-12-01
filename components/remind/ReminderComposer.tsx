@@ -11,6 +11,7 @@ import { initials, contactReason } from "@/lib/client/display";
 import { ToneTabs } from "./ToneTabs";
 import { SendButtons } from "./SendButtons";
 import { BankSetupHint } from "@/components/BankSetupHint";
+import "@/components/sme/polish.css";
 export function ReminderComposer({ id }: { id: string }) {
   const [tone, setTone] = useState<Tone>("gentle");
   const [edited, setEdited] = useState<{ tone: Tone; value: string }>();
@@ -144,8 +145,42 @@ export function ReminderComposer({ id }: { id: string }) {
               </div>
             </div>
           </div>
+          <NextUp currentId={id} />
         </section>
       </div>
     </>
+  );
+}
+
+/** Queue of the next customers worth reminding, riskiest first. */
+function NextUp({ currentId }: { currentId: string }) {
+  const list = useLedgerLoad(
+    useCallback(() => api.listCustomers({ sort: "risk" }), []),
+  );
+  const next = (list.data ?? [])
+    .filter((c) => c.id !== currentId && c.balance > 0)
+    .sort((a, b) => b.risk.score - a.risk.score || b.balance - a.balance)
+    .slice(0, 5);
+  if (!next.length) return null;
+  return (
+    <nav className="card remind-next" aria-label="Nhắc tiếp">
+      <strong>Nhắc tiếp ai?</strong>
+      <ul>
+        {next.map((c) => (
+          <li key={c.id}>
+            <Link href={`/customers/${c.id}/remind`}>
+              <span className="avatar" aria-hidden="true">
+                {initials(c.name)}
+              </span>
+              <span>
+                <b>{c.name}</b>
+                <small>{contactReason(c)}</small>
+              </span>
+              <b className="remind-next-amt">{formatVnd(c.balance)}</b>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

@@ -62,17 +62,16 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
   await expect(
     page.getByRole("region", { name: "Gợi ý Ví Trả Sau" }),
   ).toHaveCount(1);
-  await go("/cashflow");
+  await go("/reports");
+  await page.getByText("Cập nhật tiền đang có", { exact: true }).click();
   const cash = page
-    .locator(".r3-drawer .r3-money-input input[type=text]")
+    .locator(".rp-drawer .r3-money-input input[type=text]")
     .first();
   await cash.fill("3.600.000");
   await page
     .getByRole("button", { name: "Lưu tiền đang có", exact: true })
     .click();
-  await expect(
-    page.getByRole("heading", { name: "Tiền đang có 6.000.000đ" }),
-  ).toBeVisible();
+  await expect(page.getByTestId("kpi-cash")).toHaveText("6.000.000đ");
   const savings = page.getByRole("region", { name: "Gợi ý Túi Thần Tài" });
   await expect(savings).toContainText("2.100.000đ");
   await savings.scrollIntoViewIfNeeded();

@@ -1,0 +1,94 @@
+/* Nhập từ ảnh: dropzone instead of the native file control */
+.r3-upload {
+  position: relative;
+}
+.r3-upload label {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 14px;
+}
+.r3-upload label::after {
+  content: "Chọn ảnh từ máy";
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: white;
+  font-weight: 700;
+}
+.r3-upload input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.r3-upload label:focus-within {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.r3-upload:hover {
+  background: #fbeef5;
+}
+
+/* Nhắc thanh toán: queue under the phone preview */
+.remind-next {
+  margin-top: 16px;
+  gap: 8px;
+  padding: 14px;
+}
+.remind-next ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.remind-next a {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  margin-inline: -6px;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.remind-next a:hover {
+  background: var(--brand-tint);
+}
+.remind-next .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+.remind-next a > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+}
+.remind-next b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remind-next small {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.remind-next-amt {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.remind-next,
+.remind-next strong {
+  text-align: left;
+}

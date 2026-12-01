@@ -8,7 +8,7 @@ import { BANKS } from "@/lib/client/banks";
 import { useQrData } from "@/lib/client/useQrData";
 import { vietqrPayload } from "@/lib/core/vietqr";
 import { openNewDemoLedger } from "@/lib/client/new-demo";
-import { Members } from "@/components/sme/Round3";
+import { Members, SimulateToggle } from "@/components/sme/Round3";
 export default function Page() {
   const { data, error } = useLedgerLoad(useCallback(() => api.getShop(), []));
   const [status, setStatus] = useState("");
@@ -163,6 +163,14 @@ export default function Page() {
               </p>
             )}
           </section>
+          <section className="card">
+            <h2>Thử nghiệm trên máy này</h2>
+            <p>
+              Hiện nút “Giả lập tiền về” ở Tổng quan để thử tự gạch sổ khi khách
+              chuyển khoản. Chỉ áp dụng trên trình duyệt này.
+            </p>
+            <SimulateToggle />
+          </section>
           {process.env.NODE_ENV !== "production" &&
             process.env.NEXT_PUBLIC_MOCK !== "1" && (
               <section className="card">
@@ -195,7 +203,9 @@ export default function Page() {
                     } finally {
                       // Full navigation drops every component/cache from the previous
                       // identity, including when the new session's seeding failed.
-                      window.location.assign(new URL("/so", window.location.origin).href);
+                      window.location.assign(
+                        new URL("/so", window.location.origin).href,
+                      );
                     }
                   }}
                 >

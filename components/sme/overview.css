@@ -69,7 +69,7 @@
   flex-wrap: wrap;
 }
 .ov-link {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 4px;
   border: 0;
   background: none;
@@ -236,7 +236,7 @@
   background: #f1ebef;
 }
 .ov .ov-seg button {
-  min-height: 36px;
+  min-height: 44px;
   min-width: 0;
   border: 0;
   border-radius: 9px;
@@ -268,7 +268,7 @@
   gap: 6px;
 }
 .ov .ov-cal-nav button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   font-size: 15px;
 }
@@ -656,7 +656,7 @@
 .ov .ov-ev-actions button,
 .ov .ov-table .r6-due-actions .button,
 .ov .ov-table .r6-due-actions button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 12px;
   font-size: 14px;
 }
@@ -735,7 +735,7 @@
   flex-wrap: wrap;
 }
 .ov-search input {
-  min-height: 42px;
+  min-height: 44px;
   width: 240px;
   max-width: 100%;
   padding: 8px 12px;
@@ -752,7 +752,7 @@
   color: var(--ov-muted);
 }
 .ov-sort select {
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 10px;
   border: 1px solid #e3d5de;
   border-radius: 12px;
@@ -769,7 +769,7 @@
 }
 .ov .ov-tabs button {
   flex: none;
-  min-height: 38px;
+  min-height: 44px;
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 15px;
@@ -845,7 +845,7 @@
   white-space: nowrap;
 }
 .ov .ov-th {
-  min-height: 32px;
+  min-height: 44px;
   min-width: 0;
   padding: 2px 4px;
   border: 0;
@@ -898,7 +898,7 @@
   color: var(--ov-out);
 }
 .ov .ov-datebtn {
-  min-height: 32px;
+  min-height: 44px;
   min-width: 0;
   padding: 2px 8px;
   border: 0;
@@ -1224,4 +1224,29 @@
 
 .ov .ov-cal-nav button {
   white-space: nowrap;
+}
+
+/* touch targets ≥ 44px for inline links */
+.ov .ov-ev-name,
+.ov .ov-party a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ov .ov-ev-body {
+  align-content: center;
+}
+.ov .ov-ev-body small {
+  margin-top: -10px;
+}
+
+/* Incoming payments: keep long pending lists from stretching the page */
+.ov-incoming {
+  display: grid;
+  gap: 16px;
+}
+.ov-incoming > * {
+  max-height: 640px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }

@@ -46,9 +46,9 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
   await page.getByRole("button", { name: /Đưa \d+ khoản vào sổ/ }).click();
   await expect(page.getByRole("status")).toContainText("Đã đưa");
   await menu();
-  await navigate("/cashflow");
+  await navigate("/reports");
   await expect(
-    page.getByRole("heading", { name: /Tiền đang có/ }),
+    page.getByRole("heading", { name: "Ngăn kéo ảo" }),
   ).toBeVisible();
   await page.screenshot({
     path:

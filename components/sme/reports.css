@@ -52,7 +52,7 @@
   flex: none;
   gap: 0;
   border: 0;
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   padding: 0 14px;
@@ -218,7 +218,7 @@
   gap: 2px;
 }
 .rp-seg button {
-  min-height: 38px;
+  min-height: 44px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -438,7 +438,7 @@
 }
 .rp-table-toggle {
   justify-self: start;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 15px;
 }
 .rp-table-wrap {
@@ -558,7 +558,7 @@
   cursor: pointer;
   font-weight: 700;
   color: var(--brand);
-  min-height: 40px;
+  min-height: 44px;
   display: flex;
   align-items: center;
 }
@@ -837,4 +837,13 @@
 }
 .rp-chart {
   overflow: hidden;
+}
+
+.rp .r3-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.rp .rp-rank a {
+  min-height: 44px;
 }

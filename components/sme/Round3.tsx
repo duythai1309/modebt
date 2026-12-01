@@ -27,6 +27,7 @@ import {
 import { FinanceOfferCard } from "./FinanceOfferCard";
 import { MoneyInput, CashflowChart, shortDate } from "./FinanceVisuals";
 import { ledgerChanged } from "@/lib/client/useLedgerLoad";
+import "./polish.css";
 const money = (n: number | null) => (n === null ? "Chưa nhập" : formatVnd(n));
 export function FinancePage() {
   const [cash, setCash] = useState<CashDrawer>();
@@ -470,6 +471,35 @@ export function ImportPage() {
     </div>
   );
 }
+/** Device-local switch that shows the "Giả lập tiền về" button on the overview. */
+export function SimulateToggle() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("modebt-simulate") === "1";
+      queueMicrotask(() => setOn(v));
+    } catch {}
+  }, []);
+  return (
+    <label className="r3-switch-row">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(e) => {
+          setOn(e.target.checked);
+          try {
+            localStorage.setItem(
+              "modebt-simulate",
+              e.target.checked ? "1" : "0",
+            );
+          } catch {}
+        }}
+      />{" "}
+      Bật giả lập tiền về trên máy này
+    </label>
+  );
+}
+
 export function Members({ join = false }: { join?: boolean }) {
   const router = useRouter();
   const [invitation, setInvitation] = useState<Invite>();
@@ -499,20 +529,6 @@ export function Members({ join = false }: { join?: boolean }) {
           Chia sẻ sổ với máy của con hoặc quầy phụ, chọn quyền phù hợp cho từng
           máy.
         </p>
-      )}
-      {!join && (
-        <label className="r3-switch-row">
-          <input
-            type="checkbox"
-            onChange={(e) =>
-              localStorage.setItem(
-                "modebt-simulate",
-                e.target.checked ? "1" : "0",
-              )
-            }
-          />{" "}
-          Bật giả lập tiền về trên máy này
-        </label>
       )}
       <p role="status">{status}</p>
       {join ? (

@@ -1,13 +1,22 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
-import type { Entry, PartyRole } from "@/lib/contracts";
+import type {
+  CustomerSummary,
+  Entry,
+  PartyRole,
+  Promise_,
+  Reports,
+  Weekly,
+} from "@/lib/contracts";
 import { api } from "@/lib/client/api";
+import { round3 } from "@/lib/client/round3";
 import { setPayableReminder } from "@/lib/client/payable-reminders";
 import { useLedgerLoad, ledgerChanged } from "@/lib/client/useLedgerLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { formatDay, formatVnd } from "@/lib/core/format";
+import { calendarToday } from "@/lib/core/calendar";
 import {
   dueDays,
   dueLabel,
@@ -21,7 +30,162 @@ import { PromiseSheet } from "@/components/customer/PromiseSheet";
 import { ShareLinkButton } from "@/components/customer/ShareLinkButton";
 import { VoidSheet } from "@/components/customer/VoidSheet";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
+import "./party.css";
 
+// ---------------- helpers ----------------
+const daysSince = (iso: string | null) =>
+  iso
+    ? Math.max(
+        0,
+        Math.round(
+          (Date.parse(calendarToday() + "T00:00:00Z") -
+            Date.parse(iso.slice(0, 10) + "T00:00:00Z")) /
+            86_400_000,
+        ),
+      )
+    : null;
+const compact = (v: number) => {
+  const a = Math.abs(v);
+  if (a >= 1_000_000)
+    return (a / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + "tr";
+  if (a >= 1_000) return Math.round(a / 1e3) + "k";
+  return String(a);
+};
+const pct = (part: number, whole: number) =>
+  whole > 0 ? Math.round((part / whole) * 100) : 0;
+const RISK_TEXT = { high: "Cao", medium: "Vừa", low: "Thấp" } as const;
+const store = {
+  get<T>(k: string, f: T): T {
+    try {
+      const v = localStorage.getItem("pb:" + k);
+      return v ? (JSON.parse(v) as T) : f;
+    } catch {
+      return f;
+    }
+  },
+  set(k: string, v: unknown) {
+    try {
+      localStorage.setItem("pb:" + k, JSON.stringify(v));
+    } catch {
+      /* private mode */
+    }
+  },
+};
+
+/** Balance after each entry (oldest first); voided entries are excluded by the caller. */
+export function runningBalance(live: Entry[]) {
+  const chrono = [...live].sort((a, b) =>
+    a.occurredAt.localeCompare(b.occurredAt),
+  );
+  const after = new Map<string, number>();
+  const points: { date: string; balance: number }[] = [];
+  let run = 0;
+  for (const e of chrono) {
+    run += increase(e.kind) ? e.amount : -e.amount;
+    after.set(e.id, run);
+    points.push({ date: e.occurredAt.slice(0, 10), balance: run });
+  }
+  return { after, points };
+}
+
+// ---------------- filters & sorts ----------------
+type Filter = {
+  key: string;
+  label: string;
+  test: (c: CustomerSummary) => boolean;
+};
+const CUSTOMER_FILTERS: Filter[] = [
+  { key: "all", label: "Tất cả", test: () => true },
+  { key: "balance", label: "Còn chưa thu", test: (c) => c.balance > 0 },
+  {
+    key: "high",
+    label: "Rủi ro cao",
+    test: (c) => c.balance > 0 && c.risk.level === "high",
+  },
+  {
+    key: "old",
+    label: "Trên 30 ngày",
+    test: (c) => c.balance > 0 && (daysSince(c.oldestUnpaidAt) ?? 0) > 30,
+  },
+  { key: "paid", label: "Đã thanh toán đủ", test: (c) => c.balance === 0 },
+];
+const SUPPLIER_FILTERS: Filter[] = [
+  { key: "all", label: "Tất cả", test: () => true },
+  {
+    key: "overdue",
+    label: "Quá hạn",
+    test: (c) => !!c.nextDue && dueDays(c.nextDue.dueDate) < 0,
+  },
+  {
+    key: "week",
+    label: "7 ngày tới",
+    test: (c) =>
+      !!c.nextDue &&
+      dueDays(c.nextDue.dueDate) >= 0 &&
+      dueDays(c.nextDue.dueDate) <= 7,
+  },
+  { key: "balance", label: "Còn cần trả", test: (c) => c.balance > 0 },
+  { key: "paid", label: "Đã trả đủ", test: (c) => c.balance === 0 },
+];
+type Sort = {
+  key: string;
+  label: string;
+  cmp: (a: CustomerSummary, b: CustomerSummary) => number;
+};
+const byName = (a: CustomerSummary, b: CustomerSummary) =>
+  a.name.localeCompare(b.name, "vi");
+const CUSTOMER_SORTS: Sort[] = [
+  {
+    key: "balance",
+    label: "Chưa thu nhiều nhất",
+    cmp: (a, b) => b.balance - a.balance,
+  },
+  {
+    key: "oldest",
+    label: "Chờ lâu nhất",
+    cmp: (a, b) =>
+      (a.oldestUnpaidAt ?? "9999").localeCompare(b.oldestUnpaidAt ?? "9999") ||
+      b.balance - a.balance,
+  },
+  {
+    key: "risk",
+    label: "Rủi ro cao trước",
+    cmp: (a, b) =>
+      (b.balance > 0 ? b.risk.score : -1) - (a.balance > 0 ? a.risk.score : -1),
+  },
+  {
+    key: "lastpay",
+    label: "Lâu chưa trả tiền",
+    cmp: (a, b) =>
+      (b.balance > 0 ? 1 : 0) - (a.balance > 0 ? 1 : 0) ||
+      (a.lastPaymentAt ?? "0000").localeCompare(b.lastPaymentAt ?? "0000"),
+  },
+  { key: "name", label: "Tên A → Z", cmp: byName },
+];
+const SUPPLIER_SORTS: Sort[] = [
+  {
+    key: "due",
+    label: "Hạn gần nhất",
+    cmp: (a, b) =>
+      (a.nextDue?.dueDate ?? "9999").localeCompare(
+        b.nextDue?.dueDate ?? "9999",
+      ) || b.balance - a.balance,
+  },
+  {
+    key: "balance",
+    label: "Cần trả nhiều nhất",
+    cmp: (a, b) => b.balance - a.balance,
+  },
+  {
+    key: "next",
+    label: "Kỳ tới lớn nhất",
+    cmp: (a, b) => (b.nextDue?.amount ?? 0) - (a.nextDue?.amount ?? 0),
+  },
+  { key: "name", label: "Tên A → Z", cmp: byName },
+];
+const PAGE = 20;
+
+// ---------------- page ----------------
 export function PartyBook({
   role,
   initialId,
@@ -31,104 +195,119 @@ export function PartyBook({
 }) {
   const actions = useLedgerActions();
   const supplier = role === "supplier";
+  const filters = supplier ? SUPPLIER_FILTERS : CUSTOMER_FILTERS;
+  const sorts = supplier ? SUPPLIER_SORTS : CUSTOMER_SORTS;
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
+  const [sortKey, setSortKey] = useState(() =>
+    store.get("sort:" + role, sorts[0].key),
+  );
+  useEffect(() => store.set("sort:" + role, sortKey), [role, sortKey]);
   const [add, setAdd] = useState(false);
   const data = useLedgerLoad(
-    useCallback(
-      () => api.listCustomers({ role, q, sort: supplier ? "due" : "balance" }),
-      [role, q, supplier],
-    ),
+    useCallback(() => api.listCustomers({ role, q }), [role, q]),
   );
-  const report = useLedgerLoad(
-    useCallback(
-      () => (supplier ? api.getReports() : Promise.resolve(null)),
-      [supplier],
-    ),
+  const summary = useLedgerLoad(
+    useCallback(async () => {
+      const [reports, weekly] = await Promise.all([
+        api.getReports(),
+        round3.weekly().catch(() => null),
+      ]);
+      return { reports, weekly };
+    }, []),
   );
-  const selected =
-    initialId ??
-    (supplier
-      ? data.data?.[0]?.id
-      : (data.data?.[1]?.id ?? data.data?.[0]?.id));
-  const rows =
-    data.data?.filter(
-      (c) =>
-        filter === "all" ||
-        (filter === "balance" && c.balance > 0) ||
-        (filter === "risk" && c.risk.level !== "low"),
-    ) ?? [];
+
+  const all = useMemo(() => data.data ?? [], [data.data]);
+  const counts = Object.fromEntries(
+    filters.map((f) => [f.key, all.filter(f.test).length]),
+  );
+  const activeFilter = filters.find((f) => f.key === filter) ?? filters[0];
+  const sort = sorts.find((s) => s.key === sortKey) ?? sorts[0];
+  const rows = [...all.filter(activeFilter.test)].sort(sort.cmp);
+  const max = Math.max(1, ...rows.map((r) => r.balance));
+  const sig = [filter, sortKey, q].join("|");
+  const [paging, setPaging] = useState({ sig, n: PAGE });
+  const limit = paging.sig === sig ? paging.n : PAGE;
+  const selected = initialId ?? rows[0]?.id ?? all[0]?.id;
+  const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
+
   return (
-    <>
-      <header className="page-header">
+    <div className="pb">
+      <header className="page-header pb-header">
         <div>
           <h1>{supplier ? "Nhà cung cấp" : "Sổ theo khách hàng"}</h1>
-          {supplier && (
-            <p>
-              Cần trả {formatVnd(report.data?.totalPayable ?? 0)} · Các kỳ đến
-              hạn được xếp trước
-            </p>
-          )}
+          <p>
+            {supplier
+              ? "Hạn trả theo từng lô hàng, kỳ sớm nhất được trừ trước."
+              : "Ai đang giữ tiền của tiệm, giữ bao lâu và mức độ cần lưu ý."}
+          </p>
         </div>
         {actions.canWrite && (
-          <button
-            onClick={() =>
-              supplier ? actions.openEntry("purchase") : setAdd(true)
-            }
-          >
-            <Plus size={18} aria-hidden="true" />
-            {supplier ? "Nhập hàng chịu" : "Khách mới"}
-          </button>
+          <div className="pb-header-actions">
+            <button
+              type="button"
+              className="pb-ghost"
+              onClick={() => setAdd(true)}
+            >
+              <Plus size={18} aria-hidden="true" />
+              {supplier ? "Nhà cung cấp mới" : "Khách mới"}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={() =>
+                actions.openEntry(supplier ? "purchase" : "credit")
+              }
+            >
+              <Plus size={18} aria-hidden="true" />
+              {supplier ? "Nhập hàng chịu" : "Ghi bán chịu"}
+            </button>
+          </div>
         )}
       </header>
-      <div className="book-layout">
-        <section className="party-master">
-          {!supplier && (
-            <div className="master-controls">
-              <div className="search-box">
-                <Search size={18} aria-hidden="true" />
-                <input
-                  data-search-parties
-                  aria-label="Tìm khách"
-                  value={q}
-                  placeholder="Tìm theo tên…"
-                  onChange={(e) => setQ(e.target.value)}
-                />
-              </div>
-              <div className="segmented">
-                {[
-                  ["all", "Tất cả"],
-                  ["balance", "Chưa thu"],
-                  ["risk", "Cần lưu ý"],
-                ].map(([v, l]) => (
-                  <button
-                    key={v}
-                    aria-pressed={filter === v}
-                    onClick={() => setFilter(v)}
-                  >
-                    {l}
-                  </button>
+
+      <PartyKpis role={role} parties={all} summary={summary.data} />
+
+      <div className="pb-layout">
+        <section className="card pb-master" aria-label="Danh sách">
+          <div className="pb-controls">
+            <label className="pb-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                data-search-parties
+                aria-label={supplier ? "Tìm nhà cung cấp" : "Tìm khách"}
+                value={q}
+                placeholder={supplier ? "Tìm nhà cung cấp…" : "Tìm theo tên…"}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </label>
+            <label className="pb-sort">
+              <span>Sắp xếp</span>
+              <select
+                value={sort.key}
+                onChange={(e) => setSortKey(e.target.value)}
+              >
+                {sorts.map((s) => (
+                  <option key={s.key} value={s.key}>
+                    {s.label}
+                  </option>
                 ))}
-              </div>
-            </div>
-          )}
-          {supplier && (
-            <div className="master-controls">
-              <div className="search-box">
-                <Search size={18} aria-hidden="true" />
-                <input
-                  data-search-parties
-                  aria-label="Tìm nhà cung cấp"
-                  value={q}
-                  placeholder="Tìm nhà cung cấp…"
-                  onChange={(e) => setQ(e.target.value)}
-                />
-              </div>
-              <button className="text-button" onClick={() => setAdd(true)}>
-                + Nhà cung cấp mới
+              </select>
+            </label>
+          </div>
+          <div className="pb-chips" role="tablist" aria-label="Lọc">
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === f.key}
+                onClick={() => setFilter(f.key)}
+              >
+                {f.label} <span className="pb-count">{counts[f.key] ?? 0}</span>
               </button>
-            </div>
-          )}
+            ))}
+          </div>
           {data.error && (
             <p className="error" role="alert">
               {data.error}
@@ -137,106 +316,62 @@ export function PartyBook({
           {!data.data && !data.error && (
             <p className="skeleton">Đang mở danh sách…</p>
           )}
+          {data.data && rows.length > 0 && (
+            <p className="pb-total">
+              {rows.length} {supplier ? "nhà cung cấp" : "khách"} ·{" "}
+              {supplier ? "cần trả" : "chưa thu"} <b>{formatVnd(shownTotal)}</b>
+            </p>
+          )}
           <div className="table-scroll">
             <table
-              className="party-table"
+              className="pb-table"
               data-testid={supplier ? "supplier-table" : "customer-table"}
             >
               <thead>
                 <tr>
-                  <th className="party-col">
-                    {supplier ? "Nhà cung cấp" : "Khách"}
-                  </th>
-                  <th className="amount-col">
-                    {supplier ? "Cần trả" : "Chưa thu ↓"}
-                  </th>
-                  <th className="date-col">
-                    {supplier ? "Hạn gần nhất" : "Từ ngày"}
-                  </th>
-                  <th className="status-col">
-                    {supplier ? "Trạng thái" : "Mức lưu ý"}
-                  </th>
+                  <th>{supplier ? "Nhà cung cấp" : "Khách"}</th>
+                  <th className="num">{supplier ? "Cần trả" : "Chưa thu"}</th>
+                  <th>{supplier ? "Hạn gần nhất" : "Chờ"}</th>
+                  <th>{supplier ? "Kỳ tới" : "Rủi ro"}</th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((c) => (
-                  <tr
+                {rows.slice(0, limit).map((c) => (
+                  <PartyRow
                     key={c.id}
-                    className={selected === c.id ? "selected" : ""}
-                    data-testid={`party-row-${c.id}`}
-                  >
-                    <td>
-                      <Link
-                        href={partyPath(role, c.id)}
-                        aria-current={selected === c.id ? "page" : undefined}
-                      >
-                        <span
-                          className={`avatar ${supplier ? "supplier" : ""}`}
-                          aria-hidden="true"
-                        >
-                          {initials(c.name)}
-                        </span>
-                        <span>{c.name}</span>
-                      </Link>
-                    </td>
-                    <td>
-                      <strong className={c.balance === 0 ? "positive" : ""}>
-                        {c.balance === 0
-                          ? supplier
-                            ? "Đã trả đủ"
-                            : "Đã thanh toán đủ"
-                          : formatVnd(c.balance)}
-                      </strong>
-                    </td>
-                    <td>
-                      {supplier
-                        ? c.nextDue
-                          ? formatDay(c.nextDue.dueDate)
-                          : "–"
-                        : c.oldestUnpaidAt
-                          ? formatDay(c.oldestUnpaidAt)
-                          : "–"}
-                    </td>
-                    <td>
-                      {supplier ? (
-                        c.nextDue ? (
-                          <span
-                            className={
-                              dueDays(c.nextDue.dueDate) <= 7 ? "badge" : ""
-                            }
-                          >
-                            {dueLabel(c.nextDue.dueDate)}
-                          </span>
-                        ) : (
-                          "–"
-                        )
-                      ) : c.balance > 0 ? (
-                        <span className={`badge ${c.risk.level}`}>
-                          {c.risk.level === "high"
-                            ? "Cao"
-                            : c.risk.level === "medium"
-                              ? "Vừa"
-                              : "Thấp"}
-                        </span>
-                      ) : (
-                        "–"
-                      )}
-                    </td>
-                  </tr>
+                    c={c}
+                    role={role}
+                    max={max}
+                    selected={selected === c.id}
+                  />
                 ))}
               </tbody>
             </table>
           </div>
+          {rows.length > limit && (
+            <button
+              type="button"
+              className="pb-more"
+              onClick={() => setPaging({ sig, n: limit + PAGE })}
+            >
+              Xem thêm {Math.min(PAGE, rows.length - limit)} (
+              {rows.length - limit} còn lại)
+            </button>
+          )}
           {data.data && !rows.length && (
-            <div className="empty">
+            <div className="empty pb-empty">
               <p>
                 {q
                   ? "Chưa tìm thấy tên phù hợp."
-                  : "Chưa có đối tác trong sổ này."}
+                  : all.length
+                    ? "Không có ai khớp bộ lọc này."
+                    : "Chưa có đối tác trong sổ này."}
               </p>
-              <button onClick={() => setAdd(true)}>
-                Thêm {supplier ? "nhà cung cấp" : "khách hàng"}
-              </button>
+              {!all.length && (
+                <button onClick={() => setAdd(true)}>
+                  Thêm {supplier ? "nhà cung cấp" : "khách hàng"}
+                </button>
+              )}
             </div>
           )}
         </section>
@@ -263,9 +398,216 @@ export function PartyBook({
           }}
         />
       )}
-    </>
+    </div>
   );
 }
+
+function PartyRow({
+  c,
+  role,
+  max,
+  selected,
+}: {
+  c: CustomerSummary;
+  role: PartyRole;
+  max: number;
+  selected: boolean;
+}) {
+  const supplier = role === "supplier";
+  const waited = daysSince(c.oldestUnpaidAt);
+  const due = c.nextDue ? dueDays(c.nextDue.dueDate) : null;
+  return (
+    <tr
+      className={selected ? "selected" : ""}
+      data-testid={`party-row-${c.id}`}
+    >
+      <td>
+        <Link
+          href={partyPath(role, c.id)}
+          aria-current={selected ? "page" : undefined}
+          className="pb-name"
+        >
+          <span
+            className={"pb-avatar " + (supplier ? "pay" : "collect")}
+            aria-hidden="true"
+          >
+            {initials(c.name)}
+          </span>
+          <span>
+            <b>{c.name}</b>
+            <small>
+              {supplier
+                ? (c.phone ?? (c.note || ""))
+                : c.lastPaymentAt
+                  ? `Trả gần nhất ${formatDay(c.lastPaymentAt)}`
+                  : c.balance > 0
+                    ? "Chưa trả lần nào"
+                    : (c.phone ?? "")}
+            </small>
+            {supplier && c.nextDue && (
+              <span
+                className={
+                  "pb-mobile-due pb-badge " +
+                  (due! < 0 ? "od" : due! <= 7 ? "soon" : "")
+                }
+              >
+                {dueLabel(c.nextDue.dueDate)}
+              </span>
+            )}
+          </span>
+        </Link>
+      </td>
+      <td className="num">
+        {c.balance === 0 ? (
+          <span className="pb-paid">
+            {supplier ? "Đã trả đủ" : "Đã thanh toán đủ"}
+          </span>
+        ) : (
+          <>
+            <b>{formatVnd(c.balance)}</b>
+            <span className="pb-bar" aria-hidden="true">
+              <i
+                className={supplier ? "pay" : "collect"}
+                style={{ width: (c.balance / max) * 100 + "%" }}
+              />
+            </span>
+          </>
+        )}
+      </td>
+      <td>
+        {supplier ? (
+          c.nextDue ? (
+            <span className="pb-stack">
+              <span>{formatDay(c.nextDue.dueDate)}</span>
+              <span
+                className={
+                  "pb-badge " + (due! < 0 ? "od" : due! <= 7 ? "soon" : "")
+                }
+              >
+                {dueLabel(c.nextDue.dueDate)}
+              </span>
+            </span>
+          ) : (
+            <span className="pb-muted">—</span>
+          )
+        ) : waited !== null && c.balance > 0 ? (
+          <span className="pb-stack">
+            <span className={waited > 30 ? "pb-warn" : ""}>{waited} ngày</span>
+            <small>từ {formatDay(c.oldestUnpaidAt!)}</small>
+          </span>
+        ) : (
+          <span className="pb-muted">—</span>
+        )}
+      </td>
+      <td>
+        {supplier ? (
+          c.nextDue ? (
+            <b className="pb-num">{formatVnd(c.nextDue.amount)}</b>
+          ) : (
+            <span className="pb-muted">—</span>
+          )
+        ) : c.balance > 0 ? (
+          <span
+            className={"pb-risk " + c.risk.level}
+            title={c.risk.explanation}
+          >
+            {RISK_TEXT[c.risk.level]}
+            <i style={{ width: c.risk.score + "%" }} aria-hidden="true" />
+          </span>
+        ) : (
+          <span className="pb-muted">—</span>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+function PartyKpis({
+  role,
+  parties,
+  summary,
+}: {
+  role: PartyRole;
+  parties: CustomerSummary[];
+  summary: { reports: Reports; weekly: Weekly | null } | undefined;
+}) {
+  const r = summary?.reports;
+  const w = summary?.weekly;
+  const open = parties.filter((p) => p.balance > 0);
+  const tiles =
+    role === "supplier"
+      ? [
+          {
+            label: "Tổng cần trả",
+            value: r ? formatVnd(r.totalPayable) : "…",
+            sub: `${open.length} nhà cung cấp còn số dư`,
+          },
+          {
+            label: "Quá hạn",
+            value: r ? formatVnd(r.overduePay) : "…",
+            sub: `${parties.filter((p) => p.nextDue && dueDays(p.nextDue.dueDate) < 0).length} nhà cung cấp`,
+            tone: r && r.overduePay > 0 ? "alert" : "",
+          },
+          {
+            label: "Đến hạn 7 ngày tới",
+            value: r ? formatVnd(r.dueWithin7Days) : "…",
+            sub: r
+              ? `${pct(r.dueWithin7Days, r.totalPayable)}% tổng cần trả`
+              : "",
+          },
+          {
+            label: "Đã trả tuần này",
+            value: w ? formatVnd(w.paidSuppliers) : "—",
+            sub: w ? `${formatDay(w.weekStart)} – ${formatDay(w.weekEnd)}` : "",
+            tone: "good",
+          },
+        ]
+      : [
+          {
+            label: "Tổng chưa thu",
+            value: r ? formatVnd(r.totalOutstanding) : "…",
+            sub: `${open.length} khách còn số dư`,
+          },
+          {
+            label: "Chờ trên 30 ngày",
+            value: r ? formatVnd(r.aging.d31plus) : "…",
+            sub: r
+              ? `${pct(r.aging.d31plus, r.totalOutstanding)}% tổng chưa thu`
+              : "",
+            tone: r && r.aging.d31plus > 0 ? "warn" : "",
+          },
+          {
+            label: "Rủi ro cao",
+            value: formatVnd(
+              open
+                .filter((p) => p.risk.level === "high")
+                .reduce((s, p) => s + p.balance, 0),
+            ),
+            sub: `${open.filter((p) => p.risk.level === "high").length} khách cần ưu tiên nhắc`,
+            tone: open.some((p) => p.risk.level === "high") ? "alert" : "",
+          },
+          {
+            label: "Đã thu tuần này",
+            value: w ? formatVnd(w.collected) : "—",
+            sub: w ? `Bán chịu mới ${formatVnd(w.newCredit)}` : "",
+            tone: "good",
+          },
+        ];
+  return (
+    <div className="pb-kpis">
+      {tiles.map((t) => (
+        <article key={t.label} className={"card pb-kpi " + (t.tone ?? "")}>
+          <span>{t.label}</span>
+          <strong>{t.value}</strong>
+          <small>{t.sub}</small>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+// ---------------- detail ----------------
+type LedgerFilter = "all" | "up" | "down";
 
 function PartyDetail({
   id,
@@ -282,6 +624,7 @@ function PartyDetail({
   const [promise, setPromise] = useState(false);
   const [share, setShare] = useState(false);
   const [localReminder, setLocalReminder] = useState(false);
+  const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("all");
   const ref = useRef<HTMLElement>(null);
   const scrolled = useRef(false);
   const load = useLedgerLoad(
@@ -320,57 +663,141 @@ function PartyDetail({
         {load.error}
       </p>
     );
-  if (!load.data) return <p className="skeleton">Đang đối chiếu sổ…</p>;
+  if (!load.data)
+    return (
+      <section className="card pb-detail-skel" aria-busy="true">
+        <p className="skeleton">Đang đối chiếu sổ…</p>
+      </section>
+    );
   const { customer: c, entries, promises, schedule } = load.data;
   if (c.role !== role)
     return <p className="error">Đối tác không thuộc sổ này.</p>;
+
+  const live = entries.filter((e) => !e.voidedAt);
+  const totalUp = live
+    .filter((e) => increase(e.kind))
+    .reduce((s, e) => s + e.amount, 0);
+  const totalDown = live
+    .filter((e) => !increase(e.kind))
+    .reduce((s, e) => s + e.amount, 0);
+  const kept = promises.filter((p) => p.status === "kept").length;
+  const missed = promises.filter((p) => p.status === "missed").length;
+  const lastPayAt =
+    live
+      .filter((e) => !increase(e.kind))
+      .map((e) => e.occurredAt)
+      .sort()
+      .at(-1) ?? c.lastPaymentAt;
+  const lastPay = daysSince(lastPayAt);
+
+  // Running balance, oldest first, voided entries skipped.
+  const { after, points } = runningBalance(live);
+  const ledger = entries.filter(
+    (e) =>
+      ledgerFilter === "all" ||
+      (ledgerFilter === "up" ? increase(e.kind) : !increase(e.kind)),
+  );
+
+  const stats = supplier
+    ? [
+        ["Tổng nhập chịu", formatVnd(totalUp)],
+        ["Đã trả", formatVnd(totalDown)],
+        ["Số kỳ chưa trả", String(schedule.length)],
+        [
+          "Trả gần nhất",
+          lastPay === null
+            ? "Chưa có"
+            : lastPay === 0
+              ? "Hôm nay"
+              : `${lastPay} ngày trước`,
+        ],
+      ]
+    : [
+        ["Tổng mua chịu", formatVnd(totalUp)],
+        [
+          "Đã thanh toán",
+          `${formatVnd(totalDown)} · ${pct(totalDown, totalUp)}%`,
+        ],
+        ["Lời hẹn", promises.length ? `Giữ ${kept} · Lỡ ${missed}` : "Chưa có"],
+        [
+          "Trả gần nhất",
+          lastPay === null
+            ? "Chưa có"
+            : lastPay === 0
+              ? "Hôm nay"
+              : `${lastPay} ngày trước`,
+        ],
+      ];
+
   return (
-    <section className="party-detail" ref={ref} data-testid="party-detail">
-      <div className={`party-hero ${supplier ? "supplier-hero" : ""}`}>
-        <div className="row">
-          <div className="identity">
-            <span
-              className={`avatar large ${supplier ? "supplier" : ""}`}
-              aria-hidden="true"
-            >
-              {initials(c.name)}
-            </span>
-            <div>
-              <h2>{c.name}</h2>
-              <p>
-                {supplier
-                  ? "Nhập hàng chịu, theo dõi từng kỳ trả"
-                  : `${entries.filter((e) => e.kind === "credit" && !e.voidedAt).length} lần mua chịu${c.oldestUnpaidAt ? ` · khoản cũ nhất ngày ${formatDay(c.oldestUnpaidAt)}` : ""}`}
-              </p>
-            </div>
+    <section
+      className="pb-detail party-detail"
+      ref={ref}
+      data-testid="party-detail"
+    >
+      <div className="card pb-hero">
+        <div className="pb-hero-top">
+          <span
+            className={"pb-avatar lg " + (supplier ? "pay" : "collect")}
+            aria-hidden="true"
+          >
+            {initials(c.name)}
+          </span>
+          <div className="pb-hero-id">
+            <h2>{c.name}</h2>
+            <p>
+              {[c.phone, supplier ? "Nhà cung cấp" : "Khách hàng"]
+                .filter(Boolean)
+                .join(" · ")}
+              {!supplier && c.balance > 0 && (
+                <span className={"pb-risk-pill " + c.risk.level}>
+                  Rủi ro {RISK_TEXT[c.risk.level].toLowerCase()}
+                </span>
+              )}
+            </p>
           </div>
-          <div className="amount">
+          <div className="pb-hero-amount">
             <span>{supplier ? "Cần trả" : "Chưa thu"}</span>
-            <strong data-testid="party-balance">{formatVnd(c.balance)}</strong>
+            <strong
+              data-testid="party-balance"
+              className={supplier ? "pay" : "collect"}
+            >
+              {formatVnd(c.balance)}
+            </strong>
           </div>
         </div>
-        {supplier ? (
-          <div className="due-boxes">
+        {!supplier && c.risk.level !== "low" && c.balance > 0 && (
+          <p className="pb-explain">{c.risk.explanation}</p>
+        )}
+        <dl className="pb-stats">
+          {stats.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {points.length > 1 && (
+          <BalanceSpark points={points} supplier={supplier} />
+        )}
+        {supplier && schedule.length > 0 && (
+          <div className="due-boxes pb-dues">
             {schedule.map((d) => (
               <div
-                className={`due-box ${dueDays(d.dueDate) <= 7 ? "soon" : ""}`}
+                className={`due-box ${dueDays(d.dueDate) < 0 ? "od" : dueDays(d.dueDate) <= 7 ? "soon" : ""}`}
                 key={d.dueDate}
               >
-                <strong>
+                <span>
                   Đến hạn {formatDay(d.dueDate)} ·{" "}
                   {dueLabel(d.dueDate).toLowerCase()}
-                </strong>
-                <span>{formatVnd(d.amount)}</span>
+                </span>
+                <strong>{formatVnd(d.amount)}</strong>
               </div>
             ))}
           </div>
-        ) : (
-          c.risk.level !== "low" && (
-            <p className="explanation">{c.risk.explanation}</p>
-          )
         )}
         <div
-          className="actions"
+          className="pb-actions"
           style={{ display: canWrite ? undefined : "none" }}
         >
           {supplier ? (
@@ -396,102 +823,145 @@ function PartyDetail({
             </>
           ) : (
             <>
-              <button onClick={() => openEntry("credit", id)}>Ghi sổ</button>
               <button
-                className="paid-button"
+                className="primary pb-paid-btn"
                 onClick={() => openEntry("payment", id)}
               >
                 Nhận tiền
               </button>
+              <button onClick={() => openEntry("credit", id)}>Ghi sổ</button>
               <Link className="button" href={`/customers/${id}/remind`}>
                 Nhắc thanh toán
               </Link>
-              <button className="outline" onClick={() => setPromise(true)}>
-                Hẹn thanh toán
-              </button>
-              <button className="outline" onClick={() => setShare(!share)}>
-                Link xem sổ
-              </button>
+              <button onClick={() => setPromise(true)}>Hẹn thanh toán</button>
+              <button onClick={() => setShare(!share)}>Link xem sổ</button>
             </>
           )}
         </div>
         {supplier && (
-          <p className="muted">
+          <p className="pb-muted pb-note">
             {localReminder
               ? "Đã bật nhắc trong sổ này trước hạn 2 ngày."
               : "Modebt nhắc bạn trước hạn 2 ngày khi mở sổ."}{" "}
             Không gửi tin cho nhà cung cấp.
           </p>
         )}
+        {!supplier && share && <ShareLinkButton id={id} />}
       </div>
-      {!supplier && share && <ShareLinkButton id={id} />}
-      <section className="card timeline">
-        <div className="timeline-head">
-          <h3>
-            {supplier ? "Đối chiếu theo lô hàng" : `Đối chiếu sổ ${c.name}`}
-          </h3>
-          {!supplier && <LastReminderNote id={id} />}
-        </div>
+
+      {!supplier && promises.length > 0 && <PromiseList promises={promises} />}
+
+      <section className="card pb-ledger">
+        <header className="pb-ledger-head">
+          <div>
+            <h3>
+              {supplier ? "Đối chiếu theo lô hàng" : `Đối chiếu sổ ${c.name}`}
+            </h3>
+            {!supplier && <LastReminderNote id={id} />}
+          </div>
+          <div className="pb-seg" role="group" aria-label="Lọc giao dịch">
+            {(
+              [
+                ["all", "Tất cả"],
+                ["up", supplier ? "Nhập hàng" : "Mua chịu"],
+                ["down", supplier ? "Đã trả" : "Thanh toán"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={ledgerFilter === k}
+                onClick={() => setLedgerFilter(k)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </header>
         {supplier && schedule[0] && (
-          <p className="notice">
-            Cần chuẩn bị {formatVnd(schedule[0].amount)} trước ngày{" "}
+          <p className="pb-notice">
+            Cần chuẩn bị <b>{formatVnd(schedule[0].amount)}</b> trước ngày{" "}
             {formatDay(schedule[0].dueDate)} cho kỳ gần nhất. Các khoản đã trả
             được trừ vào kỳ hạn sớm nhất trước.
           </p>
         )}
-        {!supplier &&
-          promises.map((p) => (
-            <div className="timeline-row" key={p.id}>
-              <span className="date">{formatDay(p.dueDate)}</span>
-              <div className="description">
-                <strong className={p.status === "missed" ? "payable" : ""}>
-                  {p.status === "missed"
-                    ? "Lỡ hẹn thanh toán"
-                    : p.status === "kept"
-                      ? "Đã giữ hẹn"
-                      : "Hẹn thanh toán"}
-                </strong>
-                <span className="muted">
-                  Hẹn thanh toán {formatVnd(p.amount)}
-                </span>
-              </div>
-              <span>–</span>
-            </div>
-          ))}
-        {entries.map((e) => (
-          <button
-            key={e.id}
-            className="entry-line"
-            disabled={!!e.voidedAt}
-            onClick={() => setVoided(e)}
-          >
-            <span className="timeline-row">
-              <span className="date">{formatDay(e.occurredAt)}</span>
-              <span className="description">
-                <strong className={e.voidedAt ? "voided" : ""}>
-                  {labels[e.kind]}
-                </strong>
-                <span className="muted">
-                  {e.voidedAt
-                    ? `Đã hủy: ${e.voidReason}`
-                    : [e.note, e.dueDate ? `hạn ${formatDay(e.dueDate)}` : null]
-                        .filter(Boolean)
-                        .join(" · ")}
-                </span>
-              </span>
-              <span
-                className={`amount ${e.voidedAt ? "voided" : increase(e.kind) ? (supplier ? "payable" : "debt") : "positive"}`}
-              >
-                {increase(e.kind) ? "+" : "−"}
-                {formatVnd(e.amount)}
-              </span>
-            </span>
-          </button>
-        ))}
-        {!entries.length && (
-          <p className="muted">
+        {!entries.length ? (
+          <p className="pb-muted">
             Chưa có giao dịch. Ghi khoản đầu tiên để bắt đầu đối chiếu.
           </p>
+        ) : (
+          <div className="pb-ledger-table" role="table" aria-label="Giao dịch">
+            <div className="pb-lrow head" role="row">
+              <span role="columnheader">Ngày</span>
+              <span role="columnheader">Nội dung</span>
+              <span role="columnheader" className="num">
+                Số tiền
+              </span>
+              <span role="columnheader" className="num pb-run">
+                Số dư sau
+              </span>
+            </div>
+            {ledger.map((e) => {
+              const up = increase(e.kind);
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  role="row"
+                  className={
+                    "pb-lrow entry-line" + (e.voidedAt ? " voided" : "")
+                  }
+                  disabled={!!e.voidedAt}
+                  title={
+                    e.voidedAt ? undefined : "Bấm để sửa hoặc hủy khoản này"
+                  }
+                  onClick={() => setVoided(e)}
+                >
+                  <span role="cell" className="pb-date">
+                    {formatDay(e.occurredAt)}
+                  </span>
+                  <span role="cell" className="pb-desc">
+                    <b>{labels[e.kind]}</b>
+                    <small>
+                      {e.voidedAt
+                        ? `Đã hủy: ${e.voidReason}`
+                        : [
+                            e.note,
+                            e.items.length ? `${e.items.length} món` : null,
+                            e.dueDate ? `hạn ${formatDay(e.dueDate)}` : null,
+                            e.source === "voice"
+                              ? "ghi bằng giọng nói"
+                              : e.source === "scan"
+                                ? "từ ảnh"
+                                : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                    </small>
+                  </span>
+                  <span
+                    role="cell"
+                    className={
+                      "num pb-amt " +
+                      (e.voidedAt
+                        ? ""
+                        : up
+                          ? supplier
+                            ? "pay"
+                            : "up"
+                          : "down")
+                    }
+                  >
+                    {up ? "+" : "−"}
+                    {formatVnd(e.amount)}
+                  </span>
+                  <span role="cell" className="num pb-run">
+                    {e.voidedAt ? "—" : formatVnd(after.get(e.id) ?? 0)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         )}
       </section>
       {voided && (
@@ -513,5 +983,104 @@ function PartyDetail({
         />
       )}
     </section>
+  );
+}
+
+function PromiseList({ promises }: { promises: Promise_[] }) {
+  const sorted = [...promises].sort((a, b) =>
+    b.dueDate.localeCompare(a.dueDate),
+  );
+  const [all, setAll] = useState(false);
+  const shown = all ? sorted : sorted.slice(0, 4);
+  return (
+    <section className="card pb-promises">
+      <header className="pb-ledger-head">
+        <h3>Lời hẹn thanh toán</h3>
+        <span className="pb-muted">
+          {promises.filter((p) => p.status === "open").length} đang mở
+        </span>
+      </header>
+      <ul>
+        {shown.map((p) => {
+          const d = dueDays(p.dueDate);
+          const st =
+            p.status === "kept"
+              ? ["kept", "Đã giữ hẹn"]
+              : p.status === "missed"
+                ? ["missed", "Lỡ hẹn"]
+                : d < 0
+                  ? ["missed", "Quá hẹn"]
+                  : ["open", dueLabel(p.dueDate)];
+          return (
+            <li key={p.id}>
+              <span className="pb-date">{formatDay(p.dueDate)}</span>
+              <span className={"pb-badge " + st[0]}>{st[1]}</span>
+              <b className="num">{formatVnd(p.amount)}</b>
+            </li>
+          );
+        })}
+      </ul>
+      {sorted.length > 4 && (
+        <button type="button" className="pb-link" onClick={() => setAll(!all)}>
+          {all ? "Thu gọn" : `Xem cả ${sorted.length} lời hẹn`}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function BalanceSpark({
+  points,
+  supplier,
+}: {
+  points: { date: string; balance: number }[];
+  supplier: boolean;
+}) {
+  const W = 600;
+  const H = 64;
+  const max = Math.max(1, ...points.map((p) => p.balance));
+  const min = Math.min(0, ...points.map((p) => p.balance));
+  const t0 = Date.parse(points[0].date);
+  const t1 = Math.max(t0 + 1, Date.parse(points.at(-1)!.date));
+  const x = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * W;
+  const y = (v: number) => H - 4 - ((v - min) / (max - min)) * (H - 8);
+  // step line: balance holds until the next entry
+  let d = `M0,${y(0)}`;
+  for (const p of points)
+    d += `H${x(p.date).toFixed(1)}V${y(p.balance).toFixed(1)}`;
+  d += `H${W}`;
+  const peak = points.reduce(
+    (m, p) => (p.balance > m.balance ? p : m),
+    points[0],
+  );
+  return (
+    <figure className="pb-spark">
+      <figcaption>
+        <span>Số dư theo thời gian</span>
+        <span>
+          Cao nhất <b>{compact(peak.balance)}</b> ngày {formatDay(peak.date)}
+        </span>
+      </figcaption>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Biểu đồ số dư theo thời gian"
+      >
+        <path
+          d={d + `V${H}H0Z`}
+          className={"area " + (supplier ? "pay" : "collect")}
+        />
+        <path
+          d={d}
+          className={"line " + (supplier ? "pay" : "collect")}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <div className="pb-spark-axis">
+        <span>{formatDay(points[0].date)}</span>
+        <span>Hôm nay</span>
+      </div>
+    </figure>
   );
 }

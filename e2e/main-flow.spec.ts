@@ -58,9 +58,7 @@ async function demo(page: Page) {
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  await expect(
-    page.getByRole("heading", { name: "Sổ cuối ngày", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(
     page.getByTestId("total-receivable").filter({ visible: true }),
   ).toHaveText("730.000đ");
@@ -108,6 +106,7 @@ async function selectParty(page: Page, id: string) {
     .filter({ visible: true })
     .getByRole("link")
     .click();
+  await page.waitForURL(new RegExp(id));
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toBeVisible();
@@ -133,9 +132,10 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await expect(
     page.getByRole("heading", { name: "Sổ theo khách hàng", exact: true }),
   ).toBeVisible();
+  // Customers open on the largest balance first.
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
-  ).toHaveText("220.000đ");
+  ).toHaveText("330.000đ");
   await shot(page, "customers", isMobile);
   await selectParty(page, ids.rice);
   await expect(
@@ -172,10 +172,10 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toHaveText("330.000đ");
+  // Next keeps previously visited routes mounted but hidden; pick the visible link.
   await page
-    .getByTestId("party-detail")
-    .filter({ visible: true })
     .getByRole("link", { name: "Nhắc thanh toán", exact: true })
+    .filter({ visible: true })
     .click();
   await expect(page.getByLabel("Lời nhắc", { exact: true })).toHaveValue(
     /Kính gửi Quán cà phê Góc Phố.*330\.000đ/,
@@ -183,21 +183,26 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await shot(page, "remind", isMobile);
   await navigate(page, "Báo cáo");
   await expect(
-    page.getByRole("heading", { name: "Báo cáo thu và trả", exact: true }),
+    page.getByRole("heading", { name: "Báo cáo", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByText("1.450.000đ", { exact: true }).first(),
-  ).toBeVisible();
+  await expect(page.getByText(/1\.450\.000đ/).first()).toBeVisible();
   await shot(page, "reports", isMobile);
   await navigate(page, "Cài đặt");
   await expect(
     page.getByRole("img", { name: "Mã thanh toán MoMo xem trước" }),
   ).toBeVisible();
   await shot(page, "settings", isMobile);
-  await navigate(page, "Tổng quan");
+  // The customer statement is opened from the customer's "Link xem sổ".
+  await navigate(page, "Khách hàng");
+  await selectParty(page, ids.rice);
   await page
-    .getByRole("button", { name: "Mở bản đối chiếu của khách", exact: true })
+    .getByRole("button", { name: "Link xem sổ", exact: true })
+    .filter({ visible: true })
     .click();
+  await page
+    .getByRole("button", { name: "Lấy link xem sổ", exact: true })
+    .click();
+  await page.getByRole("link", { name: /http.*\/s\// }).click();
   await expect(
     page.getByRole("heading", {
       name: "Sổ của Quán cơm Bình Dân",

@@ -317,19 +317,9 @@ export function OverviewPage() {
         <AgingCard reports={data.reports} />
         <WeekCard weekly={data.weekly} />
       </section>
-
-      <details className="card ov-incoming">
-        <summary>
-          <span>
-            <b>Tiền về chờ gạch sổ</b>
-            <small>Đối chiếu chuyển khoản với khoản khách đã thanh toán</small>
-          </span>
-          <span className="ov-link" aria-hidden="true">
-            Mở
-          </span>
-        </summary>
+      <div className="ov-incoming">
         <Incoming />
-      </details>
+      </div>
     </div>
   );
 }
@@ -403,12 +393,20 @@ function Kpis({
             className="ov-bar in"
             style={{ width: (r.collectWithin7Days / max7) * 100 + "%" }}
           />
-          <small>Thu {compact(r.collectWithin7Days)}</small>
+          <small>
+            Thu{" "}
+            <span data-testid="collect-week">
+              {formatVnd(r.collectWithin7Days)}
+            </span>
+          </small>
           <i
             className="ov-bar out"
             style={{ width: (r.dueWithin7Days / max7) * 100 + "%" }}
           />
-          <small>Trả {compact(r.dueWithin7Days)}</small>
+          <small>
+            Trả{" "}
+            <span data-testid="pay-week">{formatVnd(r.dueWithin7Days)}</span>
+          </small>
         </span>
       </button>
       <button
@@ -440,7 +438,7 @@ function Kpis({
       </button>
       <Link href="/customers" className="card ov-kpi">
         <span className="ov-kpi-label">Chưa thu</span>
-        <strong className="ov-kpi-value">
+        <strong className="ov-kpi-value" data-testid="total-receivable">
           {formatVnd(r.totalOutstanding)}
         </strong>
         <span className="ov-kpi-sub">
@@ -455,7 +453,9 @@ function Kpis({
       </Link>
       <Link href="/suppliers" className="card ov-kpi">
         <span className="ov-kpi-label">Cần trả</span>
-        <strong className="ov-kpi-value">{formatVnd(r.totalPayable)}</strong>
+        <strong className="ov-kpi-value" data-testid="total-payable">
+          {formatVnd(r.totalPayable)}
+        </strong>
         <span className="ov-kpi-sub">
           {data.suppliers.filter((c) => c.balance > 0).length} nhà cung cấp
         </span>
