@@ -39,6 +39,9 @@ test("dashboard 4 số, tabs thu/trả, tháng/ngày/lịch trình, lọc và m�
     p.getByTestId("dashboard-metrics").getByRole("button"),
   ).toHaveCount(4);
   await shot(p, "dashboard");
+  // The home "Sắp tới" section shows 7 days by default; lists and month sit in tabs.
+  await expect(p.getByTestId("week-strip")).toBeVisible();
+  await p.getByRole("tab", { name: "Thu · Trả", exact: true }).click();
   const lists = p.getByTestId("due-lists");
   await lists.getByRole("tab", { name: "Cần trả", exact: true }).click();
   await expect(
@@ -48,6 +51,7 @@ test("dashboard 4 số, tabs thu/trả, tháng/ngày/lịch trình, lọc và m�
   await expect(
     lists.getByText("Chưa hẹn ngày", { exact: true }).first(),
   ).toBeVisible();
+  await p.getByRole("tab", { name: "Lịch tháng", exact: true }).click();
   await p.getByTestId("calendar-grid").scrollIntoViewIfNeeded();
   await expect(
     p.locator('[data-testid^="dot-"][data-testid$="#15803D"]').first(),
@@ -70,6 +74,7 @@ test("dashboard 4 số, tabs thu/trả, tháng/ngày/lịch trình, lọc và m�
     "70000",
   );
   await p.getByRole("tab", { name: "Hôm nay", exact: true }).click();
+  await p.getByRole("tab", { name: "Lịch tháng", exact: true }).click();
   await p.getByRole("button", { name: "Tháng sau", exact: true }).click();
   await expect(p.getByTestId("calendar-grid")).toBeVisible();
   await p.getByRole("button", { name: "Tháng trước", exact: true }).click();

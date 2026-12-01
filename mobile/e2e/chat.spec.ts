@@ -205,8 +205,13 @@ test("viewer cũng hỏi bằng giọng nói; không hiện link nhập sổ và
   ).toHaveCount(0);
   await p.getByRole("tab", { name: "Khách", exact: true }).click();
   await expect(p.getByTestId("summary-amount")).toHaveText("730.000đ");
+  // Viewers still get the AI assistant tab (to ask), but no voice/scan entry.
+  await p.getByRole("tab", { name: "Trợ lý AI", exact: true }).click();
   await expect(
-    p.getByRole("tab", { name: "Ghi giọng nói", exact: true }),
+    p.getByRole("button", { name: "Bắt đầu nói", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    p.getByRole("button", { name: "Chụp sổ cũ", exact: true }),
   ).toHaveCount(0);
 });
 

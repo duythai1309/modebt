@@ -77,8 +77,8 @@ test("vòng 3: các màn ngăn kéo, hỏi nhập hàng, trả sau, lời lỗ, 
     p.getByRole("button", { name: "Ngăn kéo ảo · 4.200.000đ →", exact: true }),
   ).toBeVisible();
   await shot(p, "overview", "Sổ hôm nay");
-  await p.getByRole("tab", { name: "Ghi giọng nói", exact: true }).click();
-  await shot(p, "entry", "Ghi bằng giọng nói");
+  await p.getByRole("tab", { name: "Trợ lý AI", exact: true }).click();
+  await shot(p, "entry", "Trợ lý AI");
   await home(p);
   await p
     .getByRole("button", { name: "Ngăn kéo ảo · 4.200.000đ →", exact: true })
@@ -142,9 +142,8 @@ test("chụp sổ: duyệt dòng mờ, bỏ 0đ, nhập; hóa đơn sửa hạn 
   page: p,
 }) => {
   await demo(p);
-  await p
-    .getByRole("button", { name: "Chụp sổ hoặc hóa đơn", exact: true })
-    .click();
+  // Scanning lives in the "Trợ lý AI" tab.
+  await p.getByRole("tab", { name: "Trợ lý AI", exact: true }).click();
   await p.getByRole("button", { name: "Chụp sổ cũ", exact: true }).click();
   await shot(p, "scan-book", "Chụp sổ cũ");
   const picker = p.waitForEvent("filechooser");
@@ -177,7 +176,7 @@ test("chụp sổ: duyệt dòng mờ, bỏ 0đ, nhập; hóa đơn sửa hạn 
   await closeToast(p);
   await p.getByRole("tab", { name: "Khách", exact: true }).click();
   await expect(p.getByTestId("summary-amount")).toHaveText("1.460.000đ");
-  await p.getByRole("tab", { name: "Ghi giọng nói", exact: true }).click();
+  await p.getByRole("tab", { name: "Trợ lý AI", exact: true }).click();
   await p.getByRole("button", { name: "Chụp hóa đơn", exact: true }).click();
   await p.getByRole("button", { name: "Dùng ảnh mẫu", exact: true }).click();
   await expect(p.getByLabel("Tổng tiền", { exact: true })).toHaveValue(
@@ -253,9 +252,10 @@ test("viewer vào sổ bằng mã không có nút ghi; mã lỗi không đổi s
     p.getByRole("heading", { name: "Sổ hôm nay", exact: true }),
   ).toBeVisible();
   await closeToast(p);
+  // Viewers keep the AI tab for asking; writing entry points stay hidden.
   await expect(
-    p.getByRole("tab", { name: "Ghi giọng nói", exact: true }),
-  ).toHaveCount(0);
+    p.getByRole("tab", { name: "Trợ lý AI", exact: true }),
+  ).toHaveCount(1);
   await expect(
     p.getByRole("button", { name: "Bắt đầu nói", exact: true }),
   ).toHaveCount(0);

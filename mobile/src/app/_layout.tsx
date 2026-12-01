@@ -19,7 +19,7 @@ import {
 import {
   Home,
   UserRound,
-  Mic,
+  Sparkles,
   Truck,
   ChartNoAxesColumn,
 } from "lucide-react-native";
@@ -30,7 +30,7 @@ import { Logo } from "../../components/Logo";
 const tabs = [
   { path: "/", label: "Hôm nay", Icon: Home },
   { path: "/customers", label: "Khách", Icon: UserRound },
-  { path: "/entry", label: "Ghi giọng nói", Icon: Mic },
+  { path: "/entry", label: "Trợ lý AI", Icon: Sparkles },
   { path: "/suppliers", label: "Cần trả", Icon: Truck },
   { path: "/reports", label: "Báo cáo", Icon: ChartNoAxesColumn },
 ];
@@ -144,24 +144,30 @@ function Shell() {
           )}
         </View>
       )}
-      {!keyboardVisible && <View
-        accessibilityRole="tablist"
-        style={{
-          flexDirection: "row",
-          backgroundColor: "white",
-          borderTopWidth: 1,
-          borderColor: C.line,
-          paddingTop: 5,
-          paddingHorizontal: 2,
-          paddingBottom: Math.max(insets.bottom, 6),
-        }}
-      >
-        {tabs
-          .filter((t) => canWrite || t.path !== "/entry")
-          .map(({ path: href, label, Icon }) => {
-            const voice =
-              ["/entry", "/listening", "/review", "/manual"].includes(path) &&
-              !(path === "/listening" && mode === "ask");
+      {!keyboardVisible && (
+        <View
+          accessibilityRole="tablist"
+          style={{
+            flexDirection: "row",
+            backgroundColor: "white",
+            borderTopWidth: 1,
+            borderColor: C.line,
+            paddingTop: 5,
+            paddingHorizontal: 2,
+            paddingBottom: Math.max(insets.bottom, 6),
+          }}
+        >
+          {tabs.map(({ path: href, label, Icon }) => {
+            const voice = [
+              "/entry",
+              "/listening",
+              "/review",
+              "/manual",
+              "/ask",
+              "/scan-book",
+              "/scan-invoice",
+              "/scan-review",
+            ].includes(path);
             const active =
               href === "/entry"
                 ? voice
@@ -221,7 +227,8 @@ function Shell() {
               </Pressable>
             );
           })}
-      </View>}
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

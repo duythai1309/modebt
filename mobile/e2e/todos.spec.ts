@@ -6,6 +6,11 @@ async function demo(p: Page) {
     .click();
   await expect(p.getByTestId("todo-progress")).toHaveText("0/5 đã xong");
 }
+// The home card shows 3 tasks; open the rest before acting on later ones.
+async function expandTodos(p: Page) {
+  const more = p.getByRole("button", { name: /^Xem thêm \d+ việc$/ });
+  if (await more.count()) await more.click();
+}
 async function home(p: Page) {
   await p.getByRole("tab", { name: "Hôm nay", exact: true }).click();
   await expect(p.getByTestId("todo-panel")).toBeVisible();
@@ -42,14 +47,17 @@ test("todo progress survives reload/navigation, deferral and undo; empty state a
   p.on("pageerror", (e) => errors.push(e.message));
   await demo(p);
   const panel = p.getByTestId("todo-panel");
+  // Three tasks show by default; the rest sit behind "Xem thêm".
   await expect(
     panel.getByRole("button", { name: "Xong", exact: true }),
-  ).toHaveCount(5);
+  ).toHaveCount(3);
   await shot(p, "overview");
+  await expandTodos(p);
   await panel
     .getByRole("button", { name: "Xong", exact: true })
     .first()
     .click();
+  await expandTodos(p);
   await panel
     .getByRole("button", { name: "Để sau", exact: true })
     .first()
@@ -73,19 +81,25 @@ test("todo progress survives reload/navigation, deferral and undo; empty state a
   await p.getByRole("tab", { name: "Khách", exact: true }).click();
   await home(p);
   await expect(p.getByTestId("todo-progress")).toHaveText("1/5 đã xong");
+  await expandTodos(p);
   await panel
     .getByRole("button", { name: "Xem việc đã xong/để sau", exact: true })
     .click();
+  await expandTodos(p);
   await panel
     .getByRole("button", { name: "Hoàn tác", exact: true })
     .first()
     .click();
   await expect(p.getByTestId("todo-progress")).toHaveText("0/5 đã xong");
-  while (await panel.getByRole("button", { name: "Xong", exact: true }).count())
+  while (
+    await panel.getByRole("button", { name: "Xong", exact: true }).count()
+  ) {
+    await expandTodos(p);
     await panel
       .getByRole("button", { name: "Xong", exact: true })
       .first()
       .click();
+  }
   await expect(
     panel.getByText("Hôm nay sổ gọn, không có việc gấp", { exact: true }),
   ).toBeVisible();
@@ -102,11 +116,13 @@ test("todo main actions open reminder, editable receipt/payout, promise and reco
   p.on("pageerror", (e) => errors.push(e.message));
   await demo(p);
   const panel = p.getByTestId("todo-panel");
+  await expandTodos(p);
   await panel.getByRole("button", { name: "Nhắc khách", exact: true }).click();
   await expect(p.getByLabel("Nội dung gửi khách")).toHaveValue(
     /Quán cà phê Góc Phố.*330\.000đ/,
   );
   await home(p);
+  await expandTodos(p);
   await panel.getByRole("button", { name: "Nhận tiền", exact: true }).click();
   await expect(p.getByLabel("Số tiền (đồng)", { exact: true })).toHaveValue(
     "70000",
@@ -115,11 +131,13 @@ test("todo main actions open reminder, editable receipt/payout, promise and reco
     p.getByRole("button", { name: "Xác nhận ghi sổ", exact: true }),
   ).toHaveCount(0);
   await home(p);
+  await expandTodos(p);
   await panel.getByRole("button", { name: "Đã trả", exact: true }).click();
   await expect(p.getByLabel("Số tiền (đồng)", { exact: true })).toHaveValue(
     "600000",
   );
   await home(p);
+  await expandTodos(p);
   await panel.getByRole("button", { name: "Ghi lời hẹn", exact: true }).click();
   await expect(
     p.getByRole("heading", { name: "Hẹn thanh toán", exact: true }),
@@ -140,6 +158,7 @@ test("todo main actions open reminder, editable receipt/payout, promise and reco
   await expect(
     p.getByRole("button", { name: "Khách hẹn trả 7 ngày tới", exact: true }),
   ).toContainText("450.000đ");
+  await expandTodos(p);
   await panel
     .getByRole("button", { name: "Đối chiếu tiền về", exact: true })
     .click();

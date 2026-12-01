@@ -32,7 +32,7 @@ async function shot(page: Page, name: string) {
     customers: "Khách hàng",
     suppliers: "Nhà cung cấp",
     reports: "Báo cáo",
-    entry: "Ghi bằng giọng nói",
+    entry: "Trợ lý AI",
     listening: "Đang nghe…",
     review: "Kiểm tra khoản ghi",
     manual: "Nhập bằng tay",
@@ -87,7 +87,7 @@ test("9 màn iPhone theo artboard, mock 390×844", async ({ page }) => {
   await tab(page, "Báo cáo");
   await expect(page.getByTestId("summary-amount")).toHaveText("1.920.000đ");
   await shot(page, "reports");
-  await tab(page, "Ghi giọng nói");
+  await tab(page, "Trợ lý AI");
   await shot(page, "entry");
   await page.getByRole("button", { name: "Bắt đầu nói", exact: true }).click();
   await expect(page.getByText("Đang nghe…", { exact: true })).toBeVisible();
@@ -111,6 +111,7 @@ test("9 màn iPhone theo artboard, mock 390×844", async ({ page }) => {
   ).toContainText("Quán cà phê Góc Phố");
   await shot(page, "manual");
   await tab(page, "Hôm nay");
+  await page.getByRole("tab", { name: "Thu · Trả", exact: true }).click();
   await page
     .getByTestId("due-party-00000000-0000-4000-8000-000000000003")
     .getByRole("button", { name: "Nhắc", exact: true })
@@ -143,7 +144,7 @@ test("giọng nói → kiểm tra sửa số → lưu → hoàn tác, không t�
   await page
     .getByRole("button", { name: "Đóng thông báo", exact: true })
     .click();
-  await tab(page, "Ghi giọng nói");
+  await tab(page, "Trợ lý AI");
   await page.getByRole("button", { name: "Bắt đầu nói", exact: true }).click();
   await page
     .getByRole("button", { name: "Hủy lần ghi này", exact: true })
@@ -157,7 +158,7 @@ test("nhập hàng chịu có hạn → lịch trả → payout → nhắc với
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await demo(page);
-  await tab(page, "Ghi giọng nói");
+  await tab(page, "Trợ lý AI");
   await page
     .getByRole("button", { name: "Nhập bằng tay", exact: true })
     .click();
@@ -201,6 +202,7 @@ test("nhập hàng chịu có hạn → lịch trả → payout → nhắc với
   await tab(page, "Cần trả");
   await expect(page.getByTestId("summary-amount")).toHaveText("2.850.000đ");
   await tab(page, "Hôm nay");
+  await page.getByRole("tab", { name: "Thu · Trả", exact: true }).click();
   await page
     .getByTestId("due-party-00000000-0000-4000-8000-000000000003")
     .getByRole("button", { name: "Nhắc", exact: true })
@@ -241,7 +243,7 @@ test("mở sổ mới, tạo khách rõ ràng và ghi khoản đầu tiên", asy
     })
     .click();
   await expect(page.getByText("Sổ hôm nay", { exact: true })).toBeVisible();
-  await tab(page, "Ghi giọng nói");
+  await tab(page, "Trợ lý AI");
   await page
     .getByRole("button", { name: "Nhập bằng tay", exact: true })
     .click();
@@ -276,6 +278,7 @@ test("share sheet: hủy không ghi nhật ký; chia sẻ thành công mới b�
     });
   });
   await demo(page);
+  await page.getByRole("tab", { name: "Thu · Trả", exact: true }).click();
   await page
     .getByTestId("due-party-00000000-0000-4000-8000-000000000003")
     .getByRole("button", { name: "Nhắc", exact: true })
@@ -358,6 +361,7 @@ test("không còn hẹn hôm nay vẫn nhắc khách collectFirst với số dư
   await page
     .getByRole("button", { name: "Đóng thông báo", exact: true })
     .click();
+  await page.getByRole("tab", { name: "Thu · Trả", exact: true }).click();
   await expect(
     page.getByTestId("due-party-00000000-0000-4000-8000-000000000003"),
   ).toHaveCount(0);
