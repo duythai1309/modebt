@@ -6,6 +6,7 @@ import type {
   CalendarResponse,
   CustomerSummary,
   Reports,
+  Weekly,
 } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { round3 } from "@/lib/client/round3";
@@ -17,7 +18,15 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
-import { HoldersCard, WeeksCard } from "./OverviewInsights";
+import { WeeksCard } from "./OverviewInsights";
+import { PageHead, Panel } from "./ui/Panel";
+import {
+  AgingDonutPanel,
+  KpiRowV2,
+  SupplierSoonPanel,
+  TopHoldersPanel,
+} from "./OverviewV2Parts";
+import { BarChart3, CalendarDays } from "lucide-react";
 import "./overview.css";
 
 // ---------------- helpers ----------------
@@ -97,6 +106,7 @@ type Base = {
   suppliers: CustomerSummary[];
   upcoming: CalendarResponse; // today .. today+61, plus every overdue item
   pendingIncoming: number;
+  weekly: Weekly | null;
   today: string;
 };
 
@@ -104,7 +114,7 @@ function useBase() {
   return useLedgerLoad(
     useCallback(async (): Promise<Base> => {
       const today = calendarToday();
-      const [shop, reports, customers, suppliers, upcoming, incoming] =
+      const [shop, reports, customers, suppliers, upcoming, incoming, weekly] =
         await Promise.all([
           api.getShop(),
           api.getReports(),
@@ -112,6 +122,7 @@ function useBase() {
           api.listCustomers({ role: "supplier" }),
           api.getCalendar(today, shiftDay(today, 61)),
           round3.incoming().catch(() => []),
+          round3.weekly().catch(() => null),
         ]);
       return {
         shopId: shop.id,
@@ -121,6 +132,7 @@ function useBase() {
         suppliers,
         upcoming: upcoming as CalendarResponse,
         pendingIncoming: incoming.filter((i) => i.status === "pending").length,
+        weekly,
         today,
       };
     }, []),
@@ -290,76 +302,105 @@ export function OverviewPage() {
   ).length;
 
   return (
-    <div className="page-content ov">
-      <header className="ov-head">
-        <div>
-          <span className="ov-eyebrow">
-            {data.shopName} · {longDay(data.today)}
-          </span>
-          <h1>{greeting()}</h1>
-          <TodaySentence data={data} />
-        </div>
-        <Link className="button" href="/reports">
-          Báo cáo đầy đủ →
-        </Link>
-      </header>
+    <div className="v2 ov">
+      <PageHead
+        eyebrow={`Cập nhật trực tiếp · ${longDay(data.today)}`}
+        title={`${greeting()}, ${data.shopName}`}
+        subtitle={<TodaySentence data={data} />}
+        actions={
+          <>
+            <Link className="button" href="/reports">
+              Báo cáo đầy đủ
+            </Link>
+          </>
+        }
+      />
 
-      <Kpis data={data} onJump={jumpToList} />
+      <KpiRowV2 data={data} onOverdue={() => jumpToList("overdue")} />
 
-      <div className="ov-main">
-        <section className="ov-primary" aria-label="Lịch và danh sách">
-          <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
-            {(
-              [
-                ["calendar", "Lịch thu – trả"],
-                ["list", "Danh sách khoản"],
-              ] as const
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={mainView === k}
-                onClick={() => setMainView(k)}
-              >
-                {label}
-                {k === "list" && <span className="ov-count">{listCount}</span>}
-              </button>
-            ))}
-          </div>
-          {mainView === "calendar" ? (
-            <CalendarBoard
-              today={data.today}
-              selected={selected}
-              onSelect={setSelected}
-            />
-          ) : (
-            <div
-              ref={listRef}
-              className="ov-list-section"
-              aria-labelledby="ov-list-title"
-            >
-              <ItemsTable
-                data={data}
-                filter={listFilter}
-                onFilter={setListFilter}
-                onPickDate={(d) => {
-                  setSelected(d);
-                  setMainView("calendar");
-                }}
+      <div className="v2-grid">
+        <div className="v2-span-8 v2-stack">
+          <Panel
+            icon={CalendarDays}
+            title={
+              mainView === "calendar"
+                ? "Lịch thu – trả"
+                : "Danh sách khoản thu – trả"
+            }
+            subtitle={
+              mainView === "calendar"
+                ? "7 ngày tới được tô màu theo thu/trả · bấm một ngày để xem chi tiết"
+                : "Tìm, lọc theo trạng thái và sắp xếp mọi khoản"
+            }
+            right={
+              <div className="v2-seg" role="tablist" aria-label="Kiểu xem">
+                {(
+                  [
+                    ["calendar", "Lịch"],
+                    ["list", `Danh sách (${listCount})`],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={mainView === k}
+                    onClick={() => setMainView(k)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            }
+            className="v2-host"
+          >
+            {mainView === "calendar" ? (
+              <CalendarBoard
+                today={data.today}
+                selected={selected}
+                onSelect={setSelected}
               />
-            </div>
-          )}
-          <WeeksCard upcoming={data.upcoming} today={data.today} />
-        </section>
-        <aside className="ov-side">
+            ) : (
+              <div
+                ref={listRef}
+                className="ov-list-section"
+                aria-labelledby="ov-list-title"
+              >
+                <ItemsTable
+                  data={data}
+                  filter={listFilter}
+                  onFilter={setListFilter}
+                  onPickDate={(d) => {
+                    setSelected(d);
+                    setMainView("calendar");
+                  }}
+                />
+              </div>
+            )}
+          </Panel>
+          <Panel
+            icon={BarChart3}
+            title="8 tuần tới: thu theo hẹn và cần trả"
+            subtitle="Cột xanh: khách hẹn trả · cột cam: phải trả NCC · số dưới cột: chênh lệch tuần"
+            className="v2-host"
+          >
+            <WeeksCard upcoming={data.upcoming} today={data.today} bare />
+          </Panel>
+        </div>
+        <aside className="v2-span-4 v2-stack ov-side-v2">
           <TodoPanel shopId={data.shopId} customers={data.customers} compact />
           <DayPanel day={selected} today={data.today} />
-          <HoldersCard customers={data.customers} reports={data.reports} />
+          <AgingDonutPanel reports={data.reports} />
         </aside>
+        <div className="v2-span-6">
+          <TopHoldersPanel customers={data.customers} reports={data.reports} />
+        </div>
+        <div className="v2-span-6">
+          <SupplierSoonPanel suppliers={data.suppliers} today={data.today} />
+        </div>
       </div>
 
-      <details className="card ov-incoming" id="incoming">
+      <details className="v2-panel ov-incoming" id="incoming">
         <summary>
           <span>
             <b>Tiền về chờ gạch sổ</b>
@@ -410,120 +451,6 @@ function TodaySentence({ data }: { data: Base }) {
       )}
       .
     </p>
-  );
-}
-
-// ---------------- KPIs ----------------
-function Kpis({
-  data,
-  onJump,
-}: {
-  data: Base;
-  onJump: (f: StatusFilter) => void;
-}) {
-  const r = data.reports;
-  const od = data.upcoming.overdue;
-  const odC = od.filter((e) => e.kind === "collect");
-  const odP = od.filter((e) => e.kind === "pay");
-  const net7 = r.collectWithin7Days - r.dueWithin7Days;
-  const max7 = Math.max(r.collectWithin7Days, r.dueWithin7Days, 1);
-  const bookMax = Math.max(r.totalOutstanding, r.totalPayable, 1);
-  return (
-    <div className="ov-kpis">
-      <button
-        type="button"
-        className="card ov-kpi"
-        onClick={() => onJump("week")}
-      >
-        <span className="ov-kpi-label">7 ngày tới</span>
-        <strong className={"ov-kpi-value " + (net7 < 0 ? "ov-out" : "ov-in")}>
-          {net7 >= 0 ? "+" : "−"}
-          {formatVnd(Math.abs(net7))}
-        </strong>
-        <span className="ov-kpi-sub">
-          {net7 >= 0
-            ? "Thu theo hẹn nhiều hơn số phải trả"
-            : "Phải trả nhiều hơn số khách hẹn"}
-        </span>
-        <span className="ov-pair">
-          <i
-            className="ov-bar in"
-            style={{ width: (r.collectWithin7Days / max7) * 100 + "%" }}
-          />
-          <small>
-            Thu{" "}
-            <span data-testid="collect-week">
-              {formatVnd(r.collectWithin7Days)}
-            </span>
-          </small>
-          <i
-            className="ov-bar out"
-            style={{ width: (r.dueWithin7Days / max7) * 100 + "%" }}
-          />
-          <small>
-            Trả{" "}
-            <span data-testid="pay-week">{formatVnd(r.dueWithin7Days)}</span>
-          </small>
-        </span>
-      </button>
-      <button
-        type="button"
-        className={"card ov-kpi" + (od.length ? " alert" : "")}
-        onClick={() => onJump("overdue")}
-      >
-        <span className="ov-kpi-label">Quá hạn</span>
-        <strong className="ov-kpi-value">
-          {od.length ? `${od.length} khoản` : "Không có"}
-        </strong>
-        <span className="ov-kpi-sub">
-          {odC.length > 0 && (
-            <>
-              Thu {formatVnd(odC.reduce((s, e) => s + e.amount, 0))} ·{" "}
-              {odC.length} khách
-              <br />
-            </>
-          )}
-          {odP.length > 0 && (
-            <>
-              Trả {formatVnd(odP.reduce((s, e) => s + e.amount, 0))} ·{" "}
-              {odP.length} NCC
-            </>
-          )}
-          {!od.length && "Mọi lời hẹn đều đúng hạn"}
-        </span>
-        {od.length > 0 && <span className="ov-kpi-cta">Xem danh sách →</span>}
-      </button>
-      <Link href="/customers" className="card ov-kpi">
-        <span className="ov-kpi-label">Chưa thu</span>
-        <strong className="ov-kpi-value" data-testid="total-receivable">
-          {formatVnd(r.totalOutstanding)}
-        </strong>
-        <span className="ov-kpi-sub">
-          {data.customers.filter((c) => c.balance > 0).length} khách còn số dư
-        </span>
-        <span className="ov-meter">
-          <i
-            className="in"
-            style={{ width: (r.totalOutstanding / bookMax) * 100 + "%" }}
-          />
-        </span>
-      </Link>
-      <Link href="/suppliers" className="card ov-kpi">
-        <span className="ov-kpi-label">Cần trả</span>
-        <strong className="ov-kpi-value" data-testid="total-payable">
-          {formatVnd(r.totalPayable)}
-        </strong>
-        <span className="ov-kpi-sub">
-          {data.suppliers.filter((c) => c.balance > 0).length} nhà cung cấp
-        </span>
-        <span className="ov-meter">
-          <i
-            className="out"
-            style={{ width: (r.totalPayable / bookMax) * 100 + "%" }}
-          />
-        </span>
-      </Link>
-    </div>
   );
 }
 

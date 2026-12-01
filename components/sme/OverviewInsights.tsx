@@ -89,9 +89,11 @@ export function OverviewInsights({
 export function WeeksCard({
   upcoming,
   today,
+  bare = false,
 }: {
   upcoming: CalendarResponse;
   today: string;
+  bare?: boolean;
 }) {
   const cols = weekColumns(upcoming, today);
   const [hover, setHover] = useState<number | null>(null);
@@ -110,10 +112,10 @@ export function WeeksCard({
   );
   const h = hover === null ? null : cols[hover];
   return (
-    <article className="card oi-weeks">
+    <article className={bare ? "oi-weeks bare" : "card oi-weeks"}>
       <header className="oi-head">
         <div>
-          <h3>8 tuần tới: thu theo hẹn và cần trả</h3>
+          <h3 hidden={bare}>8 tuần tới: thu theo hẹn và cần trả</h3>
           <p>
             Thu <b className="oi-in">{formatVnd(tIn)}</b> · Trả{" "}
             <b className="oi-out">{formatVnd(tOut)}</b>
