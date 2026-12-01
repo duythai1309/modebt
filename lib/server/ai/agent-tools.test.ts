@@ -79,3 +79,15 @@ describe("executor", () => {
     expect(mockAgent(req(text), ledger).cards[0].type).toBe(type);
   });
 });
+describe("command grounding", () => {
+  it("acts on the person's words when the model paraphrases the command", async () => {
+    const r = await executeAgentTool(
+      "draft_reminder",
+      { partyName: "Lan Anh", commandText: "Nhắc Lan Anh thanh toán." },
+      req("nhắc Lan Anh trả tiền"),
+      ctx,
+      ledger,
+    );
+    expect(r.actions[0]?.kind).toBe("reminder");
+  });
+});

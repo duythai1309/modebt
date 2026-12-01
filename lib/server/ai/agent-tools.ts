@@ -123,9 +123,12 @@ export async function executeAgentTool(
       tool,
     );
   const last = req.messages.at(-1)!.text;
-  if (commandText && !last.includes(commandText))
-    return agentReply("Anh/chị nói lại thao tác cần ghi nhé.", tool);
-  const text = commandText ?? last;
+  // Only the person's own words are acted on: a model-quoted command is used when it
+  // matches the last message after normalising case/accents/punctuation, else the message itself.
+  const text =
+    commandText && normalizeVi(last).includes(normalizeVi(commandText))
+      ? commandText
+      : last;
   const single: AgentRequest = { ...req, messages: [{ role: "user", text }] };
   if (partyName && !normalizeVi(text).includes(normalizeVi(partyName)))
     return agentReply("Anh/chị nói rõ tên đối tác giúp mình nhé.", tool);

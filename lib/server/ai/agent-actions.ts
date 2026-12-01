@@ -172,7 +172,7 @@ export async function confirmAction(
       amount,
       note: e.note,
       dueDate: e.kind === "purchase" ? due : null,
-      source: stored.source,
+      source: stored.source === "voice" ? "voice" : "manual",
     });
     validateEntryRole(role, b);
     cmd.entry = entryRow(ctx, b);

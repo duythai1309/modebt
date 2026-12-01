@@ -206,3 +206,11 @@ it("sends new party, credit and promise in a single atomic confirmation", async 
   expect(rpc).toHaveBeenCalledTimes(1);
   expect(fake.ledger).not.toHaveBeenCalled();
 });
+it("records a typed (text) command as an ordinary manual entry", async () => {
+  const { ctx, rpc, stored } = fixture();
+  stored.source = "text";
+  fake.auth.mockResolvedValue(ctx);
+  await confirmAction(ctx, id, {});
+  const cmd = rpc.mock.calls[0][1].cmd as { entry: { source: string } };
+  expect(cmd.entry.source).toBe("manual");
+});
