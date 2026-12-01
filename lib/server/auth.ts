@@ -11,23 +11,22 @@ export async function requireShop() {
   const membership = dbResult(
     await supabase
       .from("shop_members")
-      .select("*")
+      .select(
+        "shop_id, role, shops!inner(id,name,bank_bin,bank_account,bank_account_name)",
+      )
       .eq("user_id", user.id)
-      .maybeSingle(),
+      .maybeSingle<{
+        shop_id: string;
+        role: "owner" | "editor" | "viewer";
+        shops: Record<string, unknown>;
+      }>(),
   );
   if (membership?.shop_id) {
-    const row = dbResult(
-      await supabase
-        .from("shops")
-        .select("*")
-        .eq("id", membership.shop_id)
-        .single(),
-    );
     return {
       supabase,
       userId: user.id,
-      shop: toShop(row),
-      role: membership.role as "owner" | "editor" | "viewer",
+      shop: toShop(membership.shops),
+      role: membership.role,
     };
   }
   let row = dbResult(
@@ -46,7 +45,11 @@ export async function requireShop() {
         { owner_id: user.id },
         { onConflict: "owner_id", ignoreDuplicates: true },
       );
-    if (created.error && created.error.code !== "42501" && created.error.code !== "23505")
+    if (
+      created.error &&
+      created.error.code !== "42501" &&
+      created.error.code !== "23505"
+    )
       dbResult(created);
     row = dbResult(
       await supabase.from("shops").select("*").eq("owner_id", user.id).single(),

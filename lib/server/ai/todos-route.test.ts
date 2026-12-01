@@ -13,12 +13,8 @@ const fake = vi.hoisted(() => ({
 vi.mock("../auth", () => ({ requireShop: fake.auth }));
 vi.mock("../todo-input", () => ({ loadTodoInput: fake.load }));
 vi.mock("./client", () => ({ getAi: fake.ai }));
-const jobs: (() => Promise<void>)[] = [];
-vi.mock("next/server", () => ({
-  after: (task: () => Promise<void>) => jobs.push(task),
-}));
 async function finishBackground() {
-  await Promise.all(jobs.splice(0).map((job) => job()));
+  await vi.advanceTimersByTimeAsync(0);
 }
 let shop = 0;
 let input: TodoInput;
@@ -44,7 +40,6 @@ function output(
   });
 }
 beforeEach(() => {
-  jobs.length = 0;
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-01T16:58:00Z"));
   vi.clearAllMocks();
@@ -111,12 +106,12 @@ it.each([
 it("caches concurrent requests, scopes shops and days, and respects refresh cooldown", async () => {
   const results = await Promise.all([read(), read(), read(true)]);
   expect(results.every((r) => !r.usedAi)).toBe(true);
-  expect(jobs).toHaveLength(1);
+  expect(fake.ai).toHaveBeenCalledTimes(1);
   expect(fake.create).not.toHaveBeenCalled();
   await finishBackground();
   expect((await read()).usedAi).toBe(true);
   expect((await read(true)).usedAi).toBe(true);
-  expect(jobs).toHaveLength(0);
+  expect(fake.create).toHaveBeenCalledTimes(1);
   vi.advanceTimersByTime(60000);
   expect((await read(true)).usedAi).toBe(true);
   await finishBackground();
@@ -141,4 +136,19 @@ it("an older background response cannot replace the changed ledger", async () =>
     usedAi: true,
     items: [{ kind: "review" }],
   });
+});
+
+it("serves the cold request and subsequent reads while the model takes 30 seconds", async () => {
+  fake.create.mockImplementation(async ({ input }) => {
+    await new Promise(resolve => setTimeout(resolve, 30_000));
+    return { output_text: input };
+  });
+  expect((await read()).usedAi).toBe(false);
+  await vi.advanceTimersByTimeAsync(29_999);
+  expect(fake.create).toHaveBeenCalledTimes(1);
+  expect((await read()).usedAi).toBe(false);
+  expect((await read(true)).usedAi).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect((await read()).usedAi).toBe(true);
+  expect(fake.create).toHaveBeenCalledTimes(1);
 });
