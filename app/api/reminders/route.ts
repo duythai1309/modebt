@@ -1,3 +1,4 @@
+import { reminderRow } from "@/lib/server/ledger-write";
 import { requireShop } from "@/lib/server/auth";
 import { route, dbResult } from "@/lib/server/http";
 import { LogReminder } from "@/lib/contracts";
@@ -10,14 +11,7 @@ export const POST = route(async (request: Request) => {
   dbResult(
     await ctx.supabase
       .from("reminders")
-      .insert({
-        shop_id: ctx.shop.id,
-        customer_id: b.customerId,
-        tone: b.tone,
-        channel: b.channel,
-        message: b.message,
-        balance_at_send: customer.balance,
-      }),
+      .insert(reminderRow(ctx.shop.id, b, customer.balance)),
   );
   return { ok: true };
 });

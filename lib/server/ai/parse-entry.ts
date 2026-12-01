@@ -5,7 +5,8 @@ import {
   type Customer,
   type ParseEntryResponse,
 } from "@/lib/contracts";
-import { normalizeVi, matchCustomer, parseAmountVi } from "@/lib/core/vi";
+import { fallbackParse } from "@/lib/core/fallback-entry";
+import { normalizeVi, matchCustomer } from "@/lib/core/vi";
 import { todayVietnam } from "../summaries";
 import { formatVnd } from "@/lib/core/format";
 import { getAi, redactPhones, type Ai } from "./client";
@@ -26,56 +27,7 @@ const AiParsed = z.object({
   confidence: z.number(),
   dueDate: z.string().nullable(),
 });
-export function fallbackParse(
-  text: string,
-  now = new Date(),
-): ParsedEntry {
-  const words = text.trim().split(/\s+/);
-  const normalizedText = normalizeVi(text);
-  const supplier = /\b(nhap|lay hang cua|tra (dai ly|nha cung cap))\b/.test(
-    normalizedText,
-  );
-  if (supplier) {
-    const marker = /(?:cua\s+)?(?:dai ly|nha cung cap)\s+/.exec(normalizedText);
-    const rest = marker ? text.slice(marker.index + marker[0].length) : "";
-    const name = rest.split(/\s+\d/)[0].trim() || null;
-    const relative = /hen\s+(\d+)\s+ngay/.exec(normalizedText);
-    const kind = /^tra\b/.test(normalizedText) ? "payout" : "purchase";
-    return {
-      customerName: name,
-      kind,
-      items: [],
-      amount: parseAmountVi(text),
-      confidence: 0.3,
-      ...(kind === "purchase" && relative
-        ? {
-            dueDate: todayVietnam(
-              new Date(now.getTime() + Number(relative[1]) * 86400000),
-            ),
-          }
-        : {}),
-    };
-  }
-  const normalized = words.map(normalizeVi);
-  const index = normalized.findIndex(
-    (w, i) =>
-      (w === "da" && normalized[i + 1] === "tra") ||
-      (["no", "lay", "mua", "tra", "gui", "chuyen", "thanh"].includes(w) &&
-        (w !== "tra" || /^(tra|trả)$/i.test(words[i]))),
-  );
-  const kind = /\b(tra|da tra|gui tien|chuyen khoan|thanh toan)\b/.test(
-    normalizeVi(words.slice(Math.max(0, index)).join(" ")),
-  )
-    ? "payment"
-    : "credit";
-  return {
-    customerName: index > 0 ? words.slice(0, index).join(" ") : null,
-    kind,
-    items: [],
-    amount: parseAmountVi(text),
-    confidence: 0.3,
-  };
-}
+export { fallbackParse } from "@/lib/core/fallback-entry";
 function itemTotal(items: ParsedEntry["items"]): number | null {
   let total = BigInt(0);
   for (const item of items) {
