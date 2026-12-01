@@ -1,3 +1,4 @@
+import { TodoPanel } from "../../components/TodoPanel";
 import { View, Pressable } from "react-native";
 import { router } from "expo-router";
 import { Page, Title, H, Card, T, C } from "../../components/ui";
@@ -19,6 +20,7 @@ export default function Overview() {
   )
     return (
       <Page>
+        <TodoPanel />
         <Welcome />
       </Page>
     );
@@ -61,6 +63,7 @@ export default function Overview() {
           timeZone: "Asia/Ho_Chi_Minh",
         }).format(new Date())}
       />
+      <TodoPanel />
       <View
         testID="dashboard-metrics"
         style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}
