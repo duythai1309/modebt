@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -10,10 +10,14 @@ const files = {
   "vi.ts": "lib/core/vi.ts",
   "vietqr.ts": "lib/core/vietqr.ts",
   "mock.ts": "lib/client/mock.ts",
+  "calendar.ts": "lib/core/calendar.ts",
 };
+// After Track A merges its pure todo rules, sync that module as well.
+if (existsSync(resolve(root, "lib/core/todos.ts"))) files["todos.ts"] = "lib/core/todos.ts";
 let failed = false;
 for (const [name, source] of Object.entries(files)) {
   let body = readFileSync(resolve(root, source), "utf8");
+  if (name === "calendar.ts" || name === "todos.ts") body = body.replaceAll("@/lib/contracts", "./contracts").replaceAll("../contracts", "./contracts");
   // Track A owns root contracts; during round 6 the brief is the agreed source.
   const round6 = readFileSync(resolve(root, "docs/briefs/2026-12-01-dashboard-calendar.md"), "utf8").split("```ts\n")[1].split("```")[0];
   if (name === "contracts.ts" && !body.includes("export type CalendarResponse")) {

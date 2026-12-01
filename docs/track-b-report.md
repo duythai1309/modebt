@@ -558,3 +558,12 @@ Bộ ảnh trước giữ nguyên. Bộ mới từ Expo web export:
 - Khi root contract Track A chưa có round 6, `sync-shared.mjs` lấy đúng block contract từ brief và thêm Reports fields; compatibility ở generated mock chỉ bỏ 3 field chưa tồn tại, mobile wrapper tính đủ. Sau merge Track A cần chạy lại sync/check shared theo source mới. Không sửa root contract/backend.
 - Unit 82/82; tsc/lint sạch; full e2e mock 19/19. Ảnh 390×844, thêm wide 1440×900; cổng 8084, không dùng 3102. Chưa chạy trên iPhone thật/backend thật. Không thêm package, không deploy/migration.
 - Ảnh: `docs/screens/iphone-r6-{dashboard,month,day,agenda,due-alerts,wide}.png`.
+
+## Vòng 7 — Việc nên làm hôm nay (01/12/2026)
+
+- `70fdd91`: contract Round 7, bearer `getTodos(refresh?)`, `createPromise`, mock tối đa 8 ứng viên theo brief. `a18480a`: thẻ todo đầu Tổng quan, tối đa 5 việc, icon/summary/reason/impact, nhãn AI khi usedAi, hành động chính, Xong/Để sau/Hoàn tác và tiến độ.
+- AsyncStorage theo `modebt:todos:<shop>:<ngày VN>`, không gọi API để đánh dấu xong. Có hàng đợi ghi chống mất thao tác nhanh, lỗi đọc/ghi có thử lại, đổi ngày/sổ không lẫn tiến độ. Nút mở nhận/trả tiền chỉ điền phiếu để người dùng kiểm tra, không tự ghi sổ. Action promise mở form Hẹn thanh toán, kiểm tra số dư/ngày và chỉ POST khi xác nhận; viewer không ghi được.
+- Mock thuần tạm ở `mobile/lib/todos-mock.ts`, có test mọi luật tối thiểu. Lead cần đối chiếu với Track A khi merge: quá hẹn gộp theo khách, tối đa 3 khách lớn nhất, tiền gộp chặn theo số dư; stale cash tính theo ngày VN, high thiếu tiền ưu tiên hơn low cập nhật. Mọi số tiền tính bằng code, usedAi=false. Link web được ánh xạ theo allowlist sang màn native.
+- Sync đã chép cả core calendar của vòng 6 để shared mock chạy sau merge, bỏ seed lịch trùng. Generator sẵn sàng chép core todos nếu file đó có sau merge; chưa thay mock tạm bằng luật Track A chưa có trong branch này.
+- Unit 95/95 (18 file), full e2e mock 21/21, tsc/lint/check:shared sạch. Không thêm dependency, không sửa backend, không dùng 3100/3102, không deploy. E2E mock cổng 8084; chưa xác nhận backend thật/iPhone thật ở vòng này.
+- Ảnh 390×844: `docs/screens/iphone-r7-{overview,progress,empty,promise}.png`. Commit QA tiếp theo chứa e2e và ảnh.

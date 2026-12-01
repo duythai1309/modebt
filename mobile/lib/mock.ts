@@ -1,5 +1,6 @@
-import { shiftMonth, buildMockCalendar } from "./calendar";
-import { today, addDays , dueFromText, spokenAmount } from "./format";
+import { mockTodoResponse } from "./todos-mock";
+import { buildMockCalendar } from "./calendar";
+import { today, addDays, dueFromText, spokenAmount } from "./format";
 import { mockFinanceOffers } from "./offers-mock";
 import { chatMock } from "./chat-mock";
 import { round3Mock } from "./r3-mock";
@@ -21,20 +22,36 @@ export function createMobileMock(
     ...store,
     ...r3,
     ...chatMock(store, r3),
-    async seedDemo() {
-      const result = await r3.seedDemo();
-      const cs = await store.listCustomers();
-      for (const [index, date] of [
-        [1, addDays(7, now())],
-        [3, shiftMonth(today(now()).slice(0, 7), 1) + "-05"],
-      ] as const) {
-        await store.createPromise({
-          customerId: cs[index].id,
-          amount: Math.min(cs[index].balance, 50000),
-          dueDate: date,
-        });
-      }
-      return result;
+    async getTodos(_refresh = false) {
+      const customers = await store.listCustomers();
+      const promises = (
+        await Promise.all(customers.map((c) => store.getCustomer(c.id)))
+      ).flatMap((d) => d.promises);
+      const r = await store.getReports();
+      const calendar = buildMockCalendar({
+        promises,
+        customers,
+        payableSchedule: r.payableSchedule,
+        from: today(now()),
+        to: addDays(7, now()),
+        now: today(now()),
+      });
+      return mockTodoResponse(
+        {
+          customers,
+          promises,
+          calendar,
+          cash: await r3.getCash(),
+          weekly: await r3.getWeekly(),
+          incoming: await r3.getIncoming(),
+          dueWithin7Days: r.dueWithin7Days,
+        },
+        now(),
+      );
+    },
+    async createPromise(body: Parameters<typeof store.createPromise>[0]) {
+      r3.writable();
+      return store.createPromise(body);
     },
     async getCalendar(from: string, to: string) {
       const customers = await store.listCustomers();

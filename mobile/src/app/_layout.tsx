@@ -52,6 +52,7 @@ function Shell() {
   }, [data, notify]);
   const writeRoute =
     [
+      "/promise",
       "/manual",
       "/review",
       "/listening",

@@ -135,3 +135,13 @@ it("calendar sends bounded ISO range with bearer", async () => {
   expect(f.mock.calls[0][0]).toBe("https://example.test/api/calendar?from=2026-12-01&to=2026-12-31");
   expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer token");
 });
+it("todo endpoint supports refresh and uses bearer; promise action posts contract fields", async () => {
+  const f = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')));
+  const a = createApi("https://example.test", async () => "todo-token", f);
+  await a.getTodos(); await a.getTodos(true);
+  expect(f.mock.calls[0][0]).toBe("https://example.test/api/ai/todos");
+  expect(f.mock.calls[1][0]).toBe("https://example.test/api/ai/todos?refresh=1");
+  expect(f.mock.calls[1][1].headers.Authorization).toBe("Bearer todo-token");
+  await a.createPromise({ customerId: "party", amount: 100000, dueDate: "2026-12-03" });
+  expect(f.mock.calls[2][0]).toBe("https://example.test/api/promises");
+});
