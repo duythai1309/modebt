@@ -20,7 +20,7 @@ beforeEach(() => {
     data: { session: { user: { id: "new-user" } } },
     error: null,
   });
-  f.seed.mockResolvedValue({ created: 17 });
+  f.seed.mockResolvedValue({ created: 52 });
 });
 afterEach(() => vi.unstubAllEnvs());
 it("signs out only this device, obtains a new anonymous session, then seeds", async () => {
@@ -35,7 +35,7 @@ it("signs out only this device, obtains a new anonymous session, then seeds", as
   });
   f.seed.mockImplementation(async () => {
     order.push("seed");
-    return { created: 17 };
+    return { created: 52 };
   });
   await openNewDemoLedger();
   expect(order).toEqual(["out", "in", "seed"]);
@@ -70,5 +70,5 @@ it("reports seed failure while keeping the new session and allowing another atte
   f.seed.mockRejectedValueOnce(new Error("Seed failed"));
   await expect(openNewDemoLedger()).rejects.toThrow("Seed failed");
   expect(f.out).toHaveBeenCalledOnce();
-  await expect(openNewDemoLedger()).resolves.toEqual({ created: 17 });
+  await expect(openNewDemoLedger()).resolves.toEqual({ created: 52 });
 });

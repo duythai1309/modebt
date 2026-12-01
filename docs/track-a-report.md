@@ -264,3 +264,15 @@ Kiểm tra đạt 158 test ở 41 file, TypeScript và lint sạch. Test fixture
 Đã chạy trình duyệt với Supabase và OpenAI thật qua localhost:3102. Seed hai sổ mới thành công, mỗi sổ có 17 đối tác. Xác nhận Hủy giữ sổ cũ, Xác nhận mở sổ khác, và đọc bằng RLS của phiên cũ thấy đủ 17 đối tác sau chuyển sổ. API trả 19 sự kiện trong khoảng 62 ngày, hai pending, lời 6,3 triệu, thu tuần 580.000đ trong ngày kiểm tra. Savings và paylater đều hiện, chat usedAi=true, không lỗi JavaScript.
 
 Bảng shop_members có owner do trigger hiện có tạo. Editor/viewer và dùng chung cần người thứ hai tham gia bằng mã mời thực tế. Ghi âm và đọc ảnh cần người dùng cung cấp âm thanh/ảnh, kết quả duyệt nằm ở state giao diện nên không có bảng để seed sẵn. Các màn này có đối tác và lịch sử mẫu để tiếp tục thử. Không có migration hoặc env mới. Server 3100 của lead được giữ nguyên, lead cần merge các commit để phiên bản đó dùng fixture mới.
+
+## Seed mở rộng 52 đối tác trên localhost
+
+Fixture hiện có 40 khách và 12 nhà cung cấp với tên, số điện thoại Việt đa dạng. Mỗi đối tác có 3–10 khoản ghi, tổng 330 khoản, trải 90 ngày tính cả hôm nay. Phiếu bán/nhập có chi tiết mặt hàng, số lượng và đơn giá cộng đúng tổng tiền. Có nguồn manual, voice, scan và bank. Cùng một giá trị now tạo cùng dữ liệu fixture.
+
+Có 148 lời hẹn open/kept/missed trong khoảng ngày Việt Nam hôm nay −20 đến +45, nhiều lời hẹn hôm nay/tuần này và cụm ngày có ít nhất bốn sự kiện. Hạn trả có quá hạn, trùng ngày, trả một phần và nhiều mốc trong tháng hiện tại/tháng sau. Có 78 lịch sử nhắc, 14 khoản tiền về pending, một matched và ba ignored, cùng 12 tháng số liệu lời lỗ. Ngăn kéo 6 triệu và tổng cần trả 2,46 triệu tiếp tục đủ điều kiện Túi Thần Tài, đồng thời câu hỏi nhập 8 triệu đủ điều kiện Ví Trả Sau.
+
+API ghi customers và entries theo batch để giữ thứ tự foreign key và chặn seed trùng. Các batch promises, cash_snapshots, monthly_figures, reminders, incoming_payments, share_links và cập nhật thông tin sổ chạy song song sau đó. Promise.allSettled chờ mọi batch hoàn tất trước khi trả lỗi. Mỗi bảng có một batch, toàn bộ payload kiểm thử nhỏ hơn 512 KB. Luồng vẫn tạo sổ ẩn danh mới và giữ nguyên sổ trước đó.
+
+Kiểm tra đạt 160 test ở 41 file, tsc và lint sạch. Test kiểm tra số đối tác, 3–10 khoản/đối tác, ngày trong 90 ngày, giới hạn tên/SĐT/amount/items, tính deterministic, cụm ≥4 sự kiện, tháng nhuận/ranh giới năm, các điều kiện offer và lỗi mạng khi nhiều batch cùng chạy.
+
+Đã dùng trình duyệt bấm Mở sổ mẫu mới trên localhost:3102 với Supabase thật. Một request seed trả 52 đối tác trong 1.779 ms, dưới 10 giây. Đọc lại bằng RLS xác nhận 40 khách, 12 NCC, 330 khoản ghi, 148 lời hẹn, 78 nhắc, 12 tháng lời lỗ và 14 pending. Dashboard có 10 ô lịch hiện +N khác, không lỗi JavaScript. Server 3100 của lead giữ nguyên, không có migration hoặc deploy.
