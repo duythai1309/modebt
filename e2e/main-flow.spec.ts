@@ -285,7 +285,11 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toHaveText("155.000đ");
-  await page.getByRole("button", { name: "Nhận tiền", exact: true }).click();
+  await page
+    .getByTestId("party-detail")
+    .filter({ visible: true })
+    .getByRole("button", { name: "Nhận tiền", exact: true })
+    .click();
   await page.getByLabel("Số tiền", { exact: true }).fill("20000");
   await page.getByTestId("entry-save").filter({ visible: true }).click();
   await expect(
