@@ -1,3 +1,4 @@
+import { promiseRow } from "@/lib/server/ledger-write";
 import { requireShop } from "@/lib/server/auth";
 import { route, dbRow } from "@/lib/server/http";
 import { CreatePromise } from "@/lib/contracts";
@@ -18,12 +19,7 @@ export const POST = route(async (request: Request) => {
     dbRow(
       await ctx.supabase
         .from("promises")
-        .insert({
-          shop_id: ctx.shop.id,
-          customer_id: b.customerId,
-          amount: b.amount,
-          due_date: b.dueDate,
-        })
+        .insert(promiseRow(ctx.shop.id, b))
         .select("*")
         .single(),
     ),

@@ -1,8 +1,9 @@
+import { partyRow } from "@/lib/server/ledger-write";
 import { requireShop } from "@/lib/server/auth";
 import { route, dbRow } from "@/lib/server/http";
 import { z } from "zod";
 import { CreateCustomer, PartyRole } from "@/lib/contracts";
-import { normalizeVi, stripHonorific, matchCustomer } from "@/lib/core/vi";
+import { matchCustomer } from "@/lib/core/vi";
 import { toCustomer, toEntry, toPromise } from "@/lib/server/rows";
 import { rowsFor } from "@/lib/server/store";
 import {
@@ -45,14 +46,7 @@ export const POST = route(async (request: Request) => {
     dbRow(
       await ctx.supabase
         .from("customers")
-        .insert({
-          ...body,
-          shop_id: ctx.shop.id,
-          name_search:
-            normalizeVi(stripHonorific(body.name)) +
-            " " +
-            normalizeVi(body.name),
-        })
+        .insert(partyRow(ctx.shop.id, body))
         .select("*")
         .single(),
     ),

@@ -1,3 +1,4 @@
+import { cashRow } from "@/lib/server/ledger-write";
 import { UpdateCash } from "@/lib/contracts";
 import { finance } from "@/lib/server/finance";
 import { route, dbResult } from "@/lib/server/http";
@@ -9,11 +10,7 @@ export const PUT = route(async (request: Request) => {
   dbResult(
     await ctx.supabase
       .from("cash_snapshots")
-      .upsert({
-        shop_id: ctx.shop.id,
-        ...values,
-        updated_at: new Date().toISOString(),
-      }),
+      .upsert(cashRow(ctx.shop.id, values)),
   );
   return (await finance()).cash;
 });

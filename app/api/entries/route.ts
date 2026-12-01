@@ -1,3 +1,4 @@
+import { entryRow } from "@/lib/server/ledger-write";
 import { requireShop } from "@/lib/server/auth";
 import { route, dbRow } from "@/lib/server/http";
 import { CreateEntry } from "@/lib/contracts";
@@ -12,18 +13,7 @@ export const POST = route(async (request: Request) => {
     dbRow(
       await ctx.supabase
         .from("entries")
-        .insert({
-          shop_id: ctx.shop.id,
-          customer_id: b.customerId,
-          kind: b.kind,
-          due_date: b.dueDate ?? null,
-          amount: b.amount,
-          items: b.items,
-          note: b.note,
-          occurred_at: b.occurredAt ?? new Date().toISOString(),
-          source: b.source,
-          created_by: ctx.userId,
-        })
+        .insert(entryRow(ctx, b))
         .select("*")
         .single(),
     ),
