@@ -577,6 +577,10 @@ function CalendarBoard({
       ),
     ),
   );
+  const dayTotalMax = Math.max(
+    1,
+    ...[...byDay.values()].map((l) => l.reduce((s, e) => s + e.amount, 0)),
+  );
   const inPeriod = days.filter((d) => view === "week" || d.startsWith(month));
   const sum = (k: "collect" | "pay") =>
     inPeriod.reduce(
@@ -687,8 +691,22 @@ function CalendarBoard({
             {formatVnd(Math.abs(periodIn - periodOut))}
           </b>
         </span>
-        <span className="ov-legend-od">
-          <i className="ov-dot od" /> Quá hạn
+        <span className="ov-legend-cells" aria-hidden="true">
+          <span>
+            <i className="ov-sw-cell ev-in" /> Có thu
+          </span>
+          <span>
+            <i className="ov-sw-cell ev-out" /> Có trả
+          </span>
+          <span>
+            <i className="ov-sw-cell ev-mix" /> Cả hai
+          </span>
+          <span>
+            <i className="ov-sw-cell ev-od" /> Quá hạn
+          </span>
+          <span className="ov-legend-note">
+            Tô màu 7 ngày tới · màu đậm = số tiền lớn
+          </span>
         </span>
       </div>
 
@@ -719,6 +737,25 @@ function CalendarBoard({
               .reduce((s, e) => s + e.amount, 0);
             const outside = view === "month" && !d.startsWith(month);
             const shown = view === "week" ? list : list.slice(0, 2);
+            const ahead = daysBetween(today, d);
+            const overdue = list.some((e) => e.status === "overdue");
+            const flow =
+              tIn > 0 && tOut > 0
+                ? "ev-mix"
+                : tIn > 0
+                  ? "ev-in"
+                  : tOut > 0
+                    ? "ev-out"
+                    : "";
+            const share = (tIn + tOut) / dayTotalMax;
+            const level = !flow
+              ? ""
+              : share > 0.66
+                ? "l3"
+                : share > 0.33
+                  ? "l2"
+                  : "l1";
+            const soon = !!flow && ahead >= 0 && ahead <= 7;
             return (
               <button
                 key={d}
@@ -735,6 +772,9 @@ function CalendarBoard({
                   d < today && "past",
                   d === selected && "selected",
                   dow(d) % 6 === 0 && "weekend",
+                  overdue ? "ev-od" : soon ? flow : "",
+                  !overdue && soon && level,
+                  soon && "soon",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -742,6 +782,11 @@ function CalendarBoard({
               >
                 <span className="ov-day-top">
                   <span className="ov-day-num">{Number(d.slice(8))}</span>
+                  {soon && ahead > 0 && (
+                    <span className="ov-soon-tag">
+                      {ahead === 1 ? "Mai" : `${ahead} ngày`}
+                    </span>
+                  )}
                   {list.some((e) => e.status === "overdue") && (
                     <span className="ov-od-flag" aria-hidden="true">
                       !
