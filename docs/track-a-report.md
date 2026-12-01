@@ -284,3 +284,7 @@ Kiểm tra đạt 160 test ở 41 file, tsc và lint sạch. Test kiểm tra s�
 - `551323b` và `5e0ef25` thêm GET /api/ai/todos với auth cookie/Bearer và AI viết lại bằng JSON schema. Server giữ hành động và số tiền do code tính. Khi thiếu key, sai ID, sai số hoặc lỗi model, API trả nội dung theo luật.
 - Cache và giới hạn một lần gọi model mỗi phút mỗi sổ nằm trong bộ nhớ tiến trình. Đổi ngày Việt Nam hoặc thay đổi dữ liệu đầu vào làm mất hiệu lực kết quả cũ. Refresh trong thời gian chờ trả kết quả vừa tính theo luật.
 - Chạy tuần tự: npm test đạt 195/195 (44 file), tsc và lint sạch. GET trên localhost:3102 khi chưa đăng nhập trả 401. Kiểm thử AI dùng model giả.
+
+### Vòng 7 — độ trễ todos
+
+Đo từ client đến khi đọc hết JSON trên localhost:3102, dev server đã biên dịch, phiên cookie ẩn danh mới với 40 khách + 12 NCC, Supabase và OpenAI thật. Ba GET liên tiếp mất 450, 506, 527 ms, đều HTTP 200, 8 việc, usedAi=false. Sau 12 giây GET trả usedAi=true. Test model giả treo 30 giây xác nhận cả GET thường và refresh đều trả trước khi model hoàn tất. 199 test đạt, tsc và lint sạch.
