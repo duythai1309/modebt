@@ -421,3 +421,46 @@ export type CalendarResponse = {
 //   collectWithin7Days: number;     // tổng lời hẹn open trong 7 ngày tới (gồm hôm nay)
 //   overdueCollect: number;         // tổng lời hẹn quá hạn còn số dư
 //   overduePay: number;             // tổng phần phải trả đã quá hạn
+
+// ---- Round 7: "Việc nên làm hôm nay" (AI todo list on Tổng quan) ----
+// GET /api/ai/todos            (cookie hoặc Bearer) -> TodoResponse   ; ?refresh=1 bỏ qua cache
+// Mọi ứng viên và MỌI con số do code tính (lib/core/todos.ts, hàm thuần, có test) từ:
+// reports, calendar (overdue + 7 ngày tới), customers, suppliers, cash drawer, weekly, incoming pending.
+// AI chỉ: (1) viết lại title/reason/impact cho tự nhiên, (2) viết summary, (3) có thể đổi thứ tự TRONG cùng priority.
+// Server kiểm tra output AI: id phải thuộc tập ứng viên, không thêm/bớt item, mọi số tiền xuất hiện trong text
+// phải khớp số của item; sai → dùng bản rule-based (usedAi=false). Không có OPENAI key → usedAi=false.
+// Cache theo shop + ngày (VN) + "dấu vân tay" dữ liệu (đổi sổ thì tính lại). Không gọi AI quá 1 lần/phút/shop.
+export type TodoKind =
+  | "collect"    // khách hẹn trả hôm nay → nhận tiền
+  | "remind"     // khách quá hẹn / rủi ro cao → nhắc
+  | "promise"    // khách còn dư lâu mà chưa có lời hẹn → xin lời hẹn
+  | "pay"        // hạn trả NCC quá hạn / sắp đến
+  | "cash"       // tiền đang có không đủ cho hạn 7 ngày tới, hoặc chưa cập nhật tiền đang có
+  | "reconcile"  // có tiền về chờ gạch sổ
+  | "review";    // xu hướng: bán chịu mới > tiền thu tuần này, v.v.
+export type TodoAction =
+  | { type: "remind"; customerId: string }    // mở /customers/:id/remind
+  | { type: "payment"; customerId: string }   // mở sheet ghi "Nhận tiền"
+  | { type: "promise"; customerId: string }   // mở sheet "Hẹn thanh toán"
+  | { type: "payout"; supplierId: string }    // mở sheet ghi "Đã trả"
+  | { type: "link"; href: string };           // đường dẫn nội bộ bắt đầu bằng "/"
+export type TodoItem = {
+  id: string;            // ổn định qua các lần tính: `${kind}:${partyId ?? "shop"}:${dueDate ?? today}`
+  kind: TodoKind;
+  priority: "high" | "medium" | "low";
+  title: string;         // ≤ 70 ký tự, bắt đầu bằng động từ: "Nhắc Quán ốc Hoàng Gia thanh toán"
+  reason: string;        // ≤ 140 ký tự, có số thật: "Lỡ hẹn 4 lần, còn 460.000đ chưa thu từ 03/09"
+  impact: string | null; // ≤ 40 ký tự: "Thu về 460.000đ" | "Tránh quá hạn" | null
+  amount: number | null; // VND liên quan
+  partyId: string | null;
+  partyName: string | null;
+  dueDate: string | null; // YYYY-MM-DD nếu gắn ngày
+  action: TodoAction;
+};
+export type TodoResponse = {
+  generatedAt: string;   // ISO
+  summary: string;       // 1–2 câu: "Hôm nay nên thu 3 khoản (~720.000đ) và trả Gạo Đồng Xanh trước 17h."
+  items: TodoItem[];     // tối đa 8; high → medium → low, trong cùng mức: dueDate sớm trước, rồi amount lớn
+  usedAi: boolean;
+};
+// Không dùng chữ "nợ"/"trả nợ". Trạng thái "đã xong / để sau" do client giữ (localStorage theo shop + ngày), không cần API.
