@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "**/ai.spec.ts",
   workers: 1,
   timeout: 45000,
   expect: { timeout: 8000 },

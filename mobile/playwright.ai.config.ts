@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
-  testDir: "./e2e-ai",
+  testDir: ".",
+  testMatch: ["e2e/ai.spec.ts", "e2e-ai/smoke.spec.ts"],
   workers: 1,
   timeout: 45000,
   use: {

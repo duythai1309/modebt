@@ -80,3 +80,51 @@ it("viewer gets read cards and cannot propose or confirm writes; reminder confir
   expect(blocked.reply).toContain("chỉ có quyền xem");
   await expect(viewer.confirmAction(a.id, {})).rejects.toThrow();
 });
+it("unknown customer becomes an explicit new-party credit proposal, with parsed Friday promise", async () => {
+  const m = createMobileMock(() => new Date(instant));
+  await m.seedDemo();
+  const before = (await m.listCustomers()).length;
+  const a = (
+    await m.agent(request("Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả"))
+  ).actions[0];
+  expect(a.entry).toMatchObject({
+    partyId: null,
+    partyName: "Anh Tuấn",
+    role: "customer",
+    kind: "credit",
+    amount: 50000,
+    dueDate: "2026-12-04",
+  });
+  expect(a.title).toBe("Ghi Anh Tuấn mua chịu 50.000đ");
+  expect(a.candidates).toEqual([]);
+  expect((await m.listCustomers()).length).toBe(before);
+  const result = await m.confirmAction(a.id, {});
+  expect(result.party?.name).toBe("Anh Tuấn");
+  expect(result.entry?.kind).toBe("credit");
+  expect(result.promise?.dueDate).toBe("2026-12-04");
+  const detail = await m.getCustomer(result.entry!.customerId);
+  expect(detail.customer.balance).toBe(50000);
+  expect(detail.promises).toHaveLength(1);
+  const again = await m.confirmAction(a.id, {});
+  expect(again.entry?.id).toBe(result.entry?.id);
+  expect((await m.listCustomers()).length).toBe(before + 1);
+});
+it("a similar name stays unselected and can explicitly create the spoken name", async () => {
+  const m = createMobileMock(() => new Date(instant));
+  await m.seedDemo();
+  const similar = await m.createCustomer({ name: "Anh Tuấn A" });
+  const a = (
+    await m.agent(request("Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả"))
+  ).actions[0];
+  expect(a.entry?.partyId).toBeNull();
+  expect(a.entry?.partyName).toBe("Anh Tuấn");
+  expect(a.candidates.map((c) => c.partyId)).toEqual([similar.id]);
+  await expect(m.confirmAction(a.id, {})).rejects.toThrow("chọn");
+  const result = await m.confirmAction(a.id, {
+    createParty: true,
+    partyId: null,
+  });
+  expect(result.party?.name).toBe("Anh Tuấn");
+  expect(result.entry?.customerId).not.toBe(similar.id);
+  expect((await m.getCustomer(similar.id)).customer.balance).toBe(0);
+});

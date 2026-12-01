@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-test("AI variant renders the lead-owned shell stub without the classic tabs", async ({
+test("AI variant renders the assistant without the classic tabs", async ({
   page,
 }) => {
   const errors: string[] = [];

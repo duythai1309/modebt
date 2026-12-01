@@ -48,6 +48,10 @@ export function initialAction(a: ProposedAction): ActionState {
     edits.dueDate = a.entry.dueDate;
     if (!a.candidates.length && a.entry.partyId)
       edits.partyId = a.entry.partyId;
+    else if (!a.candidates.length && !a.entry.partyId) {
+      edits.partyId = null;
+      edits.createParty = true;
+    }
   }
   if (a.promise) {
     edits.amount = a.promise.amount;
