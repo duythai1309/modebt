@@ -1,10 +1,7 @@
 import type { ParsedEntry } from "../contracts";
 import { normalizeVi, parseAmountVi } from "./vi";
 import { calendarToday } from "./calendar";
-export function fallbackParse(
-  text: string,
-  now = new Date(),
-): ParsedEntry {
+export function fallbackParse(text: string, now = new Date()): ParsedEntry {
   const words = text.trim().split(/\s+/);
   const normalizedText = normalizeVi(text);
   const supplier = /\b(nhap|lay hang cua|tra (dai ly|nha cung cap))\b/.test(

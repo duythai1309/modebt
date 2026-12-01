@@ -1,64 +1,193 @@
 import { z } from "zod";
-import type { AgentRequest,AgentResponse,AgentToolName } from "@/lib/contracts";
+import type {
+  AgentRequest,
+  AgentResponse,
+  AgentToolName,
+} from "@/lib/contracts";
 import { EntryKind } from "@/lib/contracts";
-import { calendarToday,buildCalendar,shiftDay } from "@/lib/core/calendar";
+import { calendarToday, buildCalendar, shiftDay } from "@/lib/core/calendar";
 import { formatVnd } from "@/lib/core/format";
-import { agentReply,mockAgent, type AgentContext } from "@/lib/core/agent-mock";
+import {
+  agentReply,
+  mockAgent,
+  type AgentContext,
+} from "@/lib/core/agent-mock";
 import { todoWeek } from "@/lib/core/todos";
-import { normalizeVi,matchCustomer } from "@/lib/core/vi";
-import { customerLedger,type ShopContext } from "../store";
+import { normalizeVi, matchCustomer } from "@/lib/core/vi";
+import { customerLedger, type ShopContext } from "../store";
 import { loadDashboard } from "../dashboard";
 import { dbResult } from "../http";
 
 const tools = {
-  find_party:"Tìm đối tác trong sổ",get_party:"Xem số dư đối tác",list_due:"Xem lời hẹn hoặc hạn trả",
-  get_reports:"Tổng chưa thu và cần trả",get_cash:"Xem tiền mặt và tài khoản",get_weekly:"Tóm tắt tuần",
-  record_entry:"Đề xuất ghi giao dịch",create_promise:"Đề xuất hẹn thanh toán",draft_reminder:"Đề xuất nhắc khách",
-  create_party:"Đề xuất thêm đối tác",update_cash:"Đề xuất cập nhật tiền đang có",void_entry:"Đề xuất hủy một giao dịch",
-} satisfies Record<AgentToolName,string>;
-export const writeNames = new Set<AgentToolName>(["record_entry","create_promise","draft_reminder","create_party","update_cash","void_entry"]);
-const named = new Set<AgentToolName>(["find_party","get_party","record_entry","create_promise","draft_reminder","create_party","void_entry"]);
-export function toolSchema(tool:AgentToolName) {
+  find_party: "Tìm đối tác trong sổ",
+  get_party: "Xem số dư đối tác",
+  list_due: "Xem lời hẹn hoặc hạn trả",
+  get_reports: "Tổng chưa thu và cần trả",
+  get_cash: "Xem tiền mặt và tài khoản",
+  get_weekly: "Tóm tắt tuần",
+  record_entry: "Đề xuất ghi giao dịch",
+  create_promise: "Đề xuất hẹn thanh toán",
+  draft_reminder: "Đề xuất nhắc khách",
+  create_party: "Đề xuất thêm đối tác",
+  update_cash: "Đề xuất cập nhật tiền đang có",
+  void_entry: "Đề xuất hủy một giao dịch",
+} satisfies Record<AgentToolName, string>;
+export const writeNames = new Set<AgentToolName>([
+  "record_entry",
+  "create_promise",
+  "draft_reminder",
+  "create_party",
+  "update_cash",
+  "void_entry",
+]);
+const named = new Set<AgentToolName>([
+  "find_party",
+  "get_party",
+  "record_entry",
+  "create_promise",
+  "draft_reminder",
+  "create_party",
+  "void_entry",
+]);
+export function toolSchema(tool: AgentToolName) {
   return z.strictObject({
-    ...(named.has(tool)?{partyName:z.string().trim().max(60).optional()}:{}),
-    ...(tool==="record_entry"?{entryKind:EntryKind.optional()}:{}),
+    ...(writeNames.has(tool)
+      ? { commandText: z.string().trim().min(1).max(1000).optional() }
+      : {}),
+    ...(named.has(tool)
+      ? { partyName: z.string().trim().max(60).optional() }
+      : {}),
+    ...(tool === "record_entry" ? { entryKind: EntryKind.optional() } : {}),
   });
 }
-export function agentTools(viewer:boolean){
-  return (Object.entries(tools) as [AgentToolName,string][]).filter(([name])=>!viewer||!writeNames.has(name)).map(([name,description])=>({
-    type:"function" as const,function:{name,description,parameters:z.toJSONSchema(toolSchema(name))},
-  }));
+export function agentTools(viewer: boolean) {
+  return (Object.entries(tools) as [AgentToolName, string][])
+    .filter(([name]) => !viewer || !writeNames.has(name))
+    .map(([name, description]) => ({
+      type: "function" as const,
+      function: {
+        name,
+        description,
+        parameters: z.toJSONSchema(toolSchema(name)),
+      },
+    }));
 }
-export function isAgentTool(name:string):name is AgentToolName {return Object.hasOwn(tools,name);}
-export async function loadAgentLedger(ctx:ShopContext,now:Date) {
-  const [dashboard,snapshot]=await Promise.all([loadDashboard(ctx),ctx.supabase.from("cash_snapshots").select("cash,bank").eq("shop_id",ctx.shop.id).maybeSingle()]);
-  const cash=dbResult(snapshot);
-  const today=calendarToday(now);
-  const calendar=buildCalendar({customers:dashboard.customers,promises:dashboard.promises,payableSchedule:dashboard.reports.payableSchedule,today,from:today,to:shiftDay(today,6)});
-  return {parties:dashboard.customers,events:[...calendar.overdue,...calendar.events],weekly:todoWeek(dashboard.entries,today),cash:{cash:Number(cash?.cash??0),bank:Number(cash?.bank??0)},now:now.toISOString(),viewer:ctx.role==="viewer"} satisfies AgentContext;
+export function isAgentTool(name: string): name is AgentToolName {
+  return Object.hasOwn(tools, name);
 }
-export async function executeAgentTool(tool:AgentToolName,args:unknown,req:AgentRequest,ctx:ShopContext,ledger:AgentContext):Promise<AgentResponse> {
-  const {partyName,entryKind}=z.object({partyName:z.string().optional(),entryKind:EntryKind.optional()}).parse(toolSchema(tool).parse(args));
-  if(writeNames.has(tool) && ctx.role==="viewer")return agentReply("Anh/chị có quyền xem sổ. Vui lòng nhờ chủ cửa hàng ghi giao dịch.",tool);
-  const text=req.messages.at(-1)!.text;
-  if(partyName&&!normalizeVi(text).includes(normalizeVi(partyName)))return agentReply("Anh/chị nói rõ tên đối tác giúp mình nhé.",tool);
-  if(tool==="void_entry") {
-    const id=text.match(/\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b/i)?.[0];
+export async function loadAgentLedger(ctx: ShopContext, now: Date) {
+  const [dashboard, snapshot] = await Promise.all([
+    loadDashboard(ctx),
+    ctx.supabase
+      .from("cash_snapshots")
+      .select("cash,bank")
+      .eq("shop_id", ctx.shop.id)
+      .maybeSingle(),
+  ]);
+  const cash = dbResult(snapshot);
+  const today = calendarToday(now);
+  const calendar = buildCalendar({
+    customers: dashboard.customers,
+    promises: dashboard.promises,
+    payableSchedule: dashboard.reports.payableSchedule,
+    today,
+    from: today,
+    to: shiftDay(today, 6),
+  });
+  return {
+    parties: dashboard.customers,
+    events: [...calendar.overdue, ...calendar.events],
+    weekly: todoWeek(dashboard.entries, today),
+    cash: { cash: Number(cash?.cash ?? 0), bank: Number(cash?.bank ?? 0) },
+    now: now.toISOString(),
+    viewer: ctx.role === "viewer",
+  } satisfies AgentContext;
+}
+export async function executeAgentTool(
+  tool: AgentToolName,
+  args: unknown,
+  req: AgentRequest,
+  ctx: ShopContext,
+  ledger: AgentContext,
+): Promise<AgentResponse> {
+  const { partyName, entryKind, commandText } = z
+    .object({
+      commandText: z.string().optional(),
+      partyName: z.string().optional(),
+      entryKind: EntryKind.optional(),
+    })
+    .parse(toolSchema(tool).parse(args));
+  if (writeNames.has(tool) && ctx.role === "viewer")
+    return agentReply(
+      "Anh/chị có quyền xem sổ. Vui lòng nhờ chủ cửa hàng ghi giao dịch.",
+      tool,
+    );
+  const last = req.messages.at(-1)!.text;
+  if (commandText && !last.includes(commandText))
+    return agentReply("Anh/chị nói lại thao tác cần ghi nhé.", tool);
+  const text = commandText ?? last;
+  const single: AgentRequest = { ...req, messages: [{ role: "user", text }] };
+  if (partyName && !normalizeVi(text).includes(normalizeVi(partyName)))
+    return agentReply("Anh/chị nói rõ tên đối tác giúp mình nhé.", tool);
+  if (tool === "void_entry") {
+    const id = text.match(/\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b/i)?.[0];
     let row;
-    if(id)row=dbResult(await ctx.supabase.from("entries").select("id,amount,customer_id,voided_at,occurred_at").eq("shop_id",ctx.shop.id).eq("id",id).maybeSingle());
-    else if(partyName && /gan nhat|moi nhat/.test(normalizeVi(text))) {
-      const matches=matchCustomer(partyName,ledger.parties);
-      if(matches.length===1){
-        const e=(await customerLedger(ctx,matches[0].id)).entries.find(e=>!e.voidedAt);
-        if(e)row={id:e.id,amount:e.amount,customer_id:e.customerId,occurred_at:e.occurredAt,voided_at:null};
+    if (id)
+      row = dbResult(
+        await ctx.supabase
+          .from("entries")
+          .select("id,amount,customer_id,voided_at,occurred_at")
+          .eq("shop_id", ctx.shop.id)
+          .eq("id", id)
+          .maybeSingle(),
+      );
+    else if (partyName && /gan nhat|moi nhat/.test(normalizeVi(text))) {
+      const matches = matchCustomer(partyName, ledger.parties);
+      if (matches.length === 1) {
+        const e = (await customerLedger(ctx, matches[0].id)).entries.find(
+          (e) => !e.voidedAt,
+        );
+        if (e)
+          row = {
+            id: e.id,
+            amount: e.amount,
+            customer_id: e.customerId,
+            occurred_at: e.occurredAt,
+            voided_at: null,
+          };
       }
     }
-    if(!row||row.voided_at)return agentReply("Anh/chị cho biết mã giao dịch, hoặc tên đối tác và giao dịch gần nhất cần hủy.",tool);
-    const party=ledger.parties.find(p=>p.id===row.customer_id);
-    const summary=(party?.name??"Đối tác")+" · "+formatVnd(row.amount)+" · "+calendarToday(new Date(row.occurred_at));
-    const r=agentReply("Anh/chị kiểm tra giao dịch cần hủy rồi xác nhận nhé.",tool);
-    r.actions.push({id:"draft",kind:"void",title:"Hủy giao dịch",lines:[{label:"Giao dịch",value:summary}],warnings:[],candidates:[],expiresAt:new Date(Date.parse(ledger.now)+900000).toISOString(),void:{entryId:row.id,reason:"Hủy theo xác nhận của người dùng",summary}});
+    if (!row || row.voided_at)
+      return agentReply(
+        "Anh/chị cho biết mã giao dịch, hoặc tên đối tác và giao dịch gần nhất cần hủy.",
+        tool,
+      );
+    const party = ledger.parties.find((p) => p.id === row.customer_id);
+    const summary =
+      (party?.name ?? "Đối tác") +
+      " · " +
+      formatVnd(row.amount) +
+      " · " +
+      calendarToday(new Date(row.occurred_at));
+    const r = agentReply(
+      "Anh/chị kiểm tra giao dịch cần hủy rồi xác nhận nhé.",
+      tool,
+    );
+    r.actions.push({
+      id: "draft",
+      kind: "void",
+      title: "Hủy giao dịch",
+      lines: [{ label: "Giao dịch", value: summary }],
+      warnings: [],
+      candidates: [],
+      expiresAt: new Date(Date.parse(ledger.now) + 900000).toISOString(),
+      void: {
+        entryId: row.id,
+        reason: "Hủy theo xác nhận của người dùng",
+        summary,
+      },
+    });
     return r;
   }
-  return mockAgent(req,ledger,{tool,partyName,entryKind});
+  return mockAgent(single, ledger, { tool, partyName, entryKind });
 }
