@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTodoCandidates, type TodoInput } from "./todos";
+import { buildTodoPlan, buildTodoCandidates, type TodoInput } from "./todos";
 import { shiftDay } from "./calendar";
 import type { CalendarEvent } from "@/lib/contracts";
 
@@ -80,9 +80,9 @@ describe("việc nên làm", () => {
     });
     expect(
       tasks.filter((t) => t.priority === "high").map((t) => t.amount),
-    ).toEqual([500, 400, 300]);
+    ).toEqual([500, 400]);
     expect(tasks.at(-1)).toMatchObject({
-      title: "Nhắc 2 khách quá hẹn khác",
+      title: "Nhắc 3 khách quá hẹn khác (tổng 600đ)",
       action: { type: "link", href: "/so#ov-list-title" },
     });
   });
@@ -138,7 +138,7 @@ describe("việc nên làm", () => {
     );
     const cash = { total: 100, updatedAt: today };
     const tasks = build({ events, cash });
-    expect(tasks.map((t) => t.amount)).toEqual([12, 11, 10, 9, 8, 7, 6, 5]);
+    expect(tasks.map((t) => t.amount)).toEqual([12, 11, 10]);
     expect(build({ events: events.reverse(), cash })).toEqual(tasks);
   });
 });
@@ -147,7 +147,70 @@ it("keeps the cash update and shortfall distinct for stale cash", () => {
   const tasks = build({
     events: [event("pay", 0, 100)],
     cash: { total: 10, updatedAt: "2026-11-25" },
-  }).filter(t => t.kind === "cash");
-  expect(tasks.map(t => t.priority)).toEqual(["high", "low"]);
-  expect(new Set(tasks.map(t => t.id)).size).toBe(2);
+  }).filter((t) => t.kind === "cash");
+  expect(tasks.map((t) => t.priority)).toEqual(["high", "low"]);
+  expect(new Set(tasks.map((t) => t.id)).size).toBe(2);
+});
+
+it("scores lateness and imminent dates; caps high and retains distinct actions", () => {
+  const events = [
+    event("pay", -10, 100, "old"),
+    event("pay", 0, 500, "today"),
+    event("pay", 1, 610, "tomorrow"),
+    event("pay", -1, 200, "late"),
+    event("collect", 0, 20, "bakery"),
+  ];
+  const plan = buildTodoPlan(
+    {
+      ...base,
+      events,
+      cash: { total: 99999, updatedAt: today },
+      customers: [
+        {
+          id: "bakery",
+          name: "Tiệm bakery",
+          balance: 20,
+          risk: { level: "low" },
+        },
+      ],
+      pendingCount: 1,
+    },
+    today,
+  );
+  expect(
+    plan.items.filter((t) => t.priority === "high").map((t) => t.partyId),
+  ).toEqual(["old", "today", "bakery"]);
+  expect(plan.items.filter((t) => t.kind === "pay")).toHaveLength(3);
+  expect(plan.items.find((t) => t.kind === "reconcile")).toBeTruthy();
+  expect(plan.items.find((t) => t.partyId === "old")?.impact).toBe(
+    "Tránh quá hạn thêm",
+  );
+  expect(plan.items.find((t) => t.partyId === "today")?.impact).toBe(
+    "Giữ uy tín với NCC",
+  );
+  expect(plan.items.find((t) => t.partyId === "bakery")?.impact).toBe(
+    "Thu về 20đ",
+  );
+  expect(plan.summary).toContain(
+    "20đ từ Tiệm bakery, cần trả 800đ cho 3 nhà cung cấp",
+  );
+  expect(plan.summary).toContain(plan.items[0].title);
+});
+it("groups late supplier balances once per supplier and summarizes before truncation", () => {
+  const events = [
+    event("pay", -9, 50, "a"),
+    event("pay", -8, 40, "b"),
+    event("pay", -1, 10, "c"),
+    event("pay", -2, 5, "c"),
+    event("pay", -1, 8, "d"),
+    event("pay", 2, 900, "future"),
+  ];
+  const plan = buildTodoPlan(
+    { ...base, events, cash: { total: 99999, updatedAt: today } },
+    today,
+  );
+  const group = plan.items.find((t) => t.action.type === "link");
+  expect(group?.title).toMatch(/Trả \d+ nhà cung cấp quá hạn khác/);
+  expect(group?.title).toContain("tổng " + group?.amount + "đ");
+  expect(plan.summary).toContain("113đ cho 4 nhà cung cấp");
 });

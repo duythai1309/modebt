@@ -13,6 +13,13 @@ const fake = vi.hoisted(() => ({
 vi.mock("../auth", () => ({ requireShop: fake.auth }));
 vi.mock("../todo-input", () => ({ loadTodoInput: fake.load }));
 vi.mock("./client", () => ({ getAi: fake.ai }));
+const jobs: (() => Promise<void>)[] = [];
+vi.mock("next/server", () => ({
+  after: (task: () => Promise<void>) => jobs.push(task),
+}));
+async function finishBackground() {
+  await Promise.all(jobs.splice(0).map((job) => job()));
+}
 let shop = 0;
 let input: TodoInput;
 function request(refresh = false) {
@@ -37,6 +44,7 @@ function output(
   });
 }
 beforeEach(() => {
+  jobs.length = 0;
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-01T16:58:00Z"));
   vi.clearAllMocks();
@@ -77,6 +85,7 @@ it.each([
   "duplicate",
   "omission",
   "summary money",
+  "summary omitted totals",
   "long title",
   "forbidden word",
   "spelled amount",
@@ -88,36 +97,48 @@ it.each([
     if (problem === "unknown id") v.items[0].id = "foreign";
     if (problem === "duplicate") v.items[1].id = v.items[0].id;
     if (problem === "omission") v.items.pop();
+    if (problem === "summary omitted totals") v.summary = "Xem lại sổ hôm nay.";
     if (problem === "summary money") v.summary = "Cần thu 2đ.";
     if (problem === "long title") v.items[0].title = "Nhắc ".repeat(20);
     if (problem === "forbidden word") v.items[0].title = "Nhắc trả nợ";
     if (problem === "spelled amount")
       v.items[1].reason = "Đã thu 5.000đ và chín triệu đồng.";
   });
+  await read();
+  await finishBackground();
   expect((await read()).usedAi).toBe(false);
 });
 it("caches concurrent requests, scopes shops and days, and respects refresh cooldown", async () => {
   const results = await Promise.all([read(), read(), read(true)]);
-  expect(results.map((r) => r.usedAi)).toEqual([true, true, false]);
-  expect(fake.create).toHaveBeenCalledTimes(1);
+  expect(results.every((r) => !r.usedAi)).toBe(true);
+  expect(jobs).toHaveLength(1);
+  expect(fake.create).not.toHaveBeenCalled();
+  await finishBackground();
+  expect((await read()).usedAi).toBe(true);
+  expect((await read(true)).usedAi).toBe(true);
+  expect(jobs).toHaveLength(0);
   vi.advanceTimersByTime(60000);
-  expect((await read()).generatedAt).toBe(results[0].generatedAt);
-  expect((await read(true)).generatedAt).not.toBe(results[0].generatedAt);
+  expect((await read(true)).usedAi).toBe(true);
+  await finishBackground();
   expect(fake.create).toHaveBeenCalledTimes(2);
   vi.advanceTimersByTime(60000);
-  expect((await read()).usedAi).toBe(true); // midnight in Vietnam
-  expect(fake.create).toHaveBeenCalledTimes(3);
+  expect((await read()).usedAi).toBe(false); // midnight in Vietnam
+  await finishBackground();
   fake.auth.mockResolvedValue({ shop: { id: "another-shop" } });
-  await read();
-  expect(fake.create).toHaveBeenCalledTimes(4);
+  expect((await read()).usedAi).toBe(false);
 });
-it("recomputes rules immediately on ledger changes and retries AI after cooldown", async () => {
+it("an older background response cannot replace the changed ledger", async () => {
   await read();
   input.pendingCount = 0;
   const fresh = await read();
-  expect(fresh.usedAi).toBe(false);
   expect(fresh.items.map((t) => t.kind)).toEqual(["review"]);
+  await finishBackground();
+  expect((await read()).usedAi).toBe(false);
   vi.advanceTimersByTime(60000);
-  expect((await read()).usedAi).toBe(true);
-  expect(fake.create).toHaveBeenCalledTimes(2);
+  expect((await read()).usedAi).toBe(false);
+  await finishBackground();
+  expect(await read()).toMatchObject({
+    usedAi: true,
+    items: [{ kind: "review" }],
+  });
 });
