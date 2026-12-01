@@ -36,6 +36,7 @@ import type {
   ChatRequest,
   ChatResponse,
   FinanceOffer,
+  CalendarResponse,
 } from "../shared/contracts";
 import type { z } from "zod";
 export class ApiError extends Error {
@@ -107,6 +108,7 @@ export function createApi(
     }
   }
   return {
+    getCalendar: (from: string, to: string) => request<CalendarResponse>(`calendar?${new URLSearchParams({ from, to })}`),
     getOffers: () => request<FinanceOffer[]>("offers"),
     chat: (body: ChatRequest, signal?: AbortSignal) =>
       request<ChatResponse>("ai/chat", "POST", body, false, signal),

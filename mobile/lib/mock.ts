@@ -1,3 +1,5 @@
+import { shiftMonth, buildMockCalendar } from "./calendar";
+import { today, addDays } from "./format";
 import { mockFinanceOffers } from "./offers-mock";
 import { chatMock } from "./chat-mock";
 import { round3Mock } from "./r3-mock";
@@ -20,6 +22,26 @@ export function createMobileMock(
     ...store,
     ...r3,
     ...chatMock(store, r3),
+    async seedDemo() {
+      const result = await r3.seedDemo();
+      const cs = await store.listCustomers();
+      for (const [index, date] of [[1, addDays(7, now())], [3, shiftMonth(today(now()).slice(0, 7), 1) + "-05"]] as const) {
+        await store.createPromise({ customerId: cs[index].id, amount: Math.min(cs[index].balance, 50000), dueDate: date });
+      }
+      return result;
+    },
+    async getCalendar(from: string, to: string) {
+      const customers = await store.listCustomers();
+      const details = await Promise.all(customers.map(c => store.getCustomer(c.id)));
+      return buildMockCalendar({ promises: details.flatMap(d => d.promises), customers, payableSchedule: (await store.getReports()).payableSchedule, from, to, now: today(now()) });
+    },
+    async getReports() {
+      const r = await store.getReports();
+      const customers = await store.listCustomers();
+      const details = await Promise.all(customers.map(c => store.getCustomer(c.id)));
+      const cal = buildMockCalendar({ promises: details.flatMap(d => d.promises), customers, payableSchedule: r.payableSchedule, from: today(now()), to: addDays(7, now()), now: today(now()) });
+      return { ...r, collectWithin7Days: cal.totals.collect, overdueCollect: cal.overdue.filter(e => e.kind === "collect").reduce((s,e) => s + e.amount,0), overduePay: cal.overdue.filter(e => e.kind === "pay").reduce((s,e) => s + e.amount,0) };
+    },
     async getOffers() {
       return mockFinanceOffers(await r3.getCash(), await r3.getProfit());
     },

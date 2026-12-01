@@ -14,6 +14,15 @@ const files = {
 let failed = false;
 for (const [name, source] of Object.entries(files)) {
   let body = readFileSync(resolve(root, source), "utf8");
+  // Track A owns root contracts; during round 6 the brief is the agreed source.
+  const round6 = readFileSync(resolve(root, "docs/briefs/2026-12-01-dashboard-calendar.md"), "utf8").split("```ts\n")[1].split("```")[0];
+  if (name === "contracts.ts" && !body.includes("export type CalendarResponse")) {
+    body += "\n" + round6;
+    body = body.replace("export type Reports = {", "export type Reports = {\n  collectWithin7Days: number;\n  overdueCollect: number;\n  overduePay: number;");
+  }
+  if (name === "mock.ts" && !body.includes("collectWithin7Days:")) {
+    body = body.replace("async getReports(): Promise<Reports>", 'async getReports(): Promise<Omit<Reports, "collectWithin7Days" | "overdueCollect" | "overduePay">>');
+  }
   if (name === "mock.ts")
     body =
       'import { randomUUID } from "expo-crypto";\n' +
