@@ -1,3 +1,4 @@
+import { CreateCustomer, Item } from "@/lib/contracts";
 import { expect, it } from "vitest";
 import { demoCustomers, demoSupportingData } from "./demo-data";
 import { aging, balance, dueSchedule } from "@/lib/core/ledger";
@@ -22,10 +23,41 @@ it.each([
     month = today.slice(0, 7);
   const fixtures = demoCustomers(now),
     support = demoSupportingData(now);
-  expect(fixtures.filter((c) => c.role === "customer")).toHaveLength(12);
-  expect(fixtures.filter((c) => c.role === "supplier")).toHaveLength(5);
-  expect(new Set(fixtures.map((c) => c.phone)).size).toBe(17);
+  expect(fixtures.filter((c) => c.role === "customer")).toHaveLength(40);
+  expect(fixtures.filter((c) => c.role === "supplier")).toHaveLength(12);
+  expect(new Set(fixtures.map((c) => c.phone)).size).toBe(52);
   expect(JSON.stringify(fixtures).toLowerCase()).not.toContain("nợ");
+  expect(demoCustomers(now)).toEqual(fixtures);
+  expect(demoSupportingData(now)).toEqual(support);
+  for (const c of fixtures) {
+    expect(CreateCustomer.safeParse(c).success).toBe(true);
+    expect(c.entries.length).toBeGreaterThanOrEqual(3);
+    expect(c.entries.length).toBeLessThanOrEqual(10);
+    expect(
+      c.entries.some(
+        (e) => now.getTime() - Date.parse(e.occurredAt) >= 80 * 86400000,
+      ),
+    ).toBe(true);
+    for (const e of c.entries) {
+      expect(now.getTime() - Date.parse(e.occurredAt)).toBeLessThanOrEqual(
+        90 * 86400000,
+      );
+      expect(e.amount).toBeLessThanOrEqual(10000000000);
+      if (e.kind === "credit" || e.kind === "purchase") {
+        expect(e.items.length).toBeGreaterThan(0);
+        expect(e.items.every((item) => Item.safeParse(item).success)).toBe(
+          true,
+        );
+        expect(
+          e.items.reduce(
+            (sum, item) => sum + item.qty * (item.unitPrice ?? 0),
+            0,
+          ),
+        ).toBe(e.amount);
+      }
+    }
+  }
+
   const customers = fixtures.map((c, i) => ({
     ...c,
     id: String(i),
@@ -87,7 +119,7 @@ it.each([
   expect(
     calendar.events.filter((e) => e.date === today && e.kind === "collect")
       .length,
-  ).toBeGreaterThanOrEqual(3);
+  ).toBeGreaterThanOrEqual(4);
   expect(
     calendar.events.some(
       (e) => e.date === shiftDay(today, 1) && e.kind === "collect",
@@ -99,6 +131,32 @@ it.each([
     ),
   ).toBe(true);
   expect(calendar.overdue.some((e) => e.kind === "collect")).toBe(true);
+  const counts = [...calendar.events, ...calendar.overdue].reduce<
+    Record<string, number>
+  >((result, e) => {
+    result[e.date] = (result[e.date] ?? 0) + 1;
+    return result;
+  }, {});
+  expect(
+    Object.values(counts).filter((count) => count >= 4).length,
+  ).toBeGreaterThanOrEqual(3);
+  expect(promises.some((p) => p.dueDate === shiftDay(today, -20))).toBe(true);
+  expect(promises.some((p) => p.dueDate === shiftDay(today, 45))).toBe(true);
+  expect(support.monthlyFigures).toHaveLength(12);
+  expect(
+    support.incoming.filter((p) => p.status === "pending").length,
+  ).toBeGreaterThanOrEqual(10);
+  expect(support.reminders.length).toBeGreaterThanOrEqual(40);
+
+  expect(
+    promises.every(
+      (p) =>
+        p.dueDate >= shiftDay(today, -20) && p.dueDate <= shiftDay(today, 45),
+    ),
+  ).toBe(true);
+  expect(Object.values(counts).some((count) => count >= 4 && count <= 6)).toBe(
+    true,
+  );
   expect(promises.some((p) => p.status === "kept")).toBe(true);
   expect(promises.some((p) => p.status === "missed")).toBe(true);
   expect(

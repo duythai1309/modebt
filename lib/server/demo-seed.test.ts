@@ -66,13 +66,13 @@ it("returns 409 for a nonempty shop without writing", async () => {
   expect(f.writes).toEqual([]);
   expect(f.scopes).toContainEqual(["shop_id", f.shop.id]);
 });
-it("inserts seventeen counterparties and linked demo entries/promises using caller client", async () => {
+it("inserts fifty-two counterparties and linked demo entries/promises using caller client", async () => {
   const f = context();
   const r = await POST();
   expect(r.status).toBe(200);
-  expect(await r.json()).toEqual({ created: 17 });
+  expect(await r.json()).toEqual({ created: 52 });
   const customers = f.writes.find((w) => w.table === "customers")!.rows;
-  expect(customers).toHaveLength(17);
+  expect(customers).toHaveLength(52);
   for (const w of f.writes)
     for (const row of w.rows) {
       expect(row.shop_id).toBe(f.shop.id);
@@ -113,9 +113,9 @@ it("seeds finance, pending/matched incoming, reminder history and share links sc
   ]);
   expect(
     f.writes.find((w) => w.table === "monthly_figures")!.rows,
-  ).toHaveLength(2);
+  ).toHaveLength(12);
   const incoming = f.writes.find((w) => w.table === "incoming_payments")!.rows;
-  expect(incoming.filter((r) => r.status === "pending")).toHaveLength(2);
+  expect(incoming.filter((r) => r.status === "pending")).toHaveLength(14);
   const matched = incoming.find((r) => r.status === "matched")!;
   expect(
     f.writes
@@ -140,4 +140,38 @@ it("retains 409 for existing shops in production, including obsolete reset query
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+it("uses a single bounded batch per table for the expanded fixture", async () => {
+  const f = context();
+  expect((await POST()).status).toBe(200);
+  expect(f.writes.find((w) => w.table === "entries")!.rows).toHaveLength(330);
+  expect(new Set(f.writes.map((w) => w.table)).size).toBe(f.writes.length);
+  expect(Buffer.byteLength(JSON.stringify(f.writes))).toBeLessThan(512000);
+});
+
+it("waits for every independent batch before reporting a network failure", async () => {
+  const f = context();
+  const original = f.from.getMockImplementation()!;
+  let finished = false;
+  f.from.mockImplementation((table) => {
+    const query = original(table);
+    if (table === "cash_snapshots")
+      return {
+        ...query,
+        upsert: () => Promise.reject(new Error("Network failed")),
+      };
+    if (table === "reminders")
+      return {
+        ...query,
+        insert: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 10));
+          finished = true;
+          return { data: null, error: null };
+        },
+      };
+    return query;
+  });
+  expect((await POST()).status).toBe(500);
+  expect(finished).toBe(true);
 });

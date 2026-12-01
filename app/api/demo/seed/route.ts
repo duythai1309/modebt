@@ -72,8 +72,6 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
       status: p.status,
     })),
   );
-  if (promises.length)
-    dbResult(await supabase.from("promises").insert(promises));
   const patch: Record<string, string> = {};
   if (!shop.name.trim() || shop.name === "Tiệm của tôi")
     patch.name = DEMO_SHOP.name;
@@ -82,30 +80,28 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
     patch.bank_account = DEMO_SHOP.bankAccount!;
     patch.bank_account_name = DEMO_SHOP.bankAccountName!;
   }
-  if (Object.keys(patch).length)
-    dbResult(await supabase.from("shops").update(patch).eq("id", shop.id));
-  dbResult(
-    await supabase
+  // Customers and entries are inserted first for foreign keys and the duplicate
+  // seed guard. The remaining table batches are independent and can run together.
+  const writes: PromiseLike<{
+    data: unknown;
+    error: { code?: string } | null;
+  }>[] = [
+    supabase.from("promises").insert(promises),
+    supabase
       .from("cash_snapshots")
       .upsert({ shop_id: shop.id, ...support.cash }, { onConflict: "shop_id" }),
-  );
-  dbResult(
-    await supabase.from("monthly_figures").upsert(
+    supabase.from("monthly_figures").upsert(
       support.monthlyFigures.map((row) => ({ shop_id: shop.id, ...row })),
       { onConflict: "shop_id,month" },
     ),
-  );
-  dbResult(
-    await supabase.from("reminders").insert(
+    supabase.from("reminders").insert(
       support.reminders.map(({ customerIndex, ...row }) => ({
         shop_id: shop.id,
         customer_id: customers[customerIndex].id,
         ...row,
       })),
     ),
-  );
-  dbResult(
-    await supabase.from("incoming_payments").insert(
+    supabase.from("incoming_payments").insert(
       support.incoming.map(({ customerIndex, ...row }) => {
         const customer =
           customerIndex === null ? null : customers[customerIndex];
@@ -127,13 +123,20 @@ export const POST = route(async (): Promise<DemoSeedResponse> => {
         };
       }),
     ),
-  );
-  dbResult(
-    await supabase.from("share_links").insert({
+    supabase.from("share_links").insert({
       shop_id: shop.id,
       customer_id: customers[0].id,
       token: randomBytes(24).toString("base64url"),
     }),
-  );
+  ];
+  if (Object.keys(patch).length)
+    writes.push(supabase.from("shops").update(patch).eq("id", shop.id));
+  // Wait for every batch even on network errors, so no writes are left running
+  // after this request reports a failure.
+  const results = await Promise.allSettled(writes);
+  for (const result of results) {
+    if (result.status === "rejected") throw result.reason;
+    dbResult(result.value);
+  }
   return { created: customers.length };
 });
