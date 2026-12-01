@@ -12,6 +12,11 @@ export function agentDate(text:string,today:string):string|null {
   const s=normalizeVi(text);
   const explicit=s.match(/\b(\d{4}-\d{2}-\d{2})\b/);
   if(explicit) return Number.isFinite(Date.parse(explicit[1])) && new Date(explicit[1]).toISOString().startsWith(explicit[1]+"T")?explicit[1]:null;
+  const local=s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/);
+  if(local) {
+    const iso=(local[3]??today.slice(0,4))+"-"+local[2].padStart(2,"0")+"-"+local[1].padStart(2,"0");
+    return agentDate(iso,today);
+  }
   const delta=s.match(/\b(\d{1,3}) ngay\b/);
   if(delta)return shiftDay(today,Number(delta[1]));
   if(s.includes("cuoi thang"))return new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).toISOString().slice(0,10);
@@ -78,6 +83,8 @@ export function mockAgent(req:AgentRequest,ctx:AgentContext,hints:AgentHints={})
   else if(tool==="get_weekly")sums("Tuần này",[{label:"Bán chịu",amount:ctx.weekly?.newCredit??0},{label:"Đã thu",amount:ctx.weekly?.collected??0}]);
   else if(tool==="get_reports")sums("Tổng quan",["customer","supplier"].map(role=>({label:role==="customer"?"Chưa thu":"Cần trả",amount:ctx.parties.filter(p=>p.role===role).reduce((n,p)=>n+Math.max(0,p.balance),0)})));
   else {
+    if(!date && /\b(?:hen|han|ngay)\s+\d|\b\d{1,2}\/\d{1,2}/.test(s) && ["record_entry","create_promise"].includes(tool))
+      return agentReply("Anh/chị kiểm tra lại ngày hẹn nhé.",tool);
     const a:ProposedAction={id:"mock-"+now.getTime()+"-"+Array.from(text).reduce((h,c)=>Math.imul(31,h)+c.charCodeAt(0)|0,0),kind:"entry",title:"",lines:[],warnings:[],candidates:[],expiresAt:new Date(+now+900000).toISOString()};
     const label=chosen?.name??name;
     if(tool==="record_entry" || tool==="create_promise" || tool==="draft_reminder"){
@@ -88,7 +95,7 @@ export function mockAgent(req:AgentRequest,ctx:AgentContext,hints:AgentHints={})
     if(tool==="record_entry"){
       if(!amount)return agentReply("Anh/chị cho biết số tiền cần ghi nhé.",tool);
       const verb={credit:"Ghi bán chịu",payment:"Nhận tiền",purchase:"Nhập hàng chịu",payout:"Trả tiền hàng"}[kind];
-      a.title=verb+" · "+label; a.entry={kind,partyId:chosen?.id??null,partyName:label,role:supplier?"supplier":"customer",amount,note:null,dueDate:date};
+      a.title=verb+" · "+label; a.entry={kind,partyId:chosen?.id??null,partyName:label,role:supplier?"supplier":"customer",amount,note:null,dueDate:kind==="credit"||kind==="purchase"?date:null};
       if(chosen && (kind==="payment"||kind==="payout") && amount>chosen.balance)a.warnings.push("Số tiền cao hơn số dư "+formatVnd(chosen.balance)+".");
     }else if(tool==="create_promise"){
       if(!date||!(amount??chosen?.balance))return agentReply("Anh/chị cho biết số tiền và ngày hẹn nhé.",tool);
@@ -107,7 +114,7 @@ export function mockAgent(req:AgentRequest,ctx:AgentContext,hints:AgentHints={})
     }else return agentReply("Anh/chị chọn giao dịch cần hủy trong sổ nhé.",tool);
     const value=a.entry?.amount??a.promise?.amount;
     if(value)a.lines.push({label:"Số tiền",value:formatVnd(value)});
-    if(date && (a.entry||a.promise)){a.lines.push({label:"Ngày hẹn",value:date});if(date<today)a.warnings.push("Ngày hẹn đã qua.");}
+    if(date && (a.entry?.dueDate||a.promise)){a.lines.push({label:"Ngày hẹn",value:date});if(date<today)a.warnings.push("Ngày hẹn đã qua.");}
     result.actions=[a];result.reply="Anh/chị kiểm tra thông tin rồi xác nhận nhé.";
   }
   return result;
