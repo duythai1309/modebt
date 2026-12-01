@@ -284,3 +284,11 @@ Kiểm tra đạt 160 test ở 41 file, tsc và lint sạch. Test kiểm tra s�
 - `551323b` và `5e0ef25` thêm GET /api/ai/todos với auth cookie/Bearer và AI viết lại bằng JSON schema. Server giữ hành động và số tiền do code tính. Khi thiếu key, sai ID, sai số hoặc lỗi model, API trả nội dung theo luật.
 - Cache và giới hạn một lần gọi model mỗi phút mỗi sổ nằm trong bộ nhớ tiến trình. Đổi ngày Việt Nam hoặc thay đổi dữ liệu đầu vào làm mất hiệu lực kết quả cũ. Refresh trong thời gian chờ trả kết quả vừa tính theo luật.
 - Chạy tuần tự: npm test đạt 195/195 (44 file), tsc và lint sạch. GET trên localhost:3102 khi chưa đăng nhập trả 401. Kiểm thử AI dùng model giả.
+
+## Vòng 8
+
+- Mock dùng chung bắt đầu ở `1cd331e`. Gọi `mockAgent(request, { now, parties, events, cash, weekly, viewer })`, với `now` dạng ISO và hai trường bắt buộc là `now`, `parties`. Mock và fallback dùng chung bộ đọc câu tiếng Việt, xử lý số tiền, ngày theo giờ Việt Nam và danh sách đối tác cần chọn.
+- `413dea4`, `8281879` thêm sáu tool đọc và sáu tool đề xuất. Agent chạy tối đa bốn lượt gọi model. Tool trả dữ liệu sổ để dựng thẻ. Viewer chỉ dùng tool đọc. Agent vẫn hoạt động bằng luật khi thiếu key hoặc model lỗi.
+- `010a1eb`, `ec7187a` thêm ba endpoint agent, confirm, cancel. Đề xuất gắn sổ và người tạo, hết hạn sau 15 phút. Confirm dùng schema và bộ dựng dòng ghi chung với các endpoint hiện tại. RPC khóa đề xuất, ghi thay đổi và lưu kết quả trong một transaction để xác nhận lặp trả lại cùng kết quả. Ghi bán chịu kèm ngày hẹn tạo giao dịch và lời hẹn cùng lúc. Hoàn tác qua endpoint void hiện có.
+- Migration chờ lead review và apply: `supabase/migrations/20261202000007_agent_actions.sql`. Đã parse 13 câu SQL và hai thân hàm PL/pgSQL. Luồng ghi được kiểm tra bằng mock, chưa chạy trên Supabase thật vì migration chưa apply.
+- Chạy tuần tự: npm test đạt 220/220 ở 48 file, tsc và lint sạch. Kiểm tra trực tiếp POST /api/ai/agent trên localhost:3102 khi chưa đăng nhập trả HTTP 401. Agent dùng cấu hình OpenAI hiện có.
