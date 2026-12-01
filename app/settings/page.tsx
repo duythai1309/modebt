@@ -7,11 +7,13 @@ import { useLedgerLoad, ledgerChanged } from "@/lib/client/useLedgerLoad";
 import { BANKS } from "@/lib/client/banks";
 import { useQrData } from "@/lib/client/useQrData";
 import { vietqrPayload } from "@/lib/core/vietqr";
+import { openNewDemoLedger } from "@/lib/client/new-demo";
 import { Members } from "@/components/sme/Round3";
 export default function Page() {
   const { data, error } = useLedgerLoad(useCallback(() => api.getShop(), []));
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [openingDemo, setOpeningDemo] = useState(false);
   const payload =
     data?.bankBin && data.bankAccount
       ? vietqrPayload({ bin: data.bankBin, account: data.bankAccount })
@@ -161,6 +163,46 @@ export default function Page() {
               </p>
             )}
           </section>
+          {process.env.NODE_ENV !== "production" &&
+            process.env.NEXT_PUBLIC_MOCK !== "1" && (
+              <section className="card">
+                <h2>Sổ mẫu cho môi trường dev</h2>
+                <p>
+                  Mở phiên ẩn danh và sổ mẫu mới để thử toàn bộ tính năng. Dữ
+                  liệu sổ hiện tại vẫn được giữ.
+                </p>
+                <button
+                  className="primary"
+                  disabled={openingDemo}
+                  onClick={async () => {
+                    if (
+                      openingDemo ||
+                      !window.confirm(
+                        "Bạn sẽ chuyển sang phiên ẩn danh và sổ mẫu mới. Dữ liệu sổ hiện tại vẫn được giữ. Tiếp tục?",
+                      )
+                    )
+                      return;
+                    setOpeningDemo(true);
+                    try {
+                      await openNewDemoLedger();
+                    } catch (error) {
+                      window.alert(
+                        "Chưa mở được đầy đủ sổ mẫu mới. " +
+                          (error instanceof Error
+                            ? error.message
+                            : "Bạn thử lại nhé."),
+                      );
+                    } finally {
+                      // Full navigation drops every component/cache from the previous
+                      // identity, including when the new session's seeding failed.
+                      window.location.assign(new URL("/so", window.location.origin).href);
+                    }
+                  }}
+                >
+                  {openingDemo ? "Đang mở sổ mẫu mới…" : "Mở sổ mẫu mới"}
+                </button>
+              </section>
+            )}
           <div className="r3-settings-members">
             <Members />
           </div>

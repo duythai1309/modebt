@@ -28,19 +28,30 @@ function context(count = 0, insertError: { code: string } | null = null) {
         return Promise.resolve({ count, error: null });
       },
     }),
-    insert: (rows: Record<string, unknown>[]) => {
-      writes.push({ table, rows });
+    insert: (rows: Record<string, unknown>[] | Record<string, unknown>) => {
+      writes.push({ table, rows: Array.isArray(rows) ? rows : [rows] });
       return Promise.resolve({
         data: null,
         error: table === "customers" ? insertError : null,
       });
+    },
+    upsert: (row: Record<string, unknown> | Record<string, unknown>[]) => {
+      writes.push({ table, rows: Array.isArray(row) ? row : [row] });
+      return Promise.resolve({ data: null, error: null });
     },
     update: (patch: Record<string, unknown>) => {
       patches.push(patch);
       return { eq: () => Promise.resolve({ data: null, error: null }) };
     },
   }));
-  fake.context = { shop, userId: "owner", supabase: { rpc: vi.fn().mockResolvedValue({data:null,error:null}), from } };
+  fake.context = {
+    shop,
+    userId: "owner",
+    supabase: {
+      rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
+      from,
+    },
+  };
   return { shop, from, writes, scopes, patches };
 }
 beforeEach(() => {
@@ -55,17 +66,17 @@ it("returns 409 for a nonempty shop without writing", async () => {
   expect(f.writes).toEqual([]);
   expect(f.scopes).toContainEqual(["shop_id", f.shop.id]);
 });
-it("inserts ten counterparties and linked demo entries/promises using caller client", async () => {
+it("inserts seventeen counterparties and linked demo entries/promises using caller client", async () => {
   const f = context();
   const r = await POST();
   expect(r.status).toBe(200);
-  expect(await r.json()).toEqual({ created: 10 });
+  expect(await r.json()).toEqual({ created: 17 });
   const customers = f.writes.find((w) => w.table === "customers")!.rows;
-  expect(customers).toHaveLength(10);
+  expect(customers).toHaveLength(17);
   for (const w of f.writes)
     for (const row of w.rows) {
       expect(row.shop_id).toBe(f.shop.id);
-      if (w.table !== "customers")
+      if ("customer_id" in row)
         expect(customers.some((c) => c.id === row.customer_id)).toBe(true);
     }
   expect(
@@ -85,4 +96,48 @@ it("preserves a custom shop name and partially configured bank", async () => {
   Object.assign(f.shop, { name: "Tiệm Lan", bankAccount: "99887766" });
   expect((await POST()).status).toBe(200);
   expect(f.patches).toEqual([]);
+});
+
+it("seeds finance, pending/matched incoming, reminder history and share links scoped to this shop", async () => {
+  const f = context();
+  expect((await POST()).status).toBe(200);
+  expect(f.writes.map((w) => w.table)).toEqual([
+    "customers",
+    "entries",
+    "promises",
+    "cash_snapshots",
+    "monthly_figures",
+    "reminders",
+    "incoming_payments",
+    "share_links",
+  ]);
+  expect(
+    f.writes.find((w) => w.table === "monthly_figures")!.rows,
+  ).toHaveLength(2);
+  const incoming = f.writes.find((w) => w.table === "incoming_payments")!.rows;
+  expect(incoming.filter((r) => r.status === "pending")).toHaveLength(2);
+  const matched = incoming.find((r) => r.status === "matched")!;
+  expect(
+    f.writes
+      .find((w) => w.table === "entries")!
+      .rows.some(
+        (e) =>
+          e.id === matched.entry_id &&
+          e.customer_id === matched.matched_customer_id &&
+          e.amount === matched.amount,
+      ),
+  ).toBe(true);
+});
+it("retains 409 for existing shops in production, including obsolete reset query", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  try {
+    const f = context(1);
+    const r = await Reflect.apply(POST, null, [
+      new Request("http://test/api/demo/seed?reset=1", { method: "POST" }),
+    ]);
+    expect(r.status).toBe(409);
+    expect(f.writes).toEqual([]);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
