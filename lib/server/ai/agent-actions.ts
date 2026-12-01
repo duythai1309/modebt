@@ -251,6 +251,7 @@ export async function cancelAction(ctx: ShopContext, id: string) {
       .eq("shop_id", ctx.shop.id)
       .eq("user_id", ctx.userId)
       .is("used_at", null)
+      .is("cancelled_at", null)
       .select("id")
       .maybeSingle(),
   );

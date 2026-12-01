@@ -24,6 +24,21 @@ revoke all on public.agent_actions from public,anon,authenticated;
 grant select,insert(id,shop_id,user_id,proposal,source,expires_at),update(used_at,cancelled_at,result)
   on public.agent_actions to authenticated;
 
+-- Lead review: clients may only cancel an open proposal. Marking it used (and writing
+-- the result that undo_agent_new_party trusts) is reserved to confirm_agent_action.
+create function public.agent_actions_guard() returns trigger
+language plpgsql security invoker set search_path=public as $$
+begin
+  if old.used_at is not null or old.cancelled_at is not null then
+    raise exception 'action closed' using errcode='23514'; end if;
+  if (new.used_at is not null or new.result is not null)
+     and coalesce(current_setting('modebt.agent_confirm',true),'')<>'on' then
+    raise exception 'confirm only' using errcode='42501'; end if;
+  return new;
+end $$;
+create trigger agent_actions_guard before update on public.agent_actions
+for each row execute function public.agent_actions_guard();
+
 -- All payload rows use the same encoders as the ordinary REST endpoints. Check tenant
 -- and current role again inside the transaction, including direct PostgREST calls.
 create function public.confirm_agent_action(aid uuid,sid uuid,cmd jsonb) returns jsonb
@@ -87,7 +102,9 @@ begin
     if not exists(select 1 from public.entries where shop_id=sid and id=eid) then raise exception 'missing entry' using errcode='P0002'; end if;
     outp:=outp||jsonb_build_object('entry',public.void_entry(eid,cmd->>'reason',null)->'voided');
   end if;
+  perform set_config('modebt.agent_confirm','on',true);
   update public.agent_actions set result=outp,used_at=now() where id=aid;
+  perform set_config('modebt.agent_confirm','',true);
   return outp;
 end $$;
 revoke all on function public.confirm_agent_action(uuid,uuid,jsonb) from public,anon;
