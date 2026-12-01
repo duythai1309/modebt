@@ -1687,3 +1687,91 @@ dialog::backdrop {
 @media (min-width:1200px) {
   .r3-finance-grid form { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:12px; }
 }
+
+/* Dashboard calendar — all day arithmetic is handled in calendar.ts. */
+.r6-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.r6-metric { gap:10px; border-radius:14px; }
+.r6-metric .big { font-size:clamp(26px,2.2vw,34px); }
+.r6-metric.collect { background:#ECF8F1; border-color:#BBDCC9; color:#145C35; }
+.r6-metric.pay { background:#FFF4EA; border-color:#EACDB4; color:#813A10; }
+.r6-metric > span { min-height:48px; font-weight:600; }
+.r6-due-lists { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.r6-due-tabs { display:none; }
+.r6-due-panel { gap:0; }
+.r6-due-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px 12px; padding:14px 0; border-top:1px solid var(--line); }
+.r6-due-row p { margin-top:4px; }
+.r6-due-row > strong { white-space:nowrap; padding-top:10px; font-variant-numeric:tabular-nums; }
+.r6-party-name { display:inline-flex; align-items:center; min-height:44px; font-weight:700; line-height:1.4; color:var(--text); }
+.r6-due-actions { display:flex; gap:8px; flex-wrap:wrap; grid-column:1/-1; }
+.r6-calendar { gap:16px; padding:20px; }
+.r6-calendar-heading,.r6-calendar-toolbar,.r6-calendar-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.r6-calendar-heading p { margin-top:4px; }
+.r6-calendar-nav,.r6-view-buttons,.r6-filters { display:flex; gap:4px; flex-wrap:wrap; }
+.r6-calendar-nav button { min-width:44px; }
+.r6-view-buttons button[aria-pressed="true"],.r6-filters button[aria-pressed="true"] { background:var(--brand-tint); border-color:var(--brand); color:var(--brand); font-weight:700; }
+.r6-legend { display:flex; gap:16px; flex-wrap:wrap; }
+.r6-legend .collect { color:#17633C; }
+.r6-legend .pay { color:#963B0D; }
+.r6-legend .collect::before,.r6-legend .pay::before { content:""; display:inline-block; width:10px; height:10px; background:currentColor; border-radius:50%; margin-right:6px; }
+.r6-calendar-totals { display:flex; gap:12px 28px; flex-wrap:wrap; background:#F7F5F2; padding:12px; border-radius:10px; }
+.r6-calendar-totals strong { margin-left:6px; }
+.r6-calendar-grid { border:1px solid #E5D8DF; border-radius:12px; overflow:hidden; }
+.r6-calendar-weekdays,.r6-calendar-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); }
+.r6-calendar-weekdays { text-align:center; background:#F8F4F6; padding:10px 0; font-weight:600; }
+.r6-calendar-week > div { min-width:0; border-top:1px solid #E5D8DF; border-right:1px solid #E5D8DF; }
+.r6-calendar-week > div:last-child { border-right:0; }
+.r6-day { display:flex; flex-direction:column; align-items:stretch; gap:6px; width:100%; min-width:0; min-height:130px; height:100%; border:0; border-radius:0; padding:6px; background:white; text-align:left; font-weight:400; }
+.r6-day:hover { background:#FAF2F7; }
+.r6-day.outside { background:#F7F5F2; }
+.r6-day-number { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; align-self:center; flex-shrink:0; }
+.r6-day-number.today { background:var(--brand); color:white; }
+.r6-day-events { display:grid; gap:4px; width:100%; min-width:0; }
+.r6-event { display:block; padding:5px 6px; border-radius:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; font-size:16px; }
+.r6-event.collect { background:#DDF2E4; color:#145C35; }
+.r6-event.pay { background:#FFE7D1; color:#85350F; }
+.r6-event.overdue { outline:2px solid #A1261C; outline-offset:-2px; }
+.r6-more { padding:2px 4px; font-size:16px; }
+.r6-agenda { display:grid; gap:20px; }
+.r6-agenda-day { display:grid; gap:8px; }
+.r6-agenda-day h3 { margin:8px 0; text-transform:capitalize; }
+.r6-agenda-event { display:flex; gap:8px 16px; flex-wrap:wrap; justify-content:space-between; text-align:left; padding:12px; border-left:4px solid #227A47; }
+.r6-agenda-event.pay { border-left-color:#B14D18; }
+.r6-agenda-event > span:last-child { color:var(--muted); }
+.r6-overdue { border-left:3px solid #A1261C; padding-left:14px; display:grid; gap:16px; }
+.r6-calendar-empty { padding:20px; display:grid; gap:12px; justify-items:start; color:var(--muted); }
+.r6-calendar label { display:grid; gap:8px; }
+@media(min-width:841px) {
+  dialog:has(.r6-calendar-totals) { margin:0 0 0 auto; right:0; left:auto; height:100dvh; max-height:100dvh; width:min(480px,100vw); border-radius:0; }
+  dialog:has(.r6-calendar-totals) .sheet { min-height:100dvh; }
+}
+@media(max-width:1100px) {
+  .r6-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .r6-due-lists { grid-template-columns:minmax(0,1fr); }
+  .r6-due-tabs { display:flex; border-bottom:1px solid var(--line); }
+  .r6-due-tabs button { flex:1; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent; }
+  .r6-due-tabs button[aria-selected="true"] { border-bottom-color:var(--brand); color:var(--brand); font-weight:700; }
+  .r6-due-panel:not(.selected) { display:none; }
+}
+@media(max-width:600px) {
+  .r6-metrics { gap:8px; }
+  .r6-metric { padding:12px; }
+  .r6-metric .big { font-size:26px; }
+  .r6-calendar { padding:12px; gap:12px; }
+  .r6-calendar-toolbar { align-items:start; }
+  .r6-calendar-toolbar h3 { flex-basis:100%; order:-1; text-transform:capitalize; }
+  .r6-view-buttons { flex-basis:100%; }
+  .r6-view-buttons button { flex:1; }
+  .r6-view-buttons .r6-week-toggle { display:none; }
+  .r6-calendar-options { gap:8px; }
+  .r6-legend { gap:8px 12px; }
+  .r6-day { padding:2px; min-height:70px; gap:3px; }
+  .r6-day-events { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+  .r6-event { width:8px; height:8px; padding:0; border-radius:50%; }
+  .r6-event.collect { background:#227A47; }
+  .r6-event.pay { background:#B14D18; }
+  .r6-event.overdue { outline-offset:1px; }
+  .r6-event-copy { display:none; }
+  .r6-more { align-self:center; padding:0; }
+  .r6-calendar-totals { flex-direction:column; }
+  .r6-day-number { width:28px; height:28px; }
+}
