@@ -1,14 +1,19 @@
 import { useCallback, useState } from "react";
 import { Page, Title, Card, T, Btn, ErrorNote } from "../../components/ui";
-import { Hero, Row, useResource } from "../../components/r3";
+import { Hero, useResource } from "../../components/r3";
 import { useLedger } from "../../lib/state";
 import { alertsEnabled, syncDueAlerts } from "../../lib/notifications";
-import { dueWeeks } from "../../lib/notification-plan";
-import { formatVnd, day, addDays } from "../../lib/format";
+import { api } from "../../lib/client";
+import { CalendarAgenda } from "../../components/DueCalendar";
+import { formatVnd, today, addDays } from "../../lib/format";
 export default function DueAlerts() {
   const { data } = useLedger();
   const pref = useResource(
     useCallback(() => alertsEnabled(data?.shop.id ?? ""), [data]),
+  );
+  const calendar = useResource(
+    useCallback(() => api.getCalendar(today(), addDays(7)), []),
+    data,
   );
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -66,26 +71,31 @@ export default function DueAlerts() {
           <T>Chỉ chủ tiệm được bật nhắc trên máy này.</T>
         )}
         <ErrorNote text={error} />
-        {dueWeeks(schedule).map(([week, ds]) => (
-          <Card key={week} style={{ marginTop: 14 }}>
-            <T weight="bold">
-              Tuần {day(week)} –{" "}
-              {day(addDays(6, new Date(week + "T05:00:00Z")))}
+        <ErrorNote text={calendar.error} />
+        {calendar.error && (
+          <Btn tone="outline" onPress={calendar.reload}>
+            Thử lại lịch
+          </Btn>
+        )}
+        {calendar.pending && <T>Đang mở lịch…</T>}
+        {calendar.value && (
+          <>
+            <T weight="bold" style={{ marginTop: 20 }}>
+              Quá hạn
             </T>
-            {ds.map((d) => (
-              <Row
-                key={`${d.supplierId}-${d.dueDate}`}
-                name={`${day(d.dueDate)} · ${d.supplierName}`}
-                value={formatVnd(d.amount)}
-              />
-            ))}
-          </Card>
-        ))}
-        {data.suppliers
-          .filter((c) => c.balance <= 0)
-          .map((c) => (
-            <Row key={c.id} name={c.name} value="Đã trả đủ" />
-          ))}
+            <CalendarAgenda events={calendar.value.overdue} descending />
+            {calendar.value.overdue.length === 0 && (
+              <T>Chưa có khoản quá hạn.</T>
+            )}
+            <T weight="bold" style={{ marginTop: 20 }}>
+              7 ngày tới
+            </T>
+            <CalendarAgenda events={calendar.value.events} />
+            {calendar.value.events.length === 0 && (
+              <T>Chưa có lời hẹn hay hạn trả trong 7 ngày tới.</T>
+            )}
+          </>
+        )}
       </Card>
     </Page>
   );

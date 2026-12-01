@@ -128,3 +128,10 @@ it("gets finance offers with fresh bearer and no fabricated query context", asyn
   expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer offers-token");
   expect(f.mock.calls[0][1].method).toBe("GET");
 });
+it("calendar sends bounded ISO range with bearer", async () => {
+  const f = vi.fn().mockResolvedValue(new Response('{}'));
+  const a = createApi("https://example.test", async () => "token", f);
+  await a.getCalendar("2026-12-01", "2026-12-31");
+  expect(f.mock.calls[0][0]).toBe("https://example.test/api/calendar?from=2026-12-01&to=2026-12-31");
+  expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer token");
+});

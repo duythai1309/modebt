@@ -549,3 +549,12 @@ Bộ ảnh trước giữ nguyên. Bộ mới từ Expo web export:
 [savings ở lời lỗ](screens/iphone-r5-savings-profit.png),
 [savings trong chat](screens/iphone-r5-savings-chat.png),
 [1440px](screens/iphone-r5-wide.png).
+
+## Vòng 6 — Dashboard và lịch thu/trả (01/12/2026)
+
+- Commits: `99541e7` (contract/API/mock), `b10ea32` (dashboard/lịch), `1eac0a8` (due-alerts); commit QA kèm ảnh tiếp theo.
+- 4 ô số 2×2, quá hạn màu đỏ; Cần thu/Cần trả có 5 dòng, ngày gần nhất, hồ sơ và thao tác nhanh. Lịch tháng bắt đầu T2, chấm xanh/cam/đỏ, vòng tròn hôm nay, lọc, đổi tháng bằng nút hoặc vuốt ngang; sheet ngày có tổng và thao tác. Lịch trình có khối quá hạn trước; due-alerts dùng cùng API calendar, giữ thông báo cục bộ hiện có. Công cụ cửa hàng/tiền về/tuổi khoản nằm dưới lịch.
+- API mobile: `getCalendar(from,to)` dùng bearer, nhận đúng CalendarResponse. Mock lấy lời hẹn/số dư và payableSchedule hiện tại, không viết lại FIFO; trả thêm 3 số Reports. Mẫu có hôm nay, quá hạn, tuần tới và tháng sau. Số tiền không do AI tính.
+- Khi root contract Track A chưa có round 6, `sync-shared.mjs` lấy đúng block contract từ brief và thêm Reports fields; compatibility ở generated mock chỉ bỏ 3 field chưa tồn tại, mobile wrapper tính đủ. Sau merge Track A cần chạy lại sync/check shared theo source mới. Không sửa root contract/backend.
+- Unit 82/82; tsc/lint sạch; full e2e mock 19/19. Ảnh 390×844, thêm wide 1440×900; cổng 8084, không dùng 3102. Chưa chạy trên iPhone thật/backend thật. Không thêm package, không deploy/migration.
+- Ảnh: `docs/screens/iphone-r6-{dashboard,month,day,agenda,due-alerts,wide}.png`.

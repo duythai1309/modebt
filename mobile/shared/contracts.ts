@@ -210,6 +210,9 @@ export type DemoSeedResponse = { created: number }; // seeds customers AND suppl
 
 export type PayableDue = DueItem & { supplierId: string; supplierName: string };
 export type Reports = {
+  collectWithin7Days: number;
+  overdueCollect: number;
+  overduePay: number;
   totalOutstanding: number; // phải thu (customers)
   aging: Aging;
   collectFirst: CustomerSummary[];
@@ -393,3 +396,29 @@ export type FinanceOffer = {
   amount: number | null;       // VND the suggestion is about
   note: string;                // "Điều kiện do MoMo và đối tác quyết định. Chỉ dùng khi chắc trả đúng hạn." (savings: "Lợi suất do MoMo và đối tác công bố.")
 };
+
+// ---- Round 6: dashboard + lịch thu/trả ----
+// GET /api/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD  (cookie hoặc Bearer; to - from ≤ 62 ngày) -> CalendarResponse
+export type CalendarEventKind = "collect" | "pay"; // collect = khách hẹn trả mình; pay = mình cần trả nhà cung cấp
+export type CalendarEvent = {
+  id: string;            // "promise:<id>" | "due:<supplierId>:<dueDate>"
+  kind: CalendarEventKind;
+  date: string;          // YYYY-MM-DD
+  partyId: string;
+  partyName: string;
+  amount: number;        // collect: số tiền hẹn (≤ số dư hiện tại); pay: phần chưa trả của hạn đó
+  status: "upcoming" | "today" | "overdue"; // so với hôm nay (VN). Quá hạn = date < hôm nay và vẫn chưa xong
+};
+export type CalendarResponse = {
+  from: string; to: string;
+  events: CalendarEvent[];          // trong [from, to], sắp theo date rồi kind ("collect" trước)
+  overdue: CalendarEvent[];         // MỌI sự kiện quá hạn trước `from` (để luôn thấy), mới nhất trước
+  totals: { collect: number; pay: number }; // tổng amount của events (không gồm overdue)
+};
+// Quy tắc: collect lấy Promise_ status "open" (và "missed" nhưng khách vẫn còn số dư > 0 → status "overdue").
+// pay lấy từ cùng hàm tính payableSchedule (không viết lại FIFO).
+
+// Reports thêm (không phá field cũ):
+//   collectWithin7Days: number;     // tổng lời hẹn open trong 7 ngày tới (gồm hôm nay)
+//   overdueCollect: number;         // tổng lời hẹn quá hạn còn số dư
+//   overduePay: number;             // tổng phần phải trả đã quá hạn

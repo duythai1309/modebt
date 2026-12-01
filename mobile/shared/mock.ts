@@ -386,7 +386,7 @@ export function createMock(now: () => Date = () => new Date()) {
         throw Error("Không gửi nhắc cho nhà cung cấp");
       return { ok: true as const };
     },
-    async getReports(): Promise<Reports> {
+    async getReports(): Promise<Omit<Reports, "collectWithin7Days" | "overdueCollect" | "overduePay">> {
       const cs = await mock.listCustomers(),
         ss = await mock.listCustomers({ role: "supplier" });
       const age: Aging = { d0_7: 0, d8_30: 0, d31plus: 0 };
