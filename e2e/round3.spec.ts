@@ -13,6 +13,8 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
+  // "Tiền về chờ gạch sổ" is collapsed on the overview; open it first.
+  await page.locator("details#incoming > summary").click();
   await expect(
     page.getByRole("heading", { name: "Tiền về chờ gạch sổ" }),
   ).toBeVisible();
@@ -94,6 +96,9 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
   ).toBeVisible();
   await menu();
   await navigate("/so");
+  const incoming = page.locator("details#incoming:visible");
+  if (!(await incoming.evaluate((d: HTMLDetailsElement) => d.open)))
+    await incoming.locator("summary").click();
   await page
     .getByRole("button", { name: "Giả lập tiền về", exact: true })
     .click();

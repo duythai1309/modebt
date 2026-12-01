@@ -29,3 +29,13 @@ it("provides today, overdue, next week and next month from the ledger, then remo
     ),
   ).toBe(false);
 });
+
+it("mock todos use the current ledger on refresh", async () => {
+  const mock = createMock(() => new Date("2026-12-01T16:30:00Z"));
+  await mock.seedDemo();
+  const before = await mock.getTodos();
+  expect(before.usedAi).toBe(false);
+  expect(before.items).toContainEqual(expect.objectContaining({kind:"collect",amount:70000}));
+  await mock.createEntry({customerId: SME_IDS.riceShop, kind:"payment",amount:70000,items:[],source:"manual"});
+  expect((await mock.getTodos(true)).items.some(t => t.kind === "collect" && t.partyId === SME_IDS.riceShop)).toBe(false);
+});

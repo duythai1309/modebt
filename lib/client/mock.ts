@@ -1,4 +1,6 @@
 import { buildCalendar, calendarReportTotals } from "@/lib/core/calendar";
+import { buildTodoCandidates, todoSummary, todoWeek } from "@/lib/core/todos";
+import { mockTodoFinances } from "./round3";
 import { z } from "zod";
 import {
   CreateCustomer,
@@ -13,6 +15,7 @@ import {
   type EntryKind,
   type PartyRole,
   type Reports,
+  type TodoResponse,
   type Aging,
   type Tone,
   type Statement,
@@ -389,6 +392,19 @@ export function createMock(now: () => Date = () => new Date()) {
       if (find(body.customerId).role !== "customer")
         throw Error("Không gửi nhắc cho nhà cung cấp");
       return { ok: true as const };
+    },
+    async getTodos(refresh?: boolean): Promise<TodoResponse> {
+      void refresh; // Mock data is always read fresh.
+      const today = day(0);
+      const [calendar, parties] = await Promise.all([
+        mock.getCalendar(today, day(6)), mock.listCustomers(),
+      ]);
+      const items = buildTodoCandidates({
+        events: [...calendar.overdue, ...calendar.events], customers: parties,
+        openCustomerIds: promises.filter(p => p.status === "open").map(p => p.customerId),
+        ...mockTodoFinances(), weekly: todoWeek(entries, today),
+      }, today);
+      return { items, summary: todoSummary(items), usedAi: false, generatedAt: new Date().toISOString() };
     },
     async getCalendar(from: string, to: string): Promise<CalendarResponse> {
       const reports = await mock.getReports();

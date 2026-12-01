@@ -1250,3 +1250,95 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* ===== Simplified layout (v2) ===== */
+.ov .ov-main {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+.ov-primary {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.ov-viewbar {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #efe8ec;
+}
+.ov .ov-viewbar button {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ov-muted);
+  font-size: 15px;
+  gap: 8px;
+}
+.ov .ov-viewbar button[aria-selected="true"] {
+  background: white;
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(50 26 45 / 0.15);
+}
+.ov .ov-side {
+  position: static;
+}
+@media (max-width: 1180px) {
+  .ov .ov-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov .ov-side {
+    display: contents;
+  }
+  .ov .ov-side > .td {
+    order: -1;
+  }
+  .ov .ov-side > .ov-daypanel {
+    order: 1;
+  }
+}
+/* incoming, collapsed by default */
+.ov details.ov-incoming {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  padding: 14px 18px;
+}
+.ov details.ov-incoming > summary {
+  max-height: none;
+  overflow: visible;
+}
+.ov-incoming-body {
+  margin-top: 12px;
+  display: grid;
+  gap: 16px;
+  max-height: 640px;
+  overflow-y: auto;
+}
+.ov-badge-count {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--brand);
+  color: white;
+  font-weight: 800;
+  font-size: 14px;
+}
+.ov-incoming summary::after {
+  content: "Mở";
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--brand);
+}
+.ov-incoming[open] summary::after {
+  content: "Thu gọn";
+}
+.ov-incoming summary > .ov-link {
+  display: none;
+}

@@ -26,6 +26,10 @@ import {
   cashflow,
 } from "@/lib/core/finance";
 let cashValue = { cash: 1800000, bank: 2400000 };
+let cashUpdatedAt = new Date().toISOString();
+export function mockTodoFinances() {
+  return { cash: { total: cashValue.cash + cashValue.bank, updatedAt: cashUpdatedAt }, pendingCount: payments.filter(p => p.status === "pending").length };
+}
 let figures = { revenue: 62400000, cogs: 53000000, expenses: 3100000 };
 const payments: IncomingPayment[] = [];
 const owner: Member = {
@@ -66,14 +70,17 @@ async function mocked(
     .format(new Date())
     .slice(0, 7);
   if (path === "cash") {
-    if (method === "PUT") cashValue = body as typeof cashValue;
+    if (method === "PUT") {
+      cashValue = body as typeof cashValue;
+      cashUpdatedAt = new Date().toISOString();
+    }
     return drawer(
       cashValue.cash,
       cashValue.bank,
       r.totalPayable,
       r.dueWithin7Days,
       Math.max(0, figures.revenue - figures.cogs - figures.expenses),
-      new Date().toISOString(),
+      cashUpdatedAt,
     );
   }
   if (path === "profit") {

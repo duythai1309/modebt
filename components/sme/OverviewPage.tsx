@@ -6,7 +6,6 @@ import type {
   CalendarResponse,
   CustomerSummary,
   Reports,
-  Weekly,
 } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { round3 } from "@/lib/client/round3";
@@ -17,6 +16,7 @@ import { initials } from "@/lib/client/display";
 import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
+import { TodoPanel } from "./TodoPanel";
 import "./overview.css";
 
 // ---------------- helpers ----------------
@@ -89,12 +89,13 @@ const store = {
 
 // ---------------- data ----------------
 type Base = {
+  shopId: string;
   shopName: string;
   reports: Reports;
   customers: CustomerSummary[];
   suppliers: CustomerSummary[];
   upcoming: CalendarResponse; // today .. today+61, plus every overdue item
-  weekly: Weekly | null;
+  pendingIncoming: number;
   today: string;
 };
 
@@ -102,22 +103,23 @@ function useBase() {
   return useLedgerLoad(
     useCallback(async (): Promise<Base> => {
       const today = calendarToday();
-      const [shop, reports, customers, suppliers, upcoming, weekly] =
+      const [shop, reports, customers, suppliers, upcoming, incoming] =
         await Promise.all([
           api.getShop(),
           api.getReports(),
           api.listCustomers(),
           api.listCustomers({ role: "supplier" }),
           api.getCalendar(today, shiftDay(today, 61)),
-          round3.weekly().catch(() => null),
+          round3.incoming().catch(() => []),
         ]);
       return {
+        shopId: shop.id,
         shopName: shop.name,
         reports,
         customers,
         suppliers,
         upcoming: upcoming as CalendarResponse,
-        weekly,
+        pendingIncoming: incoming.filter((i) => i.status === "pending").length,
         today,
       };
     }, []),
@@ -240,7 +242,14 @@ export function OverviewPage() {
   const { data, error, refresh } = useBase();
   const [selected, setSelected] = useState<string>(() => calendarToday());
   const [listFilter, setListFilter] = useState<StatusFilter>("all");
-  const listRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [mainView, setMainViewState] = useState<"calendar" | "list">(() =>
+    store.get<"calendar" | "list">("main", "calendar"),
+  );
+  const setMainView = (v: "calendar" | "list") => {
+    setMainViewState(v);
+    store.set("main", v);
+  };
 
   if (error)
     return (
@@ -267,8 +276,17 @@ export function OverviewPage() {
 
   const jumpToList = (f: StatusFilter) => {
     setListFilter(f);
-    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setMainView("list");
+    requestAnimationFrame(() =>
+      listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
   };
+  const listCount = buildRows(
+    data.upcoming,
+    data.customers,
+    data.suppliers,
+    data.today,
+  ).length;
 
   return (
     <div className="page-content ov">
@@ -288,38 +306,74 @@ export function OverviewPage() {
       <Kpis data={data} onJump={jumpToList} />
 
       <div className="ov-main">
-        <CalendarBoard
-          today={data.today}
-          selected={selected}
-          onSelect={setSelected}
-        />
+        <section className="ov-primary" aria-label="Lịch và danh sách">
+          <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
+            {(
+              [
+                ["calendar", "Lịch thu – trả"],
+                ["list", "Danh sách khoản"],
+              ] as const
+            ).map(([k, label]) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={mainView === k}
+                onClick={() => setMainView(k)}
+              >
+                {label}
+                {k === "list" && <span className="ov-count">{listCount}</span>}
+              </button>
+            ))}
+          </div>
+          {mainView === "calendar" ? (
+            <CalendarBoard
+              today={data.today}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          ) : (
+            <div
+              ref={listRef}
+              className="ov-list-section"
+              aria-labelledby="ov-list-title"
+            >
+              <ItemsTable
+                data={data}
+                filter={listFilter}
+                onFilter={setListFilter}
+                onPickDate={(d) => {
+                  setSelected(d);
+                  setMainView("calendar");
+                }}
+              />
+            </div>
+          )}
+        </section>
         <aside className="ov-side">
+          <TodoPanel shopId={data.shopId} customers={data.customers} compact />
           <DayPanel day={selected} today={data.today} />
-          <OverduePanel data={data} onAll={() => jumpToList("overdue")} />
         </aside>
       </div>
 
-      <section
-        ref={listRef}
-        className="ov-list-section"
-        aria-labelledby="ov-list-title"
-      >
-        <ItemsTable
-          data={data}
-          filter={listFilter}
-          onFilter={setListFilter}
-          onPickDate={setSelected}
-        />
-      </section>
-
-      <section className="ov-insights" aria-label="Báo cáo nhanh">
-        <FlowCard data={data} />
-        <AgingCard reports={data.reports} />
-        <WeekCard weekly={data.weekly} />
-      </section>
-      <div className="ov-incoming">
-        <Incoming />
-      </div>
+      <details className="card ov-incoming" id="incoming">
+        <summary>
+          <span>
+            <b>Tiền về chờ gạch sổ</b>
+            <small>
+              {data.pendingIncoming
+                ? `${data.pendingIncoming} khoản chuyển khoản chờ xác nhận`
+                : "Đối chiếu chuyển khoản với khoản khách đã thanh toán"}
+            </small>
+          </span>
+          {data.pendingIncoming > 0 && (
+            <span className="ov-badge-count">{data.pendingIncoming}</span>
+          )}
+        </summary>
+        <div className="ov-incoming-body">
+          <Incoming />
+        </div>
+      </details>
     </div>
   );
 }
@@ -756,10 +810,6 @@ function CalendarBoard({
           })}
         </div>
       </div>
-      <p className="ov-hint">
-        Mẹo: dùng phím mũi tên để đi qua các ngày. Thanh nhỏ dưới mỗi ngày so độ
-        lớn thu – trả trong {view === "month" ? "tháng" : "tuần"}.
-      </p>
     </section>
   );
 }
@@ -827,11 +877,11 @@ function DayPanel({ day, today }: { day: string; today: string }) {
       <div className="ov-day-totals">
         <div>
           <span>Thu theo hẹn</span>
-          <b className="ov-in">+{formatVnd(tIn)}</b>
+          <b className="ov-in">{tIn ? `+${formatVnd(tIn)}` : "—"}</b>
         </div>
         <div>
           <span>Cần trả</span>
-          <b className="ov-out">−{formatVnd(tOut)}</b>
+          <b className="ov-out">{tOut ? `−${formatVnd(tOut)}` : "—"}</b>
         </div>
       </div>
       {!data && <p className="ov-muted">Đang tải…</p>}
@@ -876,50 +926,6 @@ function DayPanel({ day, today }: { day: string; today: string }) {
             <span className="ov-ev-actions">
               <DueActions kind={e.kind} partyId={e.partyId} />
             </span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function OverduePanel({ data, onAll }: { data: Base; onAll: () => void }) {
-  const od = [...data.upcoming.overdue]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 5);
-  if (!od.length) return null;
-  return (
-    <section className="card ov-odpanel">
-      <header className="ov-row">
-        <h3>
-          <span className="ov-od-flag" aria-hidden="true">
-            !
-          </span>{" "}
-          Quá hạn lâu nhất
-        </h3>
-        <button type="button" className="ov-link" onClick={onAll}>
-          Tất cả {data.upcoming.overdue.length} →
-        </button>
-      </header>
-      <ul>
-        {od.map((e) => (
-          <li key={e.id}>
-            <Link
-              href={
-                (e.kind === "pay" ? "/suppliers/" : "/customers/") + e.partyId
-              }
-            >
-              <span>
-                <b>{e.partyName}</b>
-                <small>
-                  {e.kind === "collect" ? "Thu" : "Trả"} · quá{" "}
-                  {daysBetween(e.date, data.today)} ngày
-                </small>
-              </span>
-              <b className={e.kind === "collect" ? "ov-in" : "ov-out"}>
-                {formatVnd(e.amount)}
-              </b>
-            </Link>
           </li>
         ))}
       </ul>
@@ -1208,127 +1214,5 @@ function ItemsTable({
         </button>
       )}
     </div>
-  );
-}
-
-// ---------------- Insight cards ----------------
-function FlowCard({ data }: { data: Base }) {
-  const days = Array.from({ length: 14 }, (_, i) => shiftDay(data.today, i));
-  const vals = days.map((d) => {
-    const l = data.upcoming.events.filter((e) => e.date === d);
-    return {
-      d,
-      in: l
-        .filter((e) => e.kind === "collect")
-        .reduce((s, e) => s + e.amount, 0),
-      out: l.filter((e) => e.kind === "pay").reduce((s, e) => s + e.amount, 0),
-    };
-  });
-  const max = Math.max(1, ...vals.map((v) => Math.max(v.in, v.out)));
-  const tIn = vals.reduce((s, v) => s + v.in, 0);
-  const tOut = vals.reduce((s, v) => s + v.out, 0);
-  return (
-    <section className="card ov-insight">
-      <header className="ov-row">
-        <h3>14 ngày tới</h3>
-        <Link className="ov-link" href="/reports#dong-tien">
-          Dòng tiền →
-        </Link>
-      </header>
-      <div
-        className="ov-spark"
-        role="img"
-        aria-label={`14 ngày tới: thu ${formatVnd(tIn)}, trả ${formatVnd(tOut)}`}
-      >
-        {vals.map((v) => (
-          <span
-            key={v.d}
-            className="ov-spark-col"
-            title={`${ddmm(v.d)}: +${formatVnd(v.in)} / −${formatVnd(v.out)}`}
-          >
-            <i className="in" style={{ height: (v.in / max) * 100 + "%" }} />
-            <i className="out" style={{ height: (v.out / max) * 100 + "%" }} />
-          </span>
-        ))}
-      </div>
-      <div className="ov-row ov-small">
-        <span>
-          Thu <b className="ov-in">{formatVnd(tIn)}</b>
-        </span>
-        <span>
-          Trả <b className="ov-out">{formatVnd(tOut)}</b>
-        </span>
-      </div>
-    </section>
-  );
-}
-
-function AgingCard({ reports }: { reports: Reports }) {
-  const a = reports.aging;
-  const total = Math.max(1, a.d0_7 + a.d8_30 + a.d31plus);
-  const parts = [
-    ["a0", "0–7 ngày", a.d0_7],
-    ["a1", "8–30 ngày", a.d8_30],
-    ["a2", "Trên 30 ngày", a.d31plus],
-  ] as const;
-  return (
-    <section className="card ov-insight">
-      <header className="ov-row">
-        <h3>Tiền chờ thu bao lâu</h3>
-        <Link className="ov-link" href="/reports#phai-thu">
-          Phải thu →
-        </Link>
-      </header>
-      <div className="ov-stack" aria-hidden="true">
-        {parts.map(([k, , v]) =>
-          v > 0 ? <i key={k} className={k} style={{ flexGrow: v }} /> : null,
-        )}
-      </div>
-      <ul className="ov-legend-list">
-        {parts.map(([k, label, v]) => (
-          <li key={k}>
-            <span>
-              <i className={"ov-sw " + k} />
-              {label}
-            </span>
-            <b>
-              {formatVnd(v)} <small>{Math.round((v / total) * 100)}%</small>
-            </b>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function WeekCard({ weekly }: { weekly: Weekly | null }) {
-  if (!weekly) return null;
-  const rows = [
-    ["Đã thu từ khách", weekly.collected, "ov-in"],
-    ["Bán chịu mới", weekly.newCredit, ""],
-    ["Đã trả nhà cung cấp", weekly.paidSuppliers, "ov-out"],
-  ] as const;
-  return (
-    <section className="card ov-insight">
-      <header className="ov-row">
-        <h3>Tuần này</h3>
-        <span className="ov-muted ov-small">
-          {ddmm(weekly.weekStart)} – {ddmm(weekly.weekEnd)}
-        </span>
-      </header>
-      <ul className="ov-legend-list">
-        {rows.map(([label, v, cls]) => (
-          <li key={label}>
-            <span>{label}</span>
-            <b className={cls}>{formatVnd(v)}</b>
-          </li>
-        ))}
-      </ul>
-      {weekly.attention.length > 0 && (
-        <p className="ov-attn">
-          <b>!</b> {weekly.attention[0].name}: {weekly.attention[0].text}
-        </p>
-      )}
-    </section>
   );
 }

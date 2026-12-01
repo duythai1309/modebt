@@ -62,6 +62,7 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
   await calendar.getByRole("button", { name: "Tháng", exact: true }).click();
 
   // Sortable list: sort by amount (largest first) and check ordering
+  await page.getByRole("tab", { name: /Danh sách khoản/ }).click();
   const list = page.locator(".ov-items");
   await list.getByRole("combobox").selectOption("amount:-1");
   const amounts = await list
