@@ -20,6 +20,8 @@ import { LedgerActionsProvider } from "./LedgerActions";
 import { Logo } from "./Logo";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
+import { ensureSession } from "@/lib/client/session";
+import { ensureDevDemo } from "@/lib/client/auto-demo";
 import { api } from "@/lib/client/api";
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -207,9 +209,44 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const [demoError, setDemoError] = useState("");
+  const autoDemo =
+    process.env.NODE_ENV !== "production" &&
+    process.env.NEXT_PUBLIC_MOCK !== "1" &&
+    !path.startsWith("/s/") &&
+    path !== "/login" &&
+    !path.startsWith("/auth/");
+  useEffect(() => {
+    if (!autoDemo) return;
+    let active = true;
+    void ensureSession()
+      .then((session) => ensureDevDemo(session.user.id))
+      .then(() => {
+        if (active) setDemoError("");
+      })
+      .catch((error) => {
+        if (active)
+          setDemoError(
+            error instanceof Error
+              ? error.message
+              : "Chưa tạo được dữ liệu mẫu.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [path, autoDemo]);
   return (
     <LedgerActionsProvider>
-      <Shell>{children}</Shell>
+      <Shell>
+        {autoDemo && demoError && (
+          <p className="error" role="alert">
+            Chưa tạo được dữ liệu mẫu · {demoError}
+          </p>
+        )}
+        {children}
+      </Shell>
     </LedgerActionsProvider>
   );
 }
