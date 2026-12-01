@@ -8,10 +8,9 @@ import type {
   Promise_,
 } from "./contracts";
 
+const vietnamDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 export function calendarToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Ho_Chi_Minh",
-  }).format(now);
+  return vietnamDate.format(now);
 }
 export function shiftDay(date: string, days: number): string {
   return new Date(Date.parse(date + "T00:00:00Z") + days * 86400000)

@@ -38,6 +38,10 @@ import type {
   FinanceOffer,
   CalendarResponse,
   TodoResponse,
+  AgentRequest,
+  AgentResponse,
+  ConfirmAction,
+  ConfirmResult,
   CreatePromise,
 } from "../shared/contracts";
 import type { z } from "zod";
@@ -110,6 +114,9 @@ export function createApi(
     }
   }
   return {
+    agent: (body: AgentRequest, signal?: AbortSignal) => request<AgentResponse>("ai/agent", "POST", body, false, signal),
+    confirmAction: (id: string, body: ConfirmAction) => request<ConfirmResult>(`ai/agent/actions/${encodeURIComponent(id)}/confirm`, "POST", body),
+    cancelAction: (id: string) => request<{ ok: true }>(`ai/agent/actions/${encodeURIComponent(id)}/cancel`, "POST"),
     getTodos: (refresh = false) => request<TodoResponse>(`ai/todos${refresh ? "?refresh=1" : ""}`),
     createPromise: (body: CreatePromise) => request<Promise_>("promises", "POST", body),
     getCalendar: (from: string, to: string) => request<CalendarResponse>(`calendar?${new URLSearchParams({ from, to })}`),
@@ -181,8 +188,8 @@ export function createApi(
         body,
       ),
     getReports: () => request<Reports>("reports"),
-    transcribe: (audio: FormData) =>
-      request<TranscribeResponse>("ai/transcribe", "POST", audio, true),
+    transcribe: (audio: FormData, signal?: AbortSignal) =>
+      request<TranscribeResponse>("ai/transcribe", "POST", audio, true, signal),
     parseEntry: (text: string) =>
       request<ParseEntryResponse>("ai/parse-entry", "POST", { text }),
     draftReminder: (customerId: string, tone: Tone) =>

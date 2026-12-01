@@ -1,0 +1,248 @@
+import { expect, it, vi } from "vitest";
+import { AgentSession, agentStorageKey, type AgentTurn } from "./agent-session";
+import type {
+  AgentResponse,
+  ConfirmResult,
+  ProposedAction,
+} from "../shared/contracts";
+const party = "00000000-0000-4000-8000-000000000003";
+function action(): ProposedAction {
+  return {
+    id: "action",
+    kind: "entry",
+    title: "Nhận tiền",
+    lines: [],
+    entry: {
+      partyId: party,
+      partyName: "Quán cơm Bình Dân",
+      role: "customer",
+      kind: "payment",
+      amount: 70000,
+      note: null,
+      dueDate: null,
+    },
+    candidates: [],
+    warnings: [],
+    expiresAt: "2026-12-02T10:15:00Z",
+  };
+}
+function fixture(a = action()) {
+  const memory = new Map<string, string>();
+  const response: AgentResponse = {
+    reply: "Bạn kiểm tra trước khi ghi nhé.",
+    actions: [a],
+    cards: [],
+    toolsUsed: [],
+    suggestions: [],
+    usedAi: false,
+  };
+  const result: ConfirmResult = {
+    actionId: a.id,
+    kind: a.kind,
+    summary: "Đã ghi.",
+    undo: { entryId: "entry" },
+  };
+  const deps = {
+    key: agentStorageKey("shop", "2026-12-02"),
+    storage: {
+      getItem: vi.fn(async (k: string) => memory.get(k) ?? null),
+      setItem: vi.fn(async (k: string, v: string) => {
+        memory.set(k, v);
+      }),
+    },
+    canWrite: () => true,
+    now: () => Date.parse("2026-12-02T10:00:00Z"),
+    refresh: vi.fn().mockResolvedValue(undefined),
+    share: vi.fn().mockResolvedValue(undefined),
+    agent: vi.fn().mockResolvedValue(response),
+    confirmAction: vi.fn().mockResolvedValue(result),
+    cancelAction: vi.fn().mockResolvedValue({ ok: true }),
+    voidEntry: vi.fn().mockResolvedValue({}),
+  };
+  return { deps, memory, session: new AgentSession(deps), response, result };
+}
+it("sending proposes only; edits apply at confirmation, repeated confirm/undo are idempotent", async () => {
+  const f = fixture();
+  await f.session.send("Quán cơm Bình Dân trả 70k", "voice");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  expect(f.deps.agent.mock.calls[0][0].source).toBe("voice");
+  f.session.edit("action", { amount: 60000 });
+  await Promise.all([f.session.confirm("action"), f.session.confirm("action")]);
+  await f.session.confirm("action");
+  expect(f.deps.confirmAction).toHaveBeenCalledExactlyOnceWith(
+    "action",
+    expect.objectContaining({ amount: 60000, partyId: party }),
+  );
+  expect(f.session.actionState("action").status).toBe("done");
+  expect(f.deps.refresh).toHaveBeenCalledOnce();
+  await Promise.all([f.session.undo("action"), f.session.undo("action")]);
+  await f.session.undo("action");
+  expect(f.deps.voidEntry).toHaveBeenCalledOnce();
+  expect(f.session.actionState("action").status).toBe("cancelled");
+  expect(f.deps.refresh).toHaveBeenCalledTimes(2);
+});
+it("ambiguous names require an explicit valid-role selection; invalid dates/amounts never send writes", async () => {
+  const a = action();
+  a.entry!.partyId = null;
+  a.candidates = [
+    {
+      partyId: party,
+      name: "Quán cơm Bình Dân",
+      role: "customer",
+      balance: 70000,
+    },
+  ];
+  const f = fixture(a);
+  await f.session.send("Quán cơm trả 70k");
+  await f.session.confirm("action");
+  expect(f.session.actionState("action").status).toBe("error");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  f.session.edit("action", { partyId: party, amount: 0 });
+  await f.session.confirm("action");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  f.session.edit("action", { amount: 50000, dueDate: "2026-02-30" });
+  await f.session.confirm("action");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  f.session.edit("action", { dueDate: null });
+  await f.session.confirm("action");
+  expect(f.deps.confirmAction).toHaveBeenCalledOnce();
+});
+it("viewer, expired, cancelled and unknown actions cannot write", async () => {
+  const f = fixture();
+  await f.session.send("Ghi khoản");
+  f.deps.canWrite = () => false;
+  await f.session.confirm("action");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  f.deps.canWrite = () => true;
+  f.deps.now = () => Date.parse("2026-12-03T00:00:00Z");
+  await f.session.confirm("action");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  f.deps.now = () => Date.parse("2026-12-02T10:00:00Z");
+  await f.session.cancel("action");
+  await f.session.cancel("action");
+  await f.session.confirm("action");
+  expect(f.deps.cancelAction).toHaveBeenCalledOnce();
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  await f.session.confirm("unknown");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+});
+it("stores/restores by shop and VN date; bounds history and every request to 20 turns", async () => {
+  const f = fixture();
+  for (let i = 0; i < 13; i++) await f.session.send("Hỏi " + i);
+  expect(f.session.getSnapshot().turns).toHaveLength(20);
+  expect(
+    f.deps.agent.mock.calls.at(-1)![0].messages.length,
+  ).toBeLessThanOrEqual(20);
+  expect(f.deps.agent.mock.calls.at(-1)![0].messages.at(-1).role).toBe("user");
+  await vi.waitFor(() =>
+    expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toHaveLength(20),
+  );
+  const restored = new AgentSession(f.deps);
+  await restored.load();
+  expect(restored.getSnapshot().turns).toHaveLength(20);
+  const other = new AgentSession({
+    ...f.deps,
+    key: agentStorageKey("other", "2026-12-02"),
+  });
+  await other.load();
+  expect(other.getSnapshot().turns).toEqual([]);
+});
+it("reset ignores a late response and clears stored turns", async () => {
+  const f = fixture();
+  let complete!: (r: AgentResponse) => void;
+  f.deps.agent.mockImplementationOnce(
+    () =>
+      new Promise((r) => {
+        complete = r;
+      }),
+  );
+  const sending = f.session.send("Hỏi");
+  await vi.waitFor(() => expect(f.deps.agent).toHaveBeenCalled());
+  f.session.reset();
+  complete(f.response);
+  await sending;
+  expect(f.session.getSnapshot().turns).toEqual([]);
+  expect(f.deps.agent.mock.calls[0][1].aborted).toBe(true);
+  await vi.waitFor(() =>
+    expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toEqual([]),
+  );
+});
+it("retries storage failure and shares only after reminder confirmation", async () => {
+  const a: ProposedAction = {
+    ...action(),
+    kind: "reminder",
+    entry: undefined,
+    reminder: {
+      customerId: party,
+      customerName: "Quán cơm",
+      tone: "gentle",
+      message: "Lời nhắc",
+      balance: 70000,
+    },
+  };
+  const f = fixture(a);
+  f.result.undo = null;
+  f.result.reminder = { message: "Lời nhắc", shareUrl: "", phone: null };
+  f.deps.storage.getItem.mockRejectedValueOnce(new Error("offline"));
+  await f.session.load();
+  expect(f.session.getSnapshot().error).not.toBeNull();
+  await f.session.send("Nhắc quán cơm");
+  expect(f.deps.share).not.toHaveBeenCalled();
+  await f.session.confirm(a.id);
+  expect(f.deps.share).toHaveBeenCalledOnce();
+  expect(f.session.getSnapshot().turns[0]).toMatchObject({
+    role: "user",
+    source: "text",
+  } satisfies Partial<AgentTurn>);
+});
+it("a remounted provider waits for the previous instance's pending storage writes", async () => {
+  const f = fixture();
+  let release!: () => void;
+  f.deps.storage.setItem.mockImplementationOnce(
+    (key, value) =>
+      new Promise<void>((resolve) => {
+        release = () => {
+          f.memory.set(key, value);
+          resolve();
+        };
+      }),
+  );
+  await f.session.send("Hỏi rồi đóng màn ngay");
+  await vi.waitFor(() => expect(release).toBeDefined());
+  const restored = new AgentSession(f.deps);
+  const loading = restored.load();
+  expect(restored.getSnapshot().busy).toBe(true);
+  release();
+  await loading;
+  expect(restored.getSnapshot().turns).toHaveLength(2);
+});
+it("restores an interrupted confirmation as pending and retries the same action ID", async () => {
+  const f = fixture();
+  await f.session.send("Ghi khoản");
+  await vi.waitFor(() =>
+    expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toHaveLength(2),
+  );
+  f.memory.set(
+    f.deps.key,
+    JSON.stringify({
+      turns: f.session.getSnapshot().turns,
+      actions: {
+        action: {
+          status: "confirming",
+          edits: { partyId: party, amount: 50000, dueDate: null },
+        },
+      },
+    }),
+  );
+  const restored = new AgentSession(f.deps);
+  await restored.load();
+  expect(restored.actionState("action")).toMatchObject({
+    status: "pending",
+    edits: { amount: 50000 },
+  });
+  await restored.confirm("action");
+  expect(f.deps.confirmAction).toHaveBeenCalledExactlyOnceWith(
+    "action",
+    expect.objectContaining({ amount: 50000 }),
+  );
+});
