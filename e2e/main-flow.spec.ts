@@ -247,9 +247,7 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   await expect(
     page.getByTestId("total-payable").filter({ visible: true }),
   ).toHaveText("3.250.000đ");
-  await expect(
-    page.getByText(/Trong 7 ngày tới cần chuẩn bị 2\.050\.000đ/),
-  ).toBeVisible();
+  await expect(page.getByTestId("pay-week")).toHaveText("2.050.000đ");
   await navigate(page, "Nhà cung cấp");
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),

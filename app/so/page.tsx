@@ -4,12 +4,9 @@ import { api } from "@/lib/client/api";
 import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
 import { formatVnd } from "@/lib/core/format";
 import { WelcomeScreen } from "@/components/sme/WelcomeScreen";
-import {
-  AgingCard,
-  ContactsCard,
-  ReconcileCard,
-  ScheduleCard,
-} from "@/components/sme/DashboardCards";
+import { AgingCard, ReconcileCard } from "@/components/sme/DashboardCards";
+import { DueCalendar } from "@/components/sme/DueCalendar";
+import { DueLists } from "@/components/sme/DueLists";
 import { Incoming } from "@/components/sme/Round3";
 export default function Page() {
   const { data, error, refresh } = useLedgerLoad(
@@ -20,12 +17,20 @@ export default function Page() {
         api.listCustomers(),
         api.listCustomers({ role: "supplier" }),
       ]);
+      const details = await Promise.all(
+        customers
+          .filter((c) => c.balance > 0)
+          .map((c) => api.getCustomer(c.id)),
+      );
       return {
+        promises: details.flatMap((d) => d.promises),
         shop,
         reports,
         customers,
         suppliers,
-        date: new Date().toLocaleDateString("vi-VN"),
+        date: new Date().toLocaleDateString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+        }),
       };
     }, []),
   );
@@ -59,34 +64,43 @@ export default function Page() {
         <h1>Sổ cuối ngày</h1>
         <p>Rà lời hẹn của khách và dành tiền cho kỳ nhập hàng sắp tới.</p>
       </header>
-      <div className="two-columns">
-        <section className="card metric metric-receivable">
-          <span>Khách còn phải thanh toán</span>
-          <strong className="big" data-testid="total-receivable">
-            {formatVnd(r.totalOutstanding)}
-          </strong>
-          <span>
-            {data.customers.filter((c) => c.balance > 0).length} khách còn số dư
-          </span>
-        </section>
-        <section className="card metric metric-payable">
-          <span>Cửa hàng còn phải trả</span>
-          <strong className="big" data-testid="total-payable">
-            {formatVnd(r.totalPayable)}
-          </strong>
-          <span>
-            {data.suppliers.filter((c) => c.balance > 0).length} nhà cung cấp
-          </span>
-        </section>
+      <div className="r6-metrics">
+        {[
+          [
+            "Chưa thu",
+            r.totalOutstanding,
+            r.overdueCollect,
+            "total-receivable",
+            "collect",
+          ],
+          ["Cần trả", r.totalPayable, r.overduePay, "total-payable", "pay"],
+          [
+            "Khách hẹn trả 7 ngày tới",
+            r.collectWithin7Days,
+            0,
+            "collect-week",
+            "",
+          ],
+          ["Đến hạn trả 7 ngày tới", r.dueWithin7Days, 0, "pay-week", ""],
+        ].map(([label, amount, overdue, testId, kind]) => (
+          <section className={"card r6-metric " + kind} key={String(testId)}>
+            <span>{label}</span>
+            <strong className="big" data-testid={String(testId)}>
+              {formatVnd(Number(amount))}
+            </strong>
+            {Number(overdue) > 0 && (
+              <p className="debt">Quá hạn · {formatVnd(Number(overdue))}</p>
+            )}
+          </section>
+        ))}
       </div>
+      <DueLists
+        customers={data.customers}
+        suppliers={data.suppliers}
+        promises={data.promises}
+      />
+      <DueCalendar customers={data.customers} />
       <Incoming />
-      <div className="two-columns">
-        <ContactsCard customers={r.collectFirst} />
-        <ScheduleCard
-          schedule={r.payableSchedule}
-          dueWithin7Days={r.dueWithin7Days}
-        />
-      </div>
       <div className="two-columns">
         <AgingCard aging={r.aging} />
         <ReconcileCard customer={example} />

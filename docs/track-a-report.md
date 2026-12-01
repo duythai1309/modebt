@@ -224,3 +224,29 @@ Chat nhớ khoản nhập có số tiền trong tin người dùng trước đó
 GET /api/offers dùng finance() với xác thực cookie/Bearer. Web có FinanceOfferCard trong câu trả lời trước thẻ nhập hàng và mục Gợi ý tài chính trong /cashflow. Mỗi thẻ hiện note, hộp thoại Tìm hiểu thêm và Để sau. Lựa chọn Để sau lưu theo sản phẩm trong sessionStorage, áp dụng đồng thời các thẻ cùng sản phẩm trong phiên. Mock dùng cùng financeOffers và fallbackChat. Thẻ details trả sau cũ đã được gỡ khỏi AskBuyCard.
 
 Kiểm tra cuối đạt 37 file / 138 test, npx tsc --noEmit và npm run lint sạch. Playwright đạt 12/12 ở 1440 và 390 px, gồm nhập 8 triệu thấy Ví Trả Sau, hỏi tiếp giữ gợi ý, xem điều kiện, ẩn trong phiên, cập nhật tiền đang có và thấy Túi Thần Tài. Ảnh trong docs/screens/r5-ask-{1440,390}.png và r5-cashflow-{1440,390}.png. Kiểm tra giao diện dùng mock, OpenAI dùng client giả. Endpoint chưa được thử trên production trong vòng này.
+
+## Vòng 6
+
+Đã triển khai trên track-a sau khi reset về main bdf46e5 theo brief. Thư mục output/ được giữ nguyên.
+
+### Contract, logic và API
+
+Thêm nguyên contract CalendarEventKind, CalendarEvent, CalendarResponse và ba trường collectWithin7Days, overdueCollect, overduePay vào Reports. buildCalendar là hàm thuần, xác thực ngày hợp lệ, thứ tự from/to và khoảng cách tối đa 62 ngày. Lời hẹn open/missed của khách còn số dư được giữ trên lịch, số tiền từng lời hẹn tối đa bằng số dư hiện tại. Lời hẹn kept và khách đã thanh toán đủ được loại ra. Các khoản trả cùng nhà cung cấp và ngày được gộp theo ID ổn định. Quá hạn trước from được trả riêng, mới nhất trước.
+
+GET /api/calendar dùng cùng requireShop hỗ trợ cookie/Bearer, rowsFor giới hạn theo cửa hàng và phản hồi no-store. Calendar và reports dùng chung loadDashboard, tái sử dụng dueSchedule để tính phần phải trả. collectWithin7Days gồm hôm nay và sáu ngày tiếp theo. dueWithin7Days giữ cách tính sẵn có để các màn và API hiện có tiếp tục hoạt động.
+
+Mock dùng dữ liệu ledger hiện tại, gồm hẹn hôm nay, hai lời hẹn quá hạn, hẹn sau năm ngày và sau 32 ngày. Số dư mẫu được giữ, thanh toán xong sẽ loại lời hẹn khỏi lịch.
+
+### Dashboard web
+
+/so có bốn ô số, quá hạn màu đỏ, Cần thu/Cần trả sắp theo ngày gần nhất rồi số tiền. Danh sách đọc lời hẹn đầy đủ của khách để cả lời hẹn ngoài khoảng 62 ngày vẫn có ngày chính xác. Có nút Nhắc, Nhận tiền, Đã trả theo quyền hiện tại và link Xem tất cả. Màn nhỏ chuyển hai danh sách bằng tab.
+
+DueCalendar có lưới tháng 42 ngày bắt đầu T2, tuần và lịch trình, chuyển kỳ, Hôm nay, ba bộ lọc. Chip thu xanh và trả cam, quá hạn có viền và dấu !. Số tiền rút gọn giữ vị trí riêng để tên dài không che mất tiền. Màn 390 dùng chấm màu trong ô ngày, Tháng/Lịch trình và bottom sheet. Desktop mở bảng chi tiết bên phải. Có tổng thu/trả ngày, hồ sơ đối tác, hành động nhanh và ghi lời hẹn qua PromiseSheet hiện có. Phím mũi tên đổi ngày, Enter mở chi tiết. Mọi phép tính ngày mới và ngày tối thiểu của PromiseSheet dùng ngày Việt Nam.
+
+Incoming, Tóm tắt tuần, Aging và đối chiếu được đặt sau lịch. DueLists thay ContactsCard/ScheduleCard trong dashboard.
+
+### Kiểm tra
+
+npm test đạt 40 file / 151 test. npx tsc --noEmit và npm run lint sạch. Bộ E2E web đầy đủ đạt 14/14 ở 1440 và 390 px, gồm kiểm tra lịch, màu chip, bấm ngày, bàn phím, chuyển tháng/tuần/lịch trình, lọc Chỉ trả và lưu lời hẹn. Sau chỉnh chip và ảnh chụp, bộ lịch được kiểm tra lại riêng ở cả hai kích thước.
+
+Ảnh được lưu tại docs/screens/r6-dashboard-1440.png và docs/screens/r6-dashboard-390.png. Các kiểm tra dùng mock/fake. Việc chạy thử Supabase thật thuộc bước tích hợp của lead. Vòng này không có migration hoặc env mới.
