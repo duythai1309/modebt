@@ -292,3 +292,11 @@ Kiểm tra đạt 160 test ở 41 file, tsc và lint sạch. Test kiểm tra s�
 - `010a1eb`, `ec7187a` thêm ba endpoint agent, confirm, cancel. Đề xuất gắn sổ và người tạo, hết hạn sau 15 phút. Confirm dùng schema và bộ dựng dòng ghi chung với các endpoint hiện tại. RPC khóa đề xuất, ghi thay đổi và lưu kết quả trong một transaction để xác nhận lặp trả lại cùng kết quả. Ghi bán chịu kèm ngày hẹn tạo giao dịch và lời hẹn cùng lúc. Hoàn tác qua endpoint void hiện có.
 - Migration chờ lead review và apply: `supabase/migrations/20261202000007_agent_actions.sql`. Đã parse 13 câu SQL và hai thân hàm PL/pgSQL. Luồng ghi được kiểm tra bằng mock, chưa chạy trên Supabase thật vì migration chưa apply.
 - Chạy tuần tự: npm test đạt 220/220 ở 48 file, tsc và lint sạch. Kiểm tra trực tiếp POST /api/ai/agent trên localhost:3102 khi chưa đăng nhập trả HTTP 401. Agent dùng cấu hình OpenAI hiện có.
+
+### Vòng 8 — tên khách mới và hoàn tác
+
+Câu “Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả” tạo đề xuất credit 50.000đ, tên Anh Tuấn và partyId=null. Từ “trả” ở cuối câu không còn đổi giao dịch thành payment. Chỉ tên khớp đầy đủ sau khi bỏ danh xưng mới tự chọn đối tác. Tên gần giống nằm trong candidates, không khớp thì candidates rỗng. Nếu model chỉ tìm tên, backend vẫn dùng luật để đề xuất ghi sổ. Title có tên, hành động và số tiền.
+
+Confirm createParty=true đã kiểm tra khách mới, giao dịch và lời hẹn được chuyển trong cùng một RPC transaction. Migration bổ sung 20261202000008_agent_undo_new_party.sql chưa apply. Hoàn tác hủy giao dịch, xóa lời hẹn gắn giao dịch theo migration trước và ẩn khách vừa tạo bằng archived_at khi không có giao dịch khác hoặc dữ liệu liên quan. Lịch sử giao dịch được giữ theo cơ chế immutable hiện có. Đối tác có sẵn không bị ẩn.
+
+Kiểm thử trigger trên PostgreSQL nhúng PGlite đạt năm trường hợp: khách mới, khách có sẵn, có giao dịch khác, có lời hẹn khác, khác sổ. Không kết nối Supabase để apply migration.

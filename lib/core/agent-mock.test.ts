@@ -25,3 +25,12 @@ it.each([
   expect(mockAgent(req, ctx).actions[0].entry).toMatchObject({ kind, amount });
   expect(mockAgent(req, { ...ctx, viewer: true }).actions).toEqual([]);
 });
+
+it("keeps an unknown name and suggests only similar parties, without choosing them", () => {
+  const request = { source: "text" as const, messages: [{ role: "user" as const, text: "Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả" }] };
+  const action = mockAgent(request, ctx).actions[0];
+  expect(action).toMatchObject({
+    kind: "entry", title: "Ghi Anh Tuấn mua chịu 50.000đ", candidates: [],
+    entry: { partyId: null, partyName: "Anh Tuấn", kind: "credit", amount: 50000, dueDate: "2026-12-04" },
+  });
+});
