@@ -1,5 +1,5 @@
 import { buildCalendar, calendarReportTotals } from "@/lib/core/calendar";
-import { buildTodoCandidates, todoSummary, todoWeek } from "@/lib/core/todos";
+import { buildTodoPlan, todoWeek } from "@/lib/core/todos";
 import { mockTodoFinances } from "./round3";
 import { z } from "zod";
 import {
@@ -399,12 +399,12 @@ export function createMock(now: () => Date = () => new Date()) {
       const [calendar, parties] = await Promise.all([
         mock.getCalendar(today, day(6)), mock.listCustomers(),
       ]);
-      const items = buildTodoCandidates({
+      const plan = buildTodoPlan({
         events: [...calendar.overdue, ...calendar.events], customers: parties,
         openCustomerIds: promises.filter(p => p.status === "open").map(p => p.customerId),
         ...mockTodoFinances(), weekly: todoWeek(entries, today),
       }, today);
-      return { items, summary: todoSummary(items), usedAi: false, generatedAt: new Date().toISOString() };
+      return { ...plan, usedAi: false, generatedAt: new Date().toISOString() };
     },
     async getCalendar(from: string, to: string): Promise<CalendarResponse> {
       const reports = await mock.getReports();

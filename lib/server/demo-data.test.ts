@@ -10,6 +10,7 @@ import {
   profit,
   matchIncoming,
 } from "@/lib/core/finance";
+import { buildTodoPlan } from "@/lib/core/todos";
 import { financeOffers } from "@/lib/core/offers";
 import { buildSummaries } from "./summaries";
 
@@ -116,6 +117,18 @@ it.each([
     from: today,
     to: shiftDay(today, 62),
   });
+  const { items: todos } = buildTodoPlan({
+    events: [...calendar.overdue, ...calendar.events],
+    customers: summaries.filter(c => c.role === "customer"),
+    openCustomerIds: promises.filter(p => p.status === "open").map(p => p.customerId),
+    cash: { total: support.cash.cash + support.cash.bank, updatedAt: support.cash.updated_at },
+    pendingCount: support.incoming.filter(p => p.status === "pending").length,
+    weekly: { newCredit: 0, collected: 0 },
+  }, today);
+  expect(todos).toHaveLength(8);
+  expect(todos.filter(t => t.priority === "high")).toHaveLength(3);
+  for (const kind of new Set(todos.map(t => t.kind)))
+    expect(todos.filter(t => t.kind === kind).length).toBeLessThanOrEqual(3);
   expect(
     calendar.events.filter((e) => e.date === today && e.kind === "collect")
       .length,

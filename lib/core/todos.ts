@@ -34,10 +34,7 @@ export function todoWeek(entries: Entry[], today: string): TodoInput["weekly"] {
 const rank = { high: 0, medium: 1, low: 2 };
 const shortDay = (day: string) => day.slice(8, 10) + "/" + day.slice(5, 7);
 const link = (href: string): TodoAction => ({ type: "link", href });
-export function buildTodoCandidates(
-  input: TodoInput,
-  today: string,
-): TodoItem[] {
+export function buildTodoPlan(input: TodoInput, today: string) {
   const items: TodoItem[] = [];
   function add(
     kind: TodoItem["kind"],
@@ -74,7 +71,16 @@ export function buildTodoCandidates(
   const payments = input.events
     .filter((e) => e.kind === "pay")
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  for (const e of payments) {
+  const overdueBySupplier = new Map<string, CalendarEvent>();
+  for (const e of payments.filter((e) => e.date < today)) {
+    const previous = overdueBySupplier.get(e.partyId);
+    if (previous) previous.amount += e.amount;
+    else overdueBySupplier.set(e.partyId, { ...e });
+  }
+  for (const e of [
+    ...overdueBySupplier.values(),
+    ...payments.filter((e) => e.date >= today),
+  ]) {
     if (e.date > shiftDay(today, 3)) continue;
     const when = e.date < today ? "Quá hạn từ" : "Đến hạn ngày";
     add(
@@ -86,7 +92,7 @@ export function buildTodoCandidates(
       e.amount,
       e.date,
       { id: e.partyId, name: e.partyName },
-      "Thanh toán tiền hàng",
+      e.date < today ? "Tránh quá hạn thêm" : "Giữ uy tín với NCC",
     );
   }
   for (const e of input.events) {
@@ -119,13 +125,7 @@ export function buildTodoCandidates(
       "Thu về " + formatVnd(e.amount),
     );
   }
-  const late = [...past.values()].sort(
-    (a, b) =>
-      b.amount - a.amount ||
-      a.date.localeCompare(b.date) ||
-      a.partyId.localeCompare(b.partyId),
-  );
-  for (const e of late.slice(0, 3)) {
+  for (const e of past.values()) {
     add(
       "remind",
       "high",
@@ -139,18 +139,7 @@ export function buildTodoCandidates(
       e.amount,
       e.date,
       parties.get(e.partyId),
-    );
-  }
-  if (late.length > 3) {
-    const extra = late.slice(3),
-      amount = extra.reduce((n, e) => n + e.amount, 0);
-    add(
-      "remind",
-      "medium",
-      `Nhắc ${extra.length} khách quá hẹn khác`,
-      "Các lời hẹn còn " + formatVnd(amount) + " chưa thu.",
-      link("/so#ov-list-title"),
-      amount,
+      "Có thể thu " + formatVnd(e.amount),
     );
   }
   const open = new Set(input.openCustomerIds);
@@ -229,20 +218,118 @@ export function buildTodoCandidates(
       link("/customers"),
       input.weekly.newCredit - input.weekly.collected,
     );
-  return items
-    .sort(
-      (a, b) =>
-        rank[a.priority] - rank[b.priority] ||
-        (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") ||
-        (b.amount ?? 0) - (a.amount ?? 0) ||
-        a.id.localeCompare(b.id),
+  function score(t: TodoItem) {
+    const daysLate = t.dueDate
+      ? (Date.parse(today) - Date.parse(t.dueDate)) / 86400000
+      : 0;
+    const weight =
+      daysLate > 0
+        ? 2 + daysLate
+        : daysLate === 0
+          ? 2
+          : daysLate === -1
+            ? 1.5
+            : 1;
+    return (t.amount ?? 0) * weight;
+  }
+  const byScore = (a: TodoItem, b: TodoItem) =>
+    score(b) - score(a) ||
+    (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") ||
+    a.id.localeCompare(b.id);
+  // Reserve a slot for the grouped action if overdue rows would fall outside the kind limit.
+  const excluded = new Set<TodoItem>();
+  for (const kind of ["pay", "remind"] as const) {
+    const sorted = items
+      .filter((t) => t.kind === kind)
+      .sort((a, b) => rank[a.priority] - rank[b.priority] || byScore(a, b));
+    const overdue = (t: TodoItem) => !!t.dueDate && t.dueDate < today;
+    if (!sorted.slice(3).some(overdue)) continue;
+    const extra = sorted.slice(2).filter(overdue);
+    const count = new Set(extra.map((t) => t.partyId)).size;
+    const amount = extra.reduce((n, t) => n + (t.amount ?? 0), 0);
+    extra.forEach((t) => excluded.add(t));
+    const label =
+      kind === "pay"
+        ? `Trả ${count} nhà cung cấp quá hạn khác`
+        : `Nhắc ${count} khách quá hẹn khác`;
+    add(
+      kind,
+      "medium",
+      label + " (tổng " + formatVnd(amount) + ")",
+      "Tổng các khoản còn lại là " + formatVnd(amount) + ".",
+      link("/so#ov-list-title"),
+      amount,
+      null,
+      null,
+      kind === "pay" ? "Tránh quá hạn thêm" : "Có thể thu " + formatVnd(amount),
+    );
+  }
+  const grouped = (t: TodoItem) =>
+    t.action.type === "link" && t.action.href === "/so#ov-list-title";
+  const all = items
+    .filter((t) => !excluded.has(t))
+    .sort((a, b) => rank[a.priority] - rank[b.priority] || byScore(a, b));
+  const selected: TodoItem[] = [];
+  const counts = new Map<TodoItem["kind"], number>();
+  function take(t: TodoItem) {
+    selected.push(t);
+    counts.set(t.kind, (counts.get(t.kind) ?? 0) + 1);
+  }
+  const reservedKinds = new Set(all.filter(grouped).map((t) => t.kind));
+  for (const t of all.filter((t) => t.priority === "high")) {
+    if (
+      selected.length < 3 &&
+      (counts.get(t.kind) ?? 0) < (reservedKinds.has(t.kind) ? 2 : 3)
     )
-    .slice(0, 8);
+      take(t);
+    else t.priority = "medium";
+  }
+  for (const priority of ["medium", "low"] as const) {
+    let pool = all.filter(
+      (t) => t.priority === priority && (counts.get(t.kind) ?? 0) < 3,
+    );
+    while (selected.length < 8 && pool.length) {
+      pool.sort(
+        (a, b) =>
+          Number(grouped(b)) - Number(grouped(a)) ||
+          (counts.get(a.kind) ?? 0) - (counts.get(b.kind) ?? 0) ||
+          byScore(a, b),
+      );
+      const t = pool.shift()!;
+      take(t);
+      if (counts.get(t.kind) === 3)
+        pool = pool.filter((other) => other.kind !== t.kind);
+    }
+  }
+  const scheduled = [...current.values()];
+  const collectTotal = scheduled.reduce((n, e) => n + e.amount, 0);
+  const due = payments.filter((e) => e.date <= today);
+  const payTotal = due.reduce((n, e) => n + e.amount, 0);
+  const suppliers = new Set(due.map((e) => e.partyId)).size;
+  const from =
+    scheduled.length === 1
+      ? " từ " + scheduled[0].partyName
+      : scheduled.length
+        ? " từ " + scheduled.length + " khách"
+        : "";
+  const summary =
+    "Hôm nay hẹn thu " +
+    formatVnd(collectTotal) +
+    from +
+    ", cần trả " +
+    formatVnd(payTotal) +
+    (suppliers
+      ? " cho " + suppliers + " nhà cung cấp đến hoặc quá hạn"
+      : " đến hoặc quá hạn") +
+    "." +
+    (selected.length
+      ? " Việc đầu tiên: " + selected[0].title + "."
+      : " Hôm nay sổ gọn, không có việc gấp.");
+  return { items: selected, summary };
 }
-export function todoSummary(items: TodoItem[]): string {
-  if (!items.length) return "Hôm nay sổ gọn, không có việc gấp.";
-  const urgent = items.filter((t) => t.priority === "high").length;
-  return urgent
-    ? `Hôm nay có ${items.length} việc nên làm, trong đó ${urgent} việc cần ưu tiên.`
-    : `Hôm nay có ${items.length} việc nên xem lại trong sổ.`;
+export function buildTodoCandidates(
+  input: TodoInput,
+  today: string,
+): TodoItem[] {
+  return buildTodoPlan(input, today).items;
 }
