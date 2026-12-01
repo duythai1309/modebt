@@ -1,4 +1,3 @@
-import { after } from "next/server";
 import { createHash } from "node:crypto";
 import { calendarToday } from "@/lib/core/calendar";
 import { buildTodoPlan } from "@/lib/core/todos";
@@ -63,18 +62,22 @@ export const GET = route(async (request: Request) => {
         : result;
       entry.pending = true;
       entry.lastAi = now;
-      after(async () => {
-        try {
-          const rewritten = await rewriteTodos(rules, ai);
-          // An obsolete callback retains only its own cache entry.
-          if (rewritten.usedAi)
-            entry.result = {
-              ...rewritten,
-              generatedAt: new Date().toISOString(),
-            };
-        } finally {
-          entry.pending = false;
-        }
+      // Detached from Next's request lifecycle. Readers only see completed values.
+      setImmediate(() => {
+        void rewriteTodos(rules, ai)
+          .then((rewritten) => {
+            if (rewritten.usedAi && cache.get(ctx.shop.id) === entry)
+              entry.result = {
+                ...rewritten,
+                generatedAt: new Date().toISOString(),
+              };
+          })
+          .catch(() => {
+            /* Keep the last usable result on model failure. */
+          })
+          .finally(() => {
+            entry.pending = false;
+          });
       });
     }
   }

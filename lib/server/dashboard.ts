@@ -13,7 +13,13 @@ export async function loadDashboard(
 ) {
   const [cs, es, ps] = await Promise.all([
     rowsFor(ctx.supabase, "customers", ctx.shop.id),
-    rowsFor(ctx.supabase, "entries", ctx.shop.id),
+    rowsFor(
+      ctx.supabase,
+      "entries",
+      ctx.shop.id,
+      undefined,
+      "id,customer_id,kind,due_date,amount,occurred_at,source,voided_at",
+    ),
     rowsFor(ctx.supabase, "promises", ctx.shop.id),
   ]);
   const now = new Date();

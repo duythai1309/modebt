@@ -15,21 +15,22 @@ export async function rowsFor(
   table: string,
   shopId: string,
   customerId?: string,
+  columns = "*",
 ): Promise<Row[]> {
   const rows: Row[] = [];
   for (let offset = 0; ; offset += 1000) {
     let query = supabase
       .from(table)
-      .select("*")
+      .select<string, Row>(columns)
       .eq("shop_id", shopId)
       .order("id")
       .range(offset, offset + 999);
     if (customerId) query = query.eq("customer_id", customerId);
     if (table === "customers") query = query.is("archived_at", null);
-    const page: Row[] = dbResult(await query) ?? [];
+    const page = dbResult(await query) ?? [];
     rows.push(...page);
     if (page.length < 1000) {
-      if (table === "entries") {
+      if (table === "entries" && columns === "*") {
         const members = await rowsFor(supabase, "shop_members", shopId);
         if (members.length > 1)
           for (const entry of rows)

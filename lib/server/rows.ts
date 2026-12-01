@@ -9,15 +9,17 @@ import {
   type Promise_,
 } from "@/lib/contracts";
 type Row = Record<string, unknown>;
-const str = (value: unknown) => z.string().parse(value);
+const text = z.string();
+const items = z.array(Item);
+const source = z.enum(["manual", "voice", "scan", "bank"]);
+const str = (value: unknown) => text.parse(value);
 const nullable = (value: unknown) => (value == null ? null : str(value));
-export const toMoney = (value: unknown) =>
-  z.coerce
-    .number()
-    .int()
-    .min(-Number.MAX_SAFE_INTEGER)
-    .max(Number.MAX_SAFE_INTEGER)
-    .parse(value);
+const money = z.coerce
+  .number()
+  .int()
+  .min(-Number.MAX_SAFE_INTEGER)
+  .max(Number.MAX_SAFE_INTEGER);
+export const toMoney = (value: unknown) => money.parse(value);
 export function toShop(r: Row): Shop {
   return {
     id: str(r.id),
@@ -44,10 +46,10 @@ export function toEntry(r: Row): Entry {
     kind: EntryKind.parse(r.kind),
     dueDate: nullable(r.due_date),
     amount: toMoney(r.amount),
-    items: z.array(Item).parse(r.items ?? []),
+    items: items.parse(r.items ?? []),
     note: nullable(r.note),
     occurredAt: str(r.occurred_at),
-    source: z.enum(["manual", "voice", "scan", "bank"]).parse(r.source),
+    source: source.parse(r.source),
     voidedAt: nullable(r.voided_at),
     voidReason: nullable(r.void_reason),
     replacesEntryId: nullable(r.replaces_entry_id),
