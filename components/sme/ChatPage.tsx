@@ -241,7 +241,7 @@ export function ChatPage() {
                   <strong>{formatVnd(Number(value))}</strong>
                 </div>
               ))}
-              <Link href="/cashflow">Xem dòng tiền →</Link>
+              <Link href="/reports#dong-tien">Xem dòng tiền →</Link>
             </>
           ) : (
             <p>{contextError || "Đang mở số liệu…"}</p>

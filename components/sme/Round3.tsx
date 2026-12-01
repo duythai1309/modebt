@@ -183,7 +183,7 @@ export function FinancePage() {
     </div>
   );
 }
-function FinancialOffers({
+export function FinancialOffers({
   cash,
   monthly,
 }: {

@@ -52,7 +52,7 @@ export function chatLinks(ctx: ShopChatContext) {
           },
         ] as const,
     ),
-    ["cashflow", { label: "Xem dòng tiền", href: "/cashflow" }],
+    ["cashflow", { label: "Xem dòng tiền", href: "/reports#dong-tien" }],
     ["reports", { label: "Xem báo cáo", href: "/reports" }],
     ["import", { label: "Nhập từ ảnh", href: "/import" }],
   ]);

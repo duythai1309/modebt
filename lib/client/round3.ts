@@ -80,6 +80,20 @@ async function mocked(
     if (method === "PUT") figures = body as typeof figures;
     return profit(month, figures, null);
   }
+  if (path.startsWith("profit?month=")) {
+    const m = path.slice("profit?month=".length);
+    if (m === month) return profit(month, figures, null);
+    const k = 1 - ((Number(m.slice(5, 7)) * 7) % 5) / 20;
+    return profit(
+      m,
+      {
+        revenue: Math.round((figures.revenue * k) / 1000) * 1000,
+        cogs: Math.round((figures.cogs * k) / 1000) * 1000,
+        expenses: figures.expenses,
+      },
+      null,
+    );
+  }
   if (path === "offers") {
     return financeOffers({
       cash: (await mocked("cash", "GET", undefined)) as CashDrawer,
@@ -244,6 +258,8 @@ export const round3 = {
   saveCash: (b: { cash: number; bank: number }) =>
     request<CashDrawer>("cash", "PUT", b),
   profit: () => request<Profit>("profit"),
+  profitMonth: (month: string) =>
+    request<Profit>("profit?month=" + encodeURIComponent(month)),
   saveProfit: (b: {
     month: string;
     revenue: number;

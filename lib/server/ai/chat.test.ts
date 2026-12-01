@@ -91,7 +91,7 @@ it("sends context to AI and resolves only real link IDs", async () => {
   );
   expect(JSON.stringify(create.mock.calls)).toContain("4200000");
   expect(result.links.map((l) => l.href)).toEqual([
-    "/cashflow",
+    "/reports#dong-tien",
     "/customers/coffee",
   ]);
   expect(result.answer).not.toContain("**");
