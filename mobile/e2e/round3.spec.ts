@@ -96,11 +96,13 @@ test("vòng 3: các màn ngăn kéo, hỏi nhập hàng, trả sau, lời lỗ, 
     p.getByText("Chưa nên nhập đủ 8.000.000đ ngay", { exact: true }),
   ).toBeVisible();
   await shot(p, "ask-buy", "Hỏi AI");
+  await p.getByRole("button", { name: "Tìm hiểu thêm", exact: true }).click();
   await p
-    .getByRole("button", { name: "Tìm hiểu thêm", exact: true })
+    .getByRole("button", { name: "Xem thông tin sản phẩm", exact: true })
     .click();
-  await p.getByRole("button", { name: "Xem thông tin sản phẩm", exact: true }).click();
-  await expect(p.getByRole("heading", { name: "Ví Trả Sau", exact: true })).toBeVisible();
+  await expect(
+    p.getByRole("heading", { name: "Ví Trả Sau", exact: true }),
+  ).toBeVisible();
   await expect(p.getByText("5.000.000đ", { exact: true })).toBeVisible();
   await shot(p, "paylater", "Ví Trả Sau");
   await home(p);
@@ -190,7 +192,7 @@ test("chụp sổ: duyệt dòng mờ, bỏ 0đ, nhập; hóa đơn sửa hạn 
     .click();
   await expect(p.getByTestId("toast")).toContainText("Đã đưa 1 khoản");
   await closeToast(p);
-  await p.getByRole("tab", { name: "Cần trả", exact: true }).click();
+  await p.getByRole("tab", { name: "Cần trả", exact: true }).last().click();
   await expect(p.getByTestId("summary-amount")).toHaveText("3.500.000đ");
 });
 

@@ -17,7 +17,7 @@ test.afterEach(async ({ page }) => {
   ).toBe(true);
 });
 async function tab(page: Page, name: string) {
-  await page.getByRole("tab", { name, exact: true }).click();
+  await page.getByRole("tab", { name, exact: true }).last().click();
 }
 async function demo(page: Page) {
   await page.goto("/");
@@ -112,7 +112,8 @@ test("9 màn iPhone theo artboard, mock 390×844", async ({ page }) => {
   await shot(page, "manual");
   await tab(page, "Hôm nay");
   await page
-    .getByRole("button", { name: "Soạn lời nhắc →", exact: true })
+    .getByTestId("due-party-00000000-0000-4000-8000-000000000003")
+    .getByRole("button", { name: "Nhắc", exact: true })
     .click();
   await expect(page.getByLabel("Nội dung gửi khách")).toHaveValue(
     /Kính gửi Quán cơm Bình Dân.*70\.000đ/,
@@ -201,7 +202,8 @@ test("nhập hàng chịu có hạn → lịch trả → payout → nhắc với
   await expect(page.getByTestId("summary-amount")).toHaveText("2.850.000đ");
   await tab(page, "Hôm nay");
   await page
-    .getByRole("button", { name: "Soạn lời nhắc →", exact: true })
+    .getByTestId("due-party-00000000-0000-4000-8000-000000000003")
+    .getByRole("button", { name: "Nhắc", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Sao chép lời nhắc", exact: true })
@@ -275,7 +277,8 @@ test("share sheet: hủy không ghi nhật ký; chia sẻ thành công mới b�
   });
   await demo(page);
   await page
-    .getByRole("button", { name: "Soạn lời nhắc →", exact: true })
+    .getByTestId("due-party-00000000-0000-4000-8000-000000000003")
+    .getByRole("button", { name: "Nhắc", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Chia sẻ qua Zalo", exact: true })
@@ -356,9 +359,11 @@ test("không còn hẹn hôm nay vẫn nhắc khách collectFirst với số dư
     .getByRole("button", { name: "Đóng thông báo", exact: true })
     .click();
   await expect(
-    page.getByText("Chưa có lời hẹn đến hạn hôm nay.", { exact: true }),
-  ).toBeVisible();
-  const contact = page.getByTestId("contact-fallback");
+    page.getByTestId("due-party-00000000-0000-4000-8000-000000000003"),
+  ).toHaveCount(0);
+  const contact = page.getByTestId(
+    "due-party-00000000-0000-4000-8000-000000000001",
+  );
   await expect(
     contact.getByText("Quán cà phê Góc Phố", { exact: true }),
   ).toBeVisible();
@@ -369,9 +374,7 @@ test("không còn hẹn hôm nay vẫn nhắc khách collectFirst với số dư
   await expect(
     page.getByRole("button", { name: "Ghi khoản đầu tiên", exact: true }),
   ).toHaveCount(0);
-  await contact
-    .getByRole("button", { name: "Soạn lời nhắc →", exact: true })
-    .click();
+  await contact.getByRole("button", { name: "Nhắc", exact: true }).click();
   await expect(page.getByLabel("Nội dung gửi khách")).toHaveValue(
     /Kính gửi Quán cà phê Góc Phố.*330\.000đ/,
   );
