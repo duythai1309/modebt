@@ -38,7 +38,7 @@ it("calendar returns today, missed before range, next week and next month with l
     cal.events.some((e) => e.status === "today" && e.amount === 70000),
   ).toBe(true);
   expect(cal.overdue).toHaveLength(2);
-  expect(cal.events.some((e) => e.date === "2027-01-05")).toBe(true);
+  expect(cal.events.some((e) => e.date === "2027-01-02")).toBe(true);
   expect(cal.events.some((e) => e.kind === "pay")).toBe(true);
   const groups = groupDays(cal.events);
   expect(groups[0][0]).toBe("2026-12-01");

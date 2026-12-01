@@ -37,6 +37,8 @@ import type {
   ChatResponse,
   FinanceOffer,
   CalendarResponse,
+  TodoResponse,
+  CreatePromise,
 } from "../shared/contracts";
 import type { z } from "zod";
 export class ApiError extends Error {
@@ -108,6 +110,8 @@ export function createApi(
     }
   }
   return {
+    getTodos: (refresh = false) => request<TodoResponse>(`ai/todos${refresh ? "?refresh=1" : ""}`),
+    createPromise: (body: CreatePromise) => request<Promise_>("promises", "POST", body),
     getCalendar: (from: string, to: string) => request<CalendarResponse>(`calendar?${new URLSearchParams({ from, to })}`),
     getOffers: () => request<FinanceOffer[]>("offers"),
     chat: (body: ChatRequest, signal?: AbortSignal) =>
