@@ -276,3 +276,11 @@ API ghi customers và entries theo batch để giữ thứ tự foreign key và 
 Kiểm tra đạt 160 test ở 41 file, tsc và lint sạch. Test kiểm tra số đối tác, 3–10 khoản/đối tác, ngày trong 90 ngày, giới hạn tên/SĐT/amount/items, tính deterministic, cụm ≥4 sự kiện, tháng nhuận/ranh giới năm, các điều kiện offer và lỗi mạng khi nhiều batch cùng chạy.
 
 Đã dùng trình duyệt bấm Mở sổ mẫu mới trên localhost:3102 với Supabase thật. Một request seed trả 52 đối tác trong 1.779 ms, dưới 10 giây. Đọc lại bằng RLS xác nhận 40 khách, 12 NCC, 330 khoản ghi, 148 lời hẹn, 78 nhắc, 12 tháng lời lỗ và 14 pending. Dashboard có 10 ô lịch hiện +N khác, không lỗi JavaScript. Server 3100 của lead giữ nguyên, không có migration hoặc deploy.
+
+## Vòng 7
+
+- `706aea6` bổ sung luật chọn tối đa tám việc, gộp theo khách, tính ngày đầu thiếu tiền và xếp theo ưu tiên, ngày, số tiền.
+- `cd4f930` cung cấp `api.getTodos(refresh?: boolean): Promise<TodoResponse>` cho web thật và mock. Mock dùng cùng luật và đọc lại dữ liệu sau mỗi thao tác.
+- `551323b` và `5e0ef25` thêm GET /api/ai/todos với auth cookie/Bearer và AI viết lại bằng JSON schema. Server giữ hành động và số tiền do code tính. Khi thiếu key, sai ID, sai số hoặc lỗi model, API trả nội dung theo luật.
+- Cache và giới hạn một lần gọi model mỗi phút mỗi sổ nằm trong bộ nhớ tiến trình. Đổi ngày Việt Nam hoặc thay đổi dữ liệu đầu vào làm mất hiệu lực kết quả cũ. Refresh trong thời gian chờ trả kết quả vừa tính theo luật.
+- Chạy tuần tự: npm test đạt 195/195 (44 file), tsc và lint sạch. GET trên localhost:3102 khi chưa đăng nhập trả 401. Kiểm thử AI dùng model giả.

@@ -5,50 +5,149 @@ import type { CalendarEvent } from "@/lib/contracts";
 
 const today = "2026-12-01";
 const base: TodoInput = {
-  events: [], customers: [], openCustomerIds: [], cash: { total: 0, updatedAt: today },
-  pendingCount: 0, weekly: { newCredit: 0, collected: 0 },
+  events: [],
+  customers: [],
+  openCustomerIds: [],
+  cash: { total: 0, updatedAt: today },
+  pendingCount: 0,
+  weekly: { newCredit: 0, collected: 0 },
 };
-function event(kind: CalendarEvent["kind"], offset: number, amount: number, id = "store"): CalendarEvent {
-  return { kind, id: kind + id, partyId: id, partyName: "Tiệm " + id, amount,
-    date: shiftDay(today, offset), status: offset < 0 ? "overdue" : offset === 0 ? "today" : "upcoming" };
+function event(
+  kind: CalendarEvent["kind"],
+  offset: number,
+  amount: number,
+  id = "store",
+): CalendarEvent {
+  return {
+    kind,
+    id: kind + id,
+    partyId: id,
+    partyName: "Tiệm " + id,
+    amount,
+    date: shiftDay(today, offset),
+    status: offset < 0 ? "overdue" : offset === 0 ? "today" : "upcoming",
+  };
 }
-const build = (input: Partial<TodoInput>) => buildTodoCandidates({ ...base, ...input }, today);
+const build = (input: Partial<TodoInput>) =>
+  buildTodoCandidates({ ...base, ...input }, today);
 describe("việc nên làm", () => {
-  it.each([[-1,"high"],[0,"high"],[1,"high"],[2,"medium"],[3,"medium"],[4,undefined]])("hạn trả cách %i ngày", (offset, priority) => {
-    expect(build({ events:[event("pay",Number(offset),100)] }).find(t=>t.kind==="pay")?.priority).toBe(priority);
+  it.each([
+    [-1, "high"],
+    [0, "high"],
+    [1, "high"],
+    [2, "medium"],
+    [3, "medium"],
+    [4, undefined],
+  ])("hạn trả cách %i ngày", (offset, priority) => {
+    expect(
+      build({ events: [event("pay", Number(offset), 100)] }).find(
+        (t) => t.kind === "pay",
+      )?.priority,
+    ).toBe(priority);
   });
   it("gộp lời hẹn cùng ngày của một khách và giới hạn theo số dư", () => {
-    const e=event("collect",0,80);
-    const [t]=build({events:[e,{...e,id:"second"}],customers:[{id:"store",name:e.partyName,balance:100,risk:{level:"low"}}]});
-    expect(t).toMatchObject({id:"collect:store:"+today,amount:100,priority:"high",action:{type:"payment",customerId:"store"}});
+    const e = event("collect", 0, 80);
+    const [t] = build({
+      events: [e, { ...e, id: "second" }],
+      customers: [
+        {
+          id: "store",
+          name: e.partyName,
+          balance: 100,
+          risk: { level: "low" },
+        },
+      ],
+    });
+    expect(t).toMatchObject({
+      id: "collect:store:" + today,
+      amount: 100,
+      priority: "high",
+      action: { type: "payment", customerId: "store" },
+    });
   });
   it("nhắc ba khách quá hẹn lớn nhất và gộp các khách khác", () => {
-    const events=[1,2,3,4,5].map(n=>event("collect",-n,100*n,String(n)));
-    const tasks=build({events,customers:events.map(e=>({id:e.partyId,name:e.partyName,balance:e.amount,risk:{level:"low"}}))});
-    expect(tasks.filter(t=>t.priority==="high").map(t=>t.amount)).toEqual([500,400,300]);
-    expect(tasks.at(-1)).toMatchObject({title:"Nhắc 2 khách quá hẹn khác",action:{type:"link",href:"/so#ov-list-title"}});
+    const events = [1, 2, 3, 4, 5].map((n) =>
+      event("collect", -n, 100 * n, String(n)),
+    );
+    const tasks = build({
+      events,
+      customers: events.map((e) => ({
+        id: e.partyId,
+        name: e.partyName,
+        balance: e.amount,
+        risk: { level: "low" },
+      })),
+    });
+    expect(
+      tasks.filter((t) => t.priority === "high").map((t) => t.amount),
+    ).toEqual([500, 400, 300]);
+    expect(tasks.at(-1)).toMatchObject({
+      title: "Nhắc 2 khách quá hẹn khác",
+      action: { type: "link", href: "/so#ov-list-title" },
+    });
   });
   it("chọn tối đa hai khách rủi ro cao còn dư chưa có hẹn mở", () => {
-    const customers=[0,1,2,3,4].map(n=>({id:String(n),name:"Tiệm",balance:n,risk:{level:"high" as const}}));
-    expect(build({customers,openCustomerIds:["4"]}).map(t=>t.partyId)).toEqual(["3","2"]);
+    const customers = [0, 1, 2, 3, 4].map((n) => ({
+      id: String(n),
+      name: "Tiệm",
+      balance: n,
+      risk: { level: "high" as const },
+    }));
+    expect(
+      build({ customers, openCustomerIds: ["4"] }).map((t) => t.partyId),
+    ).toEqual(["3", "2"]);
   });
   it("tính thiếu hụt và ngày đầu thiếu từ các hạn trong bảy ngày", () => {
-    const todos=build({events:[event("pay",0,100),event("pay",2,150),event("pay",6,20),event("pay",7,1000)],cash:{total:180,updatedAt:today}});
-    expect(todos.find(t=>t.kind==="cash")).toMatchObject({amount:90,dueDate:"2026-12-03",priority:"high",reason:expect.stringContaining("03/12")});
+    const todos = build({
+      events: [
+        event("pay", 0, 100),
+        event("pay", 2, 150),
+        event("pay", 6, 20),
+        event("pay", 7, 1000),
+      ],
+      cash: { total: 180, updatedAt: today },
+    });
+    expect(todos.find((t) => t.kind === "cash")).toMatchObject({
+      amount: 90,
+      dueDate: "2026-12-03",
+      priority: "high",
+      reason: expect.stringContaining("03/12"),
+    });
   });
   it("nhắc cập nhật ngăn kéo sau ba ngày theo giờ Việt Nam hoặc khi chưa nhập", () => {
-    for(const updatedAt of [null,"2026-11-27T16:59:59Z"]) expect(build({cash:{total:0,updatedAt}})[0]?.priority).toBe("low");
-    expect(build({cash:{total:0,updatedAt:"2026-11-27T17:00:00Z"}})).toEqual([]);
+    for (const updatedAt of [null, "2026-11-27T16:59:59Z"])
+      expect(build({ cash: { total: 0, updatedAt } })[0]?.priority).toBe("low");
+    expect(
+      build({ cash: { total: 0, updatedAt: "2026-11-27T17:00:00Z" } }),
+    ).toEqual([]);
   });
   it("gợi ý gạch sổ và xem lại bán chịu theo đúng điều kiện", () => {
-    expect(build({pendingCount:3,weekly:{newCredit:5,collected:4}}).map(t=>t.action)).toEqual([{type:"link",href:"/so#incoming"},{type:"link",href:"/customers"}]);
-    expect(build({weekly:{newCredit:5,collected:5}})).toEqual([]);
+    expect(
+      build({ pendingCount: 3, weekly: { newCredit: 5, collected: 4 } }).map(
+        (t) => t.action,
+      ),
+    ).toEqual([
+      { type: "link", href: "/so#incoming" },
+      { type: "link", href: "/customers" },
+    ]);
+    expect(build({ weekly: { newCredit: 5, collected: 5 } })).toEqual([]);
   });
   it("cắt tám việc sau khi xếp hạn và số tiền, ổn định khi đổi thứ tự đầu vào", () => {
-    const events=Array.from({length:12},(_,i)=>event("pay",0,i+1,String(i)));
-    const cash={total:100,updatedAt:today};
-    const tasks=build({events,cash});
-    expect(tasks.map(t=>t.amount)).toEqual([12,11,10,9,8,7,6,5]);
-    expect(build({events:events.reverse(),cash})).toEqual(tasks);
+    const events = Array.from({ length: 12 }, (_, i) =>
+      event("pay", 0, i + 1, String(i)),
+    );
+    const cash = { total: 100, updatedAt: today };
+    const tasks = build({ events, cash });
+    expect(tasks.map((t) => t.amount)).toEqual([12, 11, 10, 9, 8, 7, 6, 5]);
+    expect(build({ events: events.reverse(), cash })).toEqual(tasks);
   });
+});
+
+it("keeps the cash update and shortfall distinct for stale cash", () => {
+  const tasks = build({
+    events: [event("pay", 0, 100)],
+    cash: { total: 10, updatedAt: "2026-11-25" },
+  }).filter(t => t.kind === "cash");
+  expect(tasks.map(t => t.priority)).toEqual(["high", "low"]);
+  expect(new Set(tasks.map(t => t.id)).size).toBe(2);
 });
