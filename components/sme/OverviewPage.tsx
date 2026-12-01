@@ -17,6 +17,7 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
+import { BalancedColumns } from "./ui/Balanced";
 import { HoldersCard, WeeksCard } from "./OverviewInsights";
 import "./overview.css";
 
@@ -306,58 +307,91 @@ export function OverviewPage() {
 
       <Kpis data={data} onJump={jumpToList} />
 
-      <div className="ov-main">
-        <section className="ov-primary" aria-label="Lịch và danh sách">
-          <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
-            {(
-              [
-                ["calendar", "Lịch thu – trả"],
-                ["list", "Danh sách khoản"],
-              ] as const
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={mainView === k}
-                onClick={() => setMainView(k)}
+      <BalancedColumns
+        className="ov-main"
+        leftClassName="ov-primary"
+        rightClassName="ov-side"
+        wideQuery="(min-width: 1181px)"
+        left={
+          <>
+            <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
+              {(
+                [
+                  ["calendar", "Lịch thu – trả"],
+                  ["list", "Danh sách khoản"],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={mainView === k}
+                  onClick={() => setMainView(k)}
+                >
+                  {label}
+                  {k === "list" && (
+                    <span className="ov-count">{listCount}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {mainView === "calendar" ? (
+              <CalendarBoard
+                today={data.today}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            ) : (
+              <div
+                ref={listRef}
+                className="ov-list-section"
+                aria-labelledby="ov-list-title"
               >
-                {label}
-                {k === "list" && <span className="ov-count">{listCount}</span>}
-              </button>
-            ))}
-          </div>
-          {mainView === "calendar" ? (
-            <CalendarBoard
-              today={data.today}
-              selected={selected}
-              onSelect={setSelected}
+                <ItemsTable
+                  data={data}
+                  filter={listFilter}
+                  onFilter={setListFilter}
+                  onPickDate={(d) => {
+                    setSelected(d);
+                    setMainView("calendar");
+                  }}
+                />
+              </div>
+            )}
+            <WeeksCard upcoming={data.upcoming} today={data.today} />
+          </>
+        }
+        right={
+          <>
+            <TodoPanel
+              shopId={data.shopId}
+              customers={data.customers}
+              compact
             />
-          ) : (
-            <div
-              ref={listRef}
-              className="ov-list-section"
-              aria-labelledby="ov-list-title"
-            >
-              <ItemsTable
+            <DayPanel day={selected} today={data.today} />
+          </>
+        }
+        fillers={[
+          {
+            key: "agenda",
+            node: (
+              <AgendaCard
                 data={data}
-                filter={listFilter}
-                onFilter={setListFilter}
-                onPickDate={(d) => {
+                onPick={(d) => {
                   setSelected(d);
                   setMainView("calendar");
                 }}
               />
-            </div>
-          )}
-          <WeeksCard upcoming={data.upcoming} today={data.today} />
-        </section>
-        <aside className="ov-side">
-          <TodoPanel shopId={data.shopId} customers={data.customers} compact />
-          <DayPanel day={selected} today={data.today} />
-          <HoldersCard customers={data.customers} reports={data.reports} />
-        </aside>
-      </div>
+            ),
+          },
+          {
+            key: "holders",
+            node: (
+              <HoldersCard customers={data.customers} reports={data.reports} />
+            ),
+          },
+        ]}
+      />
 
       <details className="card ov-incoming" id="incoming">
         <summary>
@@ -1262,5 +1296,74 @@ function ItemsTable({
         </button>
       )}
     </div>
+  );
+}
+
+// ---------------- Agenda (gap filler) ----------------
+function AgendaCard({
+  data,
+  onPick,
+}: {
+  data: Base;
+  onPick: (d: string) => void;
+}) {
+  const until = shiftDay(data.today, 13);
+  const events = data.upcoming.events.filter((e) => e.date <= until);
+  const days = [...new Set(events.map((e) => e.date))].slice(0, 6);
+  const tIn = events
+    .filter((e) => e.kind === "collect")
+    .reduce((s, e) => s + e.amount, 0);
+  const tOut = events
+    .filter((e) => e.kind === "pay")
+    .reduce((s, e) => s + e.amount, 0);
+  return (
+    <section className="card ov-agenda" aria-labelledby="ov-agenda-title">
+      <header className="ov-row">
+        <div>
+          <h3 id="ov-agenda-title">Lịch trình 14 ngày tới</h3>
+          <p className="ov-muted ov-small">
+            Thu <b className="ov-in">{formatVnd(tIn)}</b> · Trả{" "}
+            <b className="ov-out">{formatVnd(tOut)}</b>
+          </p>
+        </div>
+      </header>
+      {!days.length && (
+        <p className="ov-muted">
+          Chưa có lời hẹn hay hạn trả nào trong 14 ngày tới.
+        </p>
+      )}
+      <ol className="ov-agenda-days">
+        {days.map((d) => {
+          const list = events.filter((e) => e.date === d);
+          return (
+            <li key={d}>
+              <button
+                type="button"
+                className="ov-agenda-date"
+                onClick={() => onPick(d)}
+              >
+                <b>{Number(d.slice(8))}</b>
+                <small>{SHORT_DAYS[dow(d)]}</small>
+              </button>
+              <ul>
+                {list.slice(0, 3).map((e) => (
+                  <li key={e.id} className={e.kind}>
+                    <i aria-hidden="true" />
+                    <span>{e.partyName}</span>
+                    <b className={e.kind === "collect" ? "ov-in" : "ov-out"}>
+                      {e.kind === "collect" ? "+" : "−"}
+                      {compact(e.amount)}
+                    </b>
+                  </li>
+                ))}
+                {list.length > 3 && (
+                  <li className="more">+{list.length - 3} khoản khác</li>
+                )}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

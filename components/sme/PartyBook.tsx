@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import type {
+  CalendarResponse,
   CashDrawer,
   CustomerSummary,
   PayableDue,
@@ -36,6 +37,8 @@ import { VoidSheet } from "@/components/customer/VoidSheet";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 import "./party.css";
 import { Donut, Kpi, PageHead, Panel, SplitBar } from "./ui/Panel";
+import { BalancedColumns, type Filler } from "./ui/Balanced";
+import { FinancialOffers } from "./Round3";
 import {
   AlertTriangle,
   CalendarClock,
@@ -248,6 +251,33 @@ export function PartyBook({
   const limit = paging.sig === sig ? paging.n : PAGE;
   const selected = initialId ?? rows[0]?.id ?? all[0]?.id;
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
+  const fillers: Filler[] = supplier
+    ? [
+        {
+          key: "dues",
+          node: (
+            <DueTimelinePanel
+              schedule={summary.data?.reports.payableSchedule ?? []}
+            />
+          ),
+        },
+        {
+          key: "offers",
+          node: (
+            <FinancialOffers
+              cash={summary.data?.cash ?? undefined}
+              monthly={undefined}
+            />
+          ),
+        },
+      ]
+    : [
+        { key: "promises", node: <UpcomingPromisesPanel /> },
+        {
+          key: "attention",
+          node: <AttentionPanel weekly={summary.data?.weekly ?? null} />,
+        },
+      ];
 
   return (
     <div className={"v2 pb " + (supplier ? "pb-pay" : "pb-collect")}>
@@ -296,138 +326,150 @@ export function PartyBook({
         />
       )}
 
-      <div className="pb-layout">
-        <section className="card pb-master" aria-label="Danh sách">
-          <div className="pb-controls">
-            <label className="pb-search">
-              <Search size={18} aria-hidden="true" />
-              <input
-                data-search-parties
-                aria-label={supplier ? "Tìm nhà cung cấp" : "Tìm khách"}
-                value={q}
-                placeholder={supplier ? "Tìm nhà cung cấp…" : "Tìm theo tên…"}
-                onChange={(e) => setQ(e.target.value)}
+      <BalancedColumns
+        className="pb-layout"
+        leftClassName="pb-col"
+        rightClassName="pb-col"
+        fillers={fillers}
+        left={
+          <section className="card pb-master" aria-label="Danh sách">
+            <div className="pb-controls">
+              <label className="pb-search">
+                <Search size={18} aria-hidden="true" />
+                <input
+                  data-search-parties
+                  aria-label={supplier ? "Tìm nhà cung cấp" : "Tìm khách"}
+                  value={q}
+                  placeholder={supplier ? "Tìm nhà cung cấp…" : "Tìm theo tên…"}
+                  onChange={(e) => setQ(e.target.value)}
+                />
+              </label>
+              <label className="pb-sort">
+                <span>Sắp xếp</span>
+                <select
+                  value={sort.key}
+                  onChange={(e) => setSortKey(e.target.value)}
+                >
+                  {sorts.map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="pb-chips" role="tablist" aria-label="Lọc">
+              {filters.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === f.key}
+                  onClick={() => setFilter(f.key)}
+                >
+                  {f.label}{" "}
+                  <span className="pb-count">{counts[f.key] ?? 0}</span>
+                </button>
+              ))}
+            </div>
+            {data.error && (
+              <p className="error" role="alert">
+                {data.error}
+              </p>
+            )}
+            {!data.data && !data.error && (
+              <p className="skeleton">Đang mở danh sách…</p>
+            )}
+            {data.data && rows.length > 0 && (
+              <p className="pb-total">
+                {rows.length} {supplier ? "nhà cung cấp" : "khách"} ·{" "}
+                {supplier ? "cần trả" : "chưa thu"}{" "}
+                <b>{formatVnd(shownTotal)}</b>
+              </p>
+            )}
+            {supplier ? (
+              <SupplierSchedule
+                rows={rows.slice(0, limit)}
+                selected={selected}
+                max={max}
               />
-            </label>
-            <label className="pb-sort">
-              <span>Sắp xếp</span>
-              <select
-                value={sort.key}
-                onChange={(e) => setSortKey(e.target.value)}
-              >
-                {sorts.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="pb-chips" role="tablist" aria-label="Lọc">
-            {filters.map((f) => (
+            ) : (
+              <div className="table-scroll">
+                <table
+                  className="pb-table"
+                  data-testid={supplier ? "supplier-table" : "customer-table"}
+                >
+                  <thead>
+                    <tr>
+                      <th>{supplier ? "Nhà cung cấp" : "Khách"}</th>
+                      <th className="num">
+                        {supplier ? "Cần trả" : "Chưa thu"}
+                      </th>
+                      <th>{supplier ? "Hạn gần nhất" : "Chờ"}</th>
+                      <th>{supplier ? "Kỳ tới" : "Rủi ro"}</th>
+                      <th className="pb-act-col">
+                        <span className="sr-only">Thao tác</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.slice(0, limit).map((c) => (
+                      <PartyRow
+                        key={c.id}
+                        c={c}
+                        role={role}
+                        max={max}
+                        selected={selected === c.id}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {rows.length > limit && (
               <button
-                key={f.key}
                 type="button"
-                role="tab"
-                aria-selected={filter === f.key}
-                onClick={() => setFilter(f.key)}
+                className="pb-more"
+                onClick={() => setPaging({ sig, n: limit + PAGE })}
               >
-                {f.label} <span className="pb-count">{counts[f.key] ?? 0}</span>
+                Xem thêm {Math.min(PAGE, rows.length - limit)} (
+                {rows.length - limit} còn lại)
               </button>
-            ))}
-          </div>
-          {data.error && (
-            <p className="error" role="alert">
-              {data.error}
-            </p>
-          )}
-          {!data.data && !data.error && (
-            <p className="skeleton">Đang mở danh sách…</p>
-          )}
-          {data.data && rows.length > 0 && (
-            <p className="pb-total">
-              {rows.length} {supplier ? "nhà cung cấp" : "khách"} ·{" "}
-              {supplier ? "cần trả" : "chưa thu"} <b>{formatVnd(shownTotal)}</b>
-            </p>
-          )}
-          {supplier ? (
-            <SupplierSchedule
-              rows={rows.slice(0, limit)}
-              selected={selected}
-              max={max}
+            )}
+            {data.data && !rows.length && (
+              <div className="empty pb-empty">
+                <p>
+                  {q
+                    ? "Chưa tìm thấy tên phù hợp."
+                    : all.length
+                      ? "Không có ai khớp bộ lọc này."
+                      : "Chưa có đối tác trong sổ này."}
+                </p>
+                {!all.length && (
+                  <button onClick={() => setAdd(true)}>
+                    Thêm {supplier ? "nhà cung cấp" : "khách hàng"}
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+        }
+        right={
+          selected ? (
+            <PartyDetail
+              key={selected}
+              id={selected}
+              role={role}
+              scrollOnLoad={!!initialId}
             />
           ) : (
-            <div className="table-scroll">
-              <table
-                className="pb-table"
-                data-testid={supplier ? "supplier-table" : "customer-table"}
-              >
-                <thead>
-                  <tr>
-                    <th>{supplier ? "Nhà cung cấp" : "Khách"}</th>
-                    <th className="num">{supplier ? "Cần trả" : "Chưa thu"}</th>
-                    <th>{supplier ? "Hạn gần nhất" : "Chờ"}</th>
-                    <th>{supplier ? "Kỳ tới" : "Rủi ro"}</th>
-                    <th className="pb-act-col">
-                      <span className="sr-only">Thao tác</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.slice(0, limit).map((c) => (
-                    <PartyRow
-                      key={c.id}
-                      c={c}
-                      role={role}
-                      max={max}
-                      selected={selected === c.id}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {rows.length > limit && (
-            <button
-              type="button"
-              className="pb-more"
-              onClick={() => setPaging({ sig, n: limit + PAGE })}
-            >
-              Xem thêm {Math.min(PAGE, rows.length - limit)} (
-              {rows.length - limit} còn lại)
-            </button>
-          )}
-          {data.data && !rows.length && (
-            <div className="empty pb-empty">
-              <p>
-                {q
-                  ? "Chưa tìm thấy tên phù hợp."
-                  : all.length
-                    ? "Không có ai khớp bộ lọc này."
-                    : "Chưa có đối tác trong sổ này."}
-              </p>
-              {!all.length && (
-                <button onClick={() => setAdd(true)}>
-                  Thêm {supplier ? "nhà cung cấp" : "khách hàng"}
-                </button>
-              )}
-            </div>
-          )}
-        </section>
-        {selected ? (
-          <PartyDetail
-            key={selected}
-            id={selected}
-            role={role}
-            scrollOnLoad={!!initialId}
-          />
-        ) : (
-          <section className="card empty">
-            <h2>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h2>
-            <p className="muted">Thông tin đối chiếu sẽ hiện tại đây.</p>
-          </section>
-        )}
-      </div>
+            <section className="card empty">
+              <h2>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h2>
+              <p className="muted">Thông tin đối chiếu sẽ hiện tại đây.</p>
+            </section>
+          )
+        }
+      />
       {add && (
         <AddCustomerSheet
           role={role}
@@ -1647,5 +1689,144 @@ function SupplierTopV2({
         </div>
       </div>
     </>
+  );
+}
+
+// ================= gap fillers =================
+function dayLabel(iso: string) {
+  const d = dueDays(iso);
+  return d < 0
+    ? `Quá ${-d} ngày`
+    : d === 0
+      ? "Hôm nay"
+      : d === 1
+        ? "Ngày mai"
+        : `Còn ${d} ngày`;
+}
+
+function UpcomingPromisesPanel() {
+  const today = calendarToday();
+  const cal = useLedgerLoad(
+    useCallback(() => api.getCalendar(today, shiftDay(today, 13)), [today]),
+  );
+  const data = cal.data as CalendarResponse | undefined;
+  const overdue = (data?.overdue ?? [])
+    .filter((e) => e.kind === "collect")
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 3);
+  const next = (data?.events ?? [])
+    .filter((e) => e.kind === "collect")
+    .slice(0, 8);
+  const total = next.reduce((s, e) => s + e.amount, 0);
+  return (
+    <Panel
+      icon={CalendarClock}
+      title="Lời hẹn sắp tới"
+      subtitle={
+        data
+          ? next.length
+            ? `14 ngày tới khách hẹn trả ${formatVnd(total)}`
+            : "Chưa có lời hẹn nào trong 14 ngày tới"
+          : "Đang tải…"
+      }
+      flush
+    >
+      <ul className="v2-agenda">
+        {overdue.map((e) => (
+          <li key={e.id} className="od">
+            <span className="v2-badge danger">{dayLabel(e.date)}</span>
+            <Link href={partyPath("customer", e.partyId)}>{e.partyName}</Link>
+            <b>{formatVnd(e.amount)}</b>
+          </li>
+        ))}
+        {next.map((e) => (
+          <li key={e.id}>
+            <span
+              className={"v2-badge " + (e.status === "today" ? "warn" : "")}
+            >
+              {formatDay(e.date)} · {dayLabel(e.date)}
+            </span>
+            <Link href={partyPath("customer", e.partyId)}>{e.partyName}</Link>
+            <b>{formatVnd(e.amount)}</b>
+          </li>
+        ))}
+        {data && !overdue.length && !next.length && (
+          <li className="empty">
+            Ghi lời hẹn khi khách hứa ngày trả để Modebt nhắc đúng lúc.
+          </li>
+        )}
+      </ul>
+    </Panel>
+  );
+}
+
+function AttentionPanel({ weekly }: { weekly: Weekly | null }) {
+  if (!weekly) return null;
+  const items = weekly.attention.slice(0, 5);
+  return (
+    <Panel
+      icon={AlertTriangle}
+      title="Cần chú ý tuần này"
+      subtitle={`${formatDay(weekly.weekStart)} – ${formatDay(weekly.weekEnd)} · thu ${formatVnd(weekly.collected)}, bán chịu mới ${formatVnd(weekly.newCredit)}`}
+      flush
+    >
+      <ul className="v2-agenda">
+        {items.map((a) => (
+          <li key={a.customerId + a.text}>
+            <span className="v2-badge warn">Lưu ý</span>
+            <Link href={partyPath("customer", a.customerId)}>
+              {a.name}
+              <small>{a.text}</small>
+            </Link>
+          </li>
+        ))}
+        {!items.length && (
+          <li className="empty">
+            Tuần này chưa có khách nào cần chú ý đặc biệt.
+          </li>
+        )}
+      </ul>
+    </Panel>
+  );
+}
+
+function DueTimelinePanel({ schedule }: { schedule: PayableDue[] }) {
+  const rows = [...schedule]
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, 8);
+  const total = schedule.reduce((s, d) => s + d.amount, 0);
+  return (
+    <Panel
+      icon={CalendarClock}
+      title="Các kỳ trả sắp tới"
+      subtitle={
+        rows.length
+          ? `${schedule.length} kỳ chưa trả · tổng ${formatVnd(total)}`
+          : "Không còn kỳ trả nào"
+      }
+      flush
+    >
+      <ul className="v2-agenda">
+        {rows.map((d) => {
+          const n = dueDays(d.dueDate);
+          return (
+            <li key={d.supplierId + d.dueDate} className={n < 0 ? "od" : ""}>
+              <span
+                className={
+                  "v2-badge " + (n < 0 ? "danger" : n <= 3 ? "warn" : "")
+                }
+              >
+                {formatDay(d.dueDate)} · {dayLabel(d.dueDate)}
+              </span>
+              <Link href={partyPath("supplier", d.supplierId)}>
+                {d.supplierName}
+              </Link>
+              <b>{formatVnd(d.amount)}</b>
+            </li>
+          );
+        })}
+        {!rows.length && <li className="empty">Đã trả hết các kỳ đã hẹn.</li>}
+      </ul>
+    </Panel>
   );
 }

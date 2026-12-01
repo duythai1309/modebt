@@ -1500,3 +1500,118 @@
     margin-left: 0;
   }
 }
+
+/* ---- balanced columns on the overview ---- */
+.ov .ov-primary > .bc-base {
+  gap: 10px;
+}
+.ov .ov-side,
+.ov .ov-side > .bc-base {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.ov .ov-primary {
+  align-content: start;
+}
+@media (max-width: 1180px) {
+  .ov .ov-side,
+  .ov .ov-side > .bc-base {
+    display: contents;
+  }
+  .ov .ov-side .td {
+    order: -1;
+  }
+  .ov .ov-side .ov-daypanel {
+    order: 1;
+  }
+  .ov .ov-side .bc-filler {
+    order: 2;
+  }
+}
+/* agenda */
+.ov-agenda {
+  gap: 12px;
+}
+.ov-agenda h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.ov-agenda-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.ov-agenda-days > li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--ov-line);
+}
+.ov-agenda-days > li:first-child {
+  border-top: 0;
+}
+.ov .ov-agenda-date {
+  min-height: 52px;
+  min-width: 52px;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  border-radius: 12px;
+  background: #f6f1f4;
+  border: 0;
+  color: var(--text);
+  line-height: 1.1;
+}
+.ov-agenda-date b {
+  font-size: 18px;
+}
+.ov-agenda-date small {
+  font-size: 11px;
+  color: var(--ov-muted);
+  font-weight: 700;
+}
+.ov-agenda-days ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+}
+.ov-agenda-days ul li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.ov-agenda-days ul li i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.ov-agenda-days ul li.collect i {
+  background: var(--ov-in);
+}
+.ov-agenda-days ul li.pay i {
+  background: var(--ov-out);
+}
+.ov-agenda-days ul li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-agenda-days ul li b {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.ov-agenda-days ul li.more {
+  display: block;
+  font-size: 12px;
+  color: var(--ov-muted);
+  padding-left: 16px;
+}
