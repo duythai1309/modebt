@@ -1,3 +1,4 @@
+import { buildCalendar, calendarReportTotals } from "@/lib/core/calendar";
 import { z } from "zod";
 import {
   CreateCustomer,
@@ -20,6 +21,7 @@ import {
   type VoidEntry,
   type DemoSeedResponse,
   type DueItem,
+  type CalendarResponse,
   type LogReminder,
 } from "@/lib/contracts";
 import { formatVnd } from "@/lib/core/format";
@@ -237,6 +239,10 @@ export function createMock(now: () => Date = () => new Date()) {
           status: "open",
         },
       );
+      promises.push(
+        {id:"promise-next-week", customerId:customers[1].id, amount:50000, dueDate:day(5), status:"open"},
+        {id:"promise-next-month", customerId:customers[3].id, amount:30000, dueDate:day(32), status:"open"},
+      );
       shop = {
         ...shop,
         name: shop.name === "Sổ mới" ? "Tạp hóa Phú Lộc" : shop.name,
@@ -384,6 +390,10 @@ export function createMock(now: () => Date = () => new Date()) {
         throw Error("Không gửi nhắc cho nhà cung cấp");
       return { ok: true as const };
     },
+    async getCalendar(from: string, to: string): Promise<CalendarResponse> {
+      const reports = await mock.getReports();
+      return buildCalendar({ promises, customers: await mock.listCustomers(), payableSchedule: reports.payableSchedule, from, to, today: day(0) });
+    },
     async getReports(): Promise<Reports> {
       const cs = await mock.listCustomers(),
         ss = await mock.listCustomers({ role: "supplier" });
@@ -406,6 +416,7 @@ export function createMock(now: () => Date = () => new Date()) {
         )
         .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
       return {
+        ...calendarReportTotals({ customers: cs, promises, payableSchedule, today: day(0) }),
         totalOutstanding: cs.reduce((s, c) => s + Math.max(c.balance, 0), 0),
         aging: age,
         collectFirst: cs
