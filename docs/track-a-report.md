@@ -250,3 +250,17 @@ Incoming, Tóm tắt tuần, Aging và đối chiếu được đặt sau lịch
 npm test đạt 40 file / 151 test. npx tsc --noEmit và npm run lint sạch. Bộ E2E web đầy đủ đạt 14/14 ở 1440 và 390 px, gồm kiểm tra lịch, màu chip, bấm ngày, bàn phím, chuyển tháng/tuần/lịch trình, lọc Chỉ trả và lưu lời hẹn. Sau chỉnh chip và ảnh chụp, bộ lịch được kiểm tra lại riêng ở cả hai kích thước.
 
 Ảnh được lưu tại docs/screens/r6-dashboard-1440.png và docs/screens/r6-dashboard-390.png. Các kiểm tra dùng mock/fake. Việc chạy thử Supabase thật thuộc bước tích hợp của lead. Vòng này không có migration hoặc env mới.
+
+## Seed đầy đủ và mở sổ mẫu mới trong dev
+
+Fixture server có 12 khách và 5 nhà cung cấp, số điện thoại Việt và dữ liệu theo ngày hiện tại tại Asia/Ho_Chi_Minh. Có ít nhất bốn lời hẹn thu hôm nay để hiện +N khác, hẹn ngày mai, cuối tháng và nhiều ngày tháng sau, hẹn quá hạn/open/missed/kept, khách đã thanh toán đủ và khách chưa hẹn ngày. Có nhiều hạn trả, một hạn quá hạn đã trả một phần và hai nhà cung cấp cùng ngày. Aging có đủ ba nhóm, rủi ro đủ low/medium/high. Thanh toán, bán chịu và trả nhà cung cấp hôm nay giúp tóm tắt tuần luôn có số liệu kể cả thứ Hai.
+
+Seed ghi các bảng customers, entries, promises, cash_snapshots, monthly_figures, incoming_payments, reminders và share_links bằng client của người gọi và shop_id hiện tại. Tiền đang có 8 triệu, phần cần trả 3,1 triệu, lời tháng này 6,3 triệu, có số liệu tháng trước. Tiền về gồm hai pending để thử đối chiếu tự tin/chọn thủ công, một matched liên kết khoản payment thật và một ignored. Lịch sử nhắc và link xem sổ có sẵn. Túi Thần Tài đủ điều kiện ở Dòng tiền. Hỏi AI “Nhập thêm 8 triệu bánh kẹo được không?” đủ điều kiện gợi ý Ví Trả Sau trong ngữ cảnh nhập hàng.
+
+Settings có Mở sổ mẫu mới khi chạy dev với Supabase thật. Sau confirm, helper signOut scope local, signInAnonymously rồi gọi API seed hiện tại, cuối cùng điều hướng toàn trang về /so để bỏ state của tài khoản cũ. Các lần bấm đồng thời dùng cùng một tác vụ. Khi lỗi, hiển thị thông báo và tải lại /so theo phiên hiện tại. Helper bị chặn trong production. Trình duyệt dùng mock tiếp tục dùng fixture mock riêng. WelcomeScreen của sổ trống giữ luồng seed hiện có. API seed vẫn trả 409 khi sổ đã có khách, kể cả URL có query reset cũ. Luồng mới không có nhánh xóa dữ liệu.
+
+Kiểm tra đạt 158 test ở 41 file, TypeScript và lint sạch. Test fixture có ngày cuối năm, tháng nhuận và 23:30 Việt Nam, lịch, rủi ro, aging, tài chính, điều kiện hai offer, incoming và lịch sử nhắc. Test seed kiểm tra mọi ghi được scope theo shop_id, foreign key matched payment, production 409. Test helper kiểm tra thứ tự signOut/signIn/seed, scope local, chống bấm trùng, chặn production và các nhánh lỗi.
+
+Đã chạy trình duyệt với Supabase và OpenAI thật qua localhost:3102. Seed hai sổ mới thành công, mỗi sổ có 17 đối tác. Xác nhận Hủy giữ sổ cũ, Xác nhận mở sổ khác, và đọc bằng RLS của phiên cũ thấy đủ 17 đối tác sau chuyển sổ. API trả 19 sự kiện trong khoảng 62 ngày, hai pending, lời 6,3 triệu, thu tuần 580.000đ trong ngày kiểm tra. Savings và paylater đều hiện, chat usedAi=true, không lỗi JavaScript.
+
+Bảng shop_members có owner do trigger hiện có tạo. Editor/viewer và dùng chung cần người thứ hai tham gia bằng mã mời thực tế. Ghi âm và đọc ảnh cần người dùng cung cấp âm thanh/ảnh, kết quả duyệt nằm ở state giao diện nên không có bảng để seed sẵn. Các màn này có đối tác và lịch sử mẫu để tiếp tục thử. Không có migration hoặc env mới. Server 3100 của lead được giữ nguyên, lead cần merge các commit để phiên bản đó dùng fixture mới.
