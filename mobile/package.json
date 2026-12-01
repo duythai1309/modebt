@@ -50,7 +50,9 @@
     "sync:shared": "node scripts/sync-shared.mjs",
     "check:shared": "node scripts/sync-shared.mjs --check",
     "export:web": "expo export -p web",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "web:ai": "EXPO_PUBLIC_APP_VARIANT=ai expo start --web --port 8085",
+    "export:web:ai": "EXPO_PUBLIC_APP_VARIANT=ai expo export -p web"
   },
   "private": true
 }

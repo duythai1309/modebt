@@ -1,3 +1,4 @@
+import AiShell from "../../ai/AiShell";
 import { useKeyboardVisible } from "../../lib/keyboard";
 import { OfferProvider } from "../../lib/offer-state";
 import { ChatProvider } from "../../lib/chat-state";
@@ -242,17 +243,17 @@ export default function RootLayout() {
   });
   useEffect(() => {
     if (Platform.OS === "web" && typeof document !== "undefined")
-      document.title = "Modebt";
+      document.title = process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? "Modebt AI" : "Modebt";
   }, []);
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
       <LedgerProvider>
-        <OfferProvider>
+        {process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? <AiShell /> : <OfferProvider>
           <ChatProvider>
             <Shell />
           </ChatProvider>
-        </OfferProvider>
+        </OfferProvider>}
       </LedgerProvider>
     </SafeAreaProvider>
   );
