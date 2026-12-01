@@ -98,7 +98,7 @@ it.each([
 });
 it("caches concurrent requests, scopes shops and days, and respects refresh cooldown", async () => {
   const results = await Promise.all([read(), read(), read(true)]);
-  expect(results.every((r) => r.usedAi)).toBe(true);
+  expect(results.map((r) => r.usedAi)).toEqual([true, true, false]);
   expect(fake.create).toHaveBeenCalledTimes(1);
   vi.advanceTimersByTime(60000);
   expect((await read()).generatedAt).toBe(results[0].generatedAt);

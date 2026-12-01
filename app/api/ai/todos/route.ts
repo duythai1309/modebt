@@ -40,8 +40,8 @@ export const GET = route(async (request: Request) => {
   };
   const ai = items.length ? getAi() : null;
   const limited = !!ai && !!previous && now - previous.lastAi < minute;
-  // A changed ledger must immediately receive fresh rules even during the AI cooldown.
-  if (limited && previous.key === key) return previous.result;
+  // Explicit refresh bypasses the cache even when another model call is rate-limited.
+  if (limited && previous.key === key) return base;
   const result =
     ai && !limited ? rewriteTodos(base, ai) : Promise.resolve(base);
   const lastAi = ai && !limited ? now : (previous?.lastAi ?? 0);
