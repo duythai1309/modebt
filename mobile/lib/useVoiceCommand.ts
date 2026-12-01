@@ -1,0 +1,83 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { AppState } from "react-native";
+import {
+  RecordingPresets,
+  useAudioRecorder,
+  useAudioRecorderState,
+  setAudioModeAsync,
+} from "expo-audio";
+import { beginRecording } from "./recording-start";
+import { audioForm, discardAudio } from "./audio-upload";
+import {
+  VoiceCommand,
+  voiceLevel,
+  type VoiceCommandState,
+} from "./voice-command";
+import { api, MOCK } from "./client";
+export type VoiceCommandValue = {
+  state: VoiceCommandState;
+  level: number;
+  start(): Promise<void>;
+  stop(): Promise<string>;
+};
+export function useVoiceCommand(): VoiceCommandValue {
+  const recorder = useAudioRecorder({
+    ...RecordingPresets.HIGH_QUALITY,
+    isMeteringEnabled: true,
+  });
+  const status = useAudioRecorderState(recorder, 100);
+  const [voice] = useState(
+    () =>
+      new VoiceCommand({
+        begin: (signal) =>
+          MOCK ? Promise.resolve(true) : beginRecording(recorder, signal),
+        finish: async () => {
+          if (MOCK) return "mock://voice";
+          if (recorder.isRecording) await recorder.stop();
+          if (!recorder.uri)
+            throw new Error("Chưa có bản ghi. Bạn thử nói lại nhé.");
+          return recorder.uri;
+        },
+        transcribe: async (uri, signal) => {
+          const form = MOCK ? new FormData() : await audioForm(uri);
+          if (signal.aborted) throw new Error("Đã hủy lần ghi này.");
+          return (await api.transcribe(form, signal)).text;
+        },
+        discard: (uri) => {
+          if (!MOCK) discardAudio(uri);
+        },
+        release: async () => {
+          if (!MOCK) {
+            if (recorder.isRecording) await recorder.stop().catch(() => {});
+            await setAudioModeAsync({ allowsRecording: false });
+            discardAudio(recorder.uri);
+          }
+        },
+      }),
+  );
+  const state = useSyncExternalStore(
+    voice.subscribe,
+    voice.getSnapshot,
+    voice.getSnapshot,
+  );
+  useEffect(() => {
+    voice.activate();
+    const listener = AppState.addEventListener("change", (s) => {
+      if (s === "background" && voice.getSnapshot() !== "idle")
+        voice.interrupt();
+    });
+    return () => {
+      listener.remove();
+      voice.close();
+    };
+  }, [voice]);
+  return {
+    state,
+    level:
+      state === "listening" ? (MOCK ? 0.45 : voiceLevel(status.metering)) : 0,
+    start: voice.start,
+    stop: voice.stop,
+  };
+}
+
+export type { VoiceCommandState } from "./voice-command";

@@ -1,46 +1,117 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { AppState, Share } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AgentSession, agentStorageKey, type AgentTurn, type ActionState } from "./agent-session";
+import {
+  AgentSession,
+  agentStorageKey,
+  type AgentTurn,
+  type ActionState,
+} from "./agent-session";
 import type { ConfirmAction } from "../shared/contracts";
 import { api } from "./client";
 import { useLedger } from "./state";
 import { today } from "./format";
 export type { AgentTurn, ActionState } from "./agent-session";
 export type AgentValue = {
-  turns: AgentTurn[]; busy: boolean; error: string | null;
-  send(text: string,source?: "text" | "voice"): Promise<void>;
+  turns: AgentTurn[];
+  busy: boolean;
+  error: string | null;
+  send(text: string, source?: "text" | "voice"): Promise<void>;
   actionState(id: string): ActionState;
-  edit(id: string,patch: Partial<ConfirmAction>): void;
-  confirm(id: string): Promise<void>; cancel(id: string): Promise<void>; undo(id: string): Promise<void>; reset(): void;
+  edit(id: string, patch: Partial<ConfirmAction>): void;
+  confirm(id: string): Promise<void>;
+  cancel(id: string): Promise<void>;
+  undo(id: string): Promise<void>;
+  reset(): void;
 };
 const Context = createContext<AgentSession | null>(null);
-function ScopedAgent({ children, shop, date }: { children: ReactNode; shop: string; date: string }) {
+function ScopedAgent({
+  children,
+  shop,
+  date,
+}: {
+  children: ReactNode;
+  shop: string;
+  date: string;
+}) {
   const ledger = useLedger();
   const { canWrite, refresh } = ledger;
-  const [session] = useState(() => new AgentSession({
-    storage: AsyncStorage, key: agentStorageKey(shop,date), canWrite: () => !!shop && canWrite, ready: () => !!shop,
-    refresh,
-    agent: (req,signal) => api.agent(req,signal), confirmAction: (id,body) => api.confirmAction(id,body), cancelAction: id => api.cancelAction(id), voidEntry: (id,body) => api.voidEntry(id,body),
-    share: r => Share.share({ title: "Lời nhắc thanh toán · Modebt", message: r.message }),
-  }));
-  useEffect(() => { if (shop) void session.load(); return () => session.dispose(); },[session,shop]);
+  const [session] = useState(
+    () =>
+      new AgentSession({
+        storage: AsyncStorage,
+        key: agentStorageKey(shop, date),
+        canWrite: () => !!shop && canWrite,
+        ready: () => !!shop,
+        refresh,
+        agent: (req, signal) => api.agent(req, signal),
+        confirmAction: (id, body) => api.confirmAction(id, body),
+        cancelAction: (id) => api.cancelAction(id),
+        voidEntry: (id, body) => api.voidEntry(id, body),
+        share: (r) =>
+          Share.share({
+            title: "Lời nhắc thanh toán · Modebt",
+            message: r.message,
+          }),
+      }),
+  );
+  useEffect(() => {
+    if (shop) void session.load();
+    return () => session.dispose();
+  }, [session, shop]);
   return <Context.Provider value={session}>{children}</Context.Provider>;
 }
 export function AgentProvider({ children }: { children: ReactNode }) {
   const { data } = useLedger();
-  const [date,setDate] = useState(today);
+  const [date, setDate] = useState(today);
   useEffect(() => {
-    const update = () => setDate(today()); const timer = setInterval(update,60000);
-    const listener = AppState.addEventListener("change",s => { if (s === "active") update(); });
-    return () => { clearInterval(timer); listener.remove(); };
-  },[]);
+    const update = () => setDate(today());
+    const timer = setInterval(update, 60000);
+    const listener = AppState.addEventListener("change", (s) => {
+      if (s === "active") update();
+    });
+    return () => {
+      clearInterval(timer);
+      listener.remove();
+    };
+  }, []);
   const shop = data?.shop.id ?? "";
-  return <ScopedAgent key={`${shop}:${data?.me.userId ?? ""}:${data?.me.role ?? ""}:${date}`} shop={shop} date={date}>{children}</ScopedAgent>;
+  return (
+    <ScopedAgent
+      key={`${shop}:${data?.me.userId ?? ""}:${data?.me.role ?? ""}:${date}`}
+      shop={shop}
+      date={date}
+    >
+      {children}
+    </ScopedAgent>
+  );
 }
 export function useAgent(): AgentValue {
-  const session = useContext(Context); if (!session) throw new Error("Thiếu AgentProvider.");
+  const session = useContext(Context);
+  if (!session) throw new Error("Thiếu AgentProvider.");
   const { data } = useLedger();
-  const state = useSyncExternalStore(session.subscribe,session.getSnapshot,session.getSnapshot);
-  return { turns: state.turns, busy: state.busy || !data, error: state.error, send: session.send, actionState: session.actionState, edit: session.edit, confirm: session.confirm, cancel: session.cancel, undo: session.undo, reset: session.reset };
+  const state = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getSnapshot,
+  );
+  return {
+    turns: state.turns,
+    busy: state.busy || !data,
+    error: state.error,
+    send: session.send,
+    actionState: session.actionState,
+    edit: session.edit,
+    confirm: session.confirm,
+    cancel: session.cancel,
+    undo: session.undo,
+    reset: session.reset,
+  };
 }

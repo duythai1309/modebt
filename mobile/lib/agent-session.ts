@@ -1,61 +1,158 @@
-import { ConfirmAction, type AgentRequest, type AgentResponse, type ConfirmResult, type ProposedAction } from "../shared/contracts";
+import {
+  ConfirmAction,
+  type AgentRequest,
+  type AgentResponse,
+  type ConfirmResult,
+  type ProposedAction,
+} from "../shared/contracts";
 import { validDate } from "./calendar";
 export type AgentTurn =
   | { id: string; role: "user"; text: string; source: "text" | "voice" }
   | { id: string; role: "assistant"; response: AgentResponse };
-export type ActionState = { status: "pending" | "confirming" | "done" | "cancelled" | "error"; result?: ConfirmResult; error?: string; edits: ConfirmAction };
-export type AgentSnapshot = { turns: AgentTurn[]; busy: boolean; error: string | null; actions: Record<string,ActionState> };
-type Dependencies = {
-  storage: { getItem(key: string): Promise<string | null>; setItem(key: string,value: string): Promise<unknown> };
-  key: string; ready?: () => boolean; canWrite(): boolean; refresh(): Promise<unknown>; share(result: NonNullable<ConfirmResult["reminder"]>): Promise<unknown>;
-  agent(req: AgentRequest, signal?: AbortSignal): Promise<AgentResponse>;
-  confirmAction(id: string,body: ConfirmAction): Promise<ConfirmResult>; cancelAction(id: string): Promise<unknown>;
-  voidEntry(id: string,body: { reason: string }): Promise<unknown>; now?: () => number;
+export type ActionState = {
+  status: "pending" | "confirming" | "done" | "cancelled" | "error";
+  result?: ConfirmResult;
+  error?: string;
+  edits: ConfirmAction;
 };
-export const agentStorageKey = (shop: string,date: string) => `modebt:agent:${shop}:${date}`;
-const message = (e: unknown) => e instanceof Error ? e.message : "Chưa xử lý được. Bạn thử lại nhé.";
+export type AgentSnapshot = {
+  turns: AgentTurn[];
+  busy: boolean;
+  error: string | null;
+  actions: Record<string, ActionState>;
+};
+type Dependencies = {
+  storage: {
+    getItem(key: string): Promise<string | null>;
+    setItem(key: string, value: string): Promise<unknown>;
+  };
+  key: string;
+  ready?: () => boolean;
+  canWrite(): boolean;
+  refresh(): Promise<unknown>;
+  share(result: NonNullable<ConfirmResult["reminder"]>): Promise<unknown>;
+  agent(req: AgentRequest, signal?: AbortSignal): Promise<AgentResponse>;
+  confirmAction(id: string, body: ConfirmAction): Promise<ConfirmResult>;
+  cancelAction(id: string): Promise<unknown>;
+  voidEntry(id: string, body: { reason: string }): Promise<unknown>;
+  now?: () => number;
+};
+export const agentStorageKey = (shop: string, date: string) =>
+  `modebt:agent:${shop}:${date}`;
+const message = (e: unknown) =>
+  e instanceof Error ? e.message : "Chưa xử lý được. Bạn thử lại nhé.";
 export function initialAction(a: ProposedAction): ActionState {
   const edits: ConfirmAction = {};
-  if (a.entry) { edits.amount = a.entry.amount; edits.dueDate = a.entry.dueDate; if (!a.candidates.length && a.entry.partyId) edits.partyId = a.entry.partyId; }
-  if (a.promise) { edits.amount = a.promise.amount; edits.dueDate = a.promise.dueDate; if (!a.candidates.length) edits.partyId = a.promise.customerId; }
-  if (a.reminder) { edits.message = a.reminder.message; if (!a.candidates.length) edits.partyId = a.reminder.customerId; }
+  if (a.entry) {
+    edits.amount = a.entry.amount;
+    edits.dueDate = a.entry.dueDate;
+    if (!a.candidates.length && a.entry.partyId)
+      edits.partyId = a.entry.partyId;
+  }
+  if (a.promise) {
+    edits.amount = a.promise.amount;
+    edits.dueDate = a.promise.dueDate;
+    if (!a.candidates.length) edits.partyId = a.promise.customerId;
+  }
+  if (a.reminder) {
+    edits.message = a.reminder.message;
+    if (!a.candidates.length) edits.partyId = a.reminder.customerId;
+  }
   return { status: "pending", edits };
 }
-export function validateAgentEdits(a: ProposedAction, raw: ConfirmAction): ConfirmAction {
+export function validateAgentEdits(
+  a: ProposedAction,
+  raw: ConfirmAction,
+): ConfirmAction {
   const value = ConfirmAction.safeParse(raw);
-  if (!value.success) throw new Error("Bạn kiểm tra lại số tiền, ngày và nội dung trước khi xác nhận.");
+  if (!value.success)
+    throw new Error(
+      "Bạn kiểm tra lại số tiền, ngày và nội dung trước khi xác nhận.",
+    );
   const e = value.data;
-  if (e.dueDate && !validDate(e.dueDate)) throw new Error("Ngày chưa hợp lệ. Bạn dùng YYYY-MM-DD nhé.");
-  if ((a.entry?.kind === "purchase" || a.promise) && !e.dueDate) throw new Error("Bạn chọn ngày hẹn trả trước khi xác nhận.");
+  if (e.dueDate && !validDate(e.dueDate))
+    throw new Error("Ngày chưa hợp lệ. Bạn dùng YYYY-MM-DD nhé.");
+  if ((a.entry?.kind === "purchase" || a.promise) && !e.dueDate)
+    throw new Error("Bạn chọn ngày hẹn trả trước khi xác nhận.");
   if (a.entry) {
-    const role = ["purchase","payout"].includes(a.entry.kind) ? "supplier" : "customer";
-    if (a.entry.role !== role) throw new Error("Loại khoản chưa đúng vai trò đối tác.");
-    if (!e.createParty && !e.partyId) throw new Error("Bạn chọn đúng đối tác hoặc chọn tạo mới trước khi xác nhận.");
-    if (e.createParty && e.partyId) throw new Error("Chọn đối tác có sẵn hoặc tạo mới, không chọn cả hai.");
-    if (a.candidates.length && !e.createParty && !a.candidates.some(c => c.partyId === e.partyId && c.role === role)) throw new Error("Đối tác chưa đúng danh sách hoặc vai trò.");
-    if (!a.candidates.length && a.entry.partyId && e.partyId && e.partyId !== a.entry.partyId) throw new Error("Đối tác đã thay đổi. Bạn gửi lại yêu cầu nhé.");
+    const role = ["purchase", "payout"].includes(a.entry.kind)
+      ? "supplier"
+      : "customer";
+    if (a.entry.role !== role)
+      throw new Error("Loại khoản chưa đúng vai trò đối tác.");
+    if (!e.createParty && !e.partyId)
+      throw new Error(
+        "Bạn chọn đúng đối tác hoặc chọn tạo mới trước khi xác nhận.",
+      );
+    if (e.createParty && e.partyId)
+      throw new Error("Chọn đối tác có sẵn hoặc tạo mới, không chọn cả hai.");
+    if (
+      a.candidates.length &&
+      !e.createParty &&
+      !a.candidates.some((c) => c.partyId === e.partyId && c.role === role)
+    )
+      throw new Error("Đối tác chưa đúng danh sách hoặc vai trò.");
+    if (
+      !a.candidates.length &&
+      a.entry.partyId &&
+      e.partyId &&
+      e.partyId !== a.entry.partyId
+    )
+      throw new Error("Đối tác đã thay đổi. Bạn gửi lại yêu cầu nhé.");
   }
-  if (!a.entry && a.candidates.length && !e.createParty && !a.candidates.some(c => c.partyId === e.partyId && c.role === "customer")) throw new Error("Bạn chọn đúng khách trước khi xác nhận.");
-  if (a.reminder && !e.message?.trim()) throw new Error("Bạn nhập nội dung lời nhắc trước khi chia sẻ.");
+  if (
+    !a.entry &&
+    a.candidates.length &&
+    !e.createParty &&
+    !a.candidates.some((c) => c.partyId === e.partyId && c.role === "customer")
+  )
+    throw new Error("Bạn chọn đúng khách trước khi xác nhận.");
+  if (a.reminder && !e.message?.trim())
+    throw new Error("Bạn nhập nội dung lời nhắc trước khi chia sẻ.");
   return e;
 }
 export class AgentSession {
-  private snapshot: AgentSnapshot = { turns: [], busy: false, error: null, actions: {} };
+  private snapshot: AgentSnapshot = {
+    turns: [],
+    busy: false,
+    error: null,
+    actions: {},
+  };
   private listeners = new Set<() => void>();
   private loaded = false;
   private loading?: Promise<boolean>;
   private generation = 0;
   private request?: AbortController;
   private writes: Promise<unknown> = Promise.resolve();
-  private flights = new Map<string,Promise<void>>();
+  private flights = new Map<string, Promise<void>>();
   private sequence = 0;
   constructor(private deps: Dependencies) {}
   getSnapshot = () => this.snapshot;
-  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
-  private publish(patch: Partial<AgentSnapshot>) { this.snapshot = { ...this.snapshot, ...patch }; this.listeners.forEach(fn => fn()); }
-  private proposal(id: string) { return this.snapshot.turns.flatMap(t => t.role === "assistant" ? t.response.actions : []).find(a => a.id === id); }
-  actionState = (id: string): ActionState => this.snapshot.actions[id] ?? { status: "pending", edits: {} };
-  private action(id: string, patch: Partial<ActionState>) { this.publish({ actions: { ...this.snapshot.actions, [id]: { ...this.actionState(id), ...patch } } }); }
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  };
+  private publish(patch: Partial<AgentSnapshot>) {
+    this.snapshot = { ...this.snapshot, ...patch };
+    this.listeners.forEach((fn) => fn());
+  }
+  private proposal(id: string) {
+    return this.snapshot.turns
+      .flatMap((t) => (t.role === "assistant" ? t.response.actions : []))
+      .find((a) => a.id === id);
+  }
+  actionState = (id: string): ActionState =>
+    this.snapshot.actions[id] ?? { status: "pending", edits: {} };
+  private action(id: string, patch: Partial<ActionState>) {
+    this.publish({
+      actions: {
+        ...this.snapshot.actions,
+        [id]: { ...this.actionState(id), ...patch },
+      },
+    });
+  }
   async load(): Promise<boolean> {
     if (this.loaded) return true;
     if (this.loading) return this.loading;
@@ -66,103 +163,313 @@ export class AgentSession {
         await this.writes;
         const raw = await this.deps.storage.getItem(this.deps.key);
         if (gen !== this.generation) return false;
-        let turns: AgentTurn[] = [], actions: Record<string,ActionState> = {};
+        let turns: AgentTurn[] = [],
+          actions: Record<string, ActionState> = {};
         if (raw) {
           try {
             const data = JSON.parse(raw);
-            turns = Array.isArray(data.turns) ? data.turns.filter((t: AgentTurn) => t && typeof t.id === "string" && (t.role === "user" ? typeof t.text === "string" && ["text","voice"].includes(t.source) : t.role === "assistant" && typeof t.response?.reply === "string" && Array.isArray(t.response.actions) && Array.isArray(t.response.cards))).slice(-20) : [];
-            for (const a of turns.flatMap(t => t.role === "assistant" ? t.response.actions : [])) {
+            turns = Array.isArray(data.turns)
+              ? data.turns
+                  .filter(
+                    (t: AgentTurn) =>
+                      t &&
+                      typeof t.id === "string" &&
+                      (t.role === "user"
+                        ? typeof t.text === "string" &&
+                          ["text", "voice"].includes(t.source)
+                        : t.role === "assistant" &&
+                          typeof t.response?.reply === "string" &&
+                          Array.isArray(t.response.actions) &&
+                          Array.isArray(t.response.cards)),
+                  )
+                  .slice(-20)
+              : [];
+            for (const a of turns.flatMap((t) =>
+              t.role === "assistant" ? t.response.actions : [],
+            )) {
               const saved = data.actions?.[a.id];
               const edits = ConfirmAction.safeParse(saved?.edits);
-              const status = ["pending","done","cancelled","error"].includes(saved?.status) ? saved.status as ActionState["status"] : "pending";
-              const result = saved?.result?.actionId === a.id && saved.result.kind === a.kind && typeof saved.result.summary === "string" ? saved.result as ConfirmResult : undefined;
-              actions[a.id] = { ...initialAction(a), status, ...(edits.success ? { edits: edits.data } : {}), ...(result ? { result } : {}) };
-              if (!result && status !== "cancelled" && Date.parse(a.expiresAt) <= (this.deps.now?.() ?? Date.now())) actions[a.id] = { ...actions[a.id], status: "error", error: "Đề xuất đã hết hạn. Bạn gửi lại yêu cầu nhé." };
+              const status = ["pending", "done", "cancelled", "error"].includes(
+                saved?.status,
+              )
+                ? (saved.status as ActionState["status"])
+                : "pending";
+              const result =
+                saved?.result?.actionId === a.id &&
+                saved.result.kind === a.kind &&
+                typeof saved.result.summary === "string"
+                  ? (saved.result as ConfirmResult)
+                  : undefined;
+              actions[a.id] = {
+                ...initialAction(a),
+                status,
+                ...(edits.success ? { edits: edits.data } : {}),
+                ...(result ? { result } : {}),
+              };
+              if (
+                !result &&
+                status !== "cancelled" &&
+                Date.parse(a.expiresAt) <= (this.deps.now?.() ?? Date.now())
+              )
+                actions[a.id] = {
+                  ...actions[a.id],
+                  status: "error",
+                  error: "Đề xuất đã hết hạn. Bạn gửi lại yêu cầu nhé.",
+                };
             }
-          } catch { turns = []; actions = {}; }
+          } catch {
+            turns = [];
+            actions = {};
+          }
         }
         this.loaded = true;
         this.publish({ turns, actions, busy: false, error: null });
         return true;
-      } catch { if (gen === this.generation) this.publish({ busy: false, error: "Chưa đọc được hội thoại đã lưu. Bạn thử gửi lại nhé." }); return false; }
-      finally { if (gen === this.generation) this.loading = undefined; }
+      } catch {
+        if (gen === this.generation)
+          this.publish({
+            busy: false,
+            error: "Chưa đọc được hội thoại đã lưu. Bạn thử gửi lại nhé.",
+          });
+        return false;
+      } finally {
+        if (gen === this.generation) this.loading = undefined;
+      }
     })();
     return this.loading;
   }
   private persist() {
-    const raw = JSON.stringify({ turns: this.snapshot.turns, actions: this.snapshot.actions });
+    const raw = JSON.stringify({
+      turns: this.snapshot.turns,
+      actions: this.snapshot.actions,
+    });
     const gen = this.generation;
-    this.writes = this.writes.catch(() => {}).then(() => this.deps.storage.setItem(this.deps.key,raw)).catch(() => { if (gen === this.generation) this.publish({ error: "Chưa lưu được hội thoại trên máy. Bạn kiểm tra lại khi mở ứng dụng." }); });
+    this.writes = this.writes
+      .catch(() => {})
+      .then(() => this.deps.storage.setItem(this.deps.key, raw))
+      .catch(() => {
+        if (gen === this.generation)
+          this.publish({
+            error:
+              "Chưa lưu được hội thoại trên máy. Bạn kiểm tra lại khi mở ứng dụng.",
+          });
+      });
   }
-  send = async (input: string, source: "text" | "voice" = "text"): Promise<void> => {
-    if (this.deps.ready && !this.deps.ready()) { this.publish({ error: "Đang mở sổ. Bạn thử lại sau một chút nhé." }); return; }
+  send = async (
+    input: string,
+    source: "text" | "voice" = "text",
+  ): Promise<void> => {
+    if (this.deps.ready && !this.deps.ready()) {
+      this.publish({ error: "Đang mở sổ. Bạn thử lại sau một chút nhé." });
+      return;
+    }
     const text = input.trim();
-    if (!text || text.length > 1000) { this.publish({ error: "Bạn nói hoặc gõ nội dung từ 1 đến 1.000 ký tự nhé." }); return; }
-    if (this.snapshot.busy || !(await this.load()) || this.snapshot.busy) return;
+    if (!text || text.length > 1000) {
+      this.publish({
+        error: "Bạn nói hoặc gõ nội dung từ 1 đến 1.000 ký tự nhé.",
+      });
+      return;
+    }
+    if (this.snapshot.busy || !(await this.load()) || this.snapshot.busy)
+      return;
     const gen = this.generation;
-    const turns: AgentTurn[] = [...this.snapshot.turns, { id: `user-${Date.now()}-${++this.sequence}`, role: "user", text, source }].slice(-20) as AgentTurn[];
-    this.publish({ turns, busy: true, error: null }); this.persist();
-    const abort = new AbortController(); this.request = abort;
+    const turns: AgentTurn[] = [
+      ...this.snapshot.turns,
+      {
+        id: `user-${Date.now()}-${++this.sequence}`,
+        role: "user",
+        text,
+        source,
+      },
+    ].slice(-20) as AgentTurn[];
+    this.publish({ turns, busy: true, error: null });
+    this.persist();
+    const abort = new AbortController();
+    this.request = abort;
     try {
-      const response = await this.deps.agent({ messages: turns.map(t => ({ role: t.role, text: (t.role === "user" ? t.text : t.response.reply).slice(0,1000) })), source },abort.signal);
+      const response = await this.deps.agent(
+        {
+          messages: turns.map((t) => ({
+            role: t.role,
+            text: (t.role === "user" ? t.text : t.response.reply).slice(
+              0,
+              1000,
+            ),
+          })),
+          source,
+        },
+        abort.signal,
+      );
       if (gen !== this.generation) return;
-      if (!response.reply?.trim() || !Array.isArray(response.actions) || response.actions.length > 3) throw new Error("Câu trả lời chưa hợp lệ. Bạn thử lại nhé.");
-      const next = [...turns, { id: `assistant-${Date.now()}-${++this.sequence}`, role: "assistant" as const, response }].slice(-20);
-      const ids = new Set(next.flatMap(t => t.role === "assistant" ? t.response.actions.map(a => a.id) : []));
-      const actions = Object.fromEntries(Object.entries(this.snapshot.actions).filter(([id]) => ids.has(id)));
-      for (const a of response.actions) if (!actions[a.id]) actions[a.id] = initialAction(a);
-      this.publish({ turns: next, actions }); this.persist();
-    } catch (e) { if (gen === this.generation) this.publish({ error: message(e) }); }
-    finally { if (gen === this.generation) { this.request = undefined; this.publish({ busy: false }); } }
+      if (
+        !response.reply?.trim() ||
+        !Array.isArray(response.actions) ||
+        response.actions.length > 3
+      )
+        throw new Error("Câu trả lời chưa hợp lệ. Bạn thử lại nhé.");
+      const next = [
+        ...turns,
+        {
+          id: `assistant-${Date.now()}-${++this.sequence}`,
+          role: "assistant" as const,
+          response,
+        },
+      ].slice(-20);
+      const ids = new Set(
+        next.flatMap((t) =>
+          t.role === "assistant" ? t.response.actions.map((a) => a.id) : [],
+        ),
+      );
+      const actions = Object.fromEntries(
+        Object.entries(this.snapshot.actions).filter(([id]) => ids.has(id)),
+      );
+      for (const a of response.actions)
+        if (!actions[a.id]) actions[a.id] = initialAction(a);
+      this.publish({ turns: next, actions });
+      this.persist();
+    } catch (e) {
+      if (gen === this.generation) this.publish({ error: message(e) });
+    } finally {
+      if (gen === this.generation) {
+        this.request = undefined;
+        this.publish({ busy: false });
+      }
+    }
   };
   edit = (id: string, patch: Partial<ConfirmAction>): void => {
-    if (!this.proposal(id) || ["done","cancelled","confirming"].includes(this.actionState(id).status)) return;
+    if (
+      !this.proposal(id) ||
+      !!this.actionState(id).result ||
+      ["done", "cancelled", "confirming"].includes(this.actionState(id).status)
+    )
+      return;
     const edits = { ...this.actionState(id).edits, ...patch };
     if (patch.createParty === true) edits.partyId = null;
     if (patch.partyId) edits.createParty = false;
-    this.action(id,{ status: "pending", error: undefined, edits }); this.persist();
+    this.action(id, { status: "pending", error: undefined, edits });
+    this.persist();
   };
-  private run(id: string, work: (a: ProposedAction,gen: number) => Promise<void>): Promise<void> {
-    const old = this.flights.get(id); if (old) return old;
+  private run(
+    id: string,
+    work: (a: ProposedAction, gen: number) => Promise<void>,
+  ): Promise<void> {
+    const old = this.flights.get(id);
+    if (old) return old;
     if (this.snapshot.busy) return Promise.resolve();
     const a = this.proposal(id);
-    if (!a) { this.publish({ error: "Không tìm thấy đề xuất. Bạn gửi lại yêu cầu nhé." }); return Promise.resolve(); }
-    if (!this.deps.canWrite()) { this.action(id,{ status: "error", error: "Bạn chỉ có quyền xem sổ, chưa thể xác nhận thao tác này." }); return Promise.resolve(); }
+    if (!a) {
+      this.publish({
+        error: "Không tìm thấy đề xuất. Bạn gửi lại yêu cầu nhé.",
+      });
+      return Promise.resolve();
+    }
+    if (!this.deps.canWrite()) {
+      this.action(id, {
+        status: "error",
+        error: "Bạn chỉ có quyền xem sổ, chưa thể xác nhận thao tác này.",
+      });
+      return Promise.resolve();
+    }
     const gen = this.generation;
     this.publish({ busy: true, error: null });
-    const p = Promise.resolve().then(() => work(a,gen)).catch(e => { if (gen === this.generation) { this.action(id,{ status: "error", error: message(e) }); this.persist(); } }).finally(() => { if (gen === this.generation) { this.publish({ busy: false }); this.flights.delete(id); } });
-    this.flights.set(id,p); return p;
+    const p = Promise.resolve()
+      .then(() => work(a, gen))
+      .catch((e) => {
+        if (gen === this.generation) {
+          this.action(id, { status: "error", error: message(e) });
+          this.persist();
+        }
+      })
+      .finally(() => {
+        if (gen === this.generation) {
+          this.publish({ busy: false });
+          this.flights.delete(id);
+        }
+      });
+    this.flights.set(id, p);
+    return p;
   }
   confirm = (id: string): Promise<void> => {
-    if (this.actionState(id).result || this.actionState(id).status === "cancelled") return Promise.resolve();
-    return this.run(id,async (a,gen) => {
-      if (!Number.isFinite(Date.parse(a.expiresAt)) || Date.parse(a.expiresAt) <= (this.deps.now?.() ?? Date.now())) throw new Error("Đề xuất đã hết hạn. Bạn gửi lại yêu cầu nhé.");
-      const edits = validateAgentEdits(a,this.actionState(id).edits);
-      this.action(id,{ status: "confirming", error: undefined });
-      const result = await this.deps.confirmAction(id,edits);
+    if (
+      this.actionState(id).result ||
+      this.actionState(id).status === "cancelled"
+    )
+      return Promise.resolve();
+    return this.run(id, async (a, gen) => {
+      if (
+        !Number.isFinite(Date.parse(a.expiresAt)) ||
+        Date.parse(a.expiresAt) <= (this.deps.now?.() ?? Date.now())
+      )
+        throw new Error("Đề xuất đã hết hạn. Bạn gửi lại yêu cầu nhé.");
+      const edits = validateAgentEdits(a, this.actionState(id).edits);
+      this.action(id, { status: "confirming", error: undefined });
+      const result = await this.deps.confirmAction(id, edits);
       if (gen !== this.generation) return;
-      if (result.actionId !== id || result.kind !== a.kind) throw new Error("Kết quả chưa đúng đề xuất. Bạn kiểm tra lại sổ nhé.");
-      this.action(id,{ status: "done", result, error: undefined }); this.persist();
+      if (result.actionId !== id || result.kind !== a.kind)
+        throw new Error("Kết quả chưa đúng đề xuất. Bạn kiểm tra lại sổ nhé.");
+      this.action(id, { status: "done", result, error: undefined });
+      this.persist();
       await this.deps.refresh();
       if (gen === this.generation && result.reminder) {
-        try { await this.deps.share(result.reminder); } catch { if (gen === this.generation) this.action(id,{ error: "Đã soạn lời nhắc nhưng chưa mở được chia sẻ. Bạn có thể dùng nội dung đã soạn." }); }
+        try {
+          await this.deps.share(result.reminder);
+        } catch {
+          if (gen === this.generation)
+            this.action(id, {
+              error:
+                "Đã soạn lời nhắc nhưng chưa mở được chia sẻ. Bạn có thể dùng nội dung đã soạn.",
+            });
+        }
       }
     });
   };
   cancel = (id: string): Promise<void> => {
-    if (this.actionState(id).result || this.actionState(id).status === "cancelled") return Promise.resolve();
-    return this.run(id,async (_a,gen) => { await this.deps.cancelAction(id); if (gen === this.generation) { this.action(id,{ status: "cancelled", error: undefined }); this.persist(); } });
+    if (
+      this.actionState(id).result ||
+      this.actionState(id).status === "cancelled"
+    )
+      return Promise.resolve();
+    return this.run(id, async (_a, gen) => {
+      await this.deps.cancelAction(id);
+      if (gen === this.generation) {
+        this.action(id, { status: "cancelled", error: undefined });
+        this.persist();
+      }
+    });
   };
   undo = (id: string): Promise<void> => {
     const result = this.actionState(id).result;
-    if (!result?.undo || this.actionState(id).status === "cancelled") return Promise.resolve();
-    return this.run(id,async (_a,gen) => {
-      await this.deps.voidEntry(result.undo!.entryId,{ reason: "Hoàn tác từ Modebt AI" });
+    if (!result?.undo || this.actionState(id).status === "cancelled")
+      return Promise.resolve();
+    return this.run(id, async (_a, gen) => {
+      await this.deps.voidEntry(result.undo!.entryId, {
+        reason: "Hoàn tác từ Modebt AI",
+      });
       if (gen !== this.generation) return;
-      this.action(id,{ status: "cancelled", result: { ...result, summary: "Đã hoàn tác khoản ghi.", undo: null }, error: undefined }); this.persist();
+      this.action(id, {
+        status: "cancelled",
+        result: { ...result, summary: "Đã hoàn tác khoản ghi.", undo: null },
+        error: undefined,
+      });
+      this.persist();
       await this.deps.refresh();
     });
   };
-  reset = (): void => { this.generation++; this.request?.abort(); this.request = undefined; this.loading = undefined; this.loaded = true; this.flights.clear(); this.publish({ turns: [], actions: {}, busy: false, error: null }); this.persist(); };
-  dispose() { this.generation++; this.request?.abort(); this.request = undefined; this.loading = undefined; if (this.snapshot.busy) this.publish({ busy: false }); }
+  reset = (): void => {
+    this.generation++;
+    this.request?.abort();
+    this.request = undefined;
+    this.loading = undefined;
+    this.loaded = true;
+    this.flights.clear();
+    this.publish({ turns: [], actions: {}, busy: false, error: null });
+    this.persist();
+  };
+  dispose() {
+    this.generation++;
+    this.request?.abort();
+    this.request = undefined;
+    this.loading = undefined;
+    if (this.snapshot.busy) this.publish({ busy: false });
+  }
 }

@@ -244,17 +244,24 @@ export default function RootLayout() {
   });
   useEffect(() => {
     if (Platform.OS === "web" && typeof document !== "undefined")
-      document.title = process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? "Modebt AI" : "Modebt";
+      document.title =
+        process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? "Modebt AI" : "Modebt";
   }, []);
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>
       <LedgerProvider>
-        {process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? <AgentProvider><AiShell /></AgentProvider> : <OfferProvider>
-          <ChatProvider>
-            <Shell />
-          </ChatProvider>
-        </OfferProvider>}
+        {process.env.EXPO_PUBLIC_APP_VARIANT === "ai" ? (
+          <AgentProvider>
+            <AiShell />
+          </AgentProvider>
+        ) : (
+          <OfferProvider>
+            <ChatProvider>
+              <Shell />
+            </ChatProvider>
+          </OfferProvider>
+        )}
       </LedgerProvider>
     </SafeAreaProvider>
   );
