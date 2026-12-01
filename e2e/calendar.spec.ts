@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { calendarToday, shiftDay } from "../lib/core/calendar";
 
-test("round 6 dashboard calendar and quick actions", async ({ page }) => {
+test("calendar-first overview: KPIs, calendar, day panel, sortable list", async ({
+  page,
+}) => {
   await page.addInitScript(() =>
     document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
@@ -9,116 +11,76 @@ test("round 6 dashboard calendar and quick actions", async ({ page }) => {
       document.head.appendChild(style);
     }),
   );
+  const mobile = page.viewportSize()!.width < 600;
   await page.goto("/so");
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  await expect(page.locator(".r6-metrics .r6-metric")).toHaveCount(4);
-  await expect(page.getByTestId("total-receivable")).toHaveText("730.000đ");
-  await expect(
-    page.getByText("Chưa hẹn ngày", { exact: true }).first(),
-  ).toBeVisible();
-  const calendar = page.getByRole("region", {
-    name: "Lịch thu trả",
-    exact: true,
-  });
+
+  // KPI strip
+  await expect(page.locator(".ov-kpis .ov-kpi")).toHaveCount(4);
+
+  // Calendar: today is selected, month grid has 42 cells
+  const calendar = page.getByRole("region", { name: "Lịch thu trả" });
   const today = calendarToday();
-  const day = calendar.locator('[data-date="' + today + '"]');
-  const collect = day.locator('[data-kind="collect"]');
-  const pay = calendar.locator(
-    '[data-event-date="' + shiftDay(today, 3) + '"][data-kind="pay"]',
+  await expect(calendar.locator(".ov-day")).toHaveCount(42);
+  await expect(calendar.locator(`[data-date="${today}"]`)).toHaveAttribute(
+    "aria-selected",
+    "true",
   );
-  await expect(collect).toBeVisible();
-  await expect(pay).toBeVisible();
-  const mobile = page.viewportSize()!.width < 600;
-  await expect(collect.locator(".r6-chip-copy")).toHaveCSS("display", mobile ? "none" : "flex");
-  await expect(collect).toHaveCSS(
-    "background-color",
-    mobile ? "rgb(34, 122, 71)" : "rgb(221, 242, 228)",
-  );
-  await expect(pay).toHaveCSS(
-    "background-color",
-    mobile ? "rgb(177, 77, 24)" : "rgb(255, 231, 209)",
-  );
-  await day.click();
-  await expect(page.getByRole("dialog")).toContainText("Quán cơm Bình Dân");
-  await expect(page.getByRole("dialog")).toContainText("70.000đ");
+
+  // Picking another day updates the day panel
+  const target = shiftDay(today, 1);
+  await calendar.locator(`[data-date="${target}"]`).click();
   await expect(
-    page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Nhận tiền", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  await day.focus();
+    page.getByRole("region", { name: "Chi tiết ngày đã chọn" }),
+  ).toContainText("Ngày mai");
+
+  // Keyboard navigation moves the selection
   await page.keyboard.press("ArrowRight");
   await expect(
-    calendar.locator('[data-date="' + shiftDay(today, 1) + '"]'),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Đóng", exact: true }).click();
-  const month = await calendar.locator(".r6-calendar-toolbar h3").innerText();
-  await calendar
-    .getByRole("button", { name: "Tháng sau", exact: true })
-    .click();
-  await expect(calendar.locator(".r6-calendar-toolbar h3")).not.toHaveText(
-    month,
-  );
-  await calendar
-    .getByRole("button", { name: "Tháng trước", exact: true })
-    .click();
-  await expect(calendar.locator(".r6-calendar-toolbar h3")).toHaveText(month);
-  await expect(day).toBeVisible();
-  if (!mobile) {
-    await calendar.getByRole("button", { name: "Tuần", exact: true }).click();
-    await expect(
-      calendar.getByRole("grid", { name: "Lịch tuần" }),
-    ).toBeVisible();
-    await calendar.getByRole("button", { name: "Tháng", exact: true }).click();
-  }
-  await calendar.getByRole("button", { name: "Chỉ trả", exact: true }).click();
+    calendar.locator(`[data-date="${shiftDay(target, 1)}"]`),
+  ).toHaveAttribute("aria-selected", "true");
+
+  // Month navigation round-trip
+  const title = calendar.locator(".ov-cal-nav h2");
+  const month = await title.innerText();
+  await calendar.getByRole("button", { name: "Tháng sau" }).click();
+  await expect(title).not.toHaveText(month);
+  await calendar.getByRole("button", { name: "Hôm nay", exact: true }).click();
+  await expect(title).toHaveText(month);
+
+  // Filter: only payables
+  await calendar.getByRole("button", { name: "Trả", exact: true }).click();
   await expect(calendar.locator('[data-kind="collect"]')).toHaveCount(0);
-  await expect(calendar.locator('[data-kind="pay"]').first()).toBeVisible();
   await calendar.getByRole("button", { name: "Tất cả", exact: true }).click();
-  await calendar
-    .getByRole("button", { name: "Lịch trình", exact: true })
-    .click();
-  await expect(
-    calendar.getByRole("heading", { name: "Quá hạn", exact: true }),
-  ).toBeVisible();
+
+  // Week view
+  await calendar.getByRole("button", { name: "Tuần", exact: true }).click();
+  await expect(calendar.getByRole("grid", { name: "Lịch tuần" })).toBeVisible();
+  await expect(calendar.locator(".ov-day")).toHaveCount(7);
   await calendar.getByRole("button", { name: "Tháng", exact: true }).click();
-  await expect(day).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-  await page.evaluate(async () => {
-    window.scrollTo(0, 0);
-    await new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    );
-  });
+
+  // Sortable list: sort by amount (largest first) and check ordering
+  const list = page.locator(".ov-items");
+  await list.getByRole("combobox").selectOption("amount:-1");
+  const amounts = await list
+    .locator("tbody td.num:not([data-label='Tổng số dư'])")
+    .allInnerTexts();
+  const values = amounts.map((t) => Number(t.replace(/[^\d]/g, "")));
+  expect(values.length).toBeGreaterThan(1);
+  expect([...values].sort((a, b) => b - a)).toEqual(values);
+
+  // Status tab filters rows
+  await list.getByRole("tab", { name: /Chưa hẹn/ }).click();
+  for (const badge of await list.locator(".ov-badge").allInnerTexts())
+    expect(badge).toBe("Chưa hẹn ngày");
+
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.screenshot({
-    path: "docs/screens/r6-dashboard-" + page.viewportSize()!.width + ".png",
+    path: `docs/screens/overview-${mobile ? 390 : 1440}.png`,
     fullPage: true,
   });
-  await calendar
-    .getByRole("button", { name: "Ghi lời hẹn", exact: true })
-    .first()
-    .click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Tiếp tục", exact: true })
-    .click();
-  await page.getByLabel("Ngày hẹn", { exact: true }).fill(shiftDay(today, 2));
-  await page
-    .getByRole("button", { name: "Lưu hẹn thanh toán", exact: true })
-    .click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(
-    calendar.locator(
-      '[data-date="' + shiftDay(today, 2) + '"] [data-kind="collect"]',
-    ),
-  ).toBeVisible();
 });

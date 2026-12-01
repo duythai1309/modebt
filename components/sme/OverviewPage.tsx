@@ -1,0 +1,1334 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type {
+  CalendarEvent,
+  CalendarResponse,
+  CustomerSummary,
+  Reports,
+  Weekly,
+} from "@/lib/contracts";
+import { api } from "@/lib/client/api";
+import { round3 } from "@/lib/client/round3";
+import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
+import { calendarToday, shiftDay } from "@/lib/core/calendar";
+import { formatVnd } from "@/lib/core/format";
+import { initials } from "@/lib/client/display";
+import { WelcomeScreen } from "./WelcomeScreen";
+import { DueActions } from "./DueLists";
+import { Incoming } from "./Round3";
+import "./overview.css";
+
+// ---------------- helpers ----------------
+const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const SHORT_DAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const LONG_DAYS = [
+  "Chủ nhật",
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+];
+const dow = (iso: string) => new Date(iso + "T00:00:00Z").getUTCDay();
+const mondayOf = (iso: string) => shiftDay(iso, -((dow(iso) + 6) % 7));
+const ddmm = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+const longDay = (iso: string) => `${LONG_DAYS[dow(iso)]}, ${ddmm(iso)}`;
+const daysBetween = (a: string, b: string) =>
+  Math.round(
+    (Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86_400_000,
+  );
+const monthTitle = (m: string) =>
+  `Tháng ${Number(m.slice(5, 7))}, ${m.slice(0, 4)}`;
+const shiftMonth = (m: string, n: number) => {
+  const d = new Date(m + "-01T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 7);
+};
+const compact = (v: number) => {
+  const a = Math.abs(v);
+  if (a >= 1_000_000)
+    return (a / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + "tr";
+  if (a >= 1_000) return Math.round(a / 1e3) + "k";
+  return String(a);
+};
+const greeting = () => {
+  const h = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date()),
+  );
+  return h < 11
+    ? "Chào buổi sáng"
+    : h < 14
+      ? "Chào buổi trưa"
+      : h < 18
+        ? "Chào buổi chiều"
+        : "Chào buổi tối";
+};
+const store = {
+  get<T>(k: string, fallback: T): T {
+    try {
+      const v = localStorage.getItem("ov:" + k);
+      return v ? (JSON.parse(v) as T) : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(k: string, v: unknown) {
+    try {
+      localStorage.setItem("ov:" + k, JSON.stringify(v));
+    } catch {
+      /* private mode */
+    }
+  },
+};
+
+// ---------------- data ----------------
+type Base = {
+  shopName: string;
+  reports: Reports;
+  customers: CustomerSummary[];
+  suppliers: CustomerSummary[];
+  upcoming: CalendarResponse; // today .. today+61, plus every overdue item
+  weekly: Weekly | null;
+  today: string;
+};
+
+function useBase() {
+  return useLedgerLoad(
+    useCallback(async (): Promise<Base> => {
+      const today = calendarToday();
+      const [shop, reports, customers, suppliers, upcoming, weekly] =
+        await Promise.all([
+          api.getShop(),
+          api.getReports(),
+          api.listCustomers(),
+          api.listCustomers({ role: "supplier" }),
+          api.getCalendar(today, shiftDay(today, 61)),
+          round3.weekly().catch(() => null),
+        ]);
+      return {
+        shopName: shop.name,
+        reports,
+        customers,
+        suppliers,
+        upcoming: upcoming as CalendarResponse,
+        weekly,
+        today,
+      };
+    }, []),
+  );
+}
+
+function useRange(from: string, to: string) {
+  return useLedgerLoad(
+    useCallback(
+      async () => (await api.getCalendar(from, to)) as CalendarResponse,
+      [from, to],
+    ),
+  );
+}
+
+export type Row = {
+  key: string;
+  kind: "collect" | "pay";
+  partyId: string;
+  partyName: string;
+  date: string | null;
+  amount: number;
+  balance: number;
+  status: "overdue" | "today" | "week" | "later" | "nodate";
+  days: number | null; // date - today
+  risk: "low" | "medium" | "high" | null;
+};
+
+/** Flatten scheduled items + parties with a balance but no date into sortable rows. */
+export function buildRows(
+  upcoming: CalendarResponse,
+  customers: CustomerSummary[],
+  suppliers: CustomerSummary[],
+  today: string,
+): Row[] {
+  const parties = new Map([...customers, ...suppliers].map((p) => [p.id, p]));
+  const seen = new Set<string>();
+  const rows: Row[] = [...upcoming.overdue, ...upcoming.events].map((e) => {
+    seen.add(e.partyId);
+    const days = daysBetween(today, e.date);
+    const party = parties.get(e.partyId);
+    return {
+      key: e.id,
+      kind: e.kind,
+      partyId: e.partyId,
+      partyName: e.partyName,
+      date: e.date,
+      amount: e.amount,
+      balance: party?.balance ?? e.amount,
+      status:
+        days < 0
+          ? "overdue"
+          : days === 0
+            ? "today"
+            : days <= 7
+              ? "week"
+              : "later",
+      days,
+      risk: party?.role === "customer" ? party.risk.level : null,
+    };
+  });
+  for (const p of [...customers, ...suppliers]) {
+    if (p.balance <= 0 || seen.has(p.id)) continue;
+    rows.push({
+      key: "nodate:" + p.id,
+      kind: p.role === "supplier" ? "pay" : "collect",
+      partyId: p.id,
+      partyName: p.name,
+      date: null,
+      amount: p.balance,
+      balance: p.balance,
+      status: "nodate",
+      days: null,
+      risk: p.role === "customer" ? p.risk.level : null,
+    });
+  }
+  return rows;
+}
+
+export type SortKey = "date" | "amount" | "balance" | "name" | "risk";
+const RISK_RANK = { high: 3, medium: 2, low: 1 } as const;
+export function sortRows(rows: Row[], key: SortKey, dir: 1 | -1): Row[] {
+  const cmp = (a: Row, b: Row): number => {
+    switch (key) {
+      case "date":
+        if (a.date === null && b.date === null) return b.amount - a.amount;
+        if (a.date === null) return 1; // undated always last
+        if (b.date === null) return -1;
+        return dir * a.date.localeCompare(b.date) || b.amount - a.amount;
+      case "amount":
+        return dir * (a.amount - b.amount);
+      case "balance":
+        return dir * (a.balance - b.balance);
+      case "name":
+        return dir * a.partyName.localeCompare(b.partyName, "vi");
+      case "risk":
+        return (
+          dir *
+            ((a.risk ? RISK_RANK[a.risk] : 0) -
+              (b.risk ? RISK_RANK[b.risk] : 0)) || b.amount - a.amount
+        );
+    }
+  };
+  return [...rows].sort(cmp);
+}
+
+const statusText = (r: Row) =>
+  r.status === "nodate"
+    ? "Chưa hẹn ngày"
+    : r.status === "overdue"
+      ? `Quá hạn ${-r.days!} ngày`
+      : r.status === "today"
+        ? "Hôm nay"
+        : r.days === 1
+          ? "Ngày mai"
+          : `Còn ${r.days} ngày`;
+
+// ---------------- page ----------------
+export function OverviewPage() {
+  const { data, error, refresh } = useBase();
+  const [selected, setSelected] = useState<string>(() => calendarToday());
+  const [listFilter, setListFilter] = useState<StatusFilter>("all");
+  const listRef = useRef<HTMLElement>(null);
+
+  if (error)
+    return (
+      <div className="page-content">
+        <p className="error" role="alert">
+          {error}
+        </p>
+        <button onClick={() => void refresh()}>Thử lại</button>
+      </div>
+    );
+  if (!data)
+    return (
+      <div className="page-content ov" aria-busy="true">
+        <div className="ov-kpis">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="card ov-skel" />
+          ))}
+        </div>
+        <div className="card ov-skel ov-skel-cal" />
+      </div>
+    );
+  if (!data.customers.length && !data.suppliers.length)
+    return <WelcomeScreen />;
+
+  const jumpToList = (f: StatusFilter) => {
+    setListFilter(f);
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div className="page-content ov">
+      <header className="ov-head">
+        <div>
+          <span className="ov-eyebrow">
+            {data.shopName} · {longDay(data.today)}
+          </span>
+          <h1>{greeting()}</h1>
+          <TodaySentence data={data} />
+        </div>
+        <Link className="button" href="/reports">
+          Báo cáo đầy đủ →
+        </Link>
+      </header>
+
+      <Kpis data={data} onJump={jumpToList} />
+
+      <div className="ov-main">
+        <CalendarBoard
+          today={data.today}
+          selected={selected}
+          onSelect={setSelected}
+        />
+        <aside className="ov-side">
+          <DayPanel day={selected} today={data.today} />
+          <OverduePanel data={data} onAll={() => jumpToList("overdue")} />
+        </aside>
+      </div>
+
+      <section
+        ref={listRef}
+        className="ov-list-section"
+        aria-labelledby="ov-list-title"
+      >
+        <ItemsTable
+          data={data}
+          filter={listFilter}
+          onFilter={setListFilter}
+          onPickDate={setSelected}
+        />
+      </section>
+
+      <section className="ov-insights" aria-label="Báo cáo nhanh">
+        <FlowCard data={data} />
+        <AgingCard reports={data.reports} />
+        <WeekCard weekly={data.weekly} />
+      </section>
+
+      <details className="card ov-incoming">
+        <summary>
+          <span>
+            <b>Tiền về chờ gạch sổ</b>
+            <small>Đối chiếu chuyển khoản với khoản khách đã thanh toán</small>
+          </span>
+          <span className="ov-link" aria-hidden="true">
+            Mở
+          </span>
+        </summary>
+        <Incoming />
+      </details>
+    </div>
+  );
+}
+
+function TodaySentence({ data }: { data: Base }) {
+  const today = data.upcoming.events.filter((e) => e.date === data.today);
+  const c = today.filter((e) => e.kind === "collect");
+  const p = today.filter((e) => e.kind === "pay");
+  if (!today.length)
+    return <p className="ov-lede">Hôm nay không có lời hẹn hay hạn trả nào.</p>;
+  return (
+    <p className="ov-lede">
+      Hôm nay{" "}
+      {c.length > 0 && (
+        <>
+          có <b className="ov-in">{c.length} khách</b> hẹn trả{" "}
+          <b className="ov-in">
+            {formatVnd(c.reduce((s, e) => s + e.amount, 0))}
+          </b>
+        </>
+      )}
+      {c.length > 0 && p.length > 0 && " và "}
+      {p.length > 0 && (
+        <>
+          cần trả{" "}
+          <b className="ov-out">
+            {formatVnd(p.reduce((s, e) => s + e.amount, 0))}
+          </b>{" "}
+          cho {p.length} nhà cung cấp
+        </>
+      )}
+      .
+    </p>
+  );
+}
+
+// ---------------- KPIs ----------------
+function Kpis({
+  data,
+  onJump,
+}: {
+  data: Base;
+  onJump: (f: StatusFilter) => void;
+}) {
+  const r = data.reports;
+  const od = data.upcoming.overdue;
+  const odC = od.filter((e) => e.kind === "collect");
+  const odP = od.filter((e) => e.kind === "pay");
+  const net7 = r.collectWithin7Days - r.dueWithin7Days;
+  const max7 = Math.max(r.collectWithin7Days, r.dueWithin7Days, 1);
+  const bookMax = Math.max(r.totalOutstanding, r.totalPayable, 1);
+  return (
+    <div className="ov-kpis">
+      <button
+        type="button"
+        className="card ov-kpi"
+        onClick={() => onJump("week")}
+      >
+        <span className="ov-kpi-label">7 ngày tới</span>
+        <strong className={"ov-kpi-value " + (net7 < 0 ? "ov-out" : "ov-in")}>
+          {net7 >= 0 ? "+" : "−"}
+          {formatVnd(Math.abs(net7))}
+        </strong>
+        <span className="ov-kpi-sub">
+          {net7 >= 0
+            ? "Thu theo hẹn nhiều hơn số phải trả"
+            : "Phải trả nhiều hơn số khách hẹn"}
+        </span>
+        <span className="ov-pair">
+          <i
+            className="ov-bar in"
+            style={{ width: (r.collectWithin7Days / max7) * 100 + "%" }}
+          />
+          <small>Thu {compact(r.collectWithin7Days)}</small>
+          <i
+            className="ov-bar out"
+            style={{ width: (r.dueWithin7Days / max7) * 100 + "%" }}
+          />
+          <small>Trả {compact(r.dueWithin7Days)}</small>
+        </span>
+      </button>
+      <button
+        type="button"
+        className={"card ov-kpi" + (od.length ? " alert" : "")}
+        onClick={() => onJump("overdue")}
+      >
+        <span className="ov-kpi-label">Quá hạn</span>
+        <strong className="ov-kpi-value">
+          {od.length ? `${od.length} khoản` : "Không có"}
+        </strong>
+        <span className="ov-kpi-sub">
+          {odC.length > 0 && (
+            <>
+              Thu {formatVnd(odC.reduce((s, e) => s + e.amount, 0))} ·{" "}
+              {odC.length} khách
+              <br />
+            </>
+          )}
+          {odP.length > 0 && (
+            <>
+              Trả {formatVnd(odP.reduce((s, e) => s + e.amount, 0))} ·{" "}
+              {odP.length} NCC
+            </>
+          )}
+          {!od.length && "Mọi lời hẹn đều đúng hạn"}
+        </span>
+        {od.length > 0 && <span className="ov-kpi-cta">Xem danh sách →</span>}
+      </button>
+      <Link href="/customers" className="card ov-kpi">
+        <span className="ov-kpi-label">Chưa thu</span>
+        <strong className="ov-kpi-value">
+          {formatVnd(r.totalOutstanding)}
+        </strong>
+        <span className="ov-kpi-sub">
+          {data.customers.filter((c) => c.balance > 0).length} khách còn số dư
+        </span>
+        <span className="ov-meter">
+          <i
+            className="in"
+            style={{ width: (r.totalOutstanding / bookMax) * 100 + "%" }}
+          />
+        </span>
+      </Link>
+      <Link href="/suppliers" className="card ov-kpi">
+        <span className="ov-kpi-label">Cần trả</span>
+        <strong className="ov-kpi-value">{formatVnd(r.totalPayable)}</strong>
+        <span className="ov-kpi-sub">
+          {data.suppliers.filter((c) => c.balance > 0).length} nhà cung cấp
+        </span>
+        <span className="ov-meter">
+          <i
+            className="out"
+            style={{ width: (r.totalPayable / bookMax) * 100 + "%" }}
+          />
+        </span>
+      </Link>
+    </div>
+  );
+}
+
+// ---------------- Calendar ----------------
+type View = "month" | "week";
+type KindFilter = "all" | "collect" | "pay";
+
+function CalendarBoard({
+  today,
+  selected,
+  onSelect,
+}: {
+  today: string;
+  selected: string;
+  onSelect: (d: string) => void;
+}) {
+  const [view, setView] = useState<View>(() =>
+    store.get<View>("view", "month"),
+  );
+  const [kind, setKind] = useState<KindFilter>(() =>
+    store.get<KindFilter>("kind", "all"),
+  );
+  const [anchor, setAnchor] = useState(today); // any day inside the visible period
+  useEffect(() => store.set("view", view), [view]);
+  useEffect(() => store.set("kind", kind), [kind]);
+
+  const month = anchor.slice(0, 7);
+  const gridStart =
+    view === "month" ? mondayOf(month + "-01") : mondayOf(anchor);
+  const days = Array.from({ length: view === "month" ? 42 : 7 }, (_, i) =>
+    shiftDay(gridStart, i),
+  );
+  const { data } = useRange(days[0], days.at(-1)!);
+
+  const byDay = useMemo(() => {
+    const m = new Map<string, CalendarEvent[]>();
+    for (const e of [...(data?.events ?? []), ...(data?.overdue ?? [])]) {
+      if (kind !== "all" && e.kind !== kind) continue;
+      const list = m.get(e.date) ?? [];
+      list.push(e);
+      m.set(e.date, list);
+    }
+    return m;
+  }, [data, kind]);
+  const dayMax = Math.max(
+    1,
+    ...[...byDay.values()].map((l) =>
+      Math.max(
+        l.filter((e) => e.kind === "collect").reduce((s, e) => s + e.amount, 0),
+        l.filter((e) => e.kind === "pay").reduce((s, e) => s + e.amount, 0),
+      ),
+    ),
+  );
+  const inPeriod = days.filter((d) => view === "week" || d.startsWith(month));
+  const sum = (k: "collect" | "pay") =>
+    inPeriod.reduce(
+      (s, d) =>
+        s +
+        (byDay.get(d) ?? [])
+          .filter((e) => e.kind === k)
+          .reduce((a, e) => a + e.amount, 0),
+      0,
+    );
+  const periodIn = sum("collect");
+  const periodOut = sum("pay");
+
+  const go = (n: number) =>
+    setAnchor(
+      view === "month" ? shiftMonth(month, n) + "-01" : shiftDay(anchor, 7 * n),
+    );
+  const title =
+    view === "month"
+      ? monthTitle(month)
+      : `${ddmm(days[0])} – ${ddmm(days[6])}/${days[6].slice(0, 4)}`;
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const onKey = (e: React.KeyboardEvent) => {
+    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[
+      e.key
+    ];
+    if (delta === undefined) return;
+    e.preventDefault();
+    const next = shiftDay(selected, delta);
+    onSelect(next);
+    if (!days.includes(next)) setAnchor(next);
+    requestAnimationFrame(() =>
+      gridRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)
+        ?.focus(),
+    );
+  };
+
+  return (
+    <section className="card ov-cal" aria-label="Lịch thu trả">
+      <div className="ov-cal-bar">
+        <div className="ov-cal-nav">
+          <button
+            type="button"
+            aria-label={view === "month" ? "Tháng trước" : "Tuần trước"}
+            onClick={() => go(-1)}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAnchor(today);
+              onSelect(today);
+            }}
+          >
+            Hôm nay
+          </button>
+          <button
+            type="button"
+            aria-label={view === "month" ? "Tháng sau" : "Tuần sau"}
+            onClick={() => go(1)}
+          >
+            ›
+          </button>
+          <h2 aria-live="polite">{title}</h2>
+        </div>
+        <div className="ov-cal-tools">
+          <Seg
+            label="Lọc"
+            value={kind}
+            onChange={setKind}
+            options={[
+              ["all", "Tất cả"],
+              ["collect", "Thu"],
+              ["pay", "Trả"],
+            ]}
+          />
+          <Seg
+            label="Kiểu xem"
+            value={view}
+            onChange={(v) => {
+              setView(v);
+              setAnchor(selected);
+            }}
+            options={[
+              ["month", "Tháng"],
+              ["week", "Tuần"],
+            ]}
+          />
+        </div>
+      </div>
+
+      <div className="ov-cal-sum">
+        <span>
+          <i className="ov-dot in" /> Khách hẹn trả{" "}
+          <b className="ov-in">+{formatVnd(periodIn)}</b>
+        </span>
+        <span>
+          <i className="ov-dot out" /> Cần trả{" "}
+          <b className="ov-out">−{formatVnd(periodOut)}</b>
+        </span>
+        <span>
+          Chênh lệch{" "}
+          <b className={periodIn - periodOut < 0 ? "ov-out" : ""}>
+            {periodIn - periodOut < 0 ? "−" : "+"}
+            {formatVnd(Math.abs(periodIn - periodOut))}
+          </b>
+        </span>
+        <span className="ov-legend-od">
+          <i className="ov-dot od" /> Quá hạn
+        </span>
+      </div>
+
+      <div
+        className={"ov-grid " + view}
+        role="grid"
+        aria-label={view === "month" ? "Lịch tháng" : "Lịch tuần"}
+        ref={gridRef}
+        onKeyDown={onKey}
+      >
+        <div className="ov-grid-head" role="row">
+          {WEEKDAYS.map((w) => (
+            <span key={w} role="columnheader">
+              {w}
+            </span>
+          ))}
+        </div>
+        <div className="ov-grid-body" role="rowgroup">
+          {days.map((d) => {
+            const list = (byDay.get(d) ?? []).sort(
+              (a, b) => b.amount - a.amount,
+            );
+            const tIn = list
+              .filter((e) => e.kind === "collect")
+              .reduce((s, e) => s + e.amount, 0);
+            const tOut = list
+              .filter((e) => e.kind === "pay")
+              .reduce((s, e) => s + e.amount, 0);
+            const outside = view === "month" && !d.startsWith(month);
+            const shown = view === "week" ? list : list.slice(0, 2);
+            return (
+              <button
+                key={d}
+                type="button"
+                role="gridcell"
+                data-date={d}
+                tabIndex={d === selected ? 0 : -1}
+                aria-selected={d === selected}
+                aria-label={`${longDay(d)}: ${list.length ? `${list.length} khoản, thu ${formatVnd(tIn)}, trả ${formatVnd(tOut)}` : "không có khoản"}`}
+                className={[
+                  "ov-day",
+                  outside && "outside",
+                  d === today && "today",
+                  d < today && "past",
+                  d === selected && "selected",
+                  dow(d) % 6 === 0 && "weekend",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() => onSelect(d)}
+              >
+                <span className="ov-day-top">
+                  <span className="ov-day-num">{Number(d.slice(8))}</span>
+                  {list.some((e) => e.status === "overdue") && (
+                    <span className="ov-od-flag" aria-hidden="true">
+                      !
+                    </span>
+                  )}
+                </span>
+                <span className="ov-chips">
+                  {shown.map((e) => (
+                    <span
+                      key={e.id}
+                      data-kind={e.kind}
+                      className={
+                        "ov-chip " +
+                        e.kind +
+                        (e.status === "overdue" ? " od" : "")
+                      }
+                    >
+                      <span className="ov-chip-name">{e.partyName}</span>
+                      {view === "week" && (
+                        <span className="ov-chip-amt">{compact(e.amount)}</span>
+                      )}
+                    </span>
+                  ))}
+                  {list.length > shown.length && (
+                    <span className="ov-more">
+                      +{list.length - shown.length} khác
+                    </span>
+                  )}
+                </span>
+                <span className="ov-dots" aria-hidden="true">
+                  {list.slice(0, 4).map((e) => (
+                    <i
+                      key={e.id}
+                      className={
+                        "ov-dot " +
+                        (e.status === "overdue"
+                          ? "od"
+                          : e.kind === "collect"
+                            ? "in"
+                            : "out")
+                      }
+                    />
+                  ))}
+                </span>
+                {(tIn > 0 || tOut > 0) && (
+                  <span className="ov-day-sum" aria-hidden="true">
+                    {tIn > 0 && <b className="ov-in">+{compact(tIn)}</b>}
+                    {tOut > 0 && <b className="ov-out">−{compact(tOut)}</b>}
+                  </span>
+                )}
+                {(tIn > 0 || tOut > 0) && (
+                  <span className="ov-day-bars" aria-hidden="true">
+                    {tIn > 0 && (
+                      <i
+                        className="in"
+                        style={{ width: (tIn / dayMax) * 100 + "%" }}
+                      />
+                    )}
+                    {tOut > 0 && (
+                      <i
+                        className="out"
+                        style={{ width: (tOut / dayMax) * 100 + "%" }}
+                      />
+                    )}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <p className="ov-hint">
+        Mẹo: dùng phím mũi tên để đi qua các ngày. Thanh nhỏ dưới mỗi ngày so độ
+        lớn thu – trả trong {view === "month" ? "tháng" : "tuần"}.
+      </p>
+    </section>
+  );
+}
+
+function Seg<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: [T, string][];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="ov-seg" role="group" aria-label={label}>
+      {options.map(([v, t]) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={v === value}
+          onClick={() => onChange(v)}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ---------------- Side panels ----------------
+function DayPanel({ day, today }: { day: string; today: string }) {
+  const { data } = useRange(day, day);
+  const events = [...(data?.events ?? [])].sort((a, b) =>
+    a.kind === b.kind ? b.amount - a.amount : a.kind === "collect" ? -1 : 1,
+  );
+  const tIn = events
+    .filter((e) => e.kind === "collect")
+    .reduce((s, e) => s + e.amount, 0);
+  const tOut = events
+    .filter((e) => e.kind === "pay")
+    .reduce((s, e) => s + e.amount, 0);
+  const rel = daysBetween(today, day);
+  return (
+    <section
+      className="card ov-daypanel"
+      aria-live="polite"
+      aria-label="Chi tiết ngày đã chọn"
+    >
+      <header>
+        <span className="ov-eyebrow">
+          {rel === 0
+            ? "Hôm nay"
+            : rel === 1
+              ? "Ngày mai"
+              : rel === -1
+                ? "Hôm qua"
+                : rel > 0
+                  ? `${rel} ngày nữa`
+                  : `${-rel} ngày trước`}
+        </span>
+        <h2>{longDay(day)}</h2>
+      </header>
+      <div className="ov-day-totals">
+        <div>
+          <span>Thu theo hẹn</span>
+          <b className="ov-in">+{formatVnd(tIn)}</b>
+        </div>
+        <div>
+          <span>Cần trả</span>
+          <b className="ov-out">−{formatVnd(tOut)}</b>
+        </div>
+      </div>
+      {!data && <p className="ov-muted">Đang tải…</p>}
+      {data && !events.length && (
+        <div className="ov-empty">
+          <p>Không có lời hẹn hay hạn trả nào trong ngày này.</p>
+          <Link href="/customers">Ghi lời hẹn cho khách →</Link>
+        </div>
+      )}
+      <ul className="ov-events">
+        {events.map((e) => (
+          <li key={e.id} className={e.kind}>
+            <span className={"ov-avatar " + e.kind} aria-hidden="true">
+              {initials(e.partyName)}
+            </span>
+            <span className="ov-ev-body">
+              <Link
+                href={
+                  (e.kind === "pay" ? "/suppliers/" : "/customers/") + e.partyId
+                }
+                className="ov-ev-name"
+              >
+                {e.partyName}
+              </Link>
+              <small>
+                {e.kind === "collect"
+                  ? "Khách hẹn trả"
+                  : "Hạn trả nhà cung cấp"}
+                {e.status === "overdue" && (
+                  <b className="ov-od-text"> · Quá hạn</b>
+                )}
+              </small>
+            </span>
+            <b
+              className={
+                "ov-ev-amt " + (e.kind === "collect" ? "ov-in" : "ov-out")
+              }
+            >
+              {e.kind === "collect" ? "+" : "−"}
+              {formatVnd(e.amount)}
+            </b>
+            <span className="ov-ev-actions">
+              <DueActions kind={e.kind} partyId={e.partyId} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function OverduePanel({ data, onAll }: { data: Base; onAll: () => void }) {
+  const od = [...data.upcoming.overdue]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
+  if (!od.length) return null;
+  return (
+    <section className="card ov-odpanel">
+      <header className="ov-row">
+        <h3>
+          <span className="ov-od-flag" aria-hidden="true">
+            !
+          </span>{" "}
+          Quá hạn lâu nhất
+        </h3>
+        <button type="button" className="ov-link" onClick={onAll}>
+          Tất cả {data.upcoming.overdue.length} →
+        </button>
+      </header>
+      <ul>
+        {od.map((e) => (
+          <li key={e.id}>
+            <Link
+              href={
+                (e.kind === "pay" ? "/suppliers/" : "/customers/") + e.partyId
+              }
+            >
+              <span>
+                <b>{e.partyName}</b>
+                <small>
+                  {e.kind === "collect" ? "Thu" : "Trả"} · quá{" "}
+                  {daysBetween(e.date, data.today)} ngày
+                </small>
+              </span>
+              <b className={e.kind === "collect" ? "ov-in" : "ov-out"}>
+                {formatVnd(e.amount)}
+              </b>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// ---------------- Items table with sort ----------------
+type StatusFilter = "all" | "overdue" | "today" | "week" | "later" | "nodate";
+const STATUS_TABS: [StatusFilter, string][] = [
+  ["all", "Tất cả"],
+  ["overdue", "Quá hạn"],
+  ["today", "Hôm nay"],
+  ["week", "7 ngày tới"],
+  ["later", "Sau đó"],
+  ["nodate", "Chưa hẹn"],
+];
+const SORTS: [SortKey, 1 | -1, string][] = [
+  ["date", 1, "Ngày gần nhất"],
+  ["amount", -1, "Số tiền lớn nhất"],
+  ["balance", -1, "Số dư lớn nhất"],
+  ["risk", -1, "Rủi ro cao trước"],
+  ["name", 1, "Tên A → Z"],
+];
+const PAGE = 15;
+
+function ItemsTable({
+  data,
+  filter,
+  onFilter,
+  onPickDate,
+}: {
+  data: Base;
+  filter: StatusFilter;
+  onFilter: (f: StatusFilter) => void;
+  onPickDate: (d: string) => void;
+}) {
+  const all = useMemo(
+    () => buildRows(data.upcoming, data.customers, data.suppliers, data.today),
+    [data],
+  );
+  const [kind, setKind] = useState<KindFilter>("all");
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>(() =>
+    store.get("sort", { key: "date" as SortKey, dir: 1 as 1 | -1 }),
+  );
+  useEffect(() => store.set("sort", sort), [sort]);
+  // "Xem thêm" page size resets whenever the filter or sort changes.
+  const sig = [filter, kind, q, sort.key, sort.dir].join("|");
+  const [paging, setPaging] = useState({ sig, n: PAGE });
+  const limit = paging.sig === sig ? paging.n : PAGE;
+
+  const base = all.filter(
+    (r) =>
+      (kind === "all" || r.kind === kind) &&
+      (!q.trim() || r.partyName.toLowerCase().includes(q.trim().toLowerCase())),
+  );
+  const counts = Object.fromEntries(
+    STATUS_TABS.map(([k]) => [
+      k,
+      k === "all"
+        ? base.length
+        : base.filter((r) =>
+            k === "week" ? r.status === "week" : r.status === k,
+          ).length,
+    ]),
+  ) as Record<StatusFilter, number>;
+  const rows = sortRows(
+    base.filter((r) => filter === "all" || r.status === filter),
+    sort.key,
+    sort.dir,
+  );
+  const total = rows.reduce(
+    (s, r) => s + (r.kind === "collect" ? r.amount : -r.amount),
+    0,
+  );
+  const tIn = rows
+    .filter((r) => r.kind === "collect")
+    .reduce((s, r) => s + r.amount, 0);
+  const tOut = rows
+    .filter((r) => r.kind === "pay")
+    .reduce((s, r) => s + r.amount, 0);
+
+  const header = (key: SortKey, label: string, align = "") => {
+    const active = sort.key === key;
+    return (
+      <th
+        className={align}
+        aria-sort={
+          active ? (sort.dir === 1 ? "ascending" : "descending") : "none"
+        }
+      >
+        <button
+          type="button"
+          className={"ov-th" + (active ? " active" : "")}
+          onClick={() =>
+            setSort(
+              active
+                ? { key, dir: (sort.dir * -1) as 1 | -1 }
+                : { key, dir: key === "name" || key === "date" ? 1 : -1 },
+            )
+          }
+        >
+          {label}
+          <span aria-hidden="true">
+            {active ? (sort.dir === 1 ? "↑" : "↓") : "↕"}
+          </span>
+        </button>
+      </th>
+    );
+  };
+
+  return (
+    <div className="card ov-items">
+      <header className="ov-items-head">
+        <div>
+          <h2 id="ov-list-title">Tất cả khoản thu – trả</h2>
+          <p className="ov-muted">
+            {rows.length} khoản · thu <b className="ov-in">{formatVnd(tIn)}</b>{" "}
+            · trả <b className="ov-out">{formatVnd(tOut)}</b> · chênh{" "}
+            <b>{(total < 0 ? "−" : "+") + formatVnd(Math.abs(total))}</b>
+          </p>
+        </div>
+        <div className="ov-items-tools">
+          <label className="ov-search">
+            <span className="sr-only">Tìm theo tên</span>
+            <input
+              type="search"
+              placeholder="Tìm khách, nhà cung cấp…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </label>
+          <Seg
+            label="Loại"
+            value={kind}
+            onChange={setKind}
+            options={[
+              ["all", "Tất cả"],
+              ["collect", "Cần thu"],
+              ["pay", "Cần trả"],
+            ]}
+          />
+          <label className="ov-sort">
+            <span>Sắp xếp</span>
+            <select
+              value={sort.key + ":" + sort.dir}
+              onChange={(e) => {
+                const [k, d] = e.target.value.split(":");
+                setSort({ key: k as SortKey, dir: Number(d) as 1 | -1 });
+              }}
+            >
+              {SORTS.map(([k, d, label]) => (
+                <option key={k + d} value={k + ":" + d}>
+                  {label}
+                </option>
+              ))}
+              {!SORTS.some(([k, d]) => k === sort.key && d === sort.dir) && (
+                <option value={sort.key + ":" + sort.dir}>Tùy chỉnh</option>
+              )}
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <div className="ov-tabs" role="tablist" aria-label="Trạng thái">
+        {STATUS_TABS.map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={filter === k}
+            className={k === "overdue" && counts.overdue ? "od" : ""}
+            onClick={() => onFilter(k)}
+          >
+            {label} <span className="ov-count">{counts[k]}</span>
+          </button>
+        ))}
+      </div>
+
+      {!rows.length ? (
+        <p className="ov-empty">Không có khoản nào khớp bộ lọc.</p>
+      ) : (
+        <div className="ov-table-wrap">
+          <table className="ov-table">
+            <thead>
+              <tr>
+                {header("name", "Đối tác")}
+                {header("date", "Ngày hẹn")}
+                <th>Trạng thái</th>
+                {header("amount", "Khoản này", "num")}
+                {header("balance", "Tổng số dư", "num")}
+                {header("risk", "Rủi ro")}
+                <th className="act">
+                  <span className="sr-only">Thao tác</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.slice(0, limit).map((r) => (
+                <tr key={r.key} className={r.status}>
+                  <td>
+                    <span className="ov-party">
+                      <span
+                        className={"ov-avatar sm " + r.kind}
+                        aria-hidden="true"
+                      >
+                        {initials(r.partyName)}
+                      </span>
+                      <span>
+                        <Link
+                          href={
+                            (r.kind === "pay" ? "/suppliers/" : "/customers/") +
+                            r.partyId
+                          }
+                        >
+                          {r.partyName}
+                        </Link>
+                        <small className={"ov-tag " + r.kind}>
+                          {r.kind === "collect" ? "Cần thu" : "Cần trả"}
+                        </small>
+                      </span>
+                    </span>
+                  </td>
+                  <td data-label="Ngày hẹn">
+                    {r.date ? (
+                      <button
+                        type="button"
+                        className="ov-datebtn"
+                        onClick={() => onPickDate(r.date!)}
+                        title="Xem trên lịch"
+                      >
+                        {SHORT_DAYS[dow(r.date)]} {ddmm(r.date)}
+                      </button>
+                    ) : (
+                      <span className="ov-muted">—</span>
+                    )}
+                  </td>
+                  <td data-label="Trạng thái">
+                    <span className={"ov-badge " + r.status}>
+                      {statusText(r)}
+                    </span>
+                  </td>
+                  <td
+                    className={
+                      "num " + (r.kind === "collect" ? "ov-in" : "ov-out")
+                    }
+                    data-label="Khoản này"
+                  >
+                    {r.kind === "collect" ? "+" : "−"}
+                    {formatVnd(r.amount)}
+                  </td>
+                  <td className="num" data-label="Tổng số dư">
+                    {formatVnd(r.balance)}
+                  </td>
+                  <td data-label="Rủi ro">
+                    {r.risk ? (
+                      <span className={"ov-risk " + r.risk}>
+                        {r.risk === "high"
+                          ? "! Cao"
+                          : r.risk === "medium"
+                            ? "• Vừa"
+                            : "✓ Thấp"}
+                      </span>
+                    ) : (
+                      <span className="ov-muted">—</span>
+                    )}
+                  </td>
+                  <td className="act">
+                    <DueActions kind={r.kind} partyId={r.partyId} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {rows.length > limit && (
+        <button
+          type="button"
+          className="ov-more-btn"
+          onClick={() => setPaging({ sig, n: limit + PAGE })}
+        >
+          Xem thêm {Math.min(PAGE, rows.length - limit)} khoản (
+          {rows.length - limit} còn lại)
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ---------------- Insight cards ----------------
+function FlowCard({ data }: { data: Base }) {
+  const days = Array.from({ length: 14 }, (_, i) => shiftDay(data.today, i));
+  const vals = days.map((d) => {
+    const l = data.upcoming.events.filter((e) => e.date === d);
+    return {
+      d,
+      in: l
+        .filter((e) => e.kind === "collect")
+        .reduce((s, e) => s + e.amount, 0),
+      out: l.filter((e) => e.kind === "pay").reduce((s, e) => s + e.amount, 0),
+    };
+  });
+  const max = Math.max(1, ...vals.map((v) => Math.max(v.in, v.out)));
+  const tIn = vals.reduce((s, v) => s + v.in, 0);
+  const tOut = vals.reduce((s, v) => s + v.out, 0);
+  return (
+    <section className="card ov-insight">
+      <header className="ov-row">
+        <h3>14 ngày tới</h3>
+        <Link className="ov-link" href="/reports#dong-tien">
+          Dòng tiền →
+        </Link>
+      </header>
+      <div
+        className="ov-spark"
+        role="img"
+        aria-label={`14 ngày tới: thu ${formatVnd(tIn)}, trả ${formatVnd(tOut)}`}
+      >
+        {vals.map((v) => (
+          <span
+            key={v.d}
+            className="ov-spark-col"
+            title={`${ddmm(v.d)}: +${formatVnd(v.in)} / −${formatVnd(v.out)}`}
+          >
+            <i className="in" style={{ height: (v.in / max) * 100 + "%" }} />
+            <i className="out" style={{ height: (v.out / max) * 100 + "%" }} />
+          </span>
+        ))}
+      </div>
+      <div className="ov-row ov-small">
+        <span>
+          Thu <b className="ov-in">{formatVnd(tIn)}</b>
+        </span>
+        <span>
+          Trả <b className="ov-out">{formatVnd(tOut)}</b>
+        </span>
+      </div>
+    </section>
+  );
+}
+
+function AgingCard({ reports }: { reports: Reports }) {
+  const a = reports.aging;
+  const total = Math.max(1, a.d0_7 + a.d8_30 + a.d31plus);
+  const parts = [
+    ["a0", "0–7 ngày", a.d0_7],
+    ["a1", "8–30 ngày", a.d8_30],
+    ["a2", "Trên 30 ngày", a.d31plus],
+  ] as const;
+  return (
+    <section className="card ov-insight">
+      <header className="ov-row">
+        <h3>Tiền chờ thu bao lâu</h3>
+        <Link className="ov-link" href="/reports#phai-thu">
+          Phải thu →
+        </Link>
+      </header>
+      <div className="ov-stack" aria-hidden="true">
+        {parts.map(([k, , v]) =>
+          v > 0 ? <i key={k} className={k} style={{ flexGrow: v }} /> : null,
+        )}
+      </div>
+      <ul className="ov-legend-list">
+        {parts.map(([k, label, v]) => (
+          <li key={k}>
+            <span>
+              <i className={"ov-sw " + k} />
+              {label}
+            </span>
+            <b>
+              {formatVnd(v)} <small>{Math.round((v / total) * 100)}%</small>
+            </b>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function WeekCard({ weekly }: { weekly: Weekly | null }) {
+  if (!weekly) return null;
+  const rows = [
+    ["Đã thu từ khách", weekly.collected, "ov-in"],
+    ["Bán chịu mới", weekly.newCredit, ""],
+    ["Đã trả nhà cung cấp", weekly.paidSuppliers, "ov-out"],
+  ] as const;
+  return (
+    <section className="card ov-insight">
+      <header className="ov-row">
+        <h3>Tuần này</h3>
+        <span className="ov-muted ov-small">
+          {ddmm(weekly.weekStart)} – {ddmm(weekly.weekEnd)}
+        </span>
+      </header>
+      <ul className="ov-legend-list">
+        {rows.map(([label, v, cls]) => (
+          <li key={label}>
+            <span>{label}</span>
+            <b className={cls}>{formatVnd(v)}</b>
+          </li>
+        ))}
+      </ul>
+      {weekly.attention.length > 0 && (
+        <p className="ov-attn">
+          <b>!</b> {weekly.attention[0].name}: {weekly.attention[0].text}
+        </p>
+      )}
+    </section>
+  );
+}
