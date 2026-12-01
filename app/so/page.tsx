@@ -4,13 +4,9 @@ import { api } from "@/lib/client/api";
 import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
 import { formatVnd } from "@/lib/core/format";
 import { WelcomeScreen } from "@/components/sme/WelcomeScreen";
-import {
-  AgingCard,
-  ReconcileCard,
-} from "@/components/sme/DashboardCards";
+import { AgingCard, ReconcileCard } from "@/components/sme/DashboardCards";
 import { DueCalendar } from "@/components/sme/DueCalendar";
 import { DueLists } from "@/components/sme/DueLists";
-import { calendarToday, shiftDay } from "@/lib/core/calendar";
 import { Incoming } from "@/components/sme/Round3";
 export default function Page() {
   const { data, error, refresh } = useLedgerLoad(
@@ -21,14 +17,20 @@ export default function Page() {
         api.listCustomers(),
         api.listCustomers({ role: "supplier" }),
       ]);
-      const details = await Promise.all(customers.filter(c=>c.balance>0).map(c=>api.getCustomer(c.id)));
+      const details = await Promise.all(
+        customers
+          .filter((c) => c.balance > 0)
+          .map((c) => api.getCustomer(c.id)),
+      );
       return {
-        promises: details.flatMap(d=>d.promises),
+        promises: details.flatMap((d) => d.promises),
         shop,
         reports,
         customers,
         suppliers,
-        date: new Date().toLocaleDateString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"}),
+        date: new Date().toLocaleDateString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+        }),
       };
     }, []),
   );
@@ -64,17 +66,40 @@ export default function Page() {
       </header>
       <div className="r6-metrics">
         {[
-          ["Chưa thu",r.totalOutstanding,r.overdueCollect,"total-receivable","collect"],
-          ["Cần trả",r.totalPayable,r.overduePay,"total-payable","pay"],
-          ["Khách hẹn trả 7 ngày tới",r.collectWithin7Days,0,"collect-week",""],
-          ["Đến hạn trả 7 ngày tới",r.payableSchedule.filter(d=>d.dueDate>=calendarToday()&&d.dueDate<=shiftDay(calendarToday(),6)).reduce((sum,d)=>sum+d.amount,0),0,"pay-week",""],
-        ].map(([label,amount,overdue,testId,kind])=><section className={"card r6-metric "+kind} key={String(testId)}>
-          <span>{label}</span><strong className="big" data-testid={String(testId)}>{formatVnd(Number(amount))}</strong>
-          {Number(overdue)>0&&<p className="debt">Quá hạn · {formatVnd(Number(overdue))}</p>}
-        </section>)}
+          [
+            "Chưa thu",
+            r.totalOutstanding,
+            r.overdueCollect,
+            "total-receivable",
+            "collect",
+          ],
+          ["Cần trả", r.totalPayable, r.overduePay, "total-payable", "pay"],
+          [
+            "Khách hẹn trả 7 ngày tới",
+            r.collectWithin7Days,
+            0,
+            "collect-week",
+            "",
+          ],
+          ["Đến hạn trả 7 ngày tới", r.dueWithin7Days, 0, "pay-week", ""],
+        ].map(([label, amount, overdue, testId, kind]) => (
+          <section className={"card r6-metric " + kind} key={String(testId)}>
+            <span>{label}</span>
+            <strong className="big" data-testid={String(testId)}>
+              {formatVnd(Number(amount))}
+            </strong>
+            {Number(overdue) > 0 && (
+              <p className="debt">Quá hạn · {formatVnd(Number(overdue))}</p>
+            )}
+          </section>
+        ))}
       </div>
-      <DueLists customers={data.customers} suppliers={data.suppliers} promises={data.promises}/>
-      <DueCalendar customers={data.customers}/>
+      <DueLists
+        customers={data.customers}
+        suppliers={data.suppliers}
+        promises={data.promises}
+      />
+      <DueCalendar customers={data.customers} />
       <Incoming />
       <div className="two-columns">
         <AgingCard aging={r.aging} />

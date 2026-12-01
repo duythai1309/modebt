@@ -1,3 +1,4 @@
+import { calendarToday } from "@/lib/core/calendar";
 import { useState } from "react";
 import { api } from "@/lib/client/api";
 import { CreatePromise } from "@/lib/contracts";
@@ -51,7 +52,7 @@ export function PromiseSheet({
             name="due"
             type="date"
             required
-            min={new Date().toLocaleDateString("en-CA")}
+            min={calendarToday()}
           />
         </label>
         {error && (

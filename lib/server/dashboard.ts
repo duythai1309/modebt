@@ -8,7 +8,9 @@ import {
   sortSummaries,
   effectivePromises,
 } from "@/lib/server/summaries";
-export async function loadDashboard(ctx: Awaited<ReturnType<typeof requireShop>>) {
+export async function loadDashboard(
+  ctx: Awaited<ReturnType<typeof requireShop>>,
+) {
   const [cs, es, ps] = await Promise.all([
     rowsFor(ctx.supabase, "customers", ctx.shop.id),
     rowsFor(ctx.supabase, "entries", ctx.shop.id),
@@ -55,7 +57,12 @@ export async function loadDashboard(ctx: Awaited<ReturnType<typeof requireShop>>
   );
   const promises = ps.map(toPromise);
   const reports = {
-    ...calendarReportTotals({ promises, customers: summaries, payableSchedule, today: calendarToday(now) }),
+    ...calendarReportTotals({
+      promises,
+      customers: summaries,
+      payableSchedule,
+      today: calendarToday(now),
+    }),
     totalOutstanding: customers.reduce((n, c) => n + Math.max(0, c.balance), 0),
     aging: buckets,
     totalPayable: suppliers.reduce((n, c) => n + Math.max(0, c.balance), 0),

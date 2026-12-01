@@ -1723,13 +1723,16 @@ dialog::backdrop {
 .r6-day { display:flex; flex-direction:column; align-items:stretch; gap:6px; width:100%; min-width:0; min-height:130px; height:100%; border:0; border-radius:0; padding:6px; background:white; text-align:left; font-weight:400; }
 .r6-day:hover { background:#FAF2F7; }
 .r6-day.outside { background:#F7F5F2; }
-.r6-day-number { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; align-self:center; flex-shrink:0; }
+.r6-day-number { color:var(--text); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; align-self:center; flex-shrink:0; }
 .r6-day-number.today { background:var(--brand); color:white; }
 .r6-day-events { display:grid; gap:4px; width:100%; min-width:0; }
 .r6-event { display:block; padding:5px 6px; border-radius:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; font-size:16px; }
 .r6-event.collect { background:#DDF2E4; color:#145C35; }
 .r6-event.pay { background:#FFE7D1; color:#85350F; }
 .r6-event.overdue { outline:2px solid #A1261C; outline-offset:-2px; }
+.r6-chip-copy { display:flex; gap:4px; min-width:0; }
+.r6-event-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.r6-chip-copy strong { flex-shrink:0; font-weight:600; }
 .r6-more { padding:2px 4px; font-size:16px; }
 .r6-agenda { display:grid; gap:20px; }
 .r6-agenda-day { display:grid; gap:8px; }
@@ -1770,8 +1773,9 @@ dialog::backdrop {
   .r6-event.collect { background:#227A47; }
   .r6-event.pay { background:#B14D18; }
   .r6-event.overdue { outline-offset:1px; }
-  .r6-event-copy { display:none; }
+  .r6-event-copy,.r6-chip-copy { display:none; }
   .r6-more { align-self:center; padding:0; }
   .r6-calendar-totals { flex-direction:column; }
   .r6-day-number { width:28px; height:28px; }
 }
+.r6-overdue-summary { color:#A1261C; background:#FFF4F1; border-color:#E8B2A8; text-align:left; justify-content:flex-start; }
