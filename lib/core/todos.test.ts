@@ -214,3 +214,62 @@ it("groups late supplier balances once per supplier and summarizes before trunca
   expect(group?.title).toContain("tổng " + group?.amount + "đ");
   expect(plan.summary).toContain("113đ cho 4 nhà cung cấp");
 });
+
+describe("gợi ý nguồn vốn (vòng 11)", () => {
+  const loan = (o: Partial<NonNullable<TodoInput["capital"]>["sources"][number]>) => ({
+    id: "loan", kind: "bank_loan" as const, label: "Vay VCB", amount: 10_000_000, monthlyRate: 1,
+    dueDate: null, note: null, updatedAt: today, ...o,
+  });
+  const capital = (o: Partial<NonNullable<TodoInput["capital"]>> = {}) => ({
+    sources: [], payableCoverage: null, cashOnHand: 2_000_000, totalPayable: 0, ...o,
+  });
+  const ids = (input: Partial<TodoInput>) => build(input).map((t) => t.id);
+  it("nhắc cân đối khi tiền đang có không đủ phải trả", () => {
+    const t = build({
+      cash: { total: 2_000_000, updatedAt: today },
+      capital: capital({ payableCoverage: 0.5, totalPayable: 4_000_000 }),
+    }).find((t) => t.id === "cash:coverage:" + today);
+    expect(t).toMatchObject({
+      kind: "cash", priority: "medium", amount: 2_000_000,
+      title: "Cân đối tiền để trả nhà cung cấp",
+      reason: "Tiền đang có 2.000.000đ chỉ đủ 50% phải trả 4.000.000đ.",
+      action: { type: "link", href: "/so#nguon-von" },
+    });
+    // chưa cập nhật tiền đang có thì không kết luận
+    expect(ids({ cash: { total: 0, updatedAt: null }, capital: capital({ payableCoverage: 0 }) })).not.toContain("cash:coverage:" + today);
+    expect(ids({ capital: capital({ payableCoverage: 1.2 }) })).not.toContain("cash:coverage:" + today);
+  });
+  it("báo khoản vay đáo hạn trong 7 ngày", () => {
+    const items = build({
+      capital: capital({
+        sources: [
+          loan({ id: "a", dueDate: shiftDay(today, 2) }),
+          loan({ id: "b", label: "Chị Hai", kind: "family", dueDate: shiftDay(today, 6), amount: 5_000_000 }),
+          loan({ id: "c", dueDate: shiftDay(today, 8) }),
+          loan({ id: "d", kind: "owner", dueDate: shiftDay(today, 1) }),
+          loan({ id: "e", dueDate: shiftDay(today, -1) }),
+        ],
+      }),
+    });
+    expect(items.find((t) => t.id === "cash:capital:a")).toMatchObject({
+      priority: "high", title: "Chuẩn bị tất toán Vay VCB", reason: "Đáo hạn ngày 03/12, cần 10.000.000đ.",
+    });
+    expect(items.find((t) => t.id === "cash:capital:b")?.priority).toBe("medium");
+    expect(items.map((t) => t.id).filter((id) => id.startsWith("cash:capital:"))).toHaveLength(2);
+  });
+  it("gợi ý thu tiền quá hẹn khi lãi vay cao", () => {
+    const customers = [{ id: "store", name: "Tiệm store", balance: 900_000, risk: { level: "low" as const } }];
+    const events = [event("collect", -3, 800_000)];
+    const t = build({
+      events, customers,
+      capital: capital({ sources: [loan({ label: "Thẻ tín dụng", monthlyRate: 2.5, amount: 600_000 })] }),
+    }).find((t) => t.id === "cash:interest:" + today);
+    expect(t).toMatchObject({
+      title: "Thu 600.000đ để giảm vay",
+      reason: "Thẻ tín dụng lãi 2,5%/tháng, khách quá hẹn còn 800.000đ.",
+      amount: 600_000,
+    });
+    expect(ids({ events, customers, capital: capital({ sources: [loan({ monthlyRate: 2 })] }) })).not.toContain("cash:interest:" + today);
+    expect(ids({ events: [event("collect", -3, 100_000)], customers, capital: capital({ sources: [loan({ monthlyRate: 3 })] }) })).not.toContain("cash:interest:" + today);
+  });
+});

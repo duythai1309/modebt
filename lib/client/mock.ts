@@ -402,7 +402,7 @@ export function createMock(now: () => Date = () => new Date()) {
       const plan = buildTodoPlan({
         events: [...calendar.overdue, ...calendar.events], customers: parties,
         openCustomerIds: promises.filter(p => p.status === "open").map(p => p.customerId),
-        ...mockTodoFinances(), weekly: todoWeek(entries, today),
+        ...mockTodoFinances((await mock.getReports()).totalPayable), weekly: todoWeek(entries, today),
       }, today);
       return { ...plan, usedAi: false, generatedAt: new Date().toISOString() };
     },

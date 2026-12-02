@@ -16,6 +16,7 @@ import { todoWeek } from "@/lib/core/todos";
 import { normalizeVi, matchCustomer } from "@/lib/core/vi";
 import { customerLedger, type ShopContext } from "../store";
 import { loadDashboard } from "../dashboard";
+import { loadCapital } from "../capital";
 import { dbResult } from "../http";
 
 const tools = {
@@ -25,6 +26,8 @@ const tools = {
   get_reports: "Tổng chưa thu và cần trả",
   get_cash: "Xem tiền mặt và tài khoản",
   get_weekly: "Tóm tắt tuần",
+  get_capital:
+    "Xem nguồn vốn (tự có, vay, lãi/tháng, vốn lưu động) và tuần này có đủ tiền trả nhà cung cấp không",
   record_entry: "Đề xuất ghi giao dịch",
   create_promise: "Đề xuất hẹn thanh toán",
   draft_reminder: "Đề xuất nhắc khách",
@@ -76,13 +79,14 @@ export function isAgentTool(name: string): name is AgentToolName {
   return Object.hasOwn(tools, name);
 }
 export async function loadAgentLedger(ctx: ShopContext, now: Date) {
-  const [dashboard, snapshot] = await Promise.all([
-    loadDashboard(ctx),
+  const dashboard = await loadDashboard(ctx);
+  const [snapshot, capital] = await Promise.all([
     ctx.supabase
       .from("cash_snapshots")
       .select("cash,bank")
       .eq("shop_id", ctx.shop.id)
       .maybeSingle(),
+    loadCapital(ctx, dashboard.reports, now),
   ]);
   const cash = dbResult(snapshot);
   const today = calendarToday(now);
@@ -99,6 +103,7 @@ export async function loadAgentLedger(ctx: ShopContext, now: Date) {
     events: [...calendar.overdue, ...calendar.events],
     weekly: todoWeek(dashboard.entries, today),
     cash: { cash: Number(cash?.cash ?? 0), bank: Number(cash?.bank ?? 0) },
+    capital,
     now: now.toISOString(),
     viewer: ctx.role === "viewer",
   } satisfies AgentContext;

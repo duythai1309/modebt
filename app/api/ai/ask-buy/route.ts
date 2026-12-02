@@ -4,11 +4,23 @@ import { AskBuyRequest } from "@/lib/contracts";
 import { finance } from "@/lib/server/finance";
 import { route } from "@/lib/server/http";
 import { getAi } from "@/lib/server/ai/client";
+import { loadCapital } from "@/lib/server/capital";
+import { formatVnd } from "@/lib/core/format";
 const Wording = z.object({ headline: z.string().min(1).max(200) });
 export const POST = route(async (request: Request) => {
   const f = await finance();
   const { question } = AskBuyRequest.parse(await request.json());
   const result = f.ask(question);
+  // Vòng 11: nếu đang có tiền vay, nhắc chi phí lãi (số do code tính).
+  const capital = await loadCapital(f.ctx, f.report);
+  if (result.verdict !== "yes" && capital.monthlyInterest > 0 && result.reasons.length < 4)
+    result.reasons.push(
+      "Đang có " +
+        formatVnd(capital.borrowed) +
+        " tiền vay, lãi ước tính " +
+        formatVnd(capital.monthlyInterest) +
+        "/tháng — nhập thêm bằng tiền vay sẽ tăng lãi.",
+    );
   const ai = getAi();
   if (ai) {
     try {

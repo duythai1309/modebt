@@ -3,11 +3,13 @@ import type {
   AgentResponse,
   AgentToolName,
   CalendarEvent,
+  CapitalSummary,
   CustomerSummary,
   EntryKind,
   ProposedAction,
 } from "../contracts";
 import { calendarToday, shiftDay } from "./calendar";
+import { weekCoverSentence } from "./capital";
 import { fallbackParse } from "./fallback-entry";
 import { formatVnd } from "./format";
 import { normalizeVi, stripHonorific, matchCustomer, parseAmountVi } from "./vi";
@@ -19,6 +21,7 @@ export type AgentContext = {
   viewer?: boolean;
   cash?: { cash: number; bank: number };
   weekly?: { newCredit: number; collected: number };
+  capital?: CapitalSummary;
 };
 export function agentDate(text: string, today: string): string | null {
   const s = normalizeVi(text);
@@ -61,6 +64,12 @@ export function agentIntent(text: string): AgentToolName | null {
   if (/^(hoan tac|huy khoan|huy giao dich)/.test(s)) return "void_entry";
   if (/^(cap nhat|dat lai).*?(tien mat|ngan keo)/.test(s)) return "update_cash";
   if (/^(them|tao) (khach|ncc|nha cung cap)/.test(s)) return "create_party";
+  if (
+    /(nguon von|\bvon\b|khoan vay|lai vay|tien vay|du tien tra|du tien de tra|co du tien)/.test(
+      s,
+    )
+  )
+    return "get_capital";
   if (/^nhac\b/.test(s)) return "draft_reminder";
   if (/^(hen|tao loi hen|dat hen)\b/.test(s)) return "create_promise";
   if (
@@ -199,7 +208,51 @@ export function mockAgent(
       { label: "Tiền mặt", amount: ctx.cash?.cash ?? 0 },
       { label: "Tài khoản", amount: ctx.cash?.bank ?? 0 },
     ]);
-  else if (tool === "get_weekly")
+  else if (tool === "get_capital") {
+    const c = ctx.capital;
+    if (!c) return agentReply("Mình chưa đọc được nguồn vốn của sổ.", tool);
+    const week = /(du tien|tuan nay|7 ngay|nha cung cap|ncc)/.test(s);
+    result.reply = week
+      ? weekCoverSentence(c)
+      : c.sources.length
+        ? c.sentence +
+          (c.nextDue
+            ? " Sắp đáo hạn: " +
+              c.nextDue.label +
+              " " +
+              formatVnd(c.nextDue.amount) +
+              (c.nextDue.days ? " sau " + c.nextDue.days + " ngày." : " hôm nay.")
+            : "")
+        : c.sentence;
+    if (week)
+      result.cards.push({
+        type: "totals",
+        title: "7 ngày tới",
+        rows: [
+          { label: "Tiền đang có", amount: c.week.cashOnHand, tone: "neutral" },
+          { label: "Khách hẹn trả", amount: c.week.collect, tone: "in" },
+          { label: "Cần trả NCC", amount: c.week.pay, tone: "out" },
+          {
+            label: c.week.gap >= 0 ? "Còn dư" : "Còn thiếu",
+            amount: Math.abs(c.week.gap),
+            tone: c.week.gap >= 0 ? "in" : "out",
+          },
+        ],
+      });
+    result.cards.push({
+      type: "totals",
+      title: "Nguồn vốn",
+      rows: [
+        { label: "Tổng vốn", amount: c.totalCapital, tone: "neutral" },
+        { label: "Vay", amount: c.borrowed, tone: "out" },
+        { label: "Lãi/tháng", amount: c.monthlyInterest, tone: "out" },
+        { label: "Vốn lưu động", amount: c.workingCapital, tone: c.workingCapital >= 0 ? "in" : "out" },
+      ],
+    });
+    result.suggestions = week
+      ? ["Ai hẹn trả tuần này?", "Vốn của tôi đang bao nhiêu?"]
+      : ["Tuần này có đủ tiền trả nhà cung cấp không?", "Hôm nay ai hẹn trả?"];
+  } else if (tool === "get_weekly")
     sums("Tuần này", [
       { label: "Bán chịu", amount: ctx.weekly?.newCredit ?? 0 },
       { label: "Đã thu", amount: ctx.weekly?.collected ?? 0 },

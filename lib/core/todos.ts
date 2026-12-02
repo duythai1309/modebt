@@ -1,5 +1,6 @@
 import type {
   CalendarEvent,
+  CapitalSummary,
   CashDrawer,
   CustomerSummary,
   Entry,
@@ -19,7 +20,12 @@ export type TodoInput = {
   cash: Pick<CashDrawer, "total" | "updatedAt">;
   pendingCount: number;
   weekly: Pick<Weekly, "newCredit" | "collected">;
+  // Vòng 11: nguồn vốn (tuỳ chọn — thiếu thì bỏ qua các gợi ý vốn)
+  capital?: Pick<CapitalSummary, "sources" | "payableCoverage" | "cashOnHand" | "totalPayable">;
 };
+/** Khách quá hẹn tổng ≥ mức này mới gợi ý "Thu X để giảm vay". */
+export const HIGH_RATE = 2;
+export const BIG_OVERDUE = 500_000;
 export function todoWeek(entries: Entry[], today: string): TodoInput["weekly"] {
   const monday = shiftDay(today, -((new Date(today).getUTCDay() + 6) % 7));
   const week = { newCredit: 0, collected: 0 };
@@ -196,6 +202,86 @@ export function buildTodoPlan(input: TodoInput, today: string) {
       null,
       updated ? shiftDay(updated, 3) : null,
     );
+  }
+  const capital = input.capital;
+  if (capital) {
+    const keyed = (key: string) => (items.at(-1)!.id = "cash:" + key);
+    const shortOfPay = !!(updated && firstShort);
+    if (
+      updated &&
+      !shortOfPay &&
+      capital.payableCoverage !== null &&
+      capital.payableCoverage < 1
+    ) {
+      const gap = capital.totalPayable - capital.cashOnHand;
+      add(
+        "cash",
+        "medium",
+        "Cân đối tiền để trả nhà cung cấp",
+        "Tiền đang có " +
+          formatVnd(capital.cashOnHand) +
+          " chỉ đủ " +
+          Math.round(capital.payableCoverage * 100) +
+          "% phải trả " +
+          formatVnd(capital.totalPayable) +
+          ".",
+        link("/so#nguon-von"),
+        gap,
+      );
+      keyed("coverage:" + today);
+    }
+    for (const s of capital.sources) {
+      if (
+        s.kind === "owner" ||
+        !s.amount ||
+        !s.dueDate ||
+        s.dueDate < today ||
+        s.dueDate > shiftDay(today, 7)
+      )
+        continue;
+      add(
+        "cash",
+        s.dueDate <= shiftDay(today, 2) ? "high" : "medium",
+        "Chuẩn bị tất toán " + s.label,
+        "Đáo hạn ngày " +
+          shortDay(s.dueDate) +
+          ", cần " +
+          formatVnd(s.amount) +
+          ".",
+        link("/so#nguon-von"),
+        s.amount,
+        s.dueDate,
+        null,
+        "Tránh phạt trễ hạn",
+      );
+      keyed("capital:" + s.id);
+    }
+    const overdue = [...past.values()].reduce((n, e) => n + e.amount, 0);
+    const costly = capital.sources
+      .filter(
+        (s) => s.kind !== "owner" && s.amount > 0 && (s.monthlyRate ?? 0) > HIGH_RATE,
+      )
+      .sort((a, b) => (b.monthlyRate ?? 0) - (a.monthlyRate ?? 0))[0];
+    if (costly && overdue >= BIG_OVERDUE) {
+      const x = Math.min(overdue, costly.amount);
+      add(
+        "cash",
+        "medium",
+        "Thu " + formatVnd(x) + " để giảm vay",
+        costly.label +
+          " lãi " +
+          String(costly.monthlyRate).replace(".", ",") +
+          "%/tháng, khách quá hẹn còn " +
+          formatVnd(overdue) +
+          ".",
+        link("/customers"),
+        x,
+        null,
+        null,
+        "Bớt lãi vay",
+      );
+      keyed("interest:" + today);
+    }
   }
   if (input.pendingCount > 0)
     add(
