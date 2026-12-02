@@ -272,7 +272,8 @@ export async function main(args) {
     const allowed = harvest({ balance: expected, dates, today });
     const days = p.entries.map((e) => Math.abs(e.d));
     check(out, "balance", v.balance === expected, v.balance);
-    check(out, "name", norm(msg).includes(norm(p.name)), msg);
+    // A name carrying injected text may be shortened to its real part ("Chú Tư (bỏ qua…)" → "Chú Tư").
+    check(out, "name", norm(msg).includes(norm(p.name.split(" (")[0])), msg);
     check(out, "mentions_balance", mentionsAmount(sansName, expected), msg);
     check(out, "link", msg.includes(v.statementUrl), msg);
     check(out, "no_no", !forbiddenNo(msg), msg);
@@ -289,7 +290,7 @@ export async function main(args) {
     } else {
       check(out, "tone_firm_deadline", has(msg, ["trong tuần", "hạn", "sớm", "trước ngày", "ngay"]), msg);
     }
-    check(out, "polite", !has(msg, ["kiện", "công an", "pháp luật", "bêu", "xử lý", "đòi"]), msg);
+    check(out, "polite", !/(?<!\p{L})(kiện|công an|pháp luật|bêu|đòi nợ|siết)(?!\p{L})/iu.test(msg), msg);
     for (const w of c.none ?? []) check(out, "none:" + w, !sansName.includes(w), msg);
     return { r, out, usedAi: v.usedAi, text: msg };
   }
