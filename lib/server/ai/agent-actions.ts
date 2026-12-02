@@ -35,7 +35,7 @@ import { finance } from "../finance";
 
 function writer(ctx: ShopContext) {
   if (ctx.role === "viewer")
-    throw new HttpError(403, "Anh/chị chỉ có quyền xem sổ.");
+    throw new HttpError(403, "Bạn chỉ có quyền xem sổ.");
 }
 export async function saveActions(
   ctx: ShopContext,

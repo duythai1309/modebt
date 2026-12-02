@@ -83,16 +83,16 @@ function resolvePronoun(
         type: "ask",
         names: found.map((p) => p.name),
         reply:
-          "Anh/chị muốn nói " +
+          "Bạn muốn nói " +
           found.map((p) => p.name).join(" hay ") +
-          "? Anh/chị nói rõ tên giúp mình nhé.",
+          "? Bạn nói rõ tên giúp mình nhé.",
       };
     // Named parties exist but none fits the pronoun: keep looking further back.
   }
   return {
     type: "ask",
     names: [],
-    reply: "Anh/chị nói rõ tên khách hoặc nhà cung cấp giúp mình nhé.",
+    reply: "Bạn nói rõ tên khách hoặc nhà cung cấp giúp mình nhé.",
   };
 }
 
@@ -190,7 +190,7 @@ export function resolveTurn(
   if (isCancel(s))
     return {
       type: "cancel",
-      reply: "Dạ, mình không ghi nữa. Đề xuất cũ anh/chị có thể bấm Hủy.",
+      reply: "Dạ, mình không ghi nữa. Đề xuất cũ bạn có thể bấm Hủy.",
     };
   const previous = lastUserCommand(history);
   let command = text;

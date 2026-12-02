@@ -18,7 +18,7 @@ export async function loadDashboard(
       "entries",
       ctx.shop.id,
       undefined,
-      "id,customer_id,kind,due_date,amount,occurred_at,source,voided_at",
+      "id,customer_id,kind,due_date,amount,occurred_at,source,voided_at,items,note,void_reason,replaces_entry_id",
     ),
     rowsFor(ctx.supabase, "promises", ctx.shop.id),
   ]);

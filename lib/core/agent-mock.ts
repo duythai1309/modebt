@@ -1,3 +1,4 @@
+import { mockSkill, type SkillContext } from "./skills";
 import { digitizeVi, spokenAmount } from "./voice-text";
 import type {
   AgentRequest,
@@ -20,7 +21,7 @@ import {
   parseAmountVi,
 } from "./vi";
 
-export type AgentContext = {
+export type AgentContext = SkillContext & {
   now: string;
   parties: CustomerSummary[];
   events?: CalendarEvent[];
@@ -154,7 +155,7 @@ export function agentReply(reply: string, tool?: AgentToolName): AgentResponse {
     actions: [],
     cards: [],
     toolsUsed: tool ? [tool] : [],
-    suggestions: ["Hôm nay ai hẹn trả?", "Tuần này cần trả bao nhiêu?"],
+    suggestions: [],
     usedAi: false,
   };
 }
@@ -170,8 +171,10 @@ export function mockAgent(
 ): AgentResponse {
   const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? ""),
     s = normalizeVi(text);
+  const extra = !hints.tool && mockSkill(text, ctx);
+  if (extra) return extra;
   const tool = hints.tool ?? agentIntent(text);
-  if (!tool) return agentReply("Anh/chị muốn xem sổ hay ghi một giao dịch?");
+  if (!tool) return agentReply("Bạn muốn xem sổ hay ghi một giao dịch?");
   const now = new Date(ctx.now),
     today = calendarToday(now);
   const result = agentReply("Đây là thông tin trong sổ.", tool);
@@ -185,7 +188,7 @@ export function mockAgent(
   ].includes(tool);
   if (write && ctx.viewer)
     return agentReply(
-      "Anh/chị đang có quyền xem. Vui lòng nhờ chủ cửa hàng xác nhận thao tác này.",
+      "Bạn đang có quyền xem. Vui lòng nhờ chủ cửa hàng xác nhận thao tác này.",
       tool,
     );
   const parsed = fallbackParse(text, now);
@@ -193,13 +196,13 @@ export function mockAgent(
   const amountText = text.replace(/\d{4}-\d{2}-\d{2}/g, "");
   const amount = spokenAmount(amountText) ?? parseAmountVi(amountText);
   if (write && /[-−]\s*\d/.test(amountText))
-    return agentReply("Anh/chị kiểm tra lại số tiền giúp mình nhé.", tool);
+    return agentReply("Bạn kiểm tra lại số tiền giúp mình nhé.", tool);
   if (
     write &&
     /(?:;|\bva\b|\broi\b)\s*(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(s)
   )
     return agentReply(
-      "Anh/chị tách từng thao tác để mình ghi đúng đối tác và số tiền nhé.",
+      "Bạn tách từng thao tác để mình ghi đúng đối tác và số tiền nhé.",
       tool,
     );
   const kind = /^(nhan tien|thu tien)/.test(s)
@@ -265,7 +268,7 @@ export function mockAgent(
     for (const party of choices.slice(0, 8))
       result.cards.push({ type: "party", party });
     if (!choices.length) result.reply = "Chưa tìm thấy đối tác phù hợp.";
-    if (choices.length > 1) result.reply = "Anh/chị muốn xem đối tác nào?";
+    if (choices.length > 1) result.reply = "Bạn muốn xem đối tác nào?";
   } else if (tool === "get_cash")
     sums("Tiền đang có", [
       { label: "Tiền mặt", amount: ctx.cash?.cash ?? 0 },
@@ -336,7 +339,7 @@ export function mockAgent(
       /\b(?:hen|han|ngay)\s+\d|\b\d{1,2}\/\d{1,2}/.test(s) &&
       ["record_entry", "create_promise"].includes(tool)
     )
-      return agentReply("Anh/chị kiểm tra lại ngày hẹn nhé.", tool);
+      return agentReply("Bạn kiểm tra lại ngày hẹn nhé.", tool);
     const a: ProposedAction = {
       id:
         "mock-" +
@@ -359,7 +362,7 @@ export function mockAgent(
       tool === "create_promise" ||
       tool === "draft_reminder"
     ) {
-      if (!name) return agentReply("Anh/chị muốn ghi cho đối tác nào?", tool);
+      if (!name) return agentReply("Bạn muốn ghi cho đối tác nào?", tool);
       if (!chosen) {
         a.candidates = choices.map(({ id: partyId, name, role, balance }) => ({
           partyId,
@@ -377,7 +380,7 @@ export function mockAgent(
     }
     if (tool === "record_entry") {
       if (!amount)
-        return agentReply("Anh/chị cho biết số tiền cần ghi nhé.", tool);
+        return agentReply("Bạn cho biết số tiền cần ghi nhé.", tool);
       const verb = {
         credit: "Ghi bán chịu",
         payment: "Nhận tiền",
@@ -407,7 +410,7 @@ export function mockAgent(
         );
     } else if (tool === "create_promise") {
       if (!date || !(amount ?? chosen?.balance))
-        return agentReply("Anh/chị cho biết số tiền và ngày hẹn nhé.", tool);
+        return agentReply("Bạn cho biết số tiền và ngày hẹn nhé.", tool);
       a.kind = "promise";
       a.title = "Hẹn thanh toán";
       a.promise = {
@@ -454,7 +457,7 @@ export function mockAgent(
         bank = readCash(s.split("tai khoan")[1] ?? "");
       if (cash === null || bank === null)
         return agentReply(
-          "Anh/chị cho biết tiền mặt và tiền trong tài khoản nhé.",
+          "Bạn cho biết tiền mặt và tiền trong tài khoản nhé.",
           tool,
         );
       a.kind = "cash";
@@ -465,7 +468,7 @@ export function mockAgent(
         { label: "Tài khoản", value: formatVnd(bank) },
       ];
     } else
-      return agentReply("Anh/chị chọn giao dịch cần hủy trong sổ nhé.", tool);
+      return agentReply("Bạn chọn giao dịch cần hủy trong sổ nhé.", tool);
     const value = a.entry?.amount ?? a.promise?.amount;
     if (value) a.lines.push({ label: "Số tiền", value: formatVnd(value) });
     if (date && (a.entry?.dueDate || a.promise)) {
@@ -473,7 +476,7 @@ export function mockAgent(
       if (date < today) a.warnings.push("Ngày hẹn đã qua.");
     }
     result.actions = [a];
-    result.reply = "Anh/chị kiểm tra thông tin rồi xác nhận nhé.";
+    result.reply = "Bạn kiểm tra thông tin rồi xác nhận nhé.";
   }
   return result;
 }

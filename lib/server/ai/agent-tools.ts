@@ -1,3 +1,8 @@
+import {
+  executeExtra,
+  extraSchemas,
+  extraDescriptions,
+} from "./agent-plan-tools";
 import { z } from "zod";
 import type {
   AgentRequest,
@@ -22,6 +27,7 @@ import { loadCapital } from "../capital";
 import { dbResult } from "../http";
 
 const tools = {
+  ...extraDescriptions,
   find_party:
     "Tìm đối tác theo một phần tên khi chưa rõ là ai (vd 'tìm khách tên Lan'). Muốn biết số dư/còn bao nhiêu của một người cụ thể thì dùng get_party.",
   get_party:
@@ -48,6 +54,7 @@ export const writeNames = new Set<AgentToolName>([
   "create_party",
   "update_cash",
   "void_entry",
+  "propose_plan",
 ]);
 const named = new Set<AgentToolName>([
   "find_party",
@@ -59,6 +66,8 @@ const named = new Set<AgentToolName>([
   "void_entry",
 ]);
 export function toolSchema(tool: AgentToolName) {
+  if (tool in extraSchemas)
+    return extraSchemas[tool as keyof typeof extraSchemas];
   return z.strictObject({
     ...(writeNames.has(tool)
       ? { commandText: z.string().trim().min(1).max(1000).optional() }
@@ -102,9 +111,18 @@ export async function loadAgentLedger(ctx: ShopContext, now: Date) {
     payableSchedule: dashboard.reports.payableSchedule,
     today,
     from: today,
-    to: shiftDay(today, 6),
+    to: shiftDay(today, 30),
   });
   return {
+    entries: dashboard.entries,
+    promises: dashboard.promises,
+    figures:
+      dbResult(
+        await ctx.supabase
+          .from("monthly_figures")
+          .select("month,revenue,cogs,expenses")
+          .eq("shop_id", ctx.shop.id),
+      ) ?? [],
     parties: dashboard.customers,
     events: [...calendar.overdue, ...calendar.events],
     weekly: todoWeek(dashboard.entries, today),
@@ -114,7 +132,7 @@ export async function loadAgentLedger(ctx: ShopContext, now: Date) {
     viewer: ctx.role === "viewer",
   } satisfies AgentContext;
 }
-export async function executeAgentTool(
+async function executeSingle(
   tool: AgentToolName,
   args: unknown,
   req: AgentRequest,
@@ -130,7 +148,7 @@ export async function executeAgentTool(
     .parse(toolSchema(tool).parse(args));
   if (writeNames.has(tool) && ctx.role === "viewer")
     return agentReply(
-      "Anh/chị có quyền xem sổ. Vui lòng nhờ chủ cửa hàng ghi giao dịch.",
+      "Bạn có quyền xem sổ. Vui lòng nhờ chủ cửa hàng ghi giao dịch.",
       tool,
     );
   const last = req.messages.at(-1)!.text;
@@ -141,10 +159,7 @@ export async function executeAgentTool(
     writeNames.has(tool) &&
     tool !== intent
   )
-    return agentReply(
-      "Mình sẽ đề xuất đúng thao tác anh/chị vừa yêu cầu.",
-      tool,
-    );
+    return agentReply("Mình sẽ đề xuất đúng thao tác bạn vừa yêu cầu.", tool);
   // Only the person's own words are acted on: a model-quoted command is used when it
   // matches the last message after normalising case/accents/punctuation, else the message itself.
   const text =
@@ -157,7 +172,7 @@ export async function executeAgentTool(
       : last;
   const single: AgentRequest = { ...req, messages: [{ role: "user", text }] };
   if (partyName && !normalizeVi(text).includes(normalizeVi(partyName)))
-    return agentReply("Anh/chị nói rõ tên đối tác giúp mình nhé.", tool);
+    return agentReply("Bạn nói rõ tên đối tác giúp mình nhé.", tool);
   if (tool === "void_entry") {
     const id = text.match(/\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b/i)?.[0];
     let row;
@@ -190,7 +205,7 @@ export async function executeAgentTool(
     }
     if (!row || row.voided_at)
       return agentReply(
-        "Anh/chị cho biết mã giao dịch, hoặc tên đối tác và giao dịch gần nhất cần hủy.",
+        "Bạn cho biết mã giao dịch, hoặc tên đối tác và giao dịch gần nhất cần hủy.",
         tool,
       );
     const party = ledger.parties.find((p) => p.id === row.customer_id);
@@ -201,7 +216,7 @@ export async function executeAgentTool(
       " · " +
       calendarToday(new Date(row.occurred_at));
     const r = agentReply(
-      "Anh/chị kiểm tra giao dịch cần hủy rồi xác nhận nhé.",
+      "Bạn kiểm tra giao dịch cần hủy rồi xác nhận nhé.",
       tool,
     );
     r.actions.push({
@@ -225,4 +240,23 @@ export async function executeAgentTool(
     partyName: writeNames.has(tool) ? undefined : partyName,
     entryKind,
   });
+}
+
+export async function executeAgentTool(
+  tool: AgentToolName,
+  args: unknown,
+  req: AgentRequest,
+  ctx: ShopContext,
+  ledger: AgentContext,
+): Promise<AgentResponse> {
+  if (tool in extraSchemas)
+    return executeExtra(
+      tool as keyof typeof extraSchemas,
+      args,
+      req,
+      ctx,
+      ledger,
+      executeSingle,
+    );
+  return executeSingle(tool, args, req, ctx, ledger);
 }

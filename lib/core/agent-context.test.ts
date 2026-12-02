@@ -39,14 +39,14 @@ describe("resolveTurn", () => {
     expect(run(u("chị ấy mua chịu 30 nghìn"))).toMatchObject({ type: "ask", names: [] });
   });
   it("applies corrections to the previous command", () => {
-    expect(said(run(u("ghi Chị Hoa mua chịu 50 nghìn"), a("Anh/chị kiểm tra thông tin rồi xác nhận nhé."), u("à nhầm, 70 nghìn")))).toBe("ghi Chị Hoa mua chịu 70 nghìn");
+    expect(said(run(u("ghi Chị Hoa mua chịu 50 nghìn"), a("Bạn kiểm tra thông tin rồi xác nhận nhé."), u("à nhầm, 70 nghìn")))).toBe("ghi Chị Hoa mua chịu 70 nghìn");
     expect(said(run(u("nhận tiền Quán cơm Bình Dân 500 nghìn"), a("..."), u("không phải 500 mà là 600 nghìn")))).toBe("nhận tiền Quán cơm Bình Dân 600 nghìn");
     expect(said(run(u("ghi Anh Tuấn mua chịu 60 nghìn"), a("..."), u("sửa lại thành 65")))).toBe("ghi Anh Tuấn mua chịu 65 nghìn");
     expect(said(run(u("ghi Cô Lan mua chịu 80 nghìn"), a("..."), u("à nhầm, Chị Hoa chứ không phải Cô Lan")))).toBe("ghi Chị Hoa mua chịu 80 nghìn");
     expect(said(run(u("hẹn Cô Lan trả 500 nghìn ngày mai"), a("..."), u("à nhầm, thứ 2 tuần sau")))).toBe("hẹn Cô Lan trả 500 nghìn thứ 2 tuần sau");
   });
   it("fills a missing name and follows up read questions", () => {
-    expect(said(run(u("ghi mua chịu 50 nghìn"), a("Anh/chị muốn ghi cho đối tác nào?"), u("Cô Lan")))).toBe("ghi Cô Lan mua chịu 50 nghìn");
+    expect(said(run(u("ghi mua chịu 50 nghìn"), a("Bạn muốn ghi cho đối tác nào?"), u("Cô Lan")))).toBe("ghi Cô Lan mua chịu 50 nghìn");
     expect(said(run(u("Cô Lan còn bao nhiêu?"), a("Cô Lan còn 1.000.000đ."), u("thế còn Chị Hoa?")))).toMatch(/^Chị Hoa còn bao nhiêu\??$/);
   });
   it("cancels without touching the ledger", () => {

@@ -669,7 +669,7 @@ export type AgentPlan = {
 };
 export type Round14Card =
   | { type: "plan"; plan: AgentPlan }
-  | { type: "entries"; title: string; items: Entry[]; parties: { id: string; name: string }[] }
+  | { type: "entries"; title: string; items: Entry[]; parties: { id: string; name: string }[]; issues?: {entryId:string; reason:string}[] }
   | { type: "aging"; role: PartyRole; buckets: { label: string; amount: number }[] }
   | { type: "ranking"; title: string; role: PartyRole; items: { partyId: string; name: string; amount: number; reason: string }[] }
   | { type: "compare"; title: string; current: number | null; previous: number | null; delta: number | null; from: string; to: string }
