@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+<title id="title">Mascot trợ lý Modebt</title>
+<desc id="desc">Bạn nhỏ tròn tím hồng, mặt trắng, mắt chấm và ngôi sao nhỏ.</desc>
+
+<defs>
+<radialGradient id="orb" cx="28%" cy="20%" r="90%"><stop stop-color="#F0D9FF"/><stop offset=".4" stop-color="#C08AF5"/><stop offset=".76" stop-color="#9A4BE0"/><stop offset="1" stop-color="#A52DBF"/></radialGradient>
+<radialGradient id="rim" cx="76%" cy="25%" r="70%"><stop stop-color="#EE75C5" stop-opacity=".8"/><stop offset="1" stop-color="#DF66DC" stop-opacity="0"/></radialGradient>
+<linearGradient id="star" x2="0" y2="1"><stop stop-color="#E45BBA"/><stop offset="1" stop-color="#9E3CDF"/></linearGradient>
+</defs>
+<ellipse class="shadow" cx="48" cy="89" rx="22" ry="3" fill="#733587" opacity=".12"/>
+<g class="bob">
+<circle cx="46" cy="50" r="34" fill="url(#orb)"/>
+<circle cx="46" cy="50" r="34" fill="url(#rim)"/>
+<ellipse cx="29" cy="30" rx="8" ry="15" fill="#FFF" opacity=".16" transform="rotate(35 29 30)"/>
+<path d="M31 28C27 29 24 34 24 41V46C24 57 30 62 41 62H55C65 62 70 58 70 49V43C70 34 65 29 56 28C48 27 39 27 31 28Z" fill="#FFFDFE"/>
+<g class="eyes" fill="#C04EB6"><rect x="36" y="39" width="4" height="7" rx="2"/><rect x="54" y="39" width="4" height="7" rx="2"/></g>
+<path d="M43 52Q47 55 51 52" fill="none" stroke="#C86DBE" stroke-width="1.7" stroke-linecap="round"/>
+<path class="spark" d="M80 7C81.6 13.5 83.5 15.4 90 17C83.5 18.6 81.6 20.5 80 27C78.4 20.5 76.5 18.6 70 17C76.5 15.4 78.4 13.5 80 7Z" fill="url(#star)"/>
+</g>
+
+</svg>
