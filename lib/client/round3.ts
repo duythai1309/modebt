@@ -30,8 +30,10 @@ import {
 let cashValue = { cash: 1800000, bank: 2400000 };
 let cashUpdatedAt = new Date().toISOString();
 let capitalSources: CapitalSource[] = [];
-export function mockTodoFinances(totalPayable = 0) {
+export function mockTodoFinances() {
+  // Mock: gợi ý vốn theo đáo hạn / lãi cao; độ phủ phải trả chỉ tính ở server.
   const cashOnHand = cashValue.cash + cashValue.bank;
+  const totalPayable = 0;
   return {
     cash: { total: cashOnHand, updatedAt: cashUpdatedAt },
     pendingCount: payments.filter(p => p.status === "pending").length,

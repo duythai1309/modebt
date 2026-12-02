@@ -1617,3 +1617,10 @@
     grid-column: 1 / -1;
   }
 }
+/* Chữ tiền trong ô lịch đã tô màu: tông đậm để giữ tương phản ≥ 4.5:1 */
+.ov .ov-day:is(.ev-in, .ev-mix) .ov-in {
+  color: #166534;
+}
+.ov .ov-day:is(.ev-out, .ev-mix) .ov-out {
+  color: #1e40af;
+}
