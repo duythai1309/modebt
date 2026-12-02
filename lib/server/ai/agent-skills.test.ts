@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import type { Ai } from "./client";
 import type { ShopContext } from "../store";
@@ -156,6 +157,9 @@ it("excludes propose_plan for viewers and bundles all three prompt skills", () =
     "ledger_cleanup",
   ] as const) {
     expect(loadSkill(name)).toContain(`name: ${name}`);
+    expect(loadSkill(name)).toBe(
+      readFileSync(new URL(`./skills/${name}.md`, import.meta.url), "utf8"),
+    );
     expect(skillTools(name).length).toBeGreaterThan(1);
   }
   expect(AGENT_PERSONA).toContain("Xưng mình, gọi bạn");
