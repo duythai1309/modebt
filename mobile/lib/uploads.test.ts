@@ -29,6 +29,8 @@ vi.mock("expo-image-manipulator", () => ({
       resize: vi.fn(),
       release: vi.fn(),
       renderAsync: async () => ({
+        width: 2200,
+        height: 3000,
         release: vi.fn(),
         saveAsync: async () => ({ uri: "file:///page.jpg" }),
       }),

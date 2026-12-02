@@ -1,0 +1,24 @@
+{
+  "label": "Measured local Chromium replay of voice-hard/hard-001.m4a, 5 seconds per profile; no physical microphone or API. Not transcription accuracy.",
+  "before": {
+    "bytes": 79508,
+    "ms": 5004.800000071526,
+    "bytesPerSecond": 15886.349104632298,
+    "mime": "audio/webm;codecs=opus"
+  },
+  "after": {
+    "bytes": 20544,
+    "ms": 5033.5,
+    "bytesPerSecond": 4081.4542564815733,
+    "mime": "audio/webm;codecs=opus",
+    "inputSampleRate": 16000,
+    "settings": {
+      "channelCount": 1,
+      "deviceId": "WebAudio-3b309f41-8fac-46db-9bae-b28cc9e4a018",
+      "latency": 0.01,
+      "sampleRate": 16000,
+      "sampleSize": 16
+    },
+    "targetBitsPerSecond": 32000
+  }
+}

@@ -52,6 +52,20 @@ export async function resizeWebImage(blob: Blob) {
     );
     if (output.type !== "image/jpeg" || !output.size)
       throw new Error("Chưa tạo được ảnh JPEG.");
+    // Ảnh đã nhỏ (không phải thu nhỏ, bản mới không nhẹ hơn) → giữ nguyên, khỏi nén lại làm mờ chữ.
+    if (
+      size.width === width &&
+      size.height === height &&
+      output.size >= blob.size &&
+      /^image\/(jpeg|png|webp)$/.test(blob.type)
+    )
+      return {
+        blob,
+        width,
+        height,
+        originalBytes: blob.size,
+        bytes: blob.size,
+      };
     return {
       blob: output,
       ...size,
