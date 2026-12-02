@@ -1,5 +1,7 @@
-import {Suspense} from 'react';
-import { ReminderComposer } from '@/components/remind/ReminderComposer';
-type Props={params:Promise<{id:string}>};
-async function Content({params}:Props){const {id}=await params;return <ReminderComposer id={id}/>;}
-export default function Page(props:Props){return <Suspense fallback={<p className="skeleton">Đang mở sổ…</p>}><Content {...props}/></Suspense>;}
+import { redirect } from "next/navigation";
+
+// Tính năng nhắc khách đã bỏ trên web (vẫn còn ở app iPhone qua /api/reminders).
+// Giữ route cũ để link/bookmark cũ không lỗi: chuyển về danh sách khách hàng.
+export default function Page() {
+  redirect("/customers");
+}

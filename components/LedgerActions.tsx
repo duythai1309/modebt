@@ -1,47 +1,12 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Undo2, X } from "lucide-react";
 import type { Entry, EntryKind } from "@/lib/contracts";
 import { LedgerContext } from "@/lib/client/LedgerContext";
 import { round3 } from "@/lib/client/round3";
 import { api } from "@/lib/client/api";
-import { useLoad } from "@/lib/client/useLoad";
 import { formatVnd } from "@/lib/core/format";
 import { EntrySheet } from "./customer/EntrySheet";
-import { Sheet } from "./ui/Sheet";
-
-function ReminderPicker({ onClose }: { onClose: () => void }) {
-  const { data, error } = useLoad(useCallback(() => api.listCustomers(), []));
-  const router = useRouter();
-  return (
-    <Sheet title="Nhắc khách nào?" onClose={onClose}>
-      <p className="muted">Chọn một khách để soạn lời nhắc khéo.</p>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {!data && !error && <p className="skeleton">Đang mở danh sách…</p>}
-      {data?.length === 0 && <p>Thêm khách đầu tiên để bắt đầu nhé.</p>}
-      <div className="stack">
-        {data?.map((c) => (
-          <button
-            className="row"
-            key={c.id}
-            onClick={() => {
-              onClose();
-              router.push(`/customers/${c.id}/remind`);
-            }}
-          >
-            <span>{c.name}</span>
-            <strong className="debt">{formatVnd(c.balance)}</strong>
-          </button>
-        ))}
-      </div>
-    </Sheet>
-  );
-}
 
 export function LedgerActionsProvider({
   children,
@@ -56,7 +21,6 @@ export function LedgerActionsProvider({
       .catch(() => setCanWrite(false));
   }, []);
   const [entry, setEntry] = useState<{ kind: EntryKind; id?: string }>();
-  const [remind, setRemind] = useState(false);
   const [toast, setToast] = useState<{ entry: Entry; name?: string }>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,7 +44,6 @@ export function LedgerActionsProvider({
         openQuick: () => {
           if (canWrite) setEntry({ kind: "credit" });
         },
-        openReminder: () => setRemind(true),
         notify,
       }}
     >
@@ -93,7 +56,6 @@ export function LedgerActionsProvider({
           onSaved={(entry, name) => notify(entry, name)}
         />
       )}
-      {remind && <ReminderPicker onClose={() => setRemind(false)} />}
       {toast && (
         <aside className="toast" aria-label="Thông báo ghi sổ">
           <div className="row">

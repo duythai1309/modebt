@@ -21,7 +21,10 @@ export type TodoInput = {
   pendingCount: number;
   weekly: Pick<Weekly, "newCredit" | "collected">;
   // Vòng 11: nguồn vốn (tuỳ chọn — thiếu thì bỏ qua các gợi ý vốn)
-  capital?: Pick<CapitalSummary, "sources" | "payableCoverage" | "cashOnHand" | "totalPayable">;
+  capital?: Pick<
+    CapitalSummary,
+    "sources" | "payableCoverage" | "cashOnHand" | "totalPayable"
+  >;
 };
 /** Khách quá hẹn tổng ≥ mức này mới gợi ý "Thu X để giảm vay". */
 export const HIGH_RATE = 2;
@@ -42,7 +45,16 @@ export function todoWeek(entries: Entry[], today: string): TodoInput["weekly"] {
 const rank = { high: 0, medium: 1, low: 2 };
 const shortDay = (day: string) => day.slice(8, 10) + "/" + day.slice(5, 7);
 const link = (href: string): TodoAction => ({ type: "link", href });
-export function buildTodoPlan(input: TodoInput, today: string) {
+export type TodoOptions = {
+  /** false (web): không sinh việc "Nhắc X"; khách quá hẹn thành "Nhận tiền từ X". Mặc định true (app iPhone). */
+  remind?: boolean;
+};
+export function buildTodoPlan(
+  input: TodoInput,
+  today: string,
+  options: TodoOptions = {},
+) {
+  const remind = options.remind ?? true;
   const items: TodoItem[] = [];
   function add(
     kind: TodoItem["kind"],
@@ -135,15 +147,19 @@ export function buildTodoPlan(input: TodoInput, today: string) {
   }
   for (const e of past.values()) {
     add(
-      "remind",
+      remind ? "remind" : "collect",
       "high",
-      "Nhắc " + e.partyName + " thanh toán",
+      remind
+        ? "Nhắc " + e.partyName + " thanh toán"
+        : "Nhận tiền từ " + e.partyName,
       "Quá hẹn từ " +
         shortDay(e.date) +
         ", còn " +
         formatVnd(e.amount) +
         " theo lời hẹn.",
-      { type: "remind", customerId: e.partyId },
+      remind
+        ? { type: "remind", customerId: e.partyId }
+        : { type: "payment", customerId: e.partyId },
       e.amount,
       e.date,
       parties.get(e.partyId),
@@ -268,7 +284,10 @@ export function buildTodoPlan(input: TodoInput, today: string) {
     const overdue = [...past.values()].reduce((n, e) => n + e.amount, 0);
     const costly = capital.sources
       .filter(
-        (s) => s.kind !== "owner" && s.amount > 0 && (s.monthlyRate ?? 0) > HIGH_RATE,
+        (s) =>
+          s.kind !== "owner" &&
+          s.amount > 0 &&
+          (s.monthlyRate ?? 0) > HIGH_RATE,
       )
       .sort((a, b) => (b.monthlyRate ?? 0) - (a.monthlyRate ?? 0))[0];
     if (costly && overdue >= BIG_OVERDUE) {
@@ -333,7 +352,7 @@ export function buildTodoPlan(input: TodoInput, today: string) {
     a.id.localeCompare(b.id);
   // Reserve a slot for the grouped action if overdue rows would fall outside the kind limit.
   const excluded = new Set<TodoItem>();
-  for (const kind of ["pay", "remind"] as const) {
+  for (const kind of ["pay", remind ? "remind" : "collect"] as const) {
     const sorted = items
       .filter((t) => t.kind === kind)
       .sort((a, b) => rank[a.priority] - rank[b.priority] || byScore(a, b));
@@ -346,7 +365,9 @@ export function buildTodoPlan(input: TodoInput, today: string) {
     const label =
       kind === "pay"
         ? `Trả ${count} nhà cung cấp quá hạn khác`
-        : `Nhắc ${count} khách quá hẹn khác`;
+        : remind
+          ? `Nhắc ${count} khách quá hẹn khác`
+          : `Thu ${count} khách quá hẹn khác`;
     add(
       kind,
       "medium",
@@ -425,6 +446,7 @@ export function buildTodoPlan(input: TodoInput, today: string) {
 export function buildTodoCandidates(
   input: TodoInput,
   today: string,
+  options: TodoOptions = {},
 ): TodoItem[] {
-  return buildTodoPlan(input, today).items;
+  return buildTodoPlan(input, today, options).items;
 }

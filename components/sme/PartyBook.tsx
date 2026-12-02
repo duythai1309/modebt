@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import type {
   CashDrawer,
@@ -15,7 +14,6 @@ import type {
 } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { round3 } from "@/lib/client/round3";
-import { setPayableReminder } from "@/lib/client/payable-reminders";
 import { useLedgerLoad, ledgerChanged } from "@/lib/client/useLedgerLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { formatDay, formatVnd } from "@/lib/core/format";
@@ -29,7 +27,6 @@ import {
   labels,
   partyPath,
 } from "@/lib/client/display";
-import { LastReminderNote } from "@/components/customer/LastReminderNote";
 import { PromiseSheet } from "@/components/customer/PromiseSheet";
 import { ShareLinkButton } from "@/components/customer/ShareLinkButton";
 import { VoidSheet } from "@/components/customer/VoidSheet";
@@ -277,7 +274,7 @@ export function PartyBook({
         desc={
           supplier
             ? "Tổng cần trả, kỳ quá hạn và lịch trả từng tuần so với tiền đang có."
-            : "Tiền khách đang giữ, đã nằm bao lâu và ai nên nhắc trước hôm nay."
+            : "Tiền khách đang giữ, đã nằm bao lâu và nên thu của ai trước hôm nay."
         }
       >
         {supplier ? (
@@ -377,9 +374,6 @@ export function PartyBook({
                       </th>
                       <th>{supplier ? "Hạn gần nhất" : "Chờ"}</th>
                       <th>{supplier ? "Kỳ tới" : "Rủi ro"}</th>
-                      <th className="pb-act-col">
-                        <span className="sr-only">Thao tác</span>
-                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -463,7 +457,6 @@ function PartyRow({
   selected: boolean;
 }) {
   const supplier = role === "supplier";
-  const router = useRouter();
   const waited = daysSince(c.oldestUnpaidAt);
   const due = c.nextDue ? dueDays(c.nextDue.dueDate) : null;
   return (
@@ -568,18 +561,6 @@ function PartyRow({
           <span className="pb-muted">—</span>
         )}
       </td>
-      <td className="pb-act-col">
-        {!supplier && c.balance > 0 && (
-          <button
-            type="button"
-            className="pb-row-act"
-            aria-label={`Nhắc ${c.name}`}
-            onClick={() => router.push(`/customers/${c.id}/remind`)}
-          >
-            Nhắc
-          </button>
-        )}
-      </td>
     </tr>
   );
 }
@@ -603,6 +584,10 @@ function CollectHero({
   onFilter: (f: string) => void;
 }) {
   const { openEntry, canWrite } = useLedgerActions();
+  const [promiseFor, setPromiseFor] = useState<{
+    id: string;
+    balance: number;
+  }>();
   const r = summary?.reports;
   const w = summary?.weekly;
   const open = parties.filter((p) => p.balance > 0);
@@ -669,9 +654,9 @@ function CollectHero({
           </p>
         )}
       </section>
-      <section className="card pb-focus" aria-label="Ưu tiên nhắc hôm nay">
+      <section className="card pb-focus" aria-label="Ưu tiên thu tiền hôm nay">
         <header className="pb-row">
-          <h2>Ưu tiên nhắc hôm nay</h2>
+          <h2>Ưu tiên thu tiền hôm nay</h2>
           <button
             type="button"
             className="pb-link"
@@ -681,7 +666,9 @@ function CollectHero({
           </button>
         </header>
         {!focus.length && (
-          <p className="pb-muted">Chưa có khách cần nhắc. Sổ đang gọn gàng.</p>
+          <p className="pb-muted">
+            Chưa có khoản nào cần thu gấp. Sổ đang gọn gàng.
+          </p>
         )}
         <ol>
           {focus.map((c, i) => (
@@ -695,23 +682,32 @@ function CollectHero({
                 <small>{contactReason(c)}</small>
               </Link>
               <b className="pb-focus-amt">{formatVnd(c.balance)}</b>
-              <span className="pb-focus-act">
-                <Link className="button" href={`/customers/${c.id}/remind`}>
-                  Nhắc
-                </Link>
-                {canWrite && (
+              {canWrite && (
+                <span className="pb-focus-act">
                   <button
                     type="button"
+                    className="primary"
                     onClick={() => openEntry("payment", c.id)}
                   >
                     Nhận tiền
                   </button>
-                )}
-              </span>
+                  <button type="button" onClick={() => setPromiseFor(c)}>
+                    Hẹn thanh toán
+                  </button>
+                </span>
+              )}
             </li>
           ))}
         </ol>
       </section>
+      {promiseFor && (
+        <PromiseSheet
+          id={promiseFor.id}
+          balance={promiseFor.balance}
+          onClose={() => setPromiseFor(undefined)}
+          onSaved={ledgerChanged}
+        />
+      )}
     </div>
   );
 }
@@ -1044,7 +1040,6 @@ function PartyDetail({
   const [voided, setVoided] = useState<Entry>();
   const [promise, setPromise] = useState(false);
   const [share, setShare] = useState(false);
-  const [localReminder, setLocalReminder] = useState(false);
   const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("all");
   const ref = useRef<HTMLElement>(null);
   const scrolled = useRef(false);
@@ -1072,12 +1067,6 @@ function PartyDetail({
       ref.current?.scrollIntoView({ behavior: "instant", block: "start" });
     }
   }, [scrollOnLoad, load.data]);
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(`modebt:payable-reminder:${id}`);
-      if (stored) queueMicrotask(() => setLocalReminder(stored === "1"));
-    } catch {}
-  }, [id]);
   if (load.error)
     return (
       <p className="error" role="alert">
@@ -1232,15 +1221,6 @@ function PartyDetail({
               <button onClick={() => openEntry("purchase", id)}>
                 Nhập hàng chịu
               </button>
-              <button
-                onClick={() => {
-                  const value = !localReminder;
-                  setLocalReminder(value);
-                  setPayableReminder(id, value);
-                }}
-              >
-                {localReminder ? "Đã bật nhắc trước hạn" : "Đặt nhắc trước hạn"}
-              </button>
             </>
           ) : (
             <>
@@ -1251,22 +1231,11 @@ function PartyDetail({
                 Nhận tiền
               </button>
               <button onClick={() => openEntry("credit", id)}>Ghi sổ</button>
-              <Link className="button" href={`/customers/${id}/remind`}>
-                Nhắc thanh toán
-              </Link>
               <button onClick={() => setPromise(true)}>Hẹn thanh toán</button>
               <button onClick={() => setShare(!share)}>Link xem sổ</button>
             </>
           )}
         </div>
-        {supplier && (
-          <p className="pb-muted pb-note">
-            {localReminder
-              ? "Đã bật nhắc trong sổ này trước hạn 2 ngày."
-              : "Modebt nhắc bạn trước hạn 2 ngày khi mở sổ."}{" "}
-            Không gửi tin cho nhà cung cấp.
-          </p>
-        )}
         {!supplier && share && <ShareLinkButton id={id} />}
       </div>
 
@@ -1278,7 +1247,6 @@ function PartyDetail({
             <h3>
               {supplier ? "Đối chiếu theo lô hàng" : `Đối chiếu sổ ${c.name}`}
             </h3>
-            {!supplier && <LastReminderNote id={id} />}
           </div>
           <div className="pb-seg" role="group" aria-label="Lọc giao dịch">
             {(

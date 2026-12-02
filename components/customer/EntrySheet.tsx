@@ -299,9 +299,7 @@ export function EntrySheet({
                     />
                   </label>
                 )}
-                <p className="muted">
-                  Hạn: {formatDay(dueDate)} · nhắc bạn trước 2 ngày
-                </p>
+                <p className="muted">Hạn trả: {formatDay(dueDate)}</p>
               </div>
             )}
             <details className="entry-details">

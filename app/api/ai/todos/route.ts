@@ -21,20 +21,25 @@ export const GET = route(async (request: Request) => {
   const ctx = await requireShop();
   const today = calendarToday();
   const input = await loadTodoInput(ctx, today);
+  // ?web=1: trang web không còn tính năng nhắc khách → không sinh việc "Nhắc X".
+  // App iPhone gọi không có tham số nên giữ nguyên như cũ.
+  const web = new URL(request.url).searchParams.get("web") === "1";
+  const options = { remind: !web };
+  const slot = ctx.shop.id + (web ? ":web" : "");
   const now = Date.now();
   for (const [id, entry] of cache) if (entry.expires <= now) cache.delete(id);
   const key =
     today +
     ":" +
     createHash("sha256").update(JSON.stringify(input)).digest("hex");
-  const previous = cache.get(ctx.shop.id);
+  const previous = cache.get(slot);
   const entry: CacheEntry =
     previous?.key === key
       ? previous
       : {
           key,
           result: {
-            ...buildTodoPlan(input, today),
+            ...buildTodoPlan(input, today, options),
             usedAi: false,
             generatedAt: new Date(now).toISOString(),
           },
@@ -42,7 +47,7 @@ export const GET = route(async (request: Request) => {
           pending: false,
           expires: now + 86400000,
         };
-  cache.set(ctx.shop.id, entry);
+  cache.set(slot, entry);
   const refresh = new URL(request.url).searchParams.get("refresh") === "1";
   const result = entry.result;
   if (
@@ -55,7 +60,7 @@ export const GET = route(async (request: Request) => {
     if (ai) {
       const rules = result.usedAi
         ? {
-            ...buildTodoPlan(input, today),
+            ...buildTodoPlan(input, today, options),
             usedAi: false,
             generatedAt: new Date(now).toISOString(),
           }
@@ -66,7 +71,11 @@ export const GET = route(async (request: Request) => {
       setImmediate(() => {
         void rewriteTodos(rules, ai)
           .then((rewritten) => {
-            if (rewritten.usedAi && cache.get(ctx.shop.id) === entry)
+            if (
+              rewritten.usedAi &&
+              cache.get(slot) === entry &&
+              !(web && mentionsRemind(rewritten))
+            )
               entry.result = {
                 ...rewritten,
                 generatedAt: new Date().toISOString(),
@@ -83,3 +92,9 @@ export const GET = route(async (request: Request) => {
   }
   return result;
 });
+
+/** Bản AI viết lại cho web mà vẫn nói "nhắc" thì giữ bản rule-based. */
+function mentionsRemind(r: TodoResponse) {
+  const re = /(?<!\p{L})nhắc(?!\p{L})/iu;
+  return re.test(r.summary) || r.items.some((t) => re.test(t.title));
+}

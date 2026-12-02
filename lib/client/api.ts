@@ -37,9 +37,11 @@ const real: typeof mock = {
   getShareLink: (customerId) => request("share-links", "POST", { customerId }),
   revokeShareLink: (t) => request(`share-links/${t}`, "DELETE"),
   logReminder: (b) => request("reminders", "POST", b),
-  getTodos: (refresh?: boolean) => request("ai/todos" + (refresh ? "?refresh=1" : "")),
+  getTodos: (refresh?: boolean) =>
+    request("ai/todos?web=1" + (refresh ? "&refresh=1" : "")),
   getReports: () => request("reports"),
-  getCalendar: (from, to) => request("calendar?" + new URLSearchParams({ from, to })),
+  getCalendar: (from, to) =>
+    request("calendar?" + new URLSearchParams({ from, to })),
   parseEntry: (text) => request("ai/parse-entry", "POST", { text }),
   draftReminder: (customerId, tone) =>
     request("ai/reminder", "POST", { customerId, tone }),

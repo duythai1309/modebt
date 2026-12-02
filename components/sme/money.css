@@ -18,4 +18,8 @@
   --money-warn-soft: #fff4dc;
   --money-warn-bar: #d97706; /* chỉ cho thanh/chấm, không cho chữ */
   --money-total: #1d1220;
+  /* Trang Nhà cung cấp: số tiền PHẢI TRẢ hiện màu đỏ (yêu cầu chủ sản phẩm) */
+  --money-payable: #c81e1e; /* 5.9:1 trên trắng */
+  --money-payable-strong: #9b1c1c; /* 7.9:1 trên --money-payable-soft */
+  --money-payable-soft: #fdeceb;
 }
