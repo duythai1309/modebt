@@ -16,6 +16,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       ...(ai ? { package: "com.duythai201.modebt.ai" } : {}),
     },
+    experiments: {
+      ...config.experiments,
+      ...(process.env.EXPO_PUBLIC_WEB_BASE === "/ai" ? { baseUrl: "/ai" } : {}),
+    },
     extra: { ...config.extra, appVariant: ai ? "ai" : "classic" },
   };
 };
