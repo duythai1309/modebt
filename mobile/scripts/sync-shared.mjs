@@ -13,6 +13,7 @@ const files = {
   "calendar.ts": "lib/core/calendar.ts",
   "skills.ts": "lib/core/skills/index.ts",
   "finance.ts": "lib/core/finance.ts",
+  "email-login.ts": "lib/core/email-login.ts",
 };
 // After Track A merges its pure todo rules, sync that module as well.
 if (existsSync(resolve(root, "lib/core/todos.ts"))) files["todos.ts"] = "lib/core/todos.ts";

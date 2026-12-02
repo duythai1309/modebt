@@ -66,6 +66,7 @@ export function ActionCard({
   const needsParty =
     action.candidates.length > 0 && !e.partyId && !e.createParty;
   const [editingAmount, setEditingAmount] = useState(false);
+  const unavailable = ["expired", "unavailable"].includes(state.status);
   const locked =
     !!action.draft || (state.status !== "pending" && state.status !== "error");
   // Màu theo ý nghĩa: tiền vào (khách trả) xanh lá, tiền ra (trả NCC) xanh dương.
@@ -438,13 +439,18 @@ export function ActionCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              action.draft
-                ? "Đợi kiểm tra xong"
-                : action.kind === "reminder"
-                  ? "Xác nhận và gửi"
-                  : "Xác nhận"
+              unavailable
+                ? state.status === "expired"
+                  ? "Hết hạn"
+                  : "Chưa đối chiếu được"
+                : action.draft
+                  ? "Đợi kiểm tra xong"
+                  : action.kind === "reminder"
+                    ? "Xác nhận và gửi"
+                    : "Xác nhận"
             }
             disabled={
+              unavailable ||
               action.draft ||
               needsParty ||
               state.status === "confirming" ||
@@ -471,15 +477,19 @@ export function ActionCard({
               <Check size={18} color="white" />
             )}
             <T weight="bold" style={{ color: "white", fontSize: 16 }}>
-              {action.draft
-                ? "Đợi kiểm tra xong"
-                : state.status === "confirming"
-                  ? "Đang ghi…"
-                  : needsParty
-                    ? "Chọn người trước"
-                    : action.kind === "reminder"
-                      ? "Xác nhận & gửi"
-                      : "Xác nhận"}
+              {unavailable
+                ? state.status === "expired"
+                  ? "Hết hạn"
+                  : "Chưa đối chiếu được"
+                : action.draft
+                  ? "Đợi kiểm tra xong"
+                  : state.status === "confirming"
+                    ? "Đang ghi…"
+                    : needsParty
+                      ? "Chọn người trước"
+                      : action.kind === "reminder"
+                        ? "Xác nhận & gửi"
+                        : "Xác nhận"}
             </T>
           </Pressable>
         </View>

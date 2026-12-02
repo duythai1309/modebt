@@ -1,3 +1,4 @@
+import { useAgent } from "../lib/agent-state";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Check, ClipboardList } from "lucide-react-native";
@@ -17,17 +18,50 @@ const names: Record<AgentPlan["skill"], string> = {
 };
 export function PlanCard({ plan }: { plan: AgentPlan }) {
   const { canWrite, refresh } = useLedger();
+  const agent = useAgent();
+  const truth = plan.items.map((a) => ({
+    id: a.id,
+    ...agent.actionState(a.id),
+  }));
   const [checked, setChecked] = useState(
     () => new Set(plan.items.filter((a) => a.checked).map((a) => a.id)),
   );
-  const [result, setResult] = useState<PlanResult | null>(null),
+  const [localResult, setResult] = useState<PlanResult | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [skipped, setSkipped] = useState(false),
-    [undone, setUndone] = useState(false);
+    [localUndone, setUndone] = useState(false);
+  const known = truth.flatMap((s) => (s.result ? [s.result] : []));
+  const results = [
+    ...known,
+    ...(localResult?.results ?? []).filter(
+      (r) => !known.some((k) => k.actionId === r.actionId),
+    ),
+  ];
+  const result =
+    localResult || known.length
+      ? {
+          results,
+          failed: localResult?.failed ?? [],
+          undo: {
+            entryIds: [
+              ...new Set(
+                results.flatMap((r) => (r.undo ? [r.undo.entryId] : [])),
+              ),
+            ],
+          },
+        }
+      : null;
+  const undone =
+    localUndone ||
+    (known.length > 0 &&
+      truth.filter((s) => s.result).every((s) => s.status === "cancelled"));
   const flight = useRef(false);
   const selected = plan.items.filter(
     (a) =>
+      !["cancelled", "expired", "unavailable"].includes(
+        agent.actionState(a.id).status,
+      ) &&
       checked.has(a.id) &&
       !undone &&
       !result?.results.some((r) => r.actionId === a.id),
@@ -52,13 +86,14 @@ export function PlanCard({ plan }: { plan: AgentPlan }) {
     };
   }, [plan.expiresAt]);
   async function run(work: () => Promise<void>) {
-    if (flight.current || !canWrite) return;
+    if (flight.current || !canWrite || agent.busy) return;
     flight.current = true;
     setBusy(true);
     setError("");
     try {
       await work();
       await refresh();
+      await agent.syncHistory();
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Chưa xử lý được, bạn thử lại nhé.",
@@ -104,10 +139,28 @@ export function PlanCard({ plan }: { plan: AgentPlan }) {
               accessibilityState={{
                 checked: checked.has(a.id),
                 disabled:
-                  !!done || busy || skipped || undone || !canWrite || expired,
+                  !!done ||
+                  busy ||
+                  agent.busy ||
+                  skipped ||
+                  undone ||
+                  !canWrite ||
+                  expired ||
+                  ["cancelled", "expired", "unavailable"].includes(
+                    agent.actionState(a.id).status,
+                  ),
               }}
               disabled={
-                !!done || busy || skipped || undone || !canWrite || expired
+                !!done ||
+                busy ||
+                agent.busy ||
+                skipped ||
+                undone ||
+                !canWrite ||
+                expired ||
+                ["cancelled", "expired", "unavailable"].includes(
+                  agent.actionState(a.id).status,
+                )
               }
               onPress={() =>
                 setChecked((prev) => {
@@ -223,7 +276,7 @@ export function PlanCard({ plan }: { plan: AgentPlan }) {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Xác nhận ${selected.length} mục`}
-              disabled={busy || !canWrite || expired}
+              disabled={busy || agent.busy || !canWrite || expired}
               onPress={() =>
                 void run(async () => {
                   const next = await api.confirmPlan(plan.id, {

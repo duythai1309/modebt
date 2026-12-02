@@ -1,3 +1,4 @@
+import { AccountAccess } from "./AccountAccess";
 import {
   useCallback,
   useEffect,
@@ -118,6 +119,7 @@ export function AiApp() {
           onNew={newChat}
           canReset={agent.turns.length > 0}
         />
+        <AccountAccess />
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -144,13 +146,37 @@ export function AiApp() {
                 onImage={(source) => void pickAndSend(source)}
               />
             ) : (
-              agent.turns.map((t) => (
+              agent.turns.map((t, index) => (
                 <View
                   key={t.id}
                   onLayout={(e) =>
                     turnY.current.set(t.id, e.nativeEvent.layout.y)
                   }
                 >
+                  {t.createdAt &&
+                  (index === 0 ||
+                    new Date(t.createdAt).toLocaleDateString("vi-VN", {
+                      timeZone: "Asia/Ho_Chi_Minh",
+                    }) !==
+                      new Date(
+                        agent.turns[index - 1].createdAt ?? t.createdAt,
+                      ).toLocaleDateString("vi-VN", {
+                        timeZone: "Asia/Ho_Chi_Minh",
+                      })) ? (
+                    <T
+                      testID="chat-date-divider"
+                      style={{
+                        textAlign: "center",
+                        fontSize: 12,
+                        color: A.muted,
+                        marginBottom: 12,
+                      }}
+                    >
+                      {new Date(t.createdAt).toLocaleDateString("vi-VN", {
+                        timeZone: "Asia/Ho_Chi_Minh",
+                      })}
+                    </T>
+                  ) : null}
                   <Turn turn={t} />
                 </View>
               ))
