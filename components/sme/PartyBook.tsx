@@ -35,6 +35,7 @@ import { ShareLinkButton } from "@/components/customer/ShareLinkButton";
 import { VoidSheet } from "@/components/customer/VoidSheet";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 import { Block } from "./ui/Block";
+import "./money.css";
 import "./party.css";
 
 // ---------------- helpers ----------------
