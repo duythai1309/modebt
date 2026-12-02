@@ -1360,3 +1360,9 @@
 .v2.pb > .blk + .blk {
   margin-top: 6px;
 }
+.pb-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}

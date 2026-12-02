@@ -704,7 +704,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.v2.pb .bc-filler .card > h2 {
+.v2.pb .pb-duo .card > h2 {
   font-size: 15px;
   font-weight: 700;
 }
