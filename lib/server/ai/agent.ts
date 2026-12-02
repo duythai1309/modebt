@@ -2,6 +2,7 @@ import { digitizeVi } from "@/lib/core/voice-text";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import type { AgentRequest, AgentResponse } from "@/lib/contracts";
 import { agentIntent, agentReply } from "@/lib/core/agent-mock";
+import { MAX_ACTIONS, resolveTurn } from "@/lib/core/agent-context";
 import { getAi, type Ai } from "./client";
 import {
   agentTools,
@@ -27,11 +28,48 @@ export async function runAgent(
         : m,
     ),
   };
-  const last = req.messages.at(-1);
-  if (last?.role !== "user")
+  if (req.messages.at(-1)?.role !== "user")
     throw new HttpError(400, "Vui lòng gửi câu hỏi của anh/chị.");
   let modelCalls = 0;
   const ledger = await loadAgentLedger(ctx, new Date());
+  // Round 12: resolve pronouns, corrections, slot answers and compound commands from the
+  // conversation into self-contained commands, using only the person's words and ledger names.
+  const turn = resolveTurn(req.messages, ledger.parties);
+  if (turn.type === "cancel" || turn.type === "ask")
+    return Object.assign(agentReply(turn.reply), { modelCalls });
+  if (turn.type === "split") {
+    const parts = await Promise.all(
+      turn.commands.map((text) => {
+        const tool = agentIntent(text);
+        const one: AgentRequest = { ...req, messages: [{ role: "user", text }] };
+        return tool
+          ? executeAgentTool(tool, {}, one, ctx, ledger)
+          : Promise.resolve(agentReply("Anh/chị nói rõ thao tác giúp mình nhé."));
+      }),
+    );
+    const merged = agentReply(parts[0].reply);
+    merged.actions = parts.flatMap((p) => p.actions).slice(0, MAX_ACTIONS);
+    merged.cards = parts.flatMap((p) => p.cards);
+    merged.toolsUsed = [...new Set(parts.flatMap((p) => p.toolsUsed))];
+    if (merged.actions.length)
+      merged.reply =
+        "Anh/chị kiểm tra " +
+        merged.actions.length +
+        " thao tác rồi xác nhận nhé." +
+        (merged.actions.length < turn.commands.length
+          ? " " + parts.find((p) => !p.actions.length)!.reply
+          : "");
+    return Object.assign(merged, { modelCalls });
+  }
+  if (turn.changed)
+    req = {
+      ...req,
+      messages: [
+        ...req.messages.slice(0, -1),
+        { role: "user", text: turn.text },
+      ],
+    };
+  const last = req.messages.at(-1)!;
   const intent = agentIntent(last.text);
   const fallback = () =>
     intent
@@ -110,7 +148,7 @@ export async function runAgent(
           ),
         }),
       });
-      if (answer.actions.length >= 3) break;
+      if (answer.actions.length >= MAX_ACTIONS) break;
     }
   } catch {
     /* Keep completed tools, otherwise use the deterministic interpreter. */
@@ -118,7 +156,7 @@ export async function runAgent(
   if (intent && writeNames.has(intent) && !answer?.actions.length)
     return Object.assign(await fallback(), { modelCalls });
   if (answer) {
-    answer.actions = answer.actions.slice(0, 3);
+    answer.actions = answer.actions.slice(0, MAX_ACTIONS);
     return Object.assign(answer, { modelCalls });
   }
   return Object.assign(await fallback(), { modelCalls });

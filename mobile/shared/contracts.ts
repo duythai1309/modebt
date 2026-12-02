@@ -520,7 +520,7 @@ export type AgentCard =
   | { type: "book_lines"; lines: ScanLine[] };              // vòng 10: trang sổ đã đọc
 export type AgentResponse = {
   reply: string;                 // câu trả lời ngắn, tiếng Việt, không dùng chữ "nợ"
-  actions: ProposedAction[];     // 0..3 thao tác chờ xác nhận
+  actions: ProposedAction[];     // 0..2 thao tác chờ xác nhận (vòng 12: câu ghép tối đa 2)
   cards: AgentCard[];            // dữ liệu thật để client vẽ (không để AI tự viết số)
   toolsUsed: AgentToolName[];
   suggestions: string[];         // 2–4 câu gợi ý tiếp theo ("Nhắc luôn cô Lan?", "Xem tuần này cần trả bao nhiêu")
