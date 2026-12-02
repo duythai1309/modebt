@@ -1,0 +1,34 @@
+{
+  "transcript": "Người vừa rồi trả bảy chục nghìn nhé.",
+  "history": [
+    {
+      "role": "user",
+      "text": "Ghi Quán cơm Bình Dân mua chịu 50 nghìn."
+    },
+    {
+      "role": "assistant",
+      "text": "Đang đề xuất cho Quán cơm Bình Dân, chưa xác nhận."
+    }
+  ],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Quán cơm Bình Dân",
+    "amount": 70000,
+    "kind": "payment"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "context",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

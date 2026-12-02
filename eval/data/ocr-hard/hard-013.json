@@ -1,0 +1,50 @@
+{
+  "kind": "invoice",
+  "tags": [
+    "hard",
+    "synthetic",
+    "handwritten",
+    "font_Patrick_Hand",
+    "glyph_jitter",
+    "low_resolution",
+    "digit_confusion",
+    "vat_invoice",
+    "large_amounts",
+    "blurry"
+  ],
+  "source": "Deterministic hard synthetic document; independent integer ground truth",
+  "expect": {
+    "docType": "vat_invoice",
+    "handwritten": true,
+    "invoiceNo": "0171397",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Công ty Địa ốc Thuận Phát",
+      "taxCode": "0312345678"
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111"
+    },
+    "items": [
+      {
+        "name": "Doanh thu nhượng bán căn hộ E1-7",
+        "unit": "Căn",
+        "qty": 1,
+        "amount": 151767187
+      }
+    ],
+    "subtotal": 151767187,
+    "nonTaxable": 0,
+    "vatRate": 0.1,
+    "vatAmount": 15176719,
+    "total": 166943906,
+    "totalInWords": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "vat_math": true,
+      "total_math": true,
+      "words_match": true
+    }
+  }
+}

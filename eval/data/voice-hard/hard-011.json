@@ -1,0 +1,26 @@
+{
+  "transcript": "Ờ nhập chục cái dầu ăn của Dầu ăn Phương Nam, tổng một triệu rưỡi, hạn mười lăm ngày.",
+  "history": [],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Dầu ăn Phương Nam",
+    "amount": 1500000,
+    "kind": "purchase",
+    "dueDate": "{plus15}"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "quantity_money",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

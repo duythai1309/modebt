@@ -1,0 +1,23 @@
+{
+  "transcript": "Ờ hôm nay ai hẹn trả vậy em?",
+  "history": [],
+  "expect": {
+    "tool": "list_due",
+    "actionCount": 0
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "filler",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_300",
+    "snr_8dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 300,
+  "snrDb": 8
+}

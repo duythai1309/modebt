@@ -1,0 +1,25 @@
+{
+  "transcript": "Quán cơm Bình Dân trả một xị tiền hàng, tức một trăm nghìn.",
+  "history": [],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Quán cơm Bình Dân",
+    "amount": 100000,
+    "kind": "payment"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "colloquial",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}
