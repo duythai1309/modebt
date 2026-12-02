@@ -17,3 +17,13 @@ Các file nằm trong `public/illustrations/`. Có thể đặt trên nền tr�
 - `/illustrations/mascot-preview.html`: xem trực tiếp hai trạng thái và mô phỏng hội thoại.
 
 Dùng bản động khi chatbot đang chờ trả lời, ví dụ `<img src="/illustrations/ai-mascot-thinking.svg" width="94" height="48" alt="Trợ lý đang suy nghĩ" />`; trạng thái thường dùng bản tĩnh 48×48. Bộ PNG 3D cũ vẫn giữ để so sánh. Bản SVG này được dựng bằng code để điều khiển chuyển động; ảnh người dùng gửi chỉ làm tham chiếu phong cách.
+
+## Bản ký hiệu đô la — lựa chọn mới
+
+Theo phản hồi chủ sản phẩm: bỏ khối tròn/mặt trắng, chuyển thành chính ký hiệu `$` hồng tím với mắt liếc, lông mày nghịch và nụ cười lệch. Hình được dựng bằng path, không phụ thuộc font.
+
+- `/illustrations/dollar-mascot.svg`: bản tĩnh, 128×128 viewBox.
+- `/illustrations/dollar-mascot-thinking.svg`: xoay lật 360° như đồng xu, nhún nhẹ, nháy mắt và ba chấm chạy; 224×128 viewBox, nền trong suốt, tự dừng khi `prefers-reduced-motion: reduce`.
+- `/illustrations/mascot-preview.html` hiện hiển thị bản đô la này. Ở kích thước nhỏ có thể dùng ảnh động 112×64 hoặc 84×48; avatar tĩnh 48×48.
+
+Đã kiểm tra chuyển động xoay và chế độ giảm chuyển động trong Chrome. Các phương án trước vẫn được giữ riêng để đối chiếu.
