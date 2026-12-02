@@ -17,6 +17,7 @@ import {
 import type { ConfirmAction } from "../shared/contracts";
 import { api } from "./client";
 import { useLedger } from "./state";
+import { pickAgentImage, agentImageForm } from "./agent-image";
 import { shareReminder } from "./share-reminder";
 import { today } from "./format";
 export type { AgentTurn, ActionState } from "./agent-session";
@@ -25,6 +26,8 @@ export type AgentValue = {
   busy: boolean;
   error: string | null;
   send(text: string, source?: "text" | "voice"): Promise<void>;
+  sendImage(uri: string, text?: string): Promise<void>;
+  pickImage(source: "camera" | "library"): Promise<string | null>;
   actionState(id: string): ActionState;
   edit(id: string, patch: Partial<ConfirmAction>): void;
   confirm(id: string): Promise<void>;
@@ -53,6 +56,8 @@ function ScopedAgent({
         ready: () => !!shop,
         refresh,
         agent: (req, signal) => api.agent(req, signal),
+        agentImage: (form, signal) => api.agentImage(form, signal),
+        prepareImage: agentImageForm,
         confirmAction: (id, body) => api.confirmAction(id, body),
         cancelAction: (id) => api.cancelAction(id),
         voidEntry: (id, body) => api.voidEntry(id, body),
@@ -104,6 +109,8 @@ export function useAgent(): AgentValue {
     busy: state.busy || !data,
     error: state.error,
     send: session.send,
+    sendImage: session.sendImage,
+    pickImage: pickAgentImage,
     actionState: session.actionState,
     edit: session.edit,
     confirm: session.confirm,

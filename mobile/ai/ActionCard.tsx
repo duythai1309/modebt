@@ -18,6 +18,7 @@ import { A, dateChoices, shortDate, vnd } from "./theme";
 
 const ICON = {
   entry: NotebookPen,
+  import: NotebookPen,
   promise: CalendarCheck,
   reminder: BellRing,
   party: UserPlus,

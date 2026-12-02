@@ -6,6 +6,8 @@ import {
   type AgentResponse,
   type ProposedAction,
   type ConfirmResult,
+  type ScanDoc,
+  type DocParty,
 } from "../shared/contracts";
 import type { createMock } from "../shared/mock";
 import type { round3Mock } from "./r3-mock";
@@ -94,6 +96,11 @@ export function createAgentMock(
     return p;
   }
   return {
+    async agentImage(form: FormData, signal?: AbortSignal): Promise<AgentResponse> {
+      const date = mockAgentDate(String(form.get("text") ?? ""), now()) ?? addDays(15, now());
+      const response = await this.agent({ messages: [{ role: "user", text: `Nhập của Đại lý nước giải khát Thành Công 600 nghìn hạn ${date}` }], source: "text" }, signal);
+      return { ...response, cards: [{ type: "document", doc: mockInvoiceDoc(today(now())) }] };
+    },
     async agent(
       body: AgentRequest,
       _signal?: AbortSignal,
@@ -475,5 +482,17 @@ export function createAgentMock(
       p.cancelled = true;
       return { ok: true };
     },
+  };
+}
+
+function mockInvoiceDoc(date: string): ScanDoc {
+  const field = <T>(value: T | null) => ({ value, confidence: 0.99 });
+  const party = (name: string, taxCode: string): DocParty => ({ name: field(name), taxCode: field(taxCode), address: field("TP. Hồ Chí Minh"), phone: field(null), bankAccount: field(null) });
+  return {
+    docType: "vat_invoice", formNo: field("01GTKT0/001"), series: field("MC/26E"), invoiceNo: field("0000123"), issueDate: field(date),
+    seller: party("Đại lý nước giải khát Thành Công", "0312345678"), buyer: party("Tiệm tạp hóa Modebt", "0311111111"), paymentMethod: field("CK"),
+    items: [{ name: "Nước giải khát", unit: "Thùng", qty: 2, unitPrice: 277778, amount: 555556, confidence: .99, note: null }],
+    subtotal: field(555556), nonTaxable: field(0), vatRate: field(.08), vatAmount: field(44444), total: field(600000), totalInWords: field("Sáu trăm nghìn đồng"), handwritten: false, ledgerRole: "supplier",
+    checks: ["items_sum", "vat_math", "total_math", "words_match", "date_valid", "tax_code_valid"].map(rule => ({ rule: rule as ScanDoc["checks"][number]["rule"], ok: true, detail: "Khớp dữ liệu mẫu" })),
   };
 }

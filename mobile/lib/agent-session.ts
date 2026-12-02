@@ -7,7 +7,7 @@ import {
 } from "../shared/contracts";
 import { validDate } from "./calendar";
 export type AgentTurn =
-  | { id: string; role: "user"; text: string; source: "text" | "voice" }
+  | { id: string; role: "user"; text: string; source: "text" | "voice" | "image"; image?: string }
   | { id: string; role: "assistant"; response: AgentResponse };
 export type ActionState = {
   status: "pending" | "confirming" | "done" | "cancelled" | "error";
@@ -32,6 +32,8 @@ type Dependencies = {
   refresh(): Promise<unknown>;
   share(result: NonNullable<ConfirmResult["reminder"]>): Promise<unknown>;
   agent(req: AgentRequest, signal?: AbortSignal): Promise<AgentResponse>;
+  agentImage?(form: FormData, signal?: AbortSignal): Promise<AgentResponse>;
+  prepareImage?(uri: string): Promise<{ form: FormData; dispose(): void }>;
   confirmAction(id: string, body: ConfirmAction): Promise<ConfirmResult>;
   cancelAction(id: string): Promise<unknown>;
   voidEntry(id: string, body: { reason: string }): Promise<unknown>;
@@ -182,7 +184,7 @@ export class AgentSession {
                       typeof t.id === "string" &&
                       (t.role === "user"
                         ? typeof t.text === "string" &&
-                          ["text", "voice"].includes(t.source)
+                          ["text", "voice", "image"].includes(t.source)
                         : t.role === "assistant" &&
                           typeof t.response?.reply === "string" &&
                           Array.isArray(t.response.actions) &&
@@ -267,9 +269,15 @@ export class AgentSession {
         storedWrites.delete(this.deps.key);
     });
   }
-  send = async (
+  send = (input: string, source: "text" | "voice" = "text"): Promise<void> => this.sendRequest(input, source);
+  sendImage = (uri: string, text = "Đọc chứng từ trong ảnh và chuẩn bị thao tác để tôi kiểm tra."): Promise<void> => {
+    if (!uri.trim()) { this.publish({ error: "Bạn chọn ảnh trước nhé." }); return Promise.resolve(); }
+    return this.sendRequest(text.trim() || "Đọc chứng từ trong ảnh.", "image", uri);
+  };
+  private sendRequest = async (
     input: string,
-    source: "text" | "voice" = "text",
+    source: "text" | "voice" | "image",
+    image?: string,
   ): Promise<void> => {
     if (this.deps.ready && !this.deps.ready()) {
       this.publish({ error: "Đang mở sổ. Bạn thử lại sau một chút nhé." });
@@ -292,26 +300,31 @@ export class AgentSession {
         role: "user",
         text,
         source,
+        ...(image ? { image } : {}),
       },
     ].slice(-20) as AgentTurn[];
     this.publish({ turns, busy: true, error: null });
     this.persist();
     const abort = new AbortController();
     this.request = abort;
+    let upload: { form: FormData; dispose(): void } | undefined;
     try {
-      const response = await this.deps.agent(
-        {
-          messages: turns.map((t) => ({
+      const messages = turns.map((t) => ({
             role: t.role,
             text: (t.role === "user" ? t.text : t.response.reply).slice(
               0,
               1000,
             ),
-          })),
-          source,
-        },
-        abort.signal,
-      );
+          }));
+      let response: AgentResponse;
+      if (image) {
+        if (!this.deps.prepareImage || !this.deps.agentImage) throw new Error("Chưa hỗ trợ gửi ảnh trong phiên này.");
+        upload = await this.deps.prepareImage(image);
+        if (gen !== this.generation || abort.signal.aborted) return;
+        upload.form.set("text", text);
+        upload.form.set("messages", JSON.stringify(messages));
+        response = await this.deps.agentImage(upload.form, abort.signal);
+      } else response = await this.deps.agent({ messages, source: source === "voice" ? "voice" : "text" }, abort.signal);
       if (gen !== this.generation) return;
       if (
         !response.reply?.trim() ||
@@ -342,6 +355,7 @@ export class AgentSession {
     } catch (e) {
       if (gen === this.generation) this.publish({ error: message(e) });
     } finally {
+      upload?.dispose();
       if (gen === this.generation) {
         this.request = undefined;
         this.publish({ busy: false });
