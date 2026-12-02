@@ -37,6 +37,10 @@ import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
 import { A, greeting } from "./theme";
 
+// Mascot trợ lý (thiết kế của Codex, track-b ff0f7ab): bản tĩnh + bản đang nghĩ.
+const MASCOT = require("../assets/ai/mascot.png");
+const MASCOT_THINKING = require("../assets/ai/mascot-thinking.gif");
+
 /** Cột nội dung giữa màn hình khi mở trên máy tính. */
 const COLUMN = 720;
 
@@ -278,43 +282,21 @@ function IconButton({
   );
 }
 
-/** Ba chấm nhấp nháy nhẹ khi trợ lý đang xem sổ. */
+/** Mascot đang suy nghĩ khi trợ lý đang xem sổ. */
 function Thinking() {
-  const [t] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.timing(t, {
-        toValue: 1,
-        duration: 1100,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [t]);
   return (
     <View
       testID="ai-thinking"
       accessibilityRole="progressbar"
       accessibilityLabel="Trợ lý đang xem sổ"
-      style={{ flexDirection: "row", gap: 6, paddingVertical: 6 }}
+      style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
     >
-      {[0, 1, 2].map((i) => (
-        <Animated.View
-          key={i}
-          style={{
-            width: 8,
-            height: 8,
-            borderRadius: 4,
-            backgroundColor: A.brand,
-            opacity: t.interpolate({
-              inputRange: [0, (i + 0.5) / 4, (i + 1.5) / 4, 1],
-              outputRange: [0.25, 1, 0.25, 0.25],
-            }),
-          }}
-        />
-      ))}
+      <Image
+        source={MASCOT_THINKING}
+        style={{ width: 56, height: 56 }}
+        resizeMode="contain"
+      />
+      <T style={{ fontSize: 14, color: A.muted }}>Mình đang xem sổ…</T>
     </View>
   );
 }
@@ -358,7 +340,18 @@ function Turn({ turn }: { turn: AgentTurn }) {
   const r = turn.response;
   return (
     <View style={{ gap: 12 }} testID="ai-reply">
-      <T style={{ fontSize: 17, lineHeight: 27, color: A.ink }}>{r.reply}</T>
+      <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
+        <Image
+          source={MASCOT}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={{ width: 36, height: 36, marginTop: -2, flexShrink: 0 }}
+          resizeMode="contain"
+        />
+        <T style={{ flex: 1, fontSize: 17, lineHeight: 27, color: A.ink }}>
+          {r.reply}
+        </T>
+      </View>
       {r.cards.map((c, i) => (
         <ResultCard key={i} card={c} />
       ))}
@@ -399,6 +392,13 @@ function Welcome({
       }}
     >
       <View style={{ alignItems: "center", gap: 8, paddingHorizontal: 8 }}>
+        <Image
+          testID="ai-mascot"
+          source={MASCOT}
+          accessibilityLabel="Mascot trợ lý Modebt"
+          style={{ width: 96, height: 96 }}
+          resizeMode="contain"
+        />
         <T
           weight="semi"
           accessibilityRole="header"
