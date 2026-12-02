@@ -20,6 +20,7 @@ import { api } from "@/lib/client/api";
 import { round3 } from "@/lib/client/round3";
 import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
 import { formatVnd } from "@/lib/core/format";
+import { DayEventsPopover, dayEvents } from "./DayEvents";
 import { MoneyInput } from "./FinanceVisuals";
 import { FinancialOffers } from "./Round3";
 import "./reports.css";
@@ -473,6 +474,13 @@ function CashflowPanel({ data, range }: { data: Data; range: Range }) {
   const low = flow.reduce((m, d) => (d.balance < m.balance ? d : m), flow[0]);
   const firstNegative = flow.find((d) => d.balance < 0);
   const [table, setTable] = useState(false);
+  const [picked, setPicked] = useState<{
+    date: string;
+    anchor: HTMLElement;
+    focusBack?: HTMLElement;
+  } | null>(null);
+  const pick = (date: string, anchor: HTMLElement, focusBack?: HTMLElement) =>
+    setPicked({ date, anchor, focusBack });
   return (
     <div className="card rp-cashflow">
       <div className="rp-flow-summary">
@@ -520,7 +528,35 @@ function CashflowPanel({ data, range }: { data: Data; range: Range }) {
           </span>
         </div>
       </div>
-      <FlowChart flow={flow} />
+      <FlowChart flow={flow} onPick={pick} />
+      {flow.some((d) => d.inflow || d.outflow) && (
+        <div className="rp-day-chips" aria-label="Ngày có thu – trả">
+          {flow
+            .filter((d) => d.inflow || d.outflow)
+            .map((d) => (
+              <button
+                key={d.date}
+                type="button"
+                className="rp-day-chip"
+                aria-haspopup="dialog"
+                data-testid={"day-chip-" + d.date}
+                onClick={(e) => pick(d.date, e.currentTarget)}
+              >
+                <b>
+                  {d.date === data.today
+                    ? "Hôm nay"
+                    : weekday(d.date) + " " + ddmm(d.date)}
+                </b>
+                {d.inflow > 0 && (
+                  <span className="rp-pos">+{compactVnd(d.inflow)}</span>
+                )}
+                {d.outflow > 0 && (
+                  <span className="rp-neg">−{compactVnd(d.outflow)}</span>
+                )}
+              </button>
+            ))}
+        </div>
+      )}
       <button
         type="button"
         className="rp-table-toggle"
@@ -546,7 +582,14 @@ function CashflowPanel({ data, range }: { data: Data; range: Range }) {
                 .map((d) => (
                   <tr key={d.date}>
                     <td>
-                      {weekday(d.date)} {ddmm(d.date)}
+                      <button
+                        type="button"
+                        className="rp-day-link"
+                        aria-haspopup="dialog"
+                        onClick={(e) => pick(d.date, e.currentTarget)}
+                      >
+                        {weekday(d.date)} {ddmm(d.date)}
+                      </button>
                     </td>
                     <td>{d.inflow ? formatVnd(d.inflow) : "—"}</td>
                     <td>{d.outflow ? formatVnd(d.outflow) : "—"}</td>
@@ -557,15 +600,35 @@ function CashflowPanel({ data, range }: { data: Data; range: Range }) {
           </table>
         </div>
       )}
+      {picked && (
+        <DayEventsPopover
+          title={
+            (picked.date === data.today ? "Hôm nay, " : "") +
+            weekday(picked.date) +
+            " " +
+            ddmm(picked.date)
+          }
+          events={dayEvents(data.calendar, picked.date, data.today)}
+          anchor={picked.anchor}
+          focusBack={picked.focusBack}
+          onClose={() => setPicked(null)}
+        />
+      )}
       <p className="rp-footnote">
-        Khoản trả quá hạn được tính vào hôm nay. Khoản khách hẹn đã quá hạn
-        không được tính vào dự kiến.
+        Bấm vào một ngày có thu/trả để xem chi tiết. Khoản trả quá hạn được tính
+        vào hôm nay. Khoản khách hẹn đã quá hạn không được tính vào dự kiến.
       </p>
     </div>
   );
 }
 
-function FlowChart({ flow }: { flow: FlowDay[] }) {
+function FlowChart({
+  flow,
+  onPick,
+}: {
+  flow: FlowDay[];
+  onPick: (date: string, anchor: HTMLElement, focusBack?: HTMLElement) => void;
+}) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
   const padL = 52;
@@ -602,19 +665,36 @@ function FlowChart({ flow }: { flow: FlowDay[] }) {
     `L${x(flow.length - 1).toFixed(1)},${yLine(Math.max(bLo, 0)).toFixed(1)}L${x(0).toFixed(1)},${yLine(Math.max(bLo, 0)).toFixed(1)}Z`;
   const labelEvery = Math.max(1, Math.ceil(52 / step));
   const h = hover === null ? null : flow[hover];
+  // Vùng bấm cho ngày có thu/trả: cao cả biểu đồ, rộng ≥ 44px nếu không lấn
+  // sang ngày có sự kiện bên cạnh (chia đôi khoảng giữa hai ngày).
+  const eventDays = flow
+    .map((d, i) => ({ d, i }))
+    .filter(({ d }) => d.inflow > 0 || d.outflow > 0);
+  const half = Math.max(22, step / 2);
+  const hits = eventDays.map(({ d, i }, k) => {
+    const c = x(i);
+    const prev = eventDays[k - 1];
+    const next = eventDays[k + 1];
+    const left = Math.max(c - half, prev ? (x(prev.i) + c) / 2 : 0);
+    const right = Math.min(c + half, next ? (x(next.i) + c) / 2 : width);
+    return { d, i, left, w: right - left };
+  });
   return (
-    <div className="rp-chart" ref={ref}>
+    <div
+      className="rp-chart"
+      ref={ref}
+      onMouseLeave={() => setHover(null)}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const i = Math.floor((e.clientX - r.left - padL) / step);
+        setHover(i >= 0 && i < flow.length ? i : null);
+      }}
+    >
       <svg
         width={width}
         height={H}
         role="img"
         aria-label="Biểu đồ thu trả theo ngày và tiền dự kiến"
-        onMouseLeave={() => setHover(null)}
-        onMouseMove={(e) => {
-          const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-          const i = Math.floor((e.clientX - r.left - padL) / step);
-          setHover(i >= 0 && i < flow.length ? i : null);
-        }}
       >
         {/* bar grid */}
         {[flowMax, flowMax / 2, 0, -flowMax / 2, -flowMax].map((v) => (
@@ -737,6 +817,26 @@ function FlowChart({ flow }: { flow: FlowDay[] }) {
           ) : null,
         )}
       </svg>
+      {width > 0 &&
+        hits.map(({ d, left, w }) => (
+          // Lối tắt cho chuột: bấm cột ngày trên biểu đồ. Bàn phím / trình đọc
+          // màn hình dùng các chip ngày (≥ 44px) ngay dưới biểu đồ.
+          <span
+            key={"hit" + d.date}
+            aria-hidden="true"
+            className="rp-day-hit"
+            data-testid={"flow-day-" + d.date}
+            style={{ left, width: w, height: H - axisH }}
+            onClick={(e) => {
+              const chip = e.currentTarget
+                .closest(".rp-cashflow")
+                ?.querySelector<HTMLElement>(
+                  `[data-testid="day-chip-${d.date}"]`,
+                );
+              onPick(d.date, e.currentTarget, chip ?? undefined);
+            }}
+          />
+        ))}
       {h && (
         <div
           className="rp-tooltip"
