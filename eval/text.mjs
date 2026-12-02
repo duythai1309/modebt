@@ -35,7 +35,6 @@ const at = (d) =>
   d >= 0
     ? new Date(Date.now() - 60000).toISOString()
     : shift(d) + "T03:00:00.000Z";
-const dm = (iso) => +iso.slice(8, 10) + "/" + +iso.slice(5, 7);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function main(args) {
@@ -51,11 +50,31 @@ export async function main(args) {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     { auth: { persistSession: false } },
   );
-  const auth = async () => {
-    const { data, error } = await supabase.auth.signInAnonymously();
-    if (error) throw error;
-    return data.session.access_token;
+  // Anonymous sign-ins are rate limited per IP (shared with other tracks): retry on 429 and
+  // reuse today's seeded read-only shops (chat/reminder/askbuy/multiturn) across runs.
+  const cacheFile = path.join(root, ".cache", "text-shops.json");
+  const cache = await fs
+    .readFile(cacheFile, "utf8")
+    .then(JSON.parse)
+    .catch(() => null);
+  const saved = cache?.day === today ? cache.shops : {};
+  const persist = async () => {
+    await fs.mkdir(path.dirname(cacheFile), { recursive: true });
+    await fs.writeFile(cacheFile, JSON.stringify({ day: today, shops: saved }, null, 2));
   };
+  const retry = async (fn) => {
+    for (let i = 0; ; i++) {
+      const { data, error } = await fn();
+      if (!error) return data.session;
+      if (error.status !== 429 || i >= 12) throw error;
+      console.log("auth rate limited, waiting 30s");
+      await sleep(30000);
+    }
+  };
+  const login = () => retry(() => supabase.auth.signInAnonymously());
+  const auth = async () => (await login()).access_token;
+  const resume = async (refresh) =>
+    retry(() => supabase.auth.refreshSession({ refresh_token: refresh })).catch(() => null);
   const api = async (token, method, route, body) => {
     const t = performance.now();
     const res = await fetch(base + "/api/" + route, {
@@ -140,21 +159,33 @@ export async function main(args) {
     ]),
   ];
   async function newShop(name) {
-    const shop = { token: await auth(), ids: {}, parties: {}, capital: null };
+    const session = await login();
+    const shop = { token: session.access_token, refresh: session.refresh_token, ids: {}, parties: {}, capital: null };
     await api(shop.token, "GET", "shop");
     if (name) await api(shop.token, "PATCH", "shop", { name });
     return shop;
   }
   const shops = new Map();
   const shopFor = (suiteName, key) => {
-    const id = suiteName + ":" + key;
+    // The chat route allows 30 questions per user per hour, so chat shops are reused within the hour only.
+    const id = suiteName + ":" + key + (suiteName === "chat" ? ":" + new Date().getUTCHours() : "");
     if (!shops.has(id))
       shops.set(
         id,
         (async () => {
+          const old = saved[id];
+          const session = old && (await resume(old.refresh));
+          if (session) {
+            const shop = { ...old, token: session.access_token, refresh: session.refresh_token, viewer: undefined };
+            saved[id] = { ...old, refresh: session.refresh_token };
+            await persist();
+            return shop;
+          }
           const sc = scenarios[key];
           const shop = await newShop(sc.shopName);
           await applyOps(shop, scenarioOps(sc));
+          saved[id] = { refresh: shop.refresh, ids: shop.ids, parties: shop.parties, capital: shop.capital };
+          await persist();
           return shop;
         })(),
       );
