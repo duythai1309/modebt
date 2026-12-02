@@ -20,6 +20,7 @@ import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
 import { CapitalPanel, CapitalTile } from "./CapitalPanel";
+import { BalancedColumns } from "./ui/Balanced";
 import "./overview.css";
 
 // ---------------- helpers ----------------
@@ -320,70 +321,84 @@ export function OverviewPage() {
         <Kpis data={data} onJump={jumpToList} />
       </section>
 
-      <div className="ov-main ov-reference-main">
-        <section
-          className="card ov-primary ov-calendar-block"
-          aria-labelledby="ov-calendar-title"
-        >
-          <header className="ov-block-head">
-            <BlockTitle
-              id="ov-calendar-title"
-              title="Lịch thu – trả"
-              description="7 ngày tới được tô màu theo thu/trả · bấm một ngày để xem chi tiết."
-            />
-            <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
-              {(
-                [
-                  ["calendar", "Lịch thu – trả"],
-                  ["list", "Danh sách khoản"],
-                ] as const
-              ).map(([k, label]) => (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-label={label}
-                  aria-selected={mainView === k}
-                  onClick={() => setMainView(k)}
-                >
-                  {k === "calendar" ? "Lịch" : "Danh sách"}
-                  {k === "list" && (
-                    <span className="ov-count">{listCount}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </header>
-          {mainView === "calendar" ? (
-            <CalendarBoard
-              today={data.today}
-              selected={selected}
-              onSelect={setSelected}
-            />
-          ) : (
-            <div
-              ref={listRef}
-              className="ov-list-section"
-              aria-labelledby="ov-list-title"
-            >
-              <ItemsTable
-                data={data}
-                filter={listFilter}
-                onFilter={setListFilter}
-                onPickDate={(d) => {
-                  setSelected(d);
-                  setMainView("calendar");
-                }}
+      <BalancedColumns
+        className="ov-main ov-reference-main"
+        leftClassName="ov-left"
+        rightClassName="ov-side"
+        wideQuery="(min-width: 1181px)"
+        fillers={[
+          { key: "aging", node: <AgingBlock reports={data.reports} /> },
+        ]}
+        left={
+          <section
+            className="card ov-primary ov-calendar-block"
+            aria-labelledby="ov-calendar-title"
+          >
+            <header className="ov-block-head">
+              <BlockTitle
+                id="ov-calendar-title"
+                title="Lịch thu – trả"
+                description="7 ngày tới được tô màu theo thu/trả · bấm một ngày để xem chi tiết."
               />
-            </div>
-          )}
-        </section>
-        <aside className="ov-side" aria-label="Việc hôm nay và tuổi tiền">
-          <TodoPanel shopId={data.shopId} customers={data.customers} compact />
-          <DayPanel day={selected} today={data.today} />
-          <AgingBlock reports={data.reports} />
-        </aside>
-      </div>
+              <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
+                {(
+                  [
+                    ["calendar", "Lịch thu – trả"],
+                    ["list", "Danh sách khoản"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-label={label}
+                    aria-selected={mainView === k}
+                    onClick={() => setMainView(k)}
+                  >
+                    {k === "calendar" ? "Lịch" : "Danh sách"}
+                    {k === "list" && (
+                      <span className="ov-count">{listCount}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </header>
+            {mainView === "calendar" ? (
+              <CalendarBoard
+                today={data.today}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            ) : (
+              <div
+                ref={listRef}
+                className="ov-list-section"
+                aria-labelledby="ov-list-title"
+              >
+                <ItemsTable
+                  data={data}
+                  filter={listFilter}
+                  onFilter={setListFilter}
+                  onPickDate={(d) => {
+                    setSelected(d);
+                    setMainView("calendar");
+                  }}
+                />
+              </div>
+            )}
+          </section>
+        }
+        right={
+          <>
+            <TodoPanel
+              shopId={data.shopId}
+              customers={data.customers}
+              compact
+            />
+            <DayPanel day={selected} today={data.today} />
+          </>
+        }
+      />
       <section className="ov-block" aria-labelledby="ov-partners-title">
         <BlockTitle
           id="ov-partners-title"
