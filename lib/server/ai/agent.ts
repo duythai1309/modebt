@@ -19,6 +19,15 @@ import {
 import type { ShopContext } from "../store";
 import { HttpError } from "../http";
 
+// "Quán cơm Bình Dân trả vài 10.000" → "Phần “Quán cơm Bình Dân trả …” mình chưa ghi: bạn cho biết số tiền…"
+function leftover(commands: string[], parts: AgentResponse[]): string {
+  const i = parts.findIndex((p) => !p.actions.length);
+  const label = commands[i].split(/\s+(?:vài\s+)?\d/u)[0].trim();
+  const reply = parts[i].reply;
+  return label && label !== commands[i]
+    ? "Phần “" + label + " …” mình chưa ghi: " + reply.charAt(0).toLowerCase() + reply.slice(1)
+    : reply;
+}
 export async function runAgent(
   req: AgentRequest,
   ctx: ShopContext,
@@ -82,7 +91,7 @@ async function answerAgent(
         merged.actions.length +
         " thao tác rồi xác nhận nhé." +
         (merged.actions.length < turn.commands.length
-          ? " " + parts.find((p) => !p.actions.length)!.reply
+          ? " " + leftover(turn.commands, parts)
           : "");
     return Object.assign(merged, { modelCalls });
   }
@@ -132,6 +141,9 @@ async function answerAgent(
           (t) => !loaded || skillTools(loaded).includes(t.function.name),
         ),
         parallel_tool_calls: false,
+        // gpt-6-luna rejects function tools on chat.completions unless reasoning is off (HTTP 400),
+        // which silently dropped every agent turn to the rule-based fallback.
+        reasoning_effort: "none",
         store: false,
       });
       const message = completion.choices[0]?.message;

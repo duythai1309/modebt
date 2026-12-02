@@ -123,3 +123,10 @@ Chấm offline (ai=null, transcript chuẩn của bộ dữ liệu, scoring.mjs)
 | voice | 40/40 | 40/40 |
 | voice-hard | 32/40 | 40/40 |
 Chưa đo: đường có model thật và lỗi nhận dạng giọng thật (cần chạy eval/run.mjs với key).
+
+## Vòng 3 — eval API thật có ngân sách (gpt-6-luna + gpt-transcribe, sổ demo, không Supabase)
+Tổng chi ≈ $0.07 theo giá niêm yết (chốt dừng cứng $0.30 tính giá ×2).
+- **Lỗi lớn tìm ra:** gpt-6-luna trả HTTP 400 cho function tools trên chat.completions khi không đặt `reasoning_effort: "none"` → mọi lượt agent âm thầm rơi về luật code (usedAi 0/104). Đã sửa.
+- Sau sửa: agent-hard 64/64, voice-hard 32/40 (lỗi còn lại đều do STT).
+- Sửa thêm theo transcript thật: "1.005 nghìn" = 1.005.000đ (trước là 1.005đ), "06 trăm nghìn"/"0600 nghìn", "bài chục" → "bảy chục", "vài chục" thì hỏi lại số tiền, tên 3 từ nghe sai 1 âm mỗi từ ("vào nồng xanh" → "Gạo Đồng Xanh"), câu 2 vế không tách được thì hỏi lại thay vì ghép người vế này với tiền vế kia, "à nhầm bảy mươi nghìn" không thành 70.000.000đ.
+- Phát lại offline 40 transcript thật qua code mới: voice-hard 36/40. 4 câu còn lại STT sai nặng ("mua giúp", "vài chục", "Quán cơm nợ dân", "tạc mà chị Lan") — trợ lý hỏi lại, không đoán.

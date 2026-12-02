@@ -92,3 +92,15 @@ it("voice-hard: 'chị ấy' finds 'Tạp hóa Chị Lan' and a trailing due dat
   const t = resolveTurn([{ role: "user", text: "Nhập của Đại lý nước giải khát Thành Công một triệu không trăm linh năm nghìn, hạn thứ hai tuần sau." }], parties);
   expect(t).toMatchObject({ type: "command", text: expect.stringMatching(/thứ 2 tuần sau$/) });
 });
+
+it("a spoken correction 'bảy mươi nghìn' replaces '50 nghìn' with 70.000, not 70.000 nghìn", async () => {
+  const { resolveTurn } = await import("./agent-context");
+  const parties = [{ id: "1", name: "Quán cơm Bình Dân", role: "customer", balance: 0 }] as never;
+  const t = resolveTurn([
+    { role: "user", text: "Ghi Quán cơm Bình Dân mua chịu 50 nghìn." },
+    { role: "assistant", text: "Đang đề xuất cho Quán cơm Bình Dân, chưa xác nhận." },
+    { role: "user", text: "À nhầm, bảy mươi nghìn, không phải năm mươi." },
+  ], parties);
+  expect(t).toMatchObject({ type: "command" });
+  expect((t as { text: string }).text).toMatch(/70\.000(?! nghìn)/);
+});

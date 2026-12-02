@@ -215,12 +215,25 @@ export function mockAgent(
     /\d{4}-\d{2}-\d{2}/g,
     "",
   );
-  const amount = spokenAmount(amountText) ?? parseAmountVi(amountText);
+  // "vài chục nghìn" is a guess, not an amount: ask instead of writing 10.000đ.
+  const vague = /\bvai\s+(?:chuc|muoi|tram|nghin|ngan|trieu|\d)/.test(normalizeVi(amountText));
+  const amount = vague ? null : (spokenAmount(amountText) ?? parseAmountVi(amountText));
   if (write && /[-−]\s*\d/.test(amountText))
     return agentReply("Bạn kiểm tra lại số tiền giúp mình nhé.", tool);
+  // Two clauses that each carry a write verb and an amount, but could not be split into
+  // commands (e.g. an unknown name in one of them): never merge one's party with the other's amount.
+  const clauses = s
+    .split(/\s*(?:[;,]|\bva\b|\broi\b|\bxong\b)\s*/)
+    .filter(
+      (c) =>
+        !/^(han|hen)\b/.test(c) &&
+        /\b(mua chiu|ban chiu|tra|nhap|nhan|lay)\b/.test(c) &&
+        /\d+(?:\.\d{3})+|\d+\s*(?:k|nghin|ngan|trieu|tr|dong|d)\b|\d{4,}/.test(c.replace(/\b(?:mung\s+)?\d+\s+(?:ngay|thang)\b/g, "")),
+    );
   if (
     write &&
-    /(?:;|\bva\b|\broi\b)\s*(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(s)
+    (clauses.length >= 2 ||
+      /(?:;|\bva\b|\broi\b)\s*(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(s))
   )
     return agentReply(
       "Bạn tách từng thao tác để mình ghi đúng đối tác và số tiền nhé.",

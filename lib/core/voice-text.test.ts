@@ -58,3 +58,13 @@ it("snaps long ledger names misheard by STT, but never a different short name (e
   expect(correctVoiceNames("nhập của đại lý lốp giải khát thành công", names)).toBe("nhập của Đại lý nước giải khát Thành Công");
   expect(correctVoiceNames("Quán cơm Bình Minh mua chịu 50k", names)).toBe("Quán cơm Bình Minh mua chịu 50k");
 });
+
+it("cleans real gpt-transcribe number slips but leaves phone numbers alone (eval voice-hard, API run)", async () => {
+  const { sttNumbers, correctVoiceNames } = await import("./voice-text");
+  expect(sttNumbers("500, à 06 trăm nghìn")).toBe("500, à 600 nghìn");
+  expect(sttNumbers("500, à 0600 nghìn")).toBe("500, à 600 nghìn");
+  expect(sttNumbers("trả bài chục nghìn nhé")).toBe("trả bảy chục nghìn nhé");
+  expect(sttNumbers("gọi 0912345678 cho chị Lan")).toBe("gọi 0912345678 cho chị Lan");
+  expect(correctVoiceNames("Nhập vào nồng xanh 600 nghìn", ["Gạo Đồng Xanh", "Quán cơm Bình Dân"])).toBe("Nhập Gạo Đồng Xanh 600 nghìn");
+  expect(correctVoiceNames("Quán cơm Bình Minh mua chịu", ["Quán cơm Bình Dân"])).toBe("Quán cơm Bình Minh mua chịu");
+});

@@ -269,6 +269,13 @@ export function withTone(r: AgentResponse, text = ""): AgentResponse {
         : "Mình chuẩn bị sẵn: " + d.fact + ". Bạn kiểm tra rồi bấm Xác nhận là vào sổ ngay. " +
           pick(QUIPS[d.mood], d.fact);
     }
+  } else if (actions.length && /^Bạn kiểm tra \d+ thao tác rồi xác nhận nhé\. Phần “/.test(r.reply)) {
+    // Part of a compound turn was proposed, the rest needs an answer from the user.
+    const facts = actions.map(describe).filter((d) => d !== null);
+    if (facts.length === actions.length)
+      out.reply =
+        "Mình chuẩn bị sẵn: " + facts.map((d) => d.fact).join("; ") +
+        ". Bạn kiểm tra rồi bấm Xác nhận nhé. " + r.reply.replace(/^Bạn kiểm tra \d+ thao tác rồi xác nhận nhé\. /, "");
   } else if (actions.length > 1 && /^Bạn kiểm tra \d+ thao tác rồi xác nhận nhé\.$/.test(r.reply)) {
     const facts = actions.map(describe).filter((d) => d !== null);
     if (facts.length === actions.length)

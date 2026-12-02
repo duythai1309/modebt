@@ -88,3 +88,15 @@ it("voice-hard: 'tổng' is the amount, 'ghi trả <NCC>' is a payout", () => {
   expect(one("nhập chục cái dầu ăn của Dầu ăn Phương Nam, tổng 1.500.000, hạn 15 ngày").entry).toMatchObject({ kind: "purchase", amount: 1500000 });
   expect(one("ghi trả Gạo Đồng Xanh 100 nghìn").entry).toMatchObject({ kind: "payout", partyName: "Gạo Đồng Xanh", amount: 100000 });
 });
+
+it("API-run voice fixes: '1.005 nghìn' is 1.005.000đ, 'vài chục' asks, two unsplittable writes never merge", async () => {
+  const { parseAmountVi } = await import("./vi");
+  expect(parseAmountVi("Nhập 1.005 nghìn")).toBe(1005000);
+  expect(parseAmountVi("1.5 triệu")).toBe(1500000);
+  const one = (text: string) => mockAgent({ source: "voice", messages: [{ role: "user", text }] }, ctx);
+  expect(one("Cô Lan trả vài chục nghìn").actions).toEqual([]);
+  const mixed = one("Quán cơm nợ dân trả bảy chục nghìn, rồi Đại lý Thành Công nhập hai chục nghìn");
+  expect(mixed.actions).toEqual([]);
+  expect(mixed.reply).toContain("tách từng thao tác");
+  expect(one("Nhập của Đại lý Thành Công 600 nghìn, hạn trả mùng 5 tháng sau").actions).toHaveLength(1);
+});

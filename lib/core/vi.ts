@@ -67,12 +67,16 @@ export function parseAmountVi(text: string): number | null {
   const s = normalizeVi(text);
   const hits: { index: number; value: number }[] = [];
   const units =
-    /\b(\d+(?:[.,]\d+)?)\s*(ty|trieu|tr|nghin|ngan|k)(?![a-z])(?:\s*(ruoi)\b|\s*(\d{1,3})(?!\d))?/g;
+    /\b(\d+(?:[.,]\d+)*)\s*(ty|trieu|tr|nghin|ngan|k)(?![a-z])(?:\s*(ruoi)\b|\s*(\d{1,3})(?!\d))?/g;
   for (const m of s.matchAll(units)) {
     // Vòng 12: "2 triệu rưỡi" = 2.500.000, "1 tỷ" = 1.000.000.000.
     const unit =
       m[2] === "ty" ? 1e9 : m[2] === "tr" || m[2] === "trieu" ? 1e6 : 1e3;
-    const base = Number(m[1].replace(",", ".")) * unit;
+    // "1.005 nghìn" is 1.005.000đ: a dot before exactly three digits groups thousands.
+    const digits = /^\d{1,3}(?:\.\d{3})+$/.test(m[1])
+      ? m[1].replace(/\./g, "")
+      : m[1].replace(",", ".");
+    const base = Number(digits) * unit;
     const tail = m[3]
       ? unit / 2
       : unit >= 1e6 && m[4]

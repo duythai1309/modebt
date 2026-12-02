@@ -123,7 +123,9 @@ function applyCorrection(
   if (amount && !DATE.test(amount)) {
     let next = amount.trim();
     const unit = oldAmount?.match(/[^\d.,\s].*$/u)?.[0];
-    if (unit && /^\d+(?:[.,]\d+)*$/.test(next)) next += " " + unit;
+    // "50 nghìn" → "70": keep the unit; "70.000" (spoken "bảy mươi nghìn", already digitized) is complete.
+    if (unit && /^\d+(?:,\d+)?$/.test(next) && Number(next.replace(",", ".")) < 1000)
+      next += " " + unit;
     out = oldAmount
       ? out.replace(oldAmount, next)
       : out + " " + next;
