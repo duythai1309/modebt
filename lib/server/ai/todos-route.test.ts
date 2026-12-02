@@ -152,3 +152,38 @@ it("serves the cold request and subsequent reads while the model takes 30 second
   expect((await read()).usedAi).toBe(true);
   expect(fake.create).toHaveBeenCalledTimes(1);
 });
+
+it("?web=1: không có việc 'Nhắc' cả bản quy tắc lẫn bản AI viết lại", async () => {
+  input.events = [1, 2, 3, 4, 5].map((n) => ({
+    kind: "collect" as const,
+    id: "c" + n,
+    partyId: String(n),
+    partyName: "Tiệm " + n,
+    amount: 100 * n,
+    date: "2026-11-2" + n,
+    status: "overdue" as const,
+  }));
+  input.customers = input.events.map((e) => ({
+    id: e.partyId,
+    name: e.partyName,
+    balance: e.amount,
+    risk: { level: "low" as const },
+  })) as TodoInput["customers"];
+  // Model cố viết lại thành "Nhắc …": bản web phải giữ bản quy tắc.
+  output((v) => {
+    v.items[0].title = "Nhắc " + v.items[0].title;
+  });
+  const web = async () => {
+    const res = await GET(new Request("http://localhost/api/ai/todos?web=1"));
+    return (await res.json()) as TodoResponse;
+  };
+  const first = await web();
+  expect(first.items.map((t) => t.title).join("|")).not.toMatch(/nhắc/i);
+  expect(first.summary).not.toMatch(/nhắc/i);
+  await finishBackground();
+  const after = await web();
+  expect(after.items.map((t) => t.title).join("|")).not.toMatch(/nhắc/i);
+  // App iPhone (không có ?web=1) vẫn giữ việc Nhắc như cũ.
+  const app = await read();
+  expect(app.items.some((t) => /^Nhắc /.test(t.title))).toBe(true);
+});
