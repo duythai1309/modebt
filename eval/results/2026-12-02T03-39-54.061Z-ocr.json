@@ -1,0 +1,155 @@
+[
+  {
+    "suite": "ocr",
+    "id": "real-vat-handwritten-01",
+    "ms": 158923.886916,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "paymentMethod",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7 Căn H8",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].unitPrice",
+        "expected": null,
+        "actual": null,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 480701520,
+        "actual": 480704530,
+        "ok": false
+      },
+      {
+        "field": "items[0].note",
+        "expected": "trong đó: giá chuyển quyền SDĐ 117.848.827; giá bán nhà 362.852.693 (theo HĐ góp vốn số 77/TTL-2006 ngày 30/6/2006, 95% giá trị HĐ)",
+        "actual": "Trong đó: - Giá chuyển quyền BĐS: 117.848.837; - Giá bán nhà: 362.855.693; (Theo HĐ góp vốn số 77/TTL-2006 ngày 30/6/2006, 95% giá trị HĐ)",
+        "ok": false
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 362852693,
+        "actual": 362855693,
+        "ok": false
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 117848827,
+        "actual": 117848837,
+        "ok": false
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 36285269,
+        "actual": 36285569,
+        "ok": false
+      },
+      {
+        "field": "total",
+        "expected": 516986789,
+        "actual": 516990099,
+        "ok": false
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Năm trăm mười sáu triệu, chín trăm tám mươi sáu nghìn, bảy trăm tám mươi chín đồng",
+        "actual": "Năm trăm mười sáu triệu, chín trăm chín mươi nghìn, không trăm chín mươi chín đồng",
+        "ok": false
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 4,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng và phần không chịu thuế."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": false,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": false,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": false
+  }
+]
