@@ -180,3 +180,10 @@ it("always asks to verify money on handwritten documents", () => {
   const doc = checkDoc(raw(), { name: "Tiệm" });
   expect(doc.total.confidence).toBeLessThan(0.6);
 });
+
+it("recognises the shop as buyer despite accent placement and punctuation", () => {
+  const r = raw();
+  r.seller.name.value = "Đại lý nước giải khát Thành Công";
+  r.buyer.name.value = "Cửa hàng Tạp Hoá Phú Lộc.";
+  expect(checkDoc(r, { name: "Tạp hóa Phú Lộc" }).ledgerRole).toBe("supplier");
+});

@@ -289,8 +289,21 @@ export function checkDoc(
       ...doc.items,
     ])
       f.confidence = Math.min(f.confidence, 0.55);
-  const same = (name: string | null) =>
-    !!name && normalizeVi(name) === normalizeVi(shop.name);
+  // Tolerates punctuation, case/accent placement ("Tạp Hoá" / "Tạp hóa") and a prefix such as "Cửa hàng".
+  const key = (n: string) =>
+    normalizeVi(n)
+      .replace(/[^a-z0-9 ]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  const shopKey = key(shop.name);
+  const same = (name: string | null) => {
+    if (!name || shopKey.length < 4) return false;
+    const k = key(name);
+    return (
+      k === shopKey ||
+      (k.length >= 4 && (k.includes(shopKey) || shopKey.includes(k)))
+    );
+  };
   const seller = same(doc.seller.name.value),
     buyer = same(doc.buyer.name.value);
   doc.ledgerRole = buyer !== seller ? (buyer ? "supplier" : "customer") : null;
