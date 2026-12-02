@@ -129,28 +129,79 @@ it("gets finance offers with fresh bearer and no fabricated query context", asyn
   expect(f.mock.calls[0][1].method).toBe("GET");
 });
 it("calendar sends bounded ISO range with bearer", async () => {
-  const f = vi.fn().mockResolvedValue(new Response('{}'));
+  const f = vi.fn().mockResolvedValue(new Response("{}"));
   const a = createApi("https://example.test", async () => "token", f);
   await a.getCalendar("2026-12-01", "2026-12-31");
-  expect(f.mock.calls[0][0]).toBe("https://example.test/api/calendar?from=2026-12-01&to=2026-12-31");
+  expect(f.mock.calls[0][0]).toBe(
+    "https://example.test/api/calendar?from=2026-12-01&to=2026-12-31",
+  );
   expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer token");
 });
 it("todo endpoint supports refresh and uses bearer; promise action posts contract fields", async () => {
-  const f = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')));
+  const f = vi
+    .fn()
+    .mockImplementation(() => Promise.resolve(new Response("{}")));
   const a = createApi("https://example.test", async () => "todo-token", f);
-  await a.getTodos(); await a.getTodos(true);
+  await a.getTodos();
+  await a.getTodos(true);
   expect(f.mock.calls[0][0]).toBe("https://example.test/api/ai/todos");
-  expect(f.mock.calls[1][0]).toBe("https://example.test/api/ai/todos?refresh=1");
+  expect(f.mock.calls[1][0]).toBe(
+    "https://example.test/api/ai/todos?refresh=1",
+  );
   expect(f.mock.calls[1][1].headers.Authorization).toBe("Bearer todo-token");
-  await a.createPromise({ customerId: "party", amount: 100000, dueDate: "2026-12-03" });
+  await a.createPromise({
+    customerId: "party",
+    amount: 100000,
+    dueDate: "2026-12-03",
+  });
   expect(f.mock.calls[2][0]).toBe("https://example.test/api/promises");
 });
 it("agent endpoints send bearer, JSON edits and encoded action identifiers", async () => {
-  const f = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')));
-  const a = createApi("https://example.test",async () => "agent-token",f);
-  await a.agent({ messages: [{ role: "user", text: "Nhận tiền" }], source: "voice" });
-  await a.confirmAction("id/with space",{ amount: 50000, dueDate: null }); await a.cancelAction("id/with space");
-  expect(f.mock.calls[0][0]).toBe("https://example.test/api/ai/agent"); expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer agent-token");
-  expect(f.mock.calls[1][0]).toContain("id%2Fwith%20space/confirm"); expect(JSON.parse(f.mock.calls[1][1].body)).toEqual({ amount: 50000, dueDate: null });
+  const f = vi
+    .fn()
+    .mockImplementation(() => Promise.resolve(new Response("{}")));
+  const a = createApi("https://example.test", async () => "agent-token", f);
+  await a.agent({
+    messages: [{ role: "user", text: "Nhận tiền" }],
+    source: "voice",
+  });
+  await a.confirmAction("id/with space", { amount: 50000, dueDate: null });
+  await a.cancelAction("id/with space");
+  expect(f.mock.calls[0][0]).toBe("https://example.test/api/ai/agent");
+  expect(f.mock.calls[0][1].headers.Authorization).toBe("Bearer agent-token");
+  expect(f.mock.calls[1][0]).toContain("id%2Fwith%20space/confirm");
+  expect(JSON.parse(f.mock.calls[1][1].body)).toEqual({
+    amount: 50000,
+    dueDate: null,
+  });
   expect(f.mock.calls[2][0]).toContain("/cancel");
+});
+it("agentImage sends multipart bearer with text/history and no JSON content-type", async () => {
+  const response = {
+    reply: "Bạn kiểm tra ảnh nhé.",
+    cards: [],
+    actions: [],
+    toolsUsed: [],
+    suggestions: [],
+    usedAi: false,
+  };
+  const fetcher = vi
+    .fn()
+    .mockResolvedValue(new Response(JSON.stringify(response)));
+  const api = createApi("https://example.test", async () => "token", fetcher),
+    form = new FormData();
+  form.append(
+    "image",
+    new Blob(["image"], { type: "image/jpeg" }),
+    "chung-tu.jpg",
+  );
+  form.append("text", "Đọc ảnh");
+  expect(await api.agentImage(form)).toEqual(response);
+  expect(fetcher).toHaveBeenCalledWith(
+    "https://example.test/api/ai/agent/image",
+    expect.objectContaining({
+      body: form,
+      headers: { Authorization: "Bearer token" },
+    }),
+  );
 });

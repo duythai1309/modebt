@@ -1,0 +1,20 @@
+{
+  "transcript": "Anh Tuấn mua chịu năm chục nghìn, hẹn thứ sáu trả.",
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Anh Tuấn",
+    "amount": 50000,
+    "kind": "credit",
+    "dueDate": "2026-12-04"
+  },
+  "tags": [
+    "synthetic",
+    "tts",
+    "vi_VN",
+    "Linh",
+    "rate_180",
+    "clean"
+  ],
+  "referenceDate": "2026-12-02",
+  "source": "macOS say -v Linh + afconvert AAC, 10 commands × 4 acoustic profiles"
+}

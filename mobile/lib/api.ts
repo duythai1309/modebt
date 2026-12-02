@@ -95,9 +95,9 @@ export function createApi(
         throw new ApiError(
           response.status,
           data &&
-            typeof data === "object" &&
-            "error" in data &&
-            typeof data.error === "string"
+          typeof data === "object" &&
+          "error" in data &&
+          typeof data.error === "string"
             ? data.error
             : "Chưa xử lý được. Bạn thử lại nhé.",
         );
@@ -105,7 +105,10 @@ export function createApi(
     } catch (e) {
       if (e instanceof ApiError) throw e;
       if (typeof __DEV__ !== "undefined" && __DEV__)
-        console.warn("Lỗi kết nối Modebt:", e instanceof Error ? e.message : String(e));
+        console.warn(
+          "Lỗi kết nối Modebt:",
+          e instanceof Error ? e.message : String(e),
+        );
       if (e instanceof Error && e.name === "AbortError")
         throw new Error("Kết nối quá lâu. Kiểm tra mạng và thử lại.");
       throw new Error("Không kết nối được máy chủ. Kiểm tra mạng và thử lại.");
@@ -115,13 +118,36 @@ export function createApi(
     }
   }
   return {
-    agentImage: (form: FormData, signal?: AbortSignal) => request<AgentResponse>("ai/agent/image", "POST", form, true, signal, 120000),
-    agent: (body: AgentRequest, signal?: AbortSignal) => request<AgentResponse>("ai/agent", "POST", body, false, signal),
-    confirmAction: (id: string, body: ConfirmAction) => request<ConfirmResult>(`ai/agent/actions/${encodeURIComponent(id)}/confirm`, "POST", body),
-    cancelAction: (id: string) => request<{ ok: true }>(`ai/agent/actions/${encodeURIComponent(id)}/cancel`, "POST"),
-    getTodos: (refresh = false) => request<TodoResponse>(`ai/todos${refresh ? "?refresh=1" : ""}`),
-    createPromise: (body: CreatePromise) => request<Promise_>("promises", "POST", body),
-    getCalendar: (from: string, to: string) => request<CalendarResponse>(`calendar?${new URLSearchParams({ from, to })}`),
+    agentImage: (form: FormData, signal?: AbortSignal) =>
+      request<AgentResponse>(
+        "ai/agent/image",
+        "POST",
+        form,
+        true,
+        signal,
+        120000,
+      ),
+    agent: (body: AgentRequest, signal?: AbortSignal) =>
+      request<AgentResponse>("ai/agent", "POST", body, false, signal),
+    confirmAction: (id: string, body: ConfirmAction) =>
+      request<ConfirmResult>(
+        `ai/agent/actions/${encodeURIComponent(id)}/confirm`,
+        "POST",
+        body,
+      ),
+    cancelAction: (id: string) =>
+      request<{ ok: true }>(
+        `ai/agent/actions/${encodeURIComponent(id)}/cancel`,
+        "POST",
+      ),
+    getTodos: (refresh = false) =>
+      request<TodoResponse>(`ai/todos${refresh ? "?refresh=1" : ""}`),
+    createPromise: (body: CreatePromise) =>
+      request<Promise_>("promises", "POST", body),
+    getCalendar: (from: string, to: string) =>
+      request<CalendarResponse>(
+        `calendar?${new URLSearchParams({ from, to })}`,
+      ),
     getOffers: () => request<FinanceOffer[]>("offers"),
     chat: (body: ChatRequest, signal?: AbortSignal) =>
       request<ChatResponse>("ai/chat", "POST", body, false, signal),

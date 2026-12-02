@@ -1,0 +1,65 @@
+{
+  "kind": "invoice",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "vat_invoice",
+    "printed"
+  ],
+  "expect": {
+    "docType": "vat_invoice",
+    "handwritten": false,
+    "formNo": "01GTKT0/001",
+    "series": "MD/26E",
+    "invoiceNo": "0001201",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Đại lý nước giải khát Thành Công",
+      "taxCode": "0312345678",
+      "address": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+      "phone": "0901234567",
+      "bankAccount": null
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111",
+      "address": "12 Lê Lợi, TP. Hồ Chí Minh",
+      "phone": null,
+      "bankAccount": null
+    },
+    "paymentMethod": "TM",
+    "items": [
+      {
+        "name": "Nước giải khát",
+        "unit": "Thùng",
+        "qty": 1,
+        "unitPrice": 17500,
+        "amount": 17500,
+        "note": null
+      },
+      {
+        "name": "Gạo thơm",
+        "unit": "Túi",
+        "qty": 2,
+        "unitPrice": 28500,
+        "amount": 57000,
+        "note": null
+      }
+    ],
+    "subtotal": 74500,
+    "nonTaxable": 0,
+    "vatRate": 0,
+    "vatAmount": 0,
+    "total": 74500,
+    "totalInWords": "Bảy mươi bốn nghìn năm trăm đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "items_sum": true,
+      "total_math": true,
+      "words_match": true,
+      "date_valid": true,
+      "tax_code_valid": true,
+      "vat_math": true
+    }
+  }
+}

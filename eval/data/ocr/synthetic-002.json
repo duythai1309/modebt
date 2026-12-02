@@ -1,0 +1,74 @@
+{
+  "kind": "invoice",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "vat_invoice",
+    "handwritten",
+    "rotated"
+  ],
+  "expect": {
+    "docType": "vat_invoice",
+    "handwritten": true,
+    "formNo": "01GTKT0/001",
+    "series": "MD/26E",
+    "invoiceNo": "0001202",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Nhà phân phối Gạo Đồng Xanh",
+      "taxCode": "0312345678",
+      "address": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+      "phone": "0901234567",
+      "bankAccount": null
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111",
+      "address": "12 Lê Lợi, TP. Hồ Chí Minh",
+      "phone": null,
+      "bankAccount": null
+    },
+    "paymentMethod": "CK",
+    "items": [
+      {
+        "name": "Gạo thơm",
+        "unit": "Thùng",
+        "qty": 2,
+        "unitPrice": 20000,
+        "amount": 40000,
+        "note": null
+      },
+      {
+        "name": "Dầu ăn",
+        "unit": "Túi",
+        "qty": 3,
+        "unitPrice": 31000,
+        "amount": 93000,
+        "note": null
+      },
+      {
+        "name": "Đường trắng",
+        "unit": "Thùng",
+        "qty": 4,
+        "unitPrice": 42000,
+        "amount": 168000,
+        "note": null
+      }
+    ],
+    "subtotal": 301000,
+    "nonTaxable": 0,
+    "vatRate": 0.05,
+    "vatAmount": 15050,
+    "total": 316050,
+    "totalInWords": "Ba trăm mười sáu nghìn không trăm năm mươi đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "items_sum": true,
+      "total_math": true,
+      "words_match": true,
+      "date_valid": true,
+      "tax_code_valid": true,
+      "vat_math": true
+    }
+  }
+}

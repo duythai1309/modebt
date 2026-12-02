@@ -128,3 +128,29 @@ it("a similar name stays unselected and can explicitly create the spoken name", 
   expect(result.entry?.customerId).not.toBe(similar.id);
   expect((await m.getCustomer(similar.id)).customer.balance).toBe(0);
 });
+it("image mock returns a typed document and pending supplier purchase; confirmation is required and idempotent", async () => {
+  const m = createMobileMock(() => new Date(instant));
+  await m.seedDemo();
+  const before = (await m.getReports()).totalPayable;
+  const form = new FormData();
+  form.set("text", "Ghi hoá đơn hạn 15 ngày");
+  const response = await m.agentImage(form),
+    a = response.actions[0];
+  const card = response.cards[0];
+  expect(card.type).toBe("document");
+  if (card.type === "document") {
+    expect(card.doc.total.value).toBe(600000);
+    expect(card.doc.checks.every((c) => c.ok)).toBe(true);
+  }
+  expect(a.entry).toMatchObject({
+    role: "supplier",
+    kind: "purchase",
+    amount: 600000,
+    dueDate: "2026-12-17",
+  });
+  expect((await m.getReports()).totalPayable).toBe(before);
+  const result = await m.confirmAction(a.id, {});
+  expect(result.entry?.amount).toBe(600000);
+  expect((await m.getReports()).totalPayable).toBe(before + 600000);
+  expect((await m.confirmAction(a.id, {})).entry?.id).toBe(result.entry?.id);
+});

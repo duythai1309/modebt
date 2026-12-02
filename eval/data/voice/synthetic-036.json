@@ -1,0 +1,17 @@
+{
+  "transcript": "Tiền đang có bao nhiêu?",
+  "expect": {
+    "tool": "get_cash"
+  },
+  "tags": [
+    "synthetic",
+    "tts",
+    "vi_VN",
+    "Linh",
+    "rate_180",
+    "noise",
+    "synthetic_shop_ambience"
+  ],
+  "referenceDate": "2026-12-02",
+  "source": "macOS say -v Linh + afconvert AAC, 10 commands × 4 acoustic profiles"
+}

@@ -1,0 +1,19 @@
+{
+  "transcript": "Quán cơm Bình Dân trả bảy mươi nghìn.",
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Quán cơm Bình Dân",
+    "amount": 70000,
+    "kind": "payment"
+  },
+  "tags": [
+    "synthetic",
+    "tts",
+    "vi_VN",
+    "Linh",
+    "rate_150",
+    "clean"
+  ],
+  "referenceDate": "2026-12-02",
+  "source": "macOS say -v Linh + afconvert AAC, 10 commands × 4 acoustic profiles"
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "invoice",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "vat_invoice",
+    "printed"
+  ],
+  "expect": {
+    "docType": "vat_invoice",
+    "handwritten": false,
+    "formNo": "01GTKT0/001",
+    "series": "MD/26E",
+    "invoiceNo": "0001211",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Cửa hàng Bách Hóa An Phú",
+      "taxCode": "0312345678",
+      "address": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+      "phone": "0901234567",
+      "bankAccount": null
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111",
+      "address": "12 Lê Lợi, TP. Hồ Chí Minh",
+      "phone": null,
+      "bankAccount": null
+    },
+    "paymentMethod": "TM",
+    "items": [
+      {
+        "name": "Sữa tươi",
+        "unit": "Thùng",
+        "qty": 1,
+        "unitPrice": 42500,
+        "amount": 42500,
+        "note": null
+      },
+      {
+        "name": "Bột giặt",
+        "unit": "Túi",
+        "qty": 2,
+        "unitPrice": 53500,
+        "amount": 107000,
+        "note": null
+      },
+      {
+        "name": "Nước giải khát",
+        "unit": "Thùng",
+        "qty": 3,
+        "unitPrice": 64500,
+        "amount": 193500,
+        "note": null
+      }
+    ],
+    "subtotal": 343000,
+    "nonTaxable": 0,
+    "vatRate": 0.08,
+    "vatAmount": 27440,
+    "total": 370440,
+    "totalInWords": "Ba trăm bảy mươi nghìn bốn trăm bốn mươi đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "items_sum": true,
+      "total_math": true,
+      "words_match": true,
+      "date_valid": true,
+      "tax_code_valid": true,
+      "vat_math": true
+    }
+  }
+}

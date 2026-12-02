@@ -1,0 +1,17 @@
+{
+  "transcript": "Thêm khách Anh Hưng.",
+  "expect": {
+    "tool": "create_party",
+    "partyName": "Anh Hưng"
+  },
+  "tags": [
+    "synthetic",
+    "tts",
+    "vi_VN",
+    "Linh",
+    "rate_180",
+    "clean"
+  ],
+  "referenceDate": "2026-12-02",
+  "source": "macOS say -v Linh + afconvert AAC, 10 commands × 4 acoustic profiles"
+}
