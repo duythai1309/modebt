@@ -100,7 +100,8 @@ export function voteCells(
         );
         doc.total.confidence = Math.min(doc.total.confidence, 0.4);
       }
-      doc.totalInWords.value = next;
+      if (vnNumberWords(next) !== vnNumberWords(original ?? ""))
+        doc.totalInWords.value = next;
     } else {
       doc.totalInWords.confidence = Math.min(doc.totalInWords.confidence, 0.4);
       warnings.push(

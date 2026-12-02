@@ -73,3 +73,15 @@ it("builds an invoice proposal when accompanying text establishes the role", () 
     },
   });
 });
+
+it("preserves isolated-read disagreements in the action awaiting confirmation", () => {
+  const warning =
+    "Tiền thuế đọc được 36.285.269đ hoặc 36.285.569đ — kiểm tra ảnh.";
+  const response = imageProposal(
+    { kind: "invoice", doc, lines: [], warnings: [warning], usedAi: true },
+    "nhập hóa đơn này",
+    [],
+    now,
+  );
+  expect(response.actions[0].warnings).toContain(warning);
+});
