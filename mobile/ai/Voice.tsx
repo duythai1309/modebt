@@ -321,7 +321,7 @@ export function Composer({
         </Pressable>
         <TextInput
           accessibilityLabel="Nhập yêu cầu cho trợ lý"
-          placeholder="Nhập hoặc bấm mic để nói…"
+          placeholder="Nhập, chụp hoặc nói…"
           placeholderTextColor="#8B7E87"
           value={text}
           onChangeText={setText}
