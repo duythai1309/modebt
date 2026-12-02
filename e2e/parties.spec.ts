@@ -109,3 +109,64 @@ test("Khách trả dư hiện 'Trả dư …', không có thanh tiến độ", a
   await expect(row).not.toContainText("-280");
   await expect(row.locator(".pb-bar")).toHaveCount(0);
 });
+
+test("Chọn đối tác khác: không điều hướng lại trang, bố cục không lật qua lại", async ({
+  page,
+}) => {
+  for (const path of ["/customers", "/suppliers"]) {
+    await go(page, path);
+    await expect(
+      page.locator(".pb-layout").filter({ visible: true }).locator('[data-testid^="party-row-"]'),
+    ).not.toHaveCount(0);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => {
+      const w = window as unknown as { __flips: number[]; __minH: number };
+      w.__flips = [];
+      w.__minH = Infinity;
+      let last = "";
+      const tick = () => {
+        const l = [...document.querySelectorAll(".pb-layout")].find((e) => e.checkVisibility());
+        if (l) {
+          const s = [...l.querySelectorAll<HTMLElement>("[data-fill]")]
+            .map((f) => f.dataset.fill + (f.closest(".pb-col-left") ? "L" : "R") + f.offsetHeight)
+            .join(" ");
+          if (s !== last) w.__flips.push(performance.now());
+          last = s;
+          w.__minH = Math.min(w.__minH, document.documentElement.scrollHeight);
+        }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    const startH = await page.evaluate(() => document.documentElement.scrollHeight);
+    const rows = page
+      .locator(".pb-layout")
+      .filter({ visible: true })
+      .locator('[data-testid^="party-row-"] a');
+    const n = Math.min(await rows.count(), 4);
+    for (let i = 0; i < n; i++) {
+      const id = (await rows.nth(i).getAttribute("href"))!.split("/").pop()!;
+      await rows.nth(i).click();
+      await expect(page).toHaveURL(new RegExp(path + "/" + id + "$"));
+      await page.waitForTimeout(1200);
+    }
+    const { flips, minH } = await page.evaluate(() => {
+      const w = window as unknown as { __flips: number[]; __minH: number };
+      return { flips: w.__flips, minH: w.__minH };
+    });
+    // Tối đa 4 lần đổi bố cục trong bất kỳ 1 giây nào (trước đây ~25 lần / 0,5s).
+    let burst = 0;
+    for (let i = 0; i < flips.length; i++) {
+      let c = 0;
+      for (let j = i; j < flips.length && flips[j] - flips[i] < 1000; j++) c++;
+      burst = Math.max(burst, c);
+    }
+    expect(burst, path).toBeLessThanOrEqual(4);
+    // Trang không co về rỗng khi đổi đối tác (trước đây dựng lại cả route).
+    expect(minH, path).toBeGreaterThan(startH * 0.6);
+    // Back quay lại đối tác trước.
+    const prev = (await rows.nth(n - 2).getAttribute("href"))!;
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(prev + "$"));
+  }
+});

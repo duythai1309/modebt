@@ -121,7 +121,9 @@ export function useSlotBalance({
       setLayout((prev) => {
         const sides: Record<string, Side> = {};
         const counts: Record<string, number> = {};
-        list.forEach((k) => (sides[k] = "R"));
+        // Card chưa đo được (đang tải, cao 0) giữ cột cũ — không coi là "về phải",
+        // tránh lật qua lại khi card vừa đổi cột rồi tải lại.
+        list.forEach((k) => (sides[k] = wide ? (prev.sides[k] ?? "R") : "R"));
         if (!wide)
           return same(prev.sides, sides) && same(prev.counts, counts)
             ? prev
@@ -186,10 +188,25 @@ export function useSlotBalance({
           : { sides, counts };
       });
     };
+    // Chốt an toàn: tối đa 3 lần quyết định bố cục mỗi giây; quá thì dồn về
+    // một lần ở cuối cửa sổ — bố cục không thể nháy liên tục kể cả khi đo sai.
     let frame = 0;
+    let timer = 0;
+    const recent: number[] = [];
+    const run = () => {
+      const now = performance.now();
+      while (recent.length && now - recent[0] > 1000) recent.shift();
+      if (recent.length >= 3) {
+        clearTimeout(timer);
+        timer = window.setTimeout(run, 1000 - (now - recent[0]) + 16);
+        return;
+      }
+      recent.push(now);
+      decide();
+    };
     const schedule = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(decide);
+      frame = requestAnimationFrame(run);
     };
     const ro = new ResizeObserver(schedule);
     const watch = () => {
@@ -215,6 +232,7 @@ export function useSlotBalance({
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
       ro.disconnect();
       mo.disconnect();
       window.removeEventListener("resize", schedule);

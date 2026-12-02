@@ -1562,3 +1562,10 @@
 .pb-fill:has(> [hidden]:only-child) {
   display: none;
 }
+
+/* Đang đổi sang đối tác khác: giữ nội dung cũ, làm mờ nhẹ thay vì nháy trống. */
+.pb-stale {
+  opacity: 0.55;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
