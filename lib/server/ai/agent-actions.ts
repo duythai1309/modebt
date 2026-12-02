@@ -1,6 +1,8 @@
+import { normalizeVi, stripHonorific } from "@/lib/core/vi";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  ImportRequest,
   ConfirmAction,
   CreateCustomer,
   CreateEntry,
@@ -48,18 +50,16 @@ export async function saveActions(
     expiresAt: new Date(Date.now() + 900000).toISOString(),
   }));
   dbResult(
-    await ctx.supabase
-      .from("agent_actions")
-      .insert(
-        saved.map((a) => ({
-          id: a.id,
-          shop_id: ctx.shop.id,
-          user_id: ctx.userId,
-          proposal: a,
-          source,
-          expires_at: a.expiresAt,
-        })),
-      ),
+    await ctx.supabase.from("agent_actions").insert(
+      saved.map((a) => ({
+        id: a.id,
+        shop_id: ctx.shop.id,
+        user_id: ctx.userId,
+        proposal: a,
+        source,
+        expires_at: a.expiresAt,
+      })),
+    ),
   );
   return saved;
 }
@@ -72,6 +72,7 @@ type Outcome = {
   phone?: string | null;
   token?: string;
   cash?: ConfirmResult["cash"];
+  import?: import("@/lib/contracts").ImportResponse;
   summary: string;
 };
 type Stored = {
@@ -84,6 +85,7 @@ type Stored = {
 function result(a: ProposedAction, o: Outcome): ConfirmResult {
   const entry = o.entry && toEntry(o.entry);
   return {
+    ...(o.import && { import: o.import }),
     actionId: a.id,
     kind: a.kind,
     summary: o.summary,
@@ -141,7 +143,7 @@ export async function confirmAction(
         throw new HttpError(400, "Chọn tạo mới hoặc chọn một đối tác.");
       pid = randomUUID();
       cmd.party = {
-        ...partyRow(ctx.shop.id, CreateCustomer.parse({ name, role })),
+        ...partyRow(ctx.shop.id, CreateCustomer.parse({ name, role, phone:a.party?.phone??null, note:a.entry?.note??null })),
         id: pid,
       };
     } else {
@@ -157,7 +159,18 @@ export async function confirmAction(
       partyName = customer.name;
     }
   }
-  if (a.kind === "party" && a.party)
+  if (a.kind === "import" && a.import) {
+    const parsed = ImportRequest.parse(a.import);
+    for (const line of parsed.lines) validateEntryRole(line.role, line);
+    cmd.import = parsed.lines.map((line) => ({
+      ...line,
+      nameSearch:
+        normalizeVi(stripHonorific(line.partyName)) +
+        " " +
+        normalizeVi(line.partyName),
+    }));
+    cmd.summary = "Đã nhập " + parsed.lines.length + " dòng vào sổ.";
+  } else if (a.kind === "party" && a.party)
     cmd.party = partyRow(ctx.shop.id, CreateCustomer.parse(a.party));
   else if (a.kind === "entry" && a.entry) {
     const e = a.entry,
@@ -225,6 +238,7 @@ export async function confirmAction(
   } else if (a.kind !== "party")
     throw new HttpError(400, "Đề xuất không hợp lệ.");
   cmd.summary ??= {
+    import: "Đã nhập các dòng vào sổ.",
     party: "Đã thêm đối tác.",
     promise: "Đã lưu lời hẹn.",
     reminder: "Đã chuẩn bị lời nhắc để chia sẻ.",

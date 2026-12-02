@@ -1,3 +1,4 @@
+import { spokenAmount } from "./voice-text";
 import type {
   AgentRequest,
   AgentResponse,
@@ -10,7 +11,12 @@ import type {
 import { calendarToday, shiftDay } from "./calendar";
 import { fallbackParse } from "./fallback-entry";
 import { formatVnd } from "./format";
-import { normalizeVi, stripHonorific, matchCustomer, parseAmountVi } from "./vi";
+import {
+  normalizeVi,
+  stripHonorific,
+  matchCustomer,
+  parseAmountVi,
+} from "./vi";
 
 export type AgentContext = {
   now: string;
@@ -37,6 +43,15 @@ export function agentDate(text: string, today: string): string | null {
       "-" +
       local[1].padStart(2, "0");
     return agentDate(iso, today);
+  }
+  const dayOfMonth = s.match(/\bmung (\d{1,2})\b/);
+  if (dayOfMonth) {
+    const day = Number(dayOfMonth[1]);
+    let d = new Date(today + "T00:00:00Z");
+    d.setUTCDate(day);
+    if (d.toISOString().slice(0, 10) < today)
+      d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, day));
+    return d.getUTCDate() === day ? d.toISOString().slice(0, 10) : null;
   }
   const delta = s.match(/\b(\d{1,3}) ngay\b/);
   if (delta) return shiftDay(today, Number(delta[1]));
@@ -123,7 +138,7 @@ export function mockAgent(
   const parsed = fallbackParse(text, now);
   const date = agentDate(text, today);
   const amountText = text.replace(/\d{4}-\d{2}-\d{2}/g, "");
-  const amount = parseAmountVi(amountText);
+  const amount = spokenAmount(amountText) ?? parseAmountVi(amountText);
   if (write && /[-−]\s*\d/.test(amountText))
     return agentReply("Anh/chị kiểm tra lại số tiền giúp mình nhé.", tool);
   if (
@@ -134,15 +149,15 @@ export function mockAgent(
       "Anh/chị tách từng thao tác để mình ghi đúng đối tác và số tiền nhé.",
       tool,
     );
-  const kind =
-    hints.entryKind ??
-    (/^(nhan tien|thu tien)/.test(s)
-      ? "payment"
-      : /\b(nhap|tra ncc|tra nha cung cap|tra dai ly)\b/.test(s)
-        ? /^tra/.test(s)
-          ? "payout"
-          : "purchase"
-        : /\b(mua chiu|ban chiu)\b/.test(s) ? "credit" : parsed.kind);
+  const kind = /^(nhan tien|thu tien)/.test(s)
+    ? "payment"
+    : /\b(nhap|tra ncc|tra nha cung cap|tra dai ly)\b/.test(s)
+      ? /^tra/.test(s)
+        ? "payout"
+        : "purchase"
+      : /\b(mua chiu|ban chiu)\b/.test(s)
+        ? "credit"
+        : parsed.kind;
   const supplier = kind === "purchase" || kind === "payout";
   let name =
     hints.partyName ??
@@ -170,7 +185,8 @@ export function mockAgent(
   );
   const matches = matchCustomer(name, pool, pool.length);
   const exact = matches.filter(
-    (p) => normalizeVi(stripHonorific(p.name)) === normalizeVi(stripHonorific(name)),
+    (p) =>
+      normalizeVi(stripHonorific(p.name)) === normalizeVi(stripHonorific(name)),
   );
   const choices = exact.length ? exact : matches;
   const chosen = exact.length === 1 ? exact[0] : null;
@@ -245,14 +261,12 @@ export function mockAgent(
     ) {
       if (!name) return agentReply("Anh/chị muốn ghi cho đối tác nào?", tool);
       if (!chosen) {
-        a.candidates = choices.map(
-          ({ id: partyId, name, role, balance }) => ({
-            partyId,
-            name,
-            role,
-            balance,
-          }),
-        );
+        a.candidates = choices.map(({ id: partyId, name, role, balance }) => ({
+          partyId,
+          name,
+          role,
+          balance,
+        }));
         a.warnings.push(
           choices.length
             ? "Hãy chọn đúng đối tác."
@@ -270,9 +284,10 @@ export function mockAgent(
         purchase: "Nhập hàng chịu",
         payout: "Trả tiền hàng",
       }[kind];
-      a.title = kind === "credit"
-        ? "Ghi " + label + " mua chịu " + formatVnd(amount)
-        : verb + " cho " + label + " " + formatVnd(amount);
+      a.title =
+        kind === "credit"
+          ? "Ghi " + label + " mua chịu " + formatVnd(amount)
+          : verb + " cho " + label + " " + formatVnd(amount);
       a.entry = {
         kind,
         partyId: chosen?.id ?? null,

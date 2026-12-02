@@ -308,3 +308,22 @@ Hosting dùng fallback rewrite cho /ai và các đường dẫn con không phả
 Transcribe chuẩn hóa MIME bằng cách bỏ tham số codecs, trim và chuyển về chữ thường. Tệp chuyển tới OpenAI giữ tên và bytes, dùng MIME đã chuẩn hóa. Test gồm Safari audio/mp4 với .mp4/.m4a và Chrome audio/webm;codecs=opus.
 
 240 test đạt ở 49 file, typecheck và lint sạch. Test cấu hình bằng Next testing API xác nhận rewrite và cache header. Đã thử HTTP trên localhost:3102: /ai và /ai/khong-ton-tai trả 200 HTML có div id=root, manifest trả 200 application/manifest+json, asset thiếu trả 404. public/ai của Track B chưa có trong worktree, nên kiểm tra HTTP dùng shell và manifest mẫu tạm, đã xóa sau kiểm tra. Cần kiểm tra tiếp bản export thực sau khi merge Track B.
+
+## Vòng 10
+
+Các commit theo bước chính: 8b3e297 (số tiền bằng chữ, 33 ca), c845dce (vision v2), b60236b (agent nhận ảnh + import), 6371d65 (transcribe và số nói), 295c02b (eval runner). Các commit tiếp theo bổ sung kiểm tra, giữ tên/loại giao dịch theo câu gốc, sửa chấm tool trong chuỗi tool gọi, fallback vision và kiểm tra import lặp.
+
+Vision phân loại trước, trích xuất structured ScanDoc hoặc trang sổ với detail high, kiểm tra số bằng code và đọc lại tối đa một lượt khi checks sai. Model mặc định gpt-5.5-pro, reasoning medium; đã xác nhận model hiện diện trong tài khoản và thử Responses API. Timeout 90 giây mỗi request model. Khi Pro lỗi kết nối hoặc timeout, chuyển gpt-5.5 cho phần còn lại của pipeline. OPENAI_VISION_MODEL cho phép chọn model khác. Ảnh không rõ vai trò cửa hàng chỉ trả thẻ và hỏi bên mua/bán.
+
+POST /api/ai/agent/image nhận ảnh tối đa 8 MB, tạo đề xuất cần xác nhận, giữ MST/địa chỉ trong ghi chú và điện thoại khi tạo khách. Trang sổ rõ dữ liệu tạo một action import cho cả trang, dùng lại public.import_lines trong transaction confirm có khóa và lưu kết quả idempotent. ConfirmResult.import.entryIds là danh sách để hoàn tác qua các endpoint void hiện có. Migration 20261202000010_agent_import.sql chỉ viết, đã parse SQL/PLpgSQL, chưa apply theo yêu cầu. Lead đã cho phép viết migration bổ sung vì constraint và RPC hiện tại chưa hỗ trợ kind import.
+
+Transcribe mặc định gpt-transcribe, prompt gồm tối đa 50 đối tác mới nhất của chính sổ và từ vựng bán hàng. Chuẩn hóa tên theo danh sách, sửa lỗi một ký tự khi chỉ có một tên phù hợp, giữ nguyên số nói bằng chữ trong transcript. Parser nhận năm mươi nghìn, năm chục, một triệu rưỡi và 1 triệu rưỡi. Dates có thứ 6, cuối tháng, 15 ngày và mùng 5.
+
+Eval thật ở worktree riêng /tmp/modebt-r10-eval, cổng 3109, Supabase + OpenAI thật, tài khoản ẩn danh riêng và seed 52 đối tác. Bộ agent có 67 ca, model text gpt-5.4-mini; voice dùng 40 tệp/đáp án từ worktree Track B. Báo cáo tổng hợp và hai JSON gốc nằm trong eval/results/.
+
+- Agent: 57/67 ca đúng toàn bộ, field accuracy 191/205 = 93,17%; p50 2.360 ms, p95 3.977 ms.
+- Voice: 23/40 ca đúng toàn bộ sau agent, field accuracy 103/128 = 80,47%; WER 3,40%, CER 1,29% (CER bỏ dấu/khoảng trắng, WER giữ dấu). Tổng transcribe + agent p50 4.370 ms, p95 7.233 ms.
+- OCR ảnh thật: 0/1 chứng từ đúng toàn bộ, 12/19 trường = 63,16%, checks OK 4/6, 158.924 ms, bốn lần gọi model gồm fallback sau timeout Pro. Nhiều chữ số vẫn sai nhưng tự nhất quán về toán học. Cần đối chiếu ảnh trước khi xác nhận. Đây là kết quả đo, chưa đạt độ chính xác để bỏ bước kiểm tra.
+- Chưa chạy bộ OCR tổng hợp của Track B trong lượt đo này. Eval không xác nhận ghi sổ; import thật cần lead review/apply migration trước.
+
+Kiểm tra cuối: npm test đạt 294/294, 55 file; tsc và lint sạch. Lint bỏ qua public/ai là bundle Expo đã sinh. Test gồm đọc số, checks hóa đơn thật, retry/fallback, ảnh và quyền viewer, confirm import/replay, kiểm tra route ảnh, và scorer. Không deploy hoặc apply migration.

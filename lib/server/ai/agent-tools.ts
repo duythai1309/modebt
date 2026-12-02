@@ -8,6 +8,7 @@ import { EntryKind } from "@/lib/contracts";
 import { calendarToday, buildCalendar, shiftDay } from "@/lib/core/calendar";
 import { formatVnd } from "@/lib/core/format";
 import {
+  agentIntent,
   agentReply,
   mockAgent,
   type AgentContext,
@@ -123,10 +124,25 @@ export async function executeAgentTool(
       tool,
     );
   const last = req.messages.at(-1)!.text;
+  const intent = agentIntent(last);
+  if (
+    intent &&
+    writeNames.has(intent) &&
+    writeNames.has(tool) &&
+    tool !== intent
+  )
+    return agentReply(
+      "Mình sẽ đề xuất đúng thao tác anh/chị vừa yêu cầu.",
+      tool,
+    );
   // Only the person's own words are acted on: a model-quoted command is used when it
   // matches the last message after normalising case/accents/punctuation, else the message itself.
   const text =
-    commandText && normalizeVi(last).includes(normalizeVi(commandText))
+    commandText &&
+    /\b(?:va|roi)\b\s+(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(
+      normalizeVi(last),
+    ) &&
+    normalizeVi(last).includes(normalizeVi(commandText))
       ? commandText
       : last;
   const single: AgentRequest = { ...req, messages: [{ role: "user", text }] };
@@ -192,5 +208,9 @@ export async function executeAgentTool(
     });
     return r;
   }
-  return mockAgent(single, ledger, { tool, partyName, entryKind });
+  return mockAgent(single, ledger, {
+    tool,
+    partyName: writeNames.has(tool) ? undefined : partyName,
+    entryKind,
+  });
 }

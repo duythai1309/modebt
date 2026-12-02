@@ -20,6 +20,7 @@ export async function runAgent(
   const last = req.messages.at(-1);
   if (last?.role !== "user")
     throw new HttpError(400, "Vui lòng gửi câu hỏi của anh/chị.");
+  let modelCalls = 0;
   const ledger = await loadAgentLedger(ctx, new Date());
   const intent = agentIntent(last.text);
   const fallback = () =>
@@ -27,7 +28,7 @@ export async function runAgent(
       ? executeAgentTool(intent, {}, req, ctx, ledger)
       : agentReply("Anh/chị muốn tra sổ hay ghi giao dịch?");
   if (!ai || (ledger.viewer && intent && writeNames.has(intent)))
-    return fallback();
+    return Object.assign(await fallback(), { modelCalls });
   const messages: ChatCompletionMessageParam[] = [
     {
       role: "system",
@@ -40,6 +41,7 @@ export async function runAgent(
   const seen = new Set<string>();
   try {
     for (let step = 0; step < 4; step++) {
+      modelCalls++;
       const completion = await ai.client.chat.completions.create({
         model: ai.model,
         messages,
@@ -103,10 +105,11 @@ export async function runAgent(
   } catch {
     /* Keep completed tools, otherwise use the deterministic interpreter. */
   }
-  if (intent === "record_entry" && !answer?.actions.length) return fallback();
+  if (intent && writeNames.has(intent) && !answer?.actions.length)
+    return Object.assign(await fallback(), { modelCalls });
   if (answer) {
     answer.actions = answer.actions.slice(0, 3);
-    return answer;
+    return Object.assign(answer, { modelCalls });
   }
-  return fallback();
+  return Object.assign(await fallback(), { modelCalls });
 }
