@@ -700,3 +700,11 @@ export type PlanResult = { results: ConfirmResult[]; failed: { itemId: string; e
 export type AgentImageEvent =
   | { stage: "draft" | "final"; response: AgentResponse }
   | { stage: "error"; error: string };
+
+// Session history: per shop and authenticated user; no draft OCR or device credentials.
+export type HistoryTurn = { id:string; createdAt?:string } & (
+ {role:"user";text:string;source:"text"|"voice"|"image"} |
+ {role:"assistant";response:AgentResponse}
+);
+export type HistoryActionState={status:"pending"|"done"|"cancelled"|"expired"|"unavailable";result?:ConfirmResult};
+export type AgentHistory={turns:HistoryTurn[];actions:Record<string,HistoryActionState>;nextCursor:string|null};

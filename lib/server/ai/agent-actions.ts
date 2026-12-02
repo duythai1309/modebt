@@ -84,7 +84,7 @@ type Stored = {
   cancelled_at: string | null;
   result: Outcome | null;
 };
-function result(a: ProposedAction, o: Outcome): ConfirmResult {
+export function actionOutcome(a: ProposedAction, o: Outcome): ConfirmResult {
   const entry = o.entry && toEntry(o.entry);
   return {
     ...(o.import && { import: o.import }),
@@ -127,7 +127,7 @@ export async function confirmAction(
   // Round 15: a draft (first OCR read, still being verified) is never confirmable.
   if (a.draft)
     throw new HttpError(409, "Bản đọc nháp — đợi kiểm tra xong rồi xác nhận nhé.");
-  if (stored.result) return result(a, stored.result);
+  if (stored.result) return actionOutcome(a, stored.result);
   if (stored.cancelled_at || Date.parse(stored.expires_at) <= Date.now())
     throw new HttpError(410, "Đề xuất đã hết hạn hoặc đã hủy.");
   const cmd: Record<string, unknown> = { kind: a.kind };
@@ -258,7 +258,7 @@ export async function confirmAction(
       cmd,
     }),
   ) as Outcome;
-  return result(a, o);
+  return actionOutcome(a, o);
 }
 export async function cancelAction(ctx: ShopContext, id: string) {
   writer(ctx);
