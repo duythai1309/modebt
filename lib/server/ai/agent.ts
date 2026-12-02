@@ -86,6 +86,13 @@ export async function runAgent(
       : agentReply("Bạn muốn tra sổ hay ghi giao dịch?"));
   if (!ai || (ledger.viewer && intent && writeNames.has(intent)))
     return Object.assign(await fallback(), { modelCalls });
+  // Round 15 voice fast path: a spoken write that the deterministic parser already turns into
+  // ONE complete entry (existing party resolved, amount, kind) needs no model call.
+  if (req.source === "voice" && !r14 && intent === "record_entry") {
+    const quick = await executeAgentTool(intent, {}, req, ctx, ledger);
+    if (completeVoiceEntry(quick))
+      return Object.assign({ ...quick, usedAi: false }, { modelCalls });
+  }
   const messages: ChatCompletionMessageParam[] = [
     {
       role: "system",
@@ -201,4 +208,20 @@ export async function runAgent(
     return Object.assign(answer, { modelCalls });
   }
   return Object.assign(await fallback(), { modelCalls });
+}
+
+/** One entry proposal with every slot filled: party already in the ledger (no candidates to
+ * choose from, nothing to create), positive amount and an entry kind. */
+export function completeVoiceEntry(r: AgentResponse) {
+  if (r.actions.length !== 1) return false;
+  const [a] = r.actions;
+  return (
+    a.kind === "entry" &&
+    !!a.entry?.partyId &&
+    !a.party &&
+    a.candidates.length === 0 &&
+    Number.isSafeInteger(a.entry.amount) &&
+    a.entry.amount > 0 &&
+    !!a.entry.kind
+  );
 }

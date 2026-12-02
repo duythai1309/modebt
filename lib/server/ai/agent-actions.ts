@@ -44,6 +44,8 @@ export async function saveActions(
 ) {
   if (!actions.length) return [];
   writer(ctx);
+  if (actions.some((a) => a.draft))
+    throw new HttpError(500, "Không lưu thao tác nháp");
   const saved = actions.map((a) => ({
     ...a,
     id: randomUUID(),
@@ -122,6 +124,9 @@ export async function confirmAction(
   );
   if (!stored) throw new HttpError(404, "Không tìm thấy thao tác.");
   const a = stored.proposal;
+  // Round 15: a draft (first OCR read, still being verified) is never confirmable.
+  if (a.draft)
+    throw new HttpError(409, "Bản đọc nháp — đợi kiểm tra xong rồi xác nhận nhé.");
   if (stored.result) return result(a, stored.result);
   if (stored.cancelled_at || Date.parse(stored.expires_at) <= Date.now())
     throw new HttpError(410, "Đề xuất đã hết hạn hoặc đã hủy.");

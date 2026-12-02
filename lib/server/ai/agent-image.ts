@@ -162,7 +162,24 @@ export function imageProposal(
   response.actions = [action];
   return response;
 }
-export async function agentImage(image: File, text: string, ctx: ShopContext) {
+/** Draft actions are shown but never stored, so they cannot be confirmed (ids are not UUIDs). */
+export function markDraft(response: AgentResponse): AgentResponse {
+  return {
+    ...response,
+    actions: response.actions.map((a, i) => ({
+      ...a,
+      id: "draft-" + i,
+      draft: true,
+    })),
+  };
+}
+export async function agentImage(
+  image: File,
+  text: string,
+  ctx: ShopContext,
+  onDraft?: (response: AgentResponse) => void,
+  scan: typeof scanVision = scanVision,
+) {
   const ledger = await loadDashboard(ctx);
   const parties = ledger.customers.map((p) => ({
     id: p.id,
@@ -170,9 +187,24 @@ export async function agentImage(image: File, text: string, ctx: ShopContext) {
     role: p.role,
     balance: p.balance,
   }));
-  const scan = await scanVision(image, ctx.shop, parties);
+  const result = await scan(image, ctx.shop, parties, undefined, {
+    onDraft: onDraft
+      ? (draft) =>
+          onDraft(
+            markDraft(
+              imageProposal(
+                draft,
+                text,
+                parties,
+                new Date(),
+                ctx.role === "viewer",
+              ),
+            ),
+          )
+      : undefined,
+  });
   const response = imageProposal(
-    scan,
+    result,
     text,
     parties,
     new Date(),
@@ -181,6 +213,6 @@ export async function agentImage(image: File, text: string, ctx: ShopContext) {
   return {
     ...response,
     actions: await saveActions(ctx, response.actions, "text"),
-    modelCalls: scan.modelCalls,
+    modelCalls: result.modelCalls,
   };
 }
