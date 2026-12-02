@@ -1545,7 +1545,7 @@ function SupplierTopV2({
   ).length;
   const top = open.slice(0, 4);
   const rest = open.slice(4).reduce((s, p) => s + p.balance, 0);
-  const PAL = ["#7c2d12", "#c2410c", "#f97316", "#fdba74", "#e2e8f0"];
+  const PAL = ["#1e3a8a", "#1d4ed8", "#60a5fa", "#bfdbfe", "#e2e8f0"];
   const short = known ? Math.max(0, (r?.totalPayable ?? 0) - cash!.total) : 0;
   return (
     <>
@@ -1617,7 +1617,7 @@ function SupplierTopV2({
               known ? (
                 <span className="v2-key">
                   <span>
-                    <i style={{ background: "#c2410c" }} /> Đủ tiền
+                    <i style={{ background: "#1d4ed8" }} /> Đủ tiền
                   </span>
                   <span>
                     <i className="pb-short-key" /> Cần thêm
