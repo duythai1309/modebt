@@ -3,9 +3,12 @@ import { CalendarClock, Store, UserRound } from "lucide-react-native";
 import { T } from "../components/ui";
 import type { AgentCard } from "../shared/contracts";
 import { A, shortDate, vnd } from "./theme";
+import { BookLinesCard, DocumentCard } from "./DocumentCard";
 
 /** Data the AI looked up, drawn from real numbers (never AI-written text). */
 export function ResultCard({ card }: { card: AgentCard }) {
+  if (card.type === "document") return <DocumentCard doc={card.doc} />;
+  if (card.type === "book_lines") return <BookLinesCard lines={card.lines} />;
   if (card.type === "party") {
     const p = card.party;
     const supplier = p.role === "supplier";

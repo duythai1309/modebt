@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   BellRing,
   CalendarCheck,
+  BookOpenCheck,
   Check,
   NotebookPen,
   Undo2,
@@ -23,6 +24,7 @@ const ICON = {
   party: UserPlus,
   cash: Wallet,
   void: Undo2,
+  import: BookOpenCheck,
 };
 
 /**
@@ -491,6 +493,7 @@ function actionTitle(a: ProposedAction): string {
         return `Ghi đã trả ${who} ${amt}`;
     }
   }
+  if (a.import) return `Ghi ${a.import.lines.length} dòng từ trang sổ`;
   if (a.reminder) return `Nhắc ${a.reminder.customerName} thanh toán`;
   if (a.party)
     return `Thêm ${a.party.role === "supplier" ? "nhà cung cấp" : "khách"} ${a.party.name}`;

@@ -9,7 +9,14 @@ import {
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { Mic, SendHorizontal, Square, X } from "lucide-react-native";
+import {
+  Camera,
+  Image as ImageIcon,
+  Mic,
+  SendHorizontal,
+  Square,
+  X,
+} from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T, font } from "../components/ui";
 import { A } from "./theme";
@@ -239,12 +246,19 @@ export function Composer({
   busy,
   onSend,
   onMic,
+  onImage,
 }: {
   busy: boolean;
   onSend: (text: string) => void;
   onMic: () => void;
+  onImage: (source: "camera" | "library") => void;
 }) {
   const [text, setText] = useState("");
+  const [menu, setMenu] = useState(false);
+  const pick = (source: "camera" | "library") => {
+    setMenu(false);
+    onImage(source);
+  };
   const send = () => {
     const t = text.trim();
     if (!t || busy) return;
@@ -252,81 +266,158 @@ export function Composer({
     setText("");
   };
   return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "flex-end",
-        gap: 8,
-        paddingHorizontal: 12,
-        paddingTop: 10,
-        paddingBottom: 10,
-        backgroundColor: "white",
-        borderTopWidth: 1,
-        borderColor: A.line,
-      }}
-    >
-      <TextInput
-        accessibilityLabel="Nhập yêu cầu cho trợ lý"
-        placeholder="Nhập hoặc bấm mic để nói…"
-        placeholderTextColor="#8B7E87"
-        value={text}
-        onChangeText={setText}
-        onSubmitEditing={send}
-        returnKeyType="send"
-        multiline
-        style={{
-          flex: 1,
-          minHeight: 52,
-          maxHeight: 120,
-          borderRadius: 18,
-          backgroundColor: "#F4EEF2",
-          paddingHorizontal: 16,
-          paddingTop: 15,
-          paddingBottom: 13,
-          fontFamily: font.regular,
-          fontSize: 16,
-          color: A.ink,
-        }}
-      />
-      {text.trim() ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Gửi"
-          disabled={busy}
-          onPress={send}
-          style={({ pressed }) => [
-            roundBtn,
-            { backgroundColor: A.brand },
-            (pressed || busy) && { opacity: 0.7 },
-          ]}
+    <View>
+      {menu && (
+        <View
+          testID="image-menu"
+          style={{
+            flexDirection: "row",
+            gap: 8,
+            paddingHorizontal: 12,
+            paddingTop: 10,
+            backgroundColor: "white",
+            borderTopWidth: 1,
+            borderColor: A.line,
+          }}
         >
-          <SendHorizontal size={22} color="white" />
-        </Pressable>
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Nói với trợ lý"
-          disabled={busy}
-          onPress={onMic}
-          style={({ pressed }) => [
-            roundBtn,
-            {
-              width: 60,
-              height: 60,
-              borderRadius: 30,
-              backgroundColor: A.brand,
-              shadowColor: A.brand,
-              shadowOpacity: 0.35,
-              shadowRadius: 10,
-              shadowOffset: { width: 0, height: 4 },
-            },
-            (pressed || busy) && { opacity: 0.8 },
-          ]}
-        >
-          <Mic size={28} color="white" />
-        </Pressable>
+          <MenuBtn
+            icon={Camera}
+            label="Chụp hoá đơn / sổ"
+            onPress={() => pick("camera")}
+          />
+          <MenuBtn
+            icon={ImageIcon}
+            label="Chọn ảnh có sẵn"
+            onPress={() => pick("library")}
+          />
+        </View>
       )}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "flex-end",
+          gap: 8,
+          paddingHorizontal: 12,
+          paddingTop: 10,
+          paddingBottom: 10,
+          backgroundColor: "white",
+          borderTopWidth: 1,
+          borderColor: A.line,
+        }}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Gửi ảnh hoá đơn hoặc trang sổ"
+          accessibilityState={{ expanded: menu }}
+          disabled={busy}
+          onPress={() => setMenu((m) => !m)}
+          style={({ pressed }) => [
+            roundBtn,
+            { backgroundColor: menu ? A.brand : A.tint },
+            (pressed || busy) && { opacity: 0.75 },
+          ]}
+        >
+          <Camera size={22} color={menu ? "white" : A.brand} />
+        </Pressable>
+        <TextInput
+          accessibilityLabel="Nhập yêu cầu cho trợ lý"
+          placeholder="Nhập hoặc bấm mic để nói…"
+          placeholderTextColor="#8B7E87"
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={send}
+          returnKeyType="send"
+          multiline
+          style={{
+            flex: 1,
+            minHeight: 52,
+            maxHeight: 120,
+            borderRadius: 18,
+            backgroundColor: "#F4EEF2",
+            paddingHorizontal: 16,
+            paddingTop: 15,
+            paddingBottom: 13,
+            fontFamily: font.regular,
+            fontSize: 16,
+            color: A.ink,
+          }}
+        />
+        {text.trim() ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Gửi"
+            disabled={busy}
+            onPress={send}
+            style={({ pressed }) => [
+              roundBtn,
+              { backgroundColor: A.brand },
+              (pressed || busy) && { opacity: 0.7 },
+            ]}
+          >
+            <SendHorizontal size={22} color="white" />
+          </Pressable>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Nói với trợ lý"
+            disabled={busy}
+            onPress={onMic}
+            style={({ pressed }) => [
+              roundBtn,
+              {
+                width: 60,
+                height: 60,
+                borderRadius: 30,
+                backgroundColor: A.brand,
+                shadowColor: A.brand,
+                shadowOpacity: 0.35,
+                shadowRadius: 10,
+                shadowOffset: { width: 0, height: 4 },
+              },
+              (pressed || busy) && { opacity: 0.8 },
+            ]}
+          >
+            <Mic size={28} color="white" />
+          </Pressable>
+        )}
+      </View>
     </View>
+  );
+}
+
+function MenuBtn({
+  icon: Icon,
+  label,
+  onPress,
+}: {
+  icon: typeof Camera;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 52,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: "#EBCFE0",
+        backgroundColor: pressed ? A.tint : "white",
+        flexDirection: "row",
+        gap: 8,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: 10,
+      })}
+    >
+      <Icon size={20} color={A.brand} />
+      <T weight="bold" style={{ fontSize: 14, color: A.brand }}>
+        {label}
+      </T>
+    </Pressable>
   );
 }
 

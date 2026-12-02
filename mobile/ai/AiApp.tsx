@@ -7,6 +7,7 @@ import {
 } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,7 +17,13 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { ChevronRight, Mic, RotateCcw, Sparkles } from "lucide-react-native";
+import {
+  Camera,
+  ChevronRight,
+  Mic,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react-native";
 import { T } from "../components/ui";
 import { useLedger } from "../lib/state";
 import { api } from "../lib/client";
@@ -67,6 +74,10 @@ export function AiApp() {
         e instanceof Error ? e.message : "Chưa nhận diện được giọng nói.",
       );
     }
+  };
+  const pickAndSend = async (source: "camera" | "library") => {
+    const uri = await agent.pickImage(source);
+    if (uri) void agent.sendImage(uri);
   };
   const cancelVoice = () => {
     void voice.stop().catch(() => undefined);
@@ -157,7 +168,7 @@ export function AiApp() {
           }}
         >
           {agent.turns.length === 0 ? (
-            <Welcome onPick={say} />
+            <Welcome onPick={say} onImage={pickAndSend} />
           ) : (
             agent.turns.map((t) => <Turn key={t.id} turn={t} onPick={say} />)
           )}
@@ -207,6 +218,7 @@ export function AiApp() {
             busy={agent.busy}
             onSend={(t) => say(t)}
             onMic={() => void startVoice()}
+            onImage={(source) => void pickAndSend(source)}
           />
         </View>
       </KeyboardAvoidingView>
@@ -261,9 +273,24 @@ function Turn({
           paddingVertical: 10,
         }}
       >
-        <T style={{ color: "white", fontSize: 16, lineHeight: 23 }}>
-          {turn.text}
-        </T>
+        {turn.image ? (
+          <Image
+            source={{ uri: turn.image }}
+            accessibilityLabel="Ảnh bạn đã gửi"
+            resizeMode="cover"
+            style={{
+              width: 200,
+              height: 240,
+              borderRadius: 12,
+              marginBottom: turn.text ? 6 : 0,
+            }}
+          />
+        ) : null}
+        {turn.text ? (
+          <T style={{ color: "white", fontSize: 16, lineHeight: 23 }}>
+            {turn.text}
+          </T>
+        ) : null}
         {turn.source === "voice" && (
           <View
             style={{
@@ -348,7 +375,13 @@ function Turn({
   );
 }
 
-function Welcome({ onPick }: { onPick: (q: string) => void }) {
+function Welcome({
+  onPick,
+  onImage,
+}: {
+  onPick: (q: string) => void;
+  onImage: (source: "camera" | "library") => void;
+}) {
   const { data, refresh } = useLedger();
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState("");
@@ -409,6 +442,50 @@ function Welcome({ onPick }: { onPick: (q: string) => void }) {
       </LinearGradient>
 
       <InstallHint />
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Chụp hoá đơn hoặc trang sổ"
+        onPress={() => onImage("camera")}
+        style={({ pressed }) => [
+          {
+            minHeight: 72,
+            borderRadius: 18,
+            borderWidth: 1.5,
+            borderStyle: "dashed",
+            borderColor: "#E2A9C9",
+            backgroundColor: pressed ? A.tint : "white",
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 12,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+          },
+        ]}
+      >
+        <View
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            backgroundColor: A.tint,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Camera size={22} color={A.brand} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <T weight="bold" style={{ fontSize: 16 }}>
+            Chụp hoá đơn / trang sổ
+          </T>
+          <T style={{ fontSize: 13, lineHeight: 18, color: A.muted }}>
+            Em đọc số hoá đơn, bên bán, dòng hàng, thuế, tổng tiền và đối chiếu
+            giúp.
+          </T>
+        </View>
+        <ChevronRight size={18} color={A.brand} />
+      </Pressable>
 
       {empty && (
         <View
