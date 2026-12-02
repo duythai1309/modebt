@@ -55,3 +55,10 @@ await sharp(Buffer.concat(frames), { raw: { width: size, height: size * count, c
 const meta = await sharp(output, { animated: true }).metadata();
 if (meta.format !== "gif" || meta.pages < 2 || meta.loop !== 0 || !meta.hasAlpha || meta.delay.reduce((a,b)=>a+b,0) !== count*delay) throw new Error("Invalid animated transparent GIF");
 console.log(JSON.stringify({ output, width: meta.width, frameHeight: meta.pageHeight, frames: meta.pages, loop: meta.loop, durationMs: meta.delay.reduce((a, b) => a + b, 0) }));
+const mobileOutput = fileURLToPath(new URL("dollar-mascot-thinking-mobile.gif", assets));
+const smallFrames = await Promise.all(frames.map(frame => sharp(frame, { raw: { width: size, height: size, channels: 4 } }).resize({ width: 144 }).raw().toBuffer()));
+await sharp(Buffer.concat(smallFrames), { raw: { width: 144, height: 144 * count, channels: 4, pageHeight: 144 } })
+  .gif({ loop: 0, delay: Array(count).fill(delay), effort: 7, colours: 128, dither: .2 }).toFile(mobileOutput);
+const mobile = await sharp(mobileOutput, { animated: true }).metadata();
+if (mobile.width !== 144 || mobile.pageHeight !== 144 || mobile.pages < 2 || mobile.delay.reduce((a,b)=>a+b,0) !== count*delay) throw new Error("Invalid mobile GIF");
+console.log(JSON.stringify({ mobileOutput, width: mobile.width, frameHeight: mobile.pageHeight, frames: mobile.pages }));

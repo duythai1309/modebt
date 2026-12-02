@@ -51,3 +51,7 @@ Preview hiện dùng GIF; `<picture>` chuyển sang PNG tĩnh nếu trình duy�
 ### Bổ sung tay và chân
 
 Khung `dollar-mascot-thoughtful-fidget.png` do imagegen chỉnh từ bản gốc: co ngón tay chạm cằm, chân phải nhấc mũi giày và hơi gập gối. Generator hòa chuyển giữa hai keyframe trong các khoảng riêng, giữ nguyên thân/mặt và không xoay. Blink ở cuối vòng. File GIF chính được cập nhật tại cùng URL, 60 frame/3 giây.
+
+## Kích thước điện thoại
+
+`/illustrations/dollar-mascot-thinking-mobile.gif`: 144×144 (Retina cho khung hiển thị 72×72 CSS px), nhỏ hơn bản demo trước 25%. Giữ 60 frame, vòng 3 giây, chớp mắt/cử động tay chân/ba chấm và nền trong suốt. Preview tự chọn file này và hiển thị 72px khi viewport ≤600px; desktop giữ 96px. Chế độ giảm chuyển động tiếp tục dùng PNG tĩnh.
