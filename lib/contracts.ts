@@ -489,6 +489,8 @@ export type AgentToolName =
   // đọc (chạy ngay)
   | "find_party" | "get_party" | "list_due" | "get_reports" | "get_cash" | "get_weekly"
   | "get_capital"                                                       // vòng 11
+  | "search_entries" | "get_profit" | "get_aging" | "rank_parties" | "compare_periods" | "cashflow_forecast"
+  | "run_skill" | "load_skill" | "propose_plan"
   // ghi (chỉ đề xuất)
   | "record_entry" | "create_promise" | "draft_reminder" | "create_party" | "update_cash" | "void_entry";
 
@@ -512,6 +514,7 @@ export type ProposedAction = {
   expiresAt: string;
 };
 export type AgentCard =
+  | Round14Card
   | { type: "party"; party: CustomerSummary }
   | { type: "due_list"; title: string; items: CalendarEvent[] }
   | { type: "totals"; title: string; rows: { label: string; amount: number; tone?: "in" | "out" | "neutral" }[] }
@@ -653,3 +656,27 @@ export type CapitalSummary = {
   updatedAt: string | null;          // lần sửa gần nhất; null = chưa nhập
   sentence: string;                  // "Tổng vốn 150 triệu, 40% tự có, lãi ước tính 1.200.000đ/tháng."
 };
+
+
+// ===================== Round 14 — Agent tools, skills and reviewable plans =====================
+export type CodeSkillName = "collect_priority" | "supplier_payment_plan" | "end_of_day_close";
+export type PromptSkillName = "reconcile_party" | "business_advice" | "ledger_cleanup";
+export type AgentPlan = {
+  id: string; title: string; skill: CodeSkillName | PromptSkillName | "custom";
+  items: (ProposedAction & { checked: boolean; note?: string })[];
+  totals?: { allocated: number; shortfall: number; available: number };
+  expiresAt: string;
+};
+export type Round14Card =
+  | { type: "plan"; plan: AgentPlan }
+  | { type: "entries"; title: string; items: Entry[]; parties: { id: string; name: string }[] }
+  | { type: "aging"; role: PartyRole; buckets: { label: string; amount: number }[] }
+  | { type: "ranking"; title: string; role: PartyRole; items: { partyId: string; name: string; amount: number; reason: string }[] }
+  | { type: "compare"; title: string; current: number | null; previous: number | null; delta: number | null; from: string; to: string }
+  | { type: "forecast"; opening: number; days: { date: string; inflow: number; outflow: number; closing: number }[] };
+export const ConfirmPlan = z.strictObject({
+  itemIds: z.array(z.uuid()).min(1).max(10).refine((ids) => new Set(ids).size === ids.length, "Mục bị lặp"),
+  edits: z.record(z.uuid(), ConfirmAction.strict()).optional(),
+});
+export type ConfirmPlan = z.infer<typeof ConfirmPlan>;
+export type PlanResult = { results: ConfirmResult[]; failed: { itemId: string; error: string }[]; undo: { entryIds: string[] } };
