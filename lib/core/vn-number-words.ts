@@ -15,6 +15,7 @@ const digits: Record<string, number> = {
 };
 export function vnNumberWords(text: string): number | null {
   const words = normalizeVi(text)
+    .replace(/[.\/\s]+$/g, "")
     .replace(/[,.]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
