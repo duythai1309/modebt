@@ -2,8 +2,10 @@
 .ov {
   --ov-in: #15803d;
   --ov-in-soft: #e7f5ec;
-  --ov-out: #c2410c;
-  --ov-out-soft: #fdeee6;
+  /* Phải trả = xanh dương, khác hẳn Quá hạn (đỏ) và Phải thu (xanh lá) — vòng 11 */
+  --ov-out: #1d4ed8;
+  --ov-out-soft: #e8effd;
+  --payable: #1d4ed8;
   --ov-od: #b42318;
   --ov-od-soft: #fdecea;
   --ov-line: #ece4e9;
@@ -14,8 +16,7 @@
   gap: 20px;
 }
 .ov > *,
-.ov-main > *,
-.ov-side > *,
+.ov-cal-layout > *,
 .ov-insights > * {
   min-width: 0;
 }
@@ -105,9 +106,14 @@
 .ov-kpis {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
+  .ov-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
   .ov-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -204,28 +210,6 @@
   border-radius: 999px;
 }
 
-/* Main layout */
-.ov-main {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  align-items: start;
-}
-.ov-side {
-  display: grid;
-  gap: 16px;
-  position: sticky;
-  top: 16px;
-}
-@media (max-width: 1180px) {
-  .ov-main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ov-side {
-    position: static;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  }
-}
 
 /* Segmented */
 .ov-seg {
@@ -278,7 +262,7 @@
   font-size: 22px;
   line-height: 1;
 }
-.ov-cal-nav h2 {
+.ov-cal-nav h3 {
   margin-left: 8px;
   font-size: 22px;
   white-space: nowrap;
@@ -453,7 +437,7 @@
 .ov-chip.pay {
   background: var(--ov-out-soft);
   border-color: var(--ov-out);
-  color: #8a2c0b;
+  color: #1e3a8a;
 }
 .ov-chip.od {
   background: var(--ov-od-soft);
@@ -524,7 +508,7 @@
   .ov-day-top {
     justify-content: center;
   }
-  .ov-cal-nav h2 {
+  .ov-cal-nav h3 {
     font-size: 18px;
     margin-left: 4px;
   }
@@ -616,7 +600,7 @@
 }
 .ov-avatar.pay {
   background: var(--ov-out-soft);
-  color: #8a2c0b;
+  color: #1e3a8a;
 }
 .ov-ev-body {
   display: grid;
@@ -1101,14 +1085,6 @@
   color: var(--ov-muted);
   margin-left: 4px;
 }
-.ov-attn {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--ov-od-soft);
-  color: var(--ov-od);
-  font-size: 14px;
-}
 
 /* Skeleton */
 .ov-skel {
@@ -1155,9 +1131,6 @@
   max-height: 460px;
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-.ov-side {
-  position: static;
 }
 .ov-incoming summary {
   list-style: none;
@@ -1252,9 +1225,6 @@
 }
 
 /* ===== Simplified layout (v2) ===== */
-.ov .ov-main {
-  grid-template-columns: minmax(0, 1fr) 380px;
-}
 .ov-primary {
   display: grid;
   gap: 10px;
@@ -1282,23 +1252,6 @@
   background: white;
   color: var(--text);
   box-shadow: 0 1px 3px rgb(50 26 45 / 0.15);
-}
-.ov .ov-side {
-  position: static;
-}
-@media (max-width: 1180px) {
-  .ov .ov-main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ov .ov-side {
-    display: contents;
-  }
-  .ov .ov-side > .td {
-    order: -1;
-  }
-  .ov .ov-side > .ov-daypanel {
-    order: 1;
-  }
 }
 /* incoming, collapsed by default */
 .ov details.ov-incoming {
@@ -1342,23 +1295,15 @@
 .ov-incoming summary > .ov-link {
   display: none;
 }
-@media (max-width: 1180px) {
-  .ov .ov-side > .oi-holders {
-    order: 2;
-  }
-}
-.ov .ov-side .ov-events {
-  max-height: 300px;
-}
 
 /* ===== Calendar cell colouring ===== */
 .ov {
   --ev-in-1: #f1faf4;
   --ev-in-2: #dcf2e3;
   --ev-in-3: #bfe6cc;
-  --ev-out-1: #fff6f0;
-  --ev-out-2: #fde5d6;
-  --ev-out-3: #f9cdb2;
+  --ev-out-1: #f3f7ff;
+  --ev-out-2: #dfe9fe;
+  --ev-out-3: #c4d6fc;
   --ev-od: #fdecea;
 }
 .ov .ov-day.ev-in.l1 {
@@ -1404,12 +1349,12 @@
   box-shadow: inset 0 4px 0 #15803d;
 }
 .ov .ov-day.soon.ev-out {
-  box-shadow: inset 0 4px 0 #c2410c;
+  box-shadow: inset 0 4px 0 #1d4ed8;
 }
 .ov .ov-day.soon.ev-mix {
   box-shadow: inset 0 4px 0 #6b5f68;
   background-image:
-    linear-gradient(90deg, #15803d 50%, #c2410c 50%),
+    linear-gradient(90deg, #15803d 50%, #1d4ed8 50%),
     linear-gradient(135deg, var(--ev-in-2) 50%, var(--ev-out-2) 50%);
   background-size:
     100% 4px,
@@ -1418,12 +1363,12 @@
 }
 .ov .ov-day.soon.ev-mix.l1 {
   background-image:
-    linear-gradient(90deg, #15803d 50%, #c2410c 50%),
+    linear-gradient(90deg, #15803d 50%, #1d4ed8 50%),
     linear-gradient(135deg, var(--ev-in-1) 50%, var(--ev-out-1) 50%);
 }
 .ov .ov-day.soon.ev-mix.l3 {
   background-image:
-    linear-gradient(90deg, #15803d 50%, #c2410c 50%),
+    linear-gradient(90deg, #15803d 50%, #1d4ed8 50%),
     linear-gradient(135deg, var(--ev-in-3) 50%, var(--ev-out-3) 50%);
 }
 .ov .ov-day.selected,
@@ -1447,7 +1392,7 @@
   color: #0f5a2b;
 }
 .ov-day.soon.ev-out .ov-soon-tag {
-  color: #8a2c0b;
+  color: #1e3a8a;
 }
 /* chips need a solid base on coloured cells */
 .ov .ov-day[class*="ev-"] .ov-chip {
@@ -1478,7 +1423,7 @@
 }
 .ov-sw-cell.ev-out {
   background: var(--ev-out-3);
-  box-shadow: inset 0 3px 0 #c2410c;
+  box-shadow: inset 0 3px 0 #1d4ed8;
 }
 .ov-sw-cell.ev-mix {
   background: linear-gradient(135deg, var(--ev-in-3) 50%, var(--ev-out-3) 50%);
@@ -1501,117 +1446,174 @@
   }
 }
 
-/* ---- balanced columns on the overview ---- */
-.ov .ov-primary > .bc-base {
-  gap: 10px;
+/* ===== Vòng 11: bố cục theo block ===== */
+.ov .blk-head h2 {
+  font-size: 19px;
 }
-.ov .ov-side,
-.ov .ov-side > .bc-base {
+.ov-kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ov .ov-kpi .ov-meter {
+  align-self: end;
+}
+/* Hôm nay cần làm: việc xếp ngang ở màn rộng */
+@media (min-width: 1100px) {
+  .ov-todo .td-compact .td-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .ov-todo .td-compact .td-item {
+    height: 100%;
+  }
+}
+/* Lịch + chi tiết ngày */
+.ov-cal-layout {
   display: grid;
   gap: 16px;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
 }
-.ov .ov-primary {
-  align-content: start;
+.ov-cal-layout > .ov-daypanel {
+  position: sticky;
+  top: 16px;
+}
+.ov-cal-layout .ov-events {
+  max-height: 520px;
 }
 @media (max-width: 1180px) {
-  .ov .ov-side,
-  .ov .ov-side > .bc-base {
-    display: contents;
+  .ov-cal-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .ov .ov-side .td {
-    order: -1;
-  }
-  .ov .ov-side .ov-daypanel {
-    order: 1;
-  }
-  .ov .ov-side .bc-filler {
-    order: 2;
+  .ov-cal-layout > .ov-daypanel {
+    position: static;
   }
 }
-/* agenda */
-.ov-agenda {
-  gap: 12px;
+/* Ai cần chú ý */
+.ov-attn {
+  display: grid;
+  gap: 10px;
+  align-content: start;
 }
-.ov-agenda h3 {
-  margin: 0;
-  font-size: 17px;
+.ov-attn-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  flex-wrap: wrap;
 }
-.ov-agenda-days {
+.ov-attn-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
 }
-.ov-agenda-days > li {
+.ov-attn-list li {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  gap: 12px;
-  padding: 8px 0;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 0;
   border-top: 1px solid var(--ov-line);
 }
-.ov-agenda-days > li:first-child {
+.ov-attn-list li:first-child {
   border-top: 0;
 }
-.ov .ov-agenda-date {
-  min-height: 52px;
-  min-width: 52px;
-  padding: 0;
-  display: grid;
-  place-content: center;
-  border-radius: 12px;
-  background: #f6f1f4;
-  border: 0;
-  color: var(--text);
-  line-height: 1.1;
-}
-.ov-agenda-date b {
-  font-size: 18px;
-}
-.ov-agenda-date small {
-  font-size: 11px;
-  color: var(--ov-muted);
-  font-weight: 700;
-}
-.ov-agenda-days ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 2px;
-  align-content: center;
-}
-.ov-agenda-days ul li {
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-}
-.ov-agenda-days ul li i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-.ov-agenda-days ul li.collect i {
-  background: var(--ov-in);
-}
-.ov-agenda-days ul li.pay i {
-  background: var(--ov-out);
-}
-.ov-agenda-days ul li span {
+.ov-attn-list .ov-ev-body small {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.ov-agenda-days ul li b {
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-}
-.ov-agenda-days ul li.more {
   display: block;
-  font-size: 12px;
+}
+.ov-attn-list .ov-ev-actions .r6-due-actions {
+  flex-wrap: nowrap;
+}
+.ov .ov-attn-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 700;
+  justify-self: start;
+}
+@media (max-width: 1320px) and (min-width: 961px), (max-width: 560px) {
+  .ov-attn-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .ov-attn-list .ov-ev-actions {
+    grid-column: 2 / -1;
+  }
+}
+/* Đủ tiền trả 7 ngày tới? */
+.ov-cover {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.ov-cover h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.ov-cover-bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 13px;
   color: var(--ov-muted);
-  padding-left: 16px;
+}
+.ov-cover-track {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #f1ecef;
+}
+.ov-cover-track i {
+  display: block;
+  height: 100%;
+}
+.ov-cover-track .cash {
+  background: #3f3a3e;
+}
+.ov-cover-track .in {
+  background: var(--ov-in);
+}
+.ov-cover-track .out {
+  background: var(--ov-out);
+}
+.ov-cover-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.ov-cover-grid div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8f5f7;
+}
+.ov-cover-grid dt {
+  font-size: 13px;
+  color: var(--ov-muted);
+}
+.ov-cover-grid dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.ov-cover .ov-od-text,
+.ov-attn .ov-od-text {
+  color: var(--ov-od);
+}
+.ov-cover .oi-foot a {
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .ov-kpis > .ov-kpi:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
