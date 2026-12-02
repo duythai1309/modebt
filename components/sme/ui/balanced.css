@@ -1,0 +1,44 @@
+/* BalancedColumns */
+.pb-col,
+.bc-base {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.bc-filler {
+  min-width: 0;
+}
+
+/* columns end on the same line: the last card of each column takes the slack (wide screens only) */
+@media (min-width: 1181px) {
+  .bc-col-stretch {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .bc-col-stretch > :last-child,
+  .bc-col-stretch > .bc-base:last-child > :last-child {
+    flex-grow: 1;
+  }
+  .bc-col-stretch > .bc-base:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .bc-col-stretch > .bc-filler:last-child {
+    display: flex;
+    flex-direction: column;
+  }
+  .bc-col-stretch > .bc-filler:last-child > * {
+    flex-grow: 1;
+  }
+  .bc-row {
+    align-items: stretch !important;
+  }
+  .bc-measuring.bc-row {
+    align-items: start !important;
+  }
+  .bc-measuring .bc-col-stretch > *,
+  .bc-measuring .bc-col-stretch > * > * {
+    flex-grow: 0 !important;
+  }
+}

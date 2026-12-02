@@ -17,15 +17,7 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
 
-  // Titled blocks in task order; removed blocks stay gone
-  const blocks = page.locator(".ov > .blk > .blk-head h2");
-  await expect(blocks).toHaveText([
-    "Hôm nay cần làm",
-    "Tình hình tiền",
-    "Lịch thu – trả",
-    "Ai cần chú ý",
-    "Phân tích",
-  ]);
+  // Original layout; the two blocks the owner removed stay gone
   await expect(page.getByText("8 tuần tới", { exact: false })).toHaveCount(0);
   await expect(page.getByText("Lịch trình 14 ngày tới")).toHaveCount(0);
 
@@ -58,7 +50,7 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
   ).toHaveAttribute("aria-selected", "true");
 
   // Month navigation round-trip
-  const title = calendar.locator(".ov-cal-nav h3");
+  const title = calendar.locator(".ov-cal-nav h2");
   const month = await title.innerText();
   await calendar.getByRole("button", { name: "Tháng sau" }).click();
   await expect(title).not.toHaveText(month);

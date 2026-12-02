@@ -2,7 +2,7 @@
 .ov {
   --ov-in: #15803d;
   --ov-in-soft: #e7f5ec;
-  /* Phải trả = xanh dương, khác hẳn Quá hạn (đỏ) và Phải thu (xanh lá) — vòng 11 */
+  /* Phải trả = xanh dương, khác hẳn Quá hạn (đỏ) và Phải thu (xanh lá) */
   --ov-out: #1d4ed8;
   --ov-out-soft: #e8effd;
   --payable: #1d4ed8;
@@ -16,7 +16,8 @@
   gap: 20px;
 }
 .ov > *,
-.ov-cal-layout > *,
+.ov-main > *,
+.ov-side > *,
 .ov-insights > * {
   min-width: 0;
 }
@@ -108,12 +109,7 @@
   gap: 12px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-@media (max-width: 1280px) {
-  .ov-kpis {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .ov-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -210,6 +206,28 @@
   border-radius: 999px;
 }
 
+/* Main layout */
+.ov-main {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+}
+.ov-side {
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 16px;
+}
+@media (max-width: 1180px) {
+  .ov-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov-side {
+    position: static;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
 
 /* Segmented */
 .ov-seg {
@@ -262,7 +280,7 @@
   font-size: 22px;
   line-height: 1;
 }
-.ov-cal-nav h3 {
+.ov-cal-nav h2 {
   margin-left: 8px;
   font-size: 22px;
   white-space: nowrap;
@@ -437,7 +455,7 @@
 .ov-chip.pay {
   background: var(--ov-out-soft);
   border-color: var(--ov-out);
-  color: #1e3a8a;
+  color: #8a2c0b;
 }
 .ov-chip.od {
   background: var(--ov-od-soft);
@@ -508,7 +526,7 @@
   .ov-day-top {
     justify-content: center;
   }
-  .ov-cal-nav h3 {
+  .ov-cal-nav h2 {
     font-size: 18px;
     margin-left: 4px;
   }
@@ -600,7 +618,7 @@
 }
 .ov-avatar.pay {
   background: var(--ov-out-soft);
-  color: #1e3a8a;
+  color: #8a2c0b;
 }
 .ov-ev-body {
   display: grid;
@@ -1085,6 +1103,14 @@
   color: var(--ov-muted);
   margin-left: 4px;
 }
+.ov-attn {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ov-od-soft);
+  color: var(--ov-od);
+  font-size: 14px;
+}
 
 /* Skeleton */
 .ov-skel {
@@ -1131,6 +1157,9 @@
   max-height: 460px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.ov-side {
+  position: static;
 }
 .ov-incoming summary {
   list-style: none;
@@ -1225,6 +1254,9 @@
 }
 
 /* ===== Simplified layout (v2) ===== */
+.ov .ov-main {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
 .ov-primary {
   display: grid;
   gap: 10px;
@@ -1252,6 +1284,23 @@
   background: white;
   color: var(--text);
   box-shadow: 0 1px 3px rgb(50 26 45 / 0.15);
+}
+.ov .ov-side {
+  position: static;
+}
+@media (max-width: 1180px) {
+  .ov .ov-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov .ov-side {
+    display: contents;
+  }
+  .ov .ov-side > .td {
+    order: -1;
+  }
+  .ov .ov-side > .ov-daypanel {
+    order: 1;
+  }
 }
 /* incoming, collapsed by default */
 .ov details.ov-incoming {
@@ -1294,6 +1343,14 @@
 }
 .ov-incoming summary > .ov-link {
   display: none;
+}
+@media (max-width: 1180px) {
+  .ov .ov-side > .oi-holders {
+    order: 2;
+  }
+}
+.ov .ov-side .ov-events {
+  max-height: 300px;
 }
 
 /* ===== Calendar cell colouring ===== */
@@ -1392,7 +1449,7 @@
   color: #0f5a2b;
 }
 .ov-day.soon.ev-out .ov-soon-tag {
-  color: #1e3a8a;
+  color: #8a2c0b;
 }
 /* chips need a solid base on coloured cells */
 .ov .ov-day[class*="ev-"] .ov-chip {
@@ -1446,173 +1503,38 @@
   }
 }
 
-/* ===== Vòng 11: bố cục theo block ===== */
-.ov .blk-head h2 {
-  font-size: 19px;
+/* ---- balanced columns on the overview ---- */
+.ov .ov-primary > .bc-base {
+  gap: 10px;
 }
-.ov-kpi-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.ov .ov-kpi .ov-meter {
-  align-self: end;
-}
-/* Hôm nay cần làm: việc xếp ngang ở màn rộng */
-@media (min-width: 1100px) {
-  .ov-todo .td-compact .td-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-  }
-  .ov-todo .td-compact .td-item {
-    height: 100%;
-  }
-}
-/* Lịch + chi tiết ngày */
-.ov-cal-layout {
+.ov .ov-side,
+.ov .ov-side > .bc-base {
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  align-items: start;
+  align-content: start;
 }
-.ov-cal-layout > .ov-daypanel {
-  position: sticky;
-  top: 16px;
-}
-.ov-cal-layout .ov-events {
-  max-height: 520px;
+.ov .ov-primary {
+  align-content: start;
 }
 @media (max-width: 1180px) {
-  .ov-cal-layout {
-    grid-template-columns: minmax(0, 1fr);
+  .ov .ov-side,
+  .ov .ov-side > .bc-base {
+    display: contents;
   }
-  .ov-cal-layout > .ov-daypanel {
-    position: static;
+  .ov .ov-side .td {
+    order: -1;
   }
-}
-/* Ai cần chú ý */
-.ov-attn {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-}
-.ov-attn-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 4px 12px;
-  flex-wrap: wrap;
-}
-.ov-attn-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-}
-.ov-attn-list li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: 4px 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--ov-line);
-}
-.ov-attn-list li:first-child {
-  border-top: 0;
-}
-.ov-attn-list .ov-ev-body small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: block;
-}
-.ov-attn-list .ov-ev-actions .r6-due-actions {
-  flex-wrap: nowrap;
-}
-.ov .ov-attn-more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: auto;
-  font-weight: 700;
-  justify-self: start;
-}
-@media (max-width: 1320px) and (min-width: 961px), (max-width: 560px) {
-  .ov-attn-list li {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .ov .ov-side .ov-daypanel {
+    order: 1;
   }
-  .ov-attn-list .ov-ev-actions {
-    grid-column: 2 / -1;
+  .ov .ov-side .bc-filler {
+    order: 2;
   }
 }
-/* Đủ tiền trả 7 ngày tới? */
-.ov-cover {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-}
-.ov-cover h3 {
-  margin: 0;
-  font-size: 17px;
-}
-.ov-cover-bars {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px 12px;
-  align-items: center;
-  font-size: 13px;
-  color: var(--ov-muted);
-}
-.ov-cover-track {
-  display: flex;
-  height: 14px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: #f1ecef;
-}
-.ov-cover-track i {
-  display: block;
-  height: 100%;
-}
-.ov-cover-track .cash {
-  background: #3f3a3e;
-}
-.ov-cover-track .in {
-  background: var(--ov-in);
-}
-.ov-cover-track .out {
-  background: var(--ov-out);
-}
-.ov-cover-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-.ov-cover-grid div {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: #f8f5f7;
-}
-.ov-cover-grid dt {
-  font-size: 13px;
-  color: var(--ov-muted);
-}
-.ov-cover-grid dd {
-  margin: 2px 0 0;
-  font-weight: 700;
-  font-size: 17px;
-  font-variant-numeric: tabular-nums;
-}
-.ov-cover .ov-od-text,
-.ov-attn .ov-od-text {
-  color: var(--ov-od);
-}
-.ov-cover .oi-foot a {
-  font-weight: 700;
-}
-@media (max-width: 760px) {
+/* agenda */
+
+/* 5 ô KPI: ô lẻ cuối chiếm cả hàng khi xếp 2 cột */
+@media (max-width: 1100px) {
   .ov-kpis > .ov-kpi:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
