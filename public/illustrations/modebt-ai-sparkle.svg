@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
-<title id="title">Ngôi sao Modebt AI đang suy nghĩ</title><desc id="desc">Ba ngôi sao trắng không nền, nhấp nhô nhẹ và phát tia sáng tím theo nhịp.</desc>
+<title id="title">Ngôi sao Modebt AI đang suy nghĩ</title><desc id="desc">Ba ngôi sao bốn cánh màu tím hồng pastel không nền, nhấp nhô nhẹ và phát tia sáng tím theo nhịp.</desc>
 <style>
 .icon{animation:float 2.4s ease-in-out infinite}
 .main-star{animation:pulse 2.4s ease-in-out infinite;transform-origin:78px 80px}
@@ -12,10 +12,10 @@
 @keyframes rays{0%,18%,100%{opacity:0;stroke-dashoffset:12}45%{opacity:.9;stroke-dashoffset:6}65%{opacity:1;stroke-dashoffset:0}85%{opacity:0;stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.icon,.main-star,.small-a,.small-b,.rays{animation:none}}
 </style>
-<defs><linearGradient id="white-star" x1="60" y1="45" x2="90" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset=".65" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3E9FF"/></linearGradient></defs>
+<defs><linearGradient id="pastel-star" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#FFF0F7"/><stop offset=".3" stop-color="#F2D9F4"/><stop offset=".65" stop-color="#DCCAF4"/><stop offset="1" stop-color="#F0BEDF"/></linearGradient></defs>
 <g transform="translate(-40 -40) scale(1.5)"><g class="icon">
 <g class="rays"><path d="M49 43L43 36M111 68L120 63M104 105L111 113M44 85L36 87"/></g>
-<path class="main-star" d="M78 43C81 43 82 46 83 50L89 68L107 74C112 75 112 80 107 82L89 88L83 108C82 112 78 113 76 108L69 90L49 84C44 82 44 78 49 76L68 69L73 50C74 46 75 43 78 43Z" fill="url(#white-star)" stroke="#9850DB" stroke-width=".85" paint-order="stroke fill"/>
-<g class="small-a" fill="#FFFDFE" stroke="#9850DB" stroke-width=".7" paint-order="stroke fill"><path d="M110 40C112 40 112.8 41 112.8 43V46.2H116C118 46.2 119 47 119 49S118 51.8 116 51.8H112.8V55C112.8 57 112 58 110 58S107.2 57 107.2 55V51.8H104C102 51.8 101 51 101 49S102 46.2 104 46.2H107.2V43C107.2 41 108 40 110 40Z"/></g>
-<g class="small-b" fill="#FFFDFE" stroke="#9850DB" stroke-width=".7" paint-order="stroke fill"><path d="M49 98C50.6 98 51.3 98.7 51.3 100V101.7H53C54.3 101.7 55 102.4 55 104S54.3 106.3 53 106.3H51.3V108C51.3 109.3 50.6 110 49 110S46.7 109.3 46.7 108V106.3H45C43.7 106.3 43 105.6 43 104S43.7 101.7 45 101.7H46.7V100C46.7 98.7 47.4 98 49 98Z"/></g>
+<path class="main-star" d="M78 43C81 43 82 46 83 50L89 68L107 74C112 75 112 80 107 82L89 88L83 108C82 112 78 113 76 108L69 90L49 84C44 82 44 78 49 76L68 69L73 50C74 46 75 43 78 43Z" fill="url(#pastel-star)" stroke="#A77CD0" stroke-width=".85" paint-order="stroke fill"/>
+<g class="small-a" fill="url(#pastel-star)" stroke="#A77CD0" stroke-width=".65" stroke-linejoin="round" paint-order="stroke fill"><path d="M110 38C111 43 112.5 46.5 119 49C112.5 51.5 111 55 110 60C109 55 107.5 51.5 101 49C107.5 46.5 109 43 110 38Z"/></g>
+<g class="small-b" fill="url(#pastel-star)" stroke="#A77CD0" stroke-width=".65" stroke-linejoin="round" paint-order="stroke fill"><path d="M49 97C49.8 100.5 50.7 102.4 55.5 104C50.7 105.6 49.8 107.5 49 111C48.2 107.5 47.3 105.6 42.5 104C47.3 102.4 48.2 100.5 49 97Z"/></g>
 </g></g></svg>
