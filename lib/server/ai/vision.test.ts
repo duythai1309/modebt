@@ -204,3 +204,16 @@ it("recognises the shop as buyer despite accent placement and punctuation", () =
   r.buyer.name.value = "Cửa hàng Tạp Hoá Phú Lộc.";
   expect(checkDoc(r, { name: "Tạp hóa Phú Lộc" }).ledgerRole).toBe("supplier");
 });
+
+it("independently reads handwritten book money and keeps warnings",async()=>{
+ const sharp=(await import("sharp")).default;
+ const image=await sharp({create:{width:100,height:100,channels:3,background:"#eee"}}).png().toBuffer();
+ const create=vi.fn(async(p:{text:{format:{name:string}}})=>({output_text:JSON.stringify(
+ p.text.format.name==="classification"?{type:"book"}:
+ p.text.format.name==="book"?{lines:[{partyName:"Tiệm",kind:"credit",amount:50000,date:null,confidence:.9}],bbox:[{field:"lines.0.amount",box:{x:.5,y:.5,width:.3,height:.1}}]}:
+ p.text.format.name==="isolated_cell"?{value:"60.000"}:{...raw(),bbox:null})}));
+ const ai={model:"fake",client:{responses:{create}}} as unknown as ReturnType<typeof import("./vision").visionClient>;
+ const output=await scanVision(new File([new Uint8Array(image)],"x.png",{type:"image/png"}),{name:"Tiệm"},[],ai);
+ expect(output.lines[0]).toMatchObject({amount:60000,confidence:.4});
+ expect(output.warnings.join(" ")).toContain("50000 hoặc 60000");
+});

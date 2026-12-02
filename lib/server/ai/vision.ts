@@ -3,6 +3,7 @@ import {
   moneyCells,
   voteCells,
   solveDigitConfusions,
+  readDigits,
 } from "./vision-consistency";
 import OpenAI from "openai";
 import { z } from "zod";
@@ -63,6 +64,7 @@ const LocatedDocSchema = DocSchema.extend({
 });
 const CellSchema = z.object({ value: z.string().nullable() });
 const bookSchema = z.object({
+  bbox: z.array(RegionSchema).max(100).nullable(),
   lines: z
     .array(
       z.object({
@@ -441,7 +443,7 @@ export async function scanVision(
     const output = await read(
       bookSchema,
       "book",
-      "Đọc từng dòng sổ; mua chịu=credit, đã thanh toán=payment. Tiền nguyên VND.",
+      "Đọc từng dòng giao dịch còn hiệu lực của sổ. Bỏ dòng bị gạch hủy; ghi chú bên lề không phải giao dịch. Tên lặp ở các dòng vẫn là từng giao dịch riêng. Mua chịu=credit, đã thanh toán=payment. Chép nguyên văn từng số, không tính toán. Tiền nguyên VND. Trả bbox cho lines.0.amount, lines.1.amount... chỉ bao ô số tiền, box x,y,width,height chuẩn hóa 0..1.",
     );
     const lines: ScanLine[] = output.lines.map((l) => ({
       ...l,
@@ -452,10 +454,53 @@ export async function scanVision(
       items: [],
       note: null,
     }));
+    const warnings: string[] = [];
+    const regions = new Map((output.bbox ?? []).map((r) => [r.field, r.box]));
+    await Promise.all(
+      lines.map(async (line, i) => {
+        const box = regions.get("lines." + i + ".amount");
+        if (!box || i >= 24) {
+          line.confidence = Math.min(line.confidence, 0.4);
+          warnings.push(
+            "Dòng " + (i + 1) + " chưa có lần đọc độc lập — kiểm tra ảnh.",
+          );
+          return;
+        }
+        try {
+          const crop = await cropCell(bytes, box);
+          const cell = await read(
+            CellSchema,
+            "isolated_cell",
+            "Chép đúng từng chữ số trong ô tiền này. Không suy diễn. Chữ mờ để value=null.",
+            "data:image/png;base64," + crop.toString("base64"),
+          );
+          const amount = readDigits(cell.value);
+          if (amount !== null && amount !== line.amount) {
+            warnings.push(
+              "Dòng " +
+                (i + 1) +
+                " đọc được " +
+                String(line.amount ?? "chưa rõ") +
+                " hoặc " +
+                amount +
+                " — kiểm tra ảnh.",
+            );
+            line.amount = amount;
+            line.confidence = Math.min(line.confidence, 0.4);
+          } else if (amount === null) {
+            line.confidence = Math.min(line.confidence, 0.4);
+            warnings.push("Chưa đọc rõ tiền ở dòng " + (i + 1) + ".");
+          }
+        } catch {
+          line.confidence = Math.min(line.confidence, 0.4);
+          warnings.push("Dòng " + (i + 1) + " cần kiểm tra lại số tiền.");
+        }
+      }),
+    );
     return {
       kind: "book" as const,
       lines,
-      warnings: [],
+      warnings,
       usedAi: true,
       modelCalls: calls,
     };
