@@ -82,7 +82,18 @@ export function correctVoiceNames(text: string, names: string[]): string {
       if (words.length < 2 || i + words.length > tokens.length) return false;
       const original = normalizeVi(tokens.slice(i, i + words.length).join(" "));
       const target = normalizeVi(name);
-      return original !== target && near(original, target);
+      if (original === target) return false;
+      if (near(original, target)) return true;
+      // STT slips one sound per word ("nồng xanh" for "Đồng Xanh"); long distinctive names may
+      // lose one word entirely ("lốp" for "nước" in a 7-word name). At least two words must match.
+      const heard = original.split(" "),
+        want = target.split(" ");
+      let exact = 0,
+        far = 0;
+      for (let k = 0; k < want.length; k++)
+        if (heard[k] === want[k]) exact++;
+        else if (!near(heard[k], want[k])) far++;
+      return exact >= 2 && (far === 0 || (far === 1 && want.length >= 5));
     });
     if (matches.length === 1) {
       const count = matches[0].split(/\s+/).length;

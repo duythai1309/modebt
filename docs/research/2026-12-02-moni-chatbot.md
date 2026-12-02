@@ -110,3 +110,16 @@ Gửi nguyên văn câu eval vào Moni trên iPhone thật; Modebt chạy offlin
 |---|---|---|
 | agent (67) | 63 | 67 |
 | agent-hard (64) | 38 | 64 |
+
+## Vòng 2 — evaluator thấp điểm (kết quả thật gần nhất, 05:14 sáng 02/12, trước round 15)
+Thật: voice-hard 14/40, agent-hard 21/64 (các bộ khác ≥ 36/41). Lỗi voice-hard thật: tên dính từ đệm/động từ, STT nghe sai tên, "mùng 5 tháng sau"/"cuối tuần", câu ghép "ghi trả <NCC>".
+Sửa: "chị ấy" khớp tên có danh xưng ở giữa ("Tạp hóa Chị Lan"); ngày sau dấu phẩy không bị cắt khi tách câu; "tổng …" là số tiền (không lấy "chục cái"); "ghi trả <NCC>" = trả tiền hàng; sửa tên STT theo từng từ (mỗi từ sai ≤1 ký tự, hoặc tên ≥5 từ sai hẳn 1 từ; cần ≥2 từ khớp, khớp đúng 1 người).
+
+Chấm offline (ai=null, transcript chuẩn của bộ dữ liệu, scoring.mjs):
+| Bộ | Trước hôm nay | Sau |
+|---|---|---|
+| agent | 63/67 | 67/67 |
+| agent-hard | 38/64 | 64/64 |
+| voice | 40/40 | 40/40 |
+| voice-hard | 32/40 | 40/40 |
+Chưa đo: đường có model thật và lỗi nhận dạng giọng thật (cần chạy eval/run.mjs với key).

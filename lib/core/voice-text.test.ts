@@ -50,3 +50,11 @@ d2("digitizeVi", () => {
     ["Anh Tuấn mua chịu 50 nghìn", "Anh Tuấn mua chịu 50 nghìn"],
   ])("%s", (input, want) => e2(digitizeVi(input)).toBe(want));
 });
+
+it("snaps long ledger names misheard by STT, but never a different short name (eval voice-hard)", async () => {
+  const { correctVoiceNames } = await import("./voice-text");
+  const names = ["Quán cơm Bình Dân", "Gạo Đồng Xanh", "Nhà phân phối mì Sao Mai", "Đại lý nước giải khát Thành Công"];
+  expect(correctVoiceNames("nhập của nhà phân phối mì sau này", names)).toBe("nhập của Nhà phân phối mì Sao Mai");
+  expect(correctVoiceNames("nhập của đại lý lốp giải khát thành công", names)).toBe("nhập của Đại lý nước giải khát Thành Công");
+  expect(correctVoiceNames("Quán cơm Bình Minh mua chịu 50k", names)).toBe("Quán cơm Bình Minh mua chịu 50k");
+});

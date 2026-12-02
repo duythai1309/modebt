@@ -77,3 +77,18 @@ describe("agentIntent (round 12)", () => {
     expect(agentIntent("Cô Lan hẹn bao giờ trả?")).toBe("get_party");
   });
 });
+
+it("voice-hard: 'chị ấy' finds 'Tạp hóa Chị Lan' and a trailing due date survives the comma", async () => {
+  const { resolveTurn } = await import("./agent-context");
+  const parties = [
+    { id: "1", name: "Tạp hóa Chị Lan", role: "customer", balance: 0 },
+    { id: "2", name: "Đại lý nước giải khát Thành Công", role: "supplier", balance: 0 },
+  ] as never;
+  const history = [
+    { role: "user" as const, text: "Tôi muốn xem thông tin khách Tạp hóa Chị Lan." },
+    { role: "assistant" as const, text: "Đang xem sổ của Tạp hóa Chị Lan." },
+  ];
+  expect(resolveTurn([...history, { role: "user", text: "Chị ấy mua chịu thêm hai chục nghìn giúp tôi." }], parties)).toMatchObject({ type: "command", text: expect.stringContaining("Tạp hóa Chị Lan") });
+  const t = resolveTurn([{ role: "user", text: "Nhập của Đại lý nước giải khát Thành Công một triệu không trăm linh năm nghìn, hạn thứ hai tuần sau." }], parties);
+  expect(t).toMatchObject({ type: "command", text: expect.stringMatching(/thứ 2 tuần sau$/) });
+});

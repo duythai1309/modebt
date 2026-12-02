@@ -184,7 +184,7 @@ export function mockAgent(
 ): AgentResponse {
   // "ghi tôi trả <NCC> 100k" = trả tiền hàng cho nhà cung cấp.
   const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? "").replace(
-      /^(?:ghi\s+)?tôi\s+(?:đã\s+)?(?:trả|thanh toán)\s+(?:cho\s+)?/iu,
+      /^(?:ghi\s+)?(?:tôi\s+(?:đã\s+)?(?:trả|thanh toán)|trả)\s+(?:cho\s+)?(?!NCC\b|nhà cung cấp\b|tiền\b)/iu,
       "trả NCC ",
     ),
     s = normalizeVi(text);
@@ -210,7 +210,11 @@ export function mockAgent(
     );
   const parsed = fallbackParse(text, now);
   const date = agentDate(text, today);
-  const amountText = text.replace(/\d{4}-\d{2}-\d{2}/g, "");
+  // "nhập chục cái dầu ăn …, tổng một triệu rưỡi": the total is the amount, not the item count.
+  const amountText = (text.split(/\btổng(?:\s+cộng)?\b/iu)[1] ?? text).replace(
+    /\d{4}-\d{2}-\d{2}/g,
+    "",
+  );
   const amount = spokenAmount(amountText) ?? parseAmountVi(amountText);
   if (write && /[-−]\s*\d/.test(amountText))
     return agentReply("Bạn kiểm tra lại số tiền giúp mình nhé.", tool);

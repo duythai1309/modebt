@@ -72,8 +72,9 @@ function resolvePronoun(
     let found = partiesIn(history[i].text, parties);
     if (!found.length) continue;
     if (honorific)
-      found = found.filter(
-        (p) => normalizeVi(p.name.split(/\s+/)[0]) === honorific,
+      // "chị ấy" fits "Chị Ngọc bán xôi" and also "Tạp hóa Chị Lan" (the honorific inside the name).
+      found = found.filter((p) =>
+        normalizeVi(p.name).split(/\s+/).includes(honorific),
       );
     if (supplierWord) found = found.filter((p) => p.role === "supplier");
     if (found.length === 1)
@@ -173,6 +174,9 @@ export function splitCommands(text: string, parties: Party[]): string[] | null {
       else if (named.length === 1 && !amount && commands.length && /^nhac\b/.test(normalizeVi(commands.at(-1)!)) && said.length <= normalizeVi(named[0].name).length + 6)
         commands.push("nhắc " + piece);
       else if (named.length || amount) return null;
+      // ", hạn thứ hai tuần sau" belongs to the command before it: keep the date.
+      else if (commands.length && DATE.test(piece))
+        commands[commands.length - 1] += ", " + piece;
       continue;
     }
     if (named.length === 1) commands.push(piece);
