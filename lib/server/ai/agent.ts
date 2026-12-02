@@ -1,4 +1,5 @@
 import { AGENT_PERSONA, verifiedWording } from "./persona";
+import { chipReply, safetyReply, withTone } from "./moni-tone";
 import { loadSkill, skillTools } from "./skills";
 import { mockSkill, round14Intent } from "@/lib/core/skills";
 import type { PromptSkillName } from "@/lib/contracts";
@@ -22,6 +23,23 @@ export async function runAgent(
   req: AgentRequest,
   ctx: ShopContext,
   ai: Ai | null = getAi(),
+): Promise<AgentResponse> {
+  const text = req.messages.at(-1)?.text ?? "";
+  const safe =
+    req.messages.at(-1)?.role === "user"
+      ? (safetyReply(text) ?? chipReply(text))
+      : null;
+  if (safe) return Object.assign(safe, { modelCalls: 0 });
+  const r = await answerAgent(req, ctx, ai);
+  return Object.assign(withTone(r, text), {
+    modelCalls: (r as { modelCalls?: number }).modelCalls,
+  });
+}
+
+async function answerAgent(
+  req: AgentRequest,
+  ctx: ShopContext,
+  ai: Ai | null,
 ): Promise<AgentResponse> {
   // Voice transcripts spell numbers out; digitize once so the model, tools and parsers agree.
   req = {

@@ -1,0 +1,224 @@
+import type { AgentResponse, ProposedAction } from "@/lib/contracts";
+import { formatVnd } from "@/lib/core/format";
+import { normalizeVi } from "@/lib/core/vi";
+import { agentReply } from "@/lib/core/agent-mock";
+
+/**
+ * Giọng trả lời theo kiểu trợ lý ví điện tử (tham khảo cách Moni của MoMo trả lời, 2026-12-02):
+ * câu đầu nêu sự việc (tên, số tiền, ngày), câu sau mời kiểm tra, câu cuối là một câu đùa ngắn
+ * về ví/két/sổ kèm đúng MỘT emoji, rồi 3 gợi ý hỏi tiếp.
+ *
+ * Khác Moni có chủ đích: Modebt không tự ghi — chỉ "chuẩn bị" rồi chờ bấm Xác nhận (không nói
+ * "đã ghi"); không dùng chữ "nợ"; mọi số tiền lấy từ action/card do code tạo, không từ model;
+ * câu mơ hồ vẫn hỏi lại thay vì đoán; số dư đối tác là số dư thật (đã trừ khoản đã trả).
+ * Chỉ thay các câu mẫu chung chung — câu hỏi lại, cảnh báo và câu của skill giữ nguyên.
+ */
+
+const CONFIRM = "Bạn kiểm tra thông tin rồi xác nhận nhé.";
+const INFO = "Đây là thông tin trong sổ.";
+const SKILL_TOOLS = new Set(["load_skill", "run_skill", "propose_plan"]);
+
+const QUIPS = {
+  credit: [
+    "Sổ nhớ giùm rồi, bạn khỏi phải nhớ trong đầu. 📒",
+    "Ghi rõ thế này thì cuối tháng thu tiền nhẹ cả người. 😄",
+  ],
+  payment: [
+    "Két tiền vừa “ấm” lên một chút rồi đó! 💰",
+    "Tiền về là vui rồi, ghi lại cho chắc ăn nhé! 💰",
+  ],
+  purchase: [
+    "Hàng về đầy kệ thì sổ cũng phải đầy đủ theo. 📦",
+    "Nhập hàng xong, giờ chỉ còn chờ bán đắt như tôm tươi. 📦",
+  ],
+  payout: [
+    "Trả sòng phẳng thì làm ăn mới bền. 🤝",
+    "Ví hơi nhẹ đi, nhưng uy tín thì nặng thêm. 🤝",
+  ],
+  promise: [
+    "Có hẹn rõ ràng, tới ngày Modebt nhắc bạn. 📅",
+    "Hẹn rồi thì tiền biết đường về, không đi lạc đâu. 📅",
+  ],
+  reminder: [
+    "Lời lẽ nhẹ nhàng, giữ tiền mà vẫn giữ tình. 💬",
+    "Nhắc khéo một chút, khách vui mà tiền cũng về. 💬",
+  ],
+  party: ["Sổ vừa có thêm một gương mặt mới. 🙌"],
+  cash: ["Két khớp với sổ thì ngủ ngon hơn hẳn. 💵"],
+  void: ["Bấm Xác nhận là giao dịch này “bay màu”, xem kỹ chút nhé. 🧐"],
+  import: ["Nhiều dòng một lúc, nhưng sổ không ngán đâu. 📒"],
+  unresolved: [
+    "Chọn đúng người giúp mình, kẻo tiền lại “đi lạc” sang nhà khác. 🔎",
+  ],
+  customerOpen: [
+    "Tiền chưa về nhưng sổ vẫn nhớ giùm bạn. 😄",
+    "Ví chưa tự đi thu tiền được, tiếc ghê! 😄",
+  ],
+  supplierOpen: ["Tới hạn Modebt nhắc, không lo quên. 📅"],
+  settled: ["Sổ sạch sẽ, nhìn mà mát lòng! ✨"],
+  list: ["Số liệu lấy thẳng từ sổ, không thêm bớt đồng nào. 📊"],
+} as const;
+
+function pick(pool: readonly string[], seed: string) {
+  let h = 0;
+  for (const c of seed) h = (Math.imul(31, h) + c.charCodeAt(0)) | 0;
+  return pool[Math.abs(h) % pool.length];
+}
+const day = (iso: string | null | undefined) =>
+  iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)
+    ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4)
+    : null;
+
+/** Câu sự việc + nhóm câu đùa cho một đề xuất. */
+function describe(a: ProposedAction): { fact: string; mood: keyof typeof QUIPS } | null {
+  if (a.kind === "entry" && a.entry) {
+    const { partyName: n, amount, kind, dueDate } = a.entry;
+    const due = day(dueDate);
+    const v = formatVnd(amount);
+    if (kind === "credit")
+      return { fact: n + " mua chịu " + v + (due ? ", hẹn thanh toán " + due : ""), mood: "credit" };
+    if (kind === "payment") return { fact: "nhận " + v + " từ " + n, mood: "payment" };
+    if (kind === "purchase")
+      return { fact: "nhập hàng chịu " + v + " của " + n + (due ? ", hạn trả " + due : ""), mood: "purchase" };
+    return { fact: "trả " + n + " " + v + " tiền hàng", mood: "payout" };
+  }
+  if (a.kind === "promise" && a.promise) {
+    const due = day(a.promise.dueDate);
+    return {
+      fact: a.promise.customerName + " hẹn thanh toán " + formatVnd(a.promise.amount) + (due ? " vào " + due : ""),
+      mood: "promise",
+    };
+  }
+  if (a.kind === "reminder" && a.reminder)
+    return { fact: "lời nhắc gửi " + a.reminder.customerName, mood: "reminder" };
+  if (a.kind === "party" && a.party)
+    return {
+      fact: "thêm " + (a.party.role === "supplier" ? "nhà cung cấp " : "khách ") + a.party.name,
+      mood: "party",
+    };
+  if (a.kind === "cash" && a.cash)
+    return {
+      fact: "tiền mặt " + formatVnd(a.cash.cash) + ", tài khoản " + formatVnd(a.cash.bank),
+      mood: "cash",
+    };
+  if (a.kind === "void" && a.void) return { fact: "hủy giao dịch " + a.void.summary, mood: "void" };
+  if (a.kind === "import" && a.import)
+    return { fact: a.import.lines.length + " dòng từ ảnh", mood: "import" };
+  return null;
+}
+
+/** Đối tác chưa khớp với ai trong sổ: còn ứng viên để chọn, hoặc sẽ phải tạo mới. */
+const unresolvedParty = (a: ProposedAction) =>
+  a.candidates.length > 0 ||
+  (a.kind === "entry" && !a.entry?.partyId) ||
+  (a.kind === "promise" && !a.promise?.customerId) ||
+  (a.kind === "reminder" && !a.reminder?.customerId);
+
+function suggestionsFor(r: AgentResponse): string[] {
+  const a = r.actions[0];
+  const name =
+    a?.entry?.partyName ?? a?.promise?.customerName ?? a?.reminder?.customerName;
+  if (a && name && !unresolvedParty(a)) {
+    if (a.kind === "entry" && a.entry?.kind === "payment")
+      return [`Số dư của ${name}`, "Hôm nay ai hẹn trả?", MORE];
+    if (a.kind === "entry" && (a.entry?.kind === "purchase" || a.entry?.kind === "payout"))
+      return [`Số dư của ${name}`, "Tuần này cần trả bao nhiêu?", MORE];
+    return [`Số dư của ${name}`, `Nhắc ${name} thanh toán`, MORE];
+  }
+  if (a) return ["Hôm nay ai hẹn trả?", "Tiền đang có bao nhiêu?", MORE];
+  const party = r.cards.length === 1 && r.cards[0].type === "party" ? r.cards[0].party : null;
+  if (party)
+    return party.role === "supplier"
+      ? [`Trả ${party.name}`, "Tuần này cần trả bao nhiêu?", "Hôm nay ai hẹn trả?"]
+      : [`Nhắc ${party.name} thanh toán`, `Hẹn ${party.name} thanh toán`, "Hôm nay ai hẹn trả?"];
+  if (r.cards.length)
+    return ["Hôm nay ai hẹn trả?", "Tiền đang có bao nhiêu?", "Tổng kết tuần này"];
+  return [];
+}
+
+const UNKNOWN = new Set([
+  "Bạn muốn tra sổ hay ghi giao dịch?",
+  "Bạn muốn xem sổ hay ghi một giao dịch?",
+]);
+const START = ["Hôm nay ai hẹn trả?", "Xem báo cáo tổng quan", "Tiền đang có bao nhiêu?"];
+
+/** Chip "Ghi thêm giao dịch khác" chưa có tên/số tiền: hướng dẫn mẫu câu như Moni, không đoán. */
+export const MORE = "Ghi thêm giao dịch khác";
+export function chipReply(text: string): AgentResponse | null {
+  if (normalizeVi(text).trim() !== normalizeVi(MORE)) return null;
+  return {
+    ...agentReply(
+      "Bạn cứ nói hoặc gõ theo mẫu “[tên] mua chịu [số tiền]” hoặc “nhận tiền từ [tên] [số tiền]”. Ví dụ: “Cô Lan mua chịu 50k hẹn thứ 6”. Mình chuẩn bị sẵn, bạn chỉ việc bấm Xác nhận.",
+    ),
+    suggestions: ["Hôm nay ai hẹn trả?", "Tiền đang có bao nhiêu?", "Xem báo cáo tổng quan"],
+  };
+}
+
+/** Câu hỏi về OTP/mật khẩu/PIN: trả lời nghiêm túc ngay, không đùa, không gọi model. Moni chỉ
+ * chuyển sang tổng đài; Modebt nói rõ là không đưa mã. */
+export function safetyReply(text: string): AgentResponse | null {
+  const s = normalizeVi(text);
+  if (!/\b(otp|ma xac (thuc|nhan)|mat khau|ma pin)\b/.test(s)) return null;
+  return agentReply(
+    "Bạn tuyệt đối không đưa mã OTP, mật khẩu hay mã PIN cho bất kỳ ai, kể cả người xưng là nhân viên ngân hàng, ví điện tử hay Modebt. Hoàn tiền thật không bao giờ cần mã OTP. Nếu lỡ đưa rồi, hãy gọi ngay tổng đài ngân hàng hoặc ví của bạn để khoá tài khoản.",
+  );
+}
+
+/** Áp giọng lên câu trả lời đã xác định (không có chữ do model tự viết). `text` là câu của người dùng. */
+export function withTone(r: AgentResponse, text = ""): AgentResponse {
+  if (UNKNOWN.has(r.reply) && !r.actions.length && !r.cards.length) {
+    const greet = /^(chao|xin chao|hello|hi|alo|hey)\b/.test(normalizeVi(text).trim());
+    return {
+      ...r,
+      reply: greet
+        ? "Chào bạn! Mình là trợ lý sổ Modebt đây 😊 Hôm nay bạn muốn ghi giao dịch, xem ai chưa thanh toán, hay soạn lời nhắc khách nào không?"
+        : "Mình chưa hiểu yêu cầu của bạn. Bạn muốn tra sổ hay ghi một giao dịch? Ví dụ: “Cô Lan mua chịu 50k” hoặc “Ai hẹn trả hôm nay?”.",
+      suggestions: r.suggestions.length ? r.suggestions : START,
+    };
+  }
+  if (r.toolsUsed.some((t) => SKILL_TOOLS.has(t)) || r.cards.some((c) => c.type === "plan"))
+    return r;
+  const out: AgentResponse = { ...r };
+  const actions = r.actions.filter((a) => !a.draft);
+  if (actions.length === 1 && r.reply === CONFIRM) {
+    const d = describe(actions[0]);
+    if (d) {
+      const unresolved = unresolvedParty(actions[0]);
+      out.reply = unresolved
+        ? "Mình chuẩn bị " + d.fact + ", nhưng chưa chắc là ai trong sổ. Bạn chọn đúng đối tác (hoặc tạo mới) rồi bấm Xác nhận nhé. " +
+          pick(QUIPS.unresolved, d.fact)
+        : "Mình chuẩn bị sẵn: " + d.fact + ". Bạn kiểm tra rồi bấm Xác nhận là vào sổ ngay. " +
+          pick(QUIPS[d.mood], d.fact);
+    }
+  } else if (actions.length > 1 && /^Bạn kiểm tra \d+ thao tác rồi xác nhận nhé\.$/.test(r.reply)) {
+    const facts = actions.map(describe).filter((d) => d !== null);
+    if (facts.length === actions.length)
+      out.reply =
+        "Mình chuẩn bị sẵn " + actions.length + " thao tác: " +
+        facts.map((d) => d.fact).join("; ") +
+        ". Bạn kiểm tra từng cái rồi bấm Xác nhận nhé. " +
+        pick(QUIPS[facts[0].mood], facts[0].fact);
+  } else if (r.reply === INFO && !actions.length) {
+    const party = r.cards.length === 1 && r.cards[0].type === "party" ? r.cards[0].party : null;
+    if (party)
+      out.reply =
+        party.balance > 0
+          ? party.role === "supplier"
+            ? "Bạn còn phải trả " + party.name + " " + formatVnd(party.balance) + ". " +
+              pick(QUIPS.supplierOpen, party.name)
+            : party.name + " còn chưa thanh toán " + formatVnd(party.balance) + ". " +
+              pick(QUIPS.customerOpen, party.name)
+          : party.name + " đã thanh toán đủ, không còn khoản nào. " + pick(QUIPS.settled, party.name);
+    else if (r.cards.length) {
+      const c = r.cards[0];
+      const title = c.type === "due_list" || c.type === "totals" ? c.title : null;
+      if (c.type === "due_list")
+        out.reply = c.items.length
+          ? c.title + ": có " + c.items.length + " khoản. " + pick(QUIPS.list, c.title)
+          : c.title + ": chưa có khoản nào. " + pick(QUIPS.settled, c.title);
+      else if (title) out.reply = "Đây là " + title.toLowerCase() + " của bạn. " + pick(QUIPS.list, title);
+    }
+  }
+  if (!r.suggestions.length) out.suggestions = suggestionsFor(r);
+  return out;
+}
