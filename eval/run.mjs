@@ -95,12 +95,10 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
               id: f.slice(0, -5),
             })),
         );
-  let completed = 0;
   const only = option("--only", null),
     conc = Math.max(1, Number(option("--concurrency", "1")));
   const todo = only ? cases.filter((c) => new RegExp(only).test(c.id)) : cases;
   const runCase = async (c) => {
-    completed++;
     const today = new Intl.DateTimeFormat("sv-SE", {
       timeZone: "Asia/Ho_Chi_Minh",
     }).format(new Date());
@@ -284,5 +282,5 @@ for (const name of [...new Set(rows.map((r) => r.suite))]) {
           .join(", ")) +
       "\n";
 }
-await fs.writeFile(path.join(root, "results", "latest.md"), report);
+await fs.writeFile(path.join(root, "results", "latest.md"), report.replace(/^[ \t]+$|[ \t]+$/gm, ""));
 console.log(report);
