@@ -180,15 +180,16 @@ export async function scanVision(
     ";base64," +
     Buffer.from(await image.arrayBuffer()).toString("base64");
   let calls = 0;
+  let selectedModel = ai.model;
   const read = async <T extends z.ZodType>(
     schema: T,
     name: string,
     instructions: string,
   ) => {
     calls++;
-    const r = await ai.client.responses.create({
-      model: ai.model,
-      ...(ai.model === "gpt-5.5-pro"
+    const params = {
+      model: selectedModel,
+      ...(selectedModel === "gpt-5.5-pro"
         ? { reasoning: { effort: "medium" as const } }
         : {}),
       store: false,
@@ -202,7 +203,29 @@ export async function scanVision(
         },
       ],
       text: { format: zodTextFormat(schema, name) },
-    });
+    } satisfies OpenAI.Responses.ResponseCreateParamsNonStreaming;
+    let r;
+    try {
+      r = await ai.client.responses.create(params);
+    } catch (error) {
+      if (
+        selectedModel === "gpt-5.5-pro" &&
+        (error instanceof OpenAI.APIConnectionError ||
+          (error instanceof OpenAI.APIError && (error.status ?? 0) >= 500))
+      ) {
+        selectedModel = "gpt-5.5";
+        calls++;
+        r = await ai.client.responses.create({
+          ...params,
+          model: selectedModel,
+          reasoning: { effort: "medium" },
+        });
+      } else
+        throw new HttpError(
+          502,
+          "Chưa đọc được ảnh. Anh/chị thử lại với ảnh rõ hơn nhé.",
+        );
+    }
     if (!r.output_text)
       throw new HttpError(
         502,

@@ -1,3 +1,4 @@
+import OpenAI from "openai";
 import { expect, it, vi } from "vitest";
 import { DocSchema, checkDoc, scanVision } from "./vision";
 import { readFileSync } from "node:fs";
@@ -88,4 +89,32 @@ it("classifies then reads with high detail, and retries once for failed checks",
       ([arg]) => arg.input[0].content[0].detail === "high",
     ),
   ).toBe(true);
+});
+
+it("falls back after a pro transport timeout and keeps subsequent reads on the fallback model", async () => {
+  const create = vi
+    .fn()
+    .mockRejectedValueOnce(
+      new OpenAI.APIConnectionError({ message: "timeout" }),
+    )
+    .mockResolvedValueOnce({
+      output_text: JSON.stringify({ type: "vat_invoice" }),
+    })
+    .mockResolvedValueOnce({ output_text: JSON.stringify(raw()) });
+  const ai = {
+    model: "gpt-5.5-pro",
+    client: { responses: { create } },
+  } as unknown as ReturnType<typeof import("./vision").visionClient>;
+  const result = await scanVision(
+    new File(["x"], "x.jpg", { type: "image/jpeg" }),
+    { name: "Tiệm" },
+    [],
+    ai,
+  );
+  expect(result.modelCalls).toBe(3);
+  expect(create.mock.calls.map(([params]) => params.model)).toEqual([
+    "gpt-5.5-pro",
+    "gpt-5.5",
+    "gpt-5.5",
+  ]);
 });

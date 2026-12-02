@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { ImportRequest } from "@/lib/contracts";
 import type {
   AgentResponse,
@@ -25,8 +26,28 @@ export function imageProposal(
     response.cards = [{ type: "book_lines", lines: scan.lines }];
     response.reply =
       "Đã đọc trang sổ. Anh/chị kiểm tra từng dòng trước khi nhập.";
+    const ambiguous = scan.lines.some(
+      (line) =>
+        parties.filter(
+          (p) =>
+            p.role === line.role &&
+            normalizeVi(p.name) === normalizeVi(line.partyName),
+        ).length > 1,
+    );
+    if (ambiguous)
+      return {
+        ...response,
+        reply:
+          "Trang sổ có tên trùng nhau. Anh/chị chọn đúng đối tác trước khi nhập nhé.",
+      };
     const parsed = ImportRequest.safeParse({
-      lines: scan.lines.map((l) => ({ ...l, partyId: null })),
+      lines: scan.lines.map((l) => ({
+        ...l,
+        partyId: null,
+        ...(l.date && z.iso.date().safeParse(l.date).success
+          ? { occurredAt: new Date(l.date + "T12:00:00+07:00").toISOString() }
+          : {}),
+      })),
     });
     if (parsed.success && !viewer)
       response.actions = [
