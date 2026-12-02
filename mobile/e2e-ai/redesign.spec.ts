@@ -2,18 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** Mọi nút ≥ 44px, không chữ "nợ", không tràn ngang. */
 async function basics(page: Page) {
-  const small = await page.locator('[role="button"]').evaluateAll((nodes) =>
-    nodes
-      .filter((n) => n.getClientRects().length)
-      .flatMap((n) => {
-        const r = n.getBoundingClientRect();
-        return r.width < 44 || r.height < 44
-          ? [
-              `${n.getAttribute("aria-label") ?? n.textContent} ${r.width}x${r.height}`,
-            ]
-          : [];
-      }),
-  );
+  const small = await page
+    .locator('[role="button"], [role="checkbox"]')
+    .evaluateAll((nodes) =>
+      nodes
+        .filter((n) => n.getClientRects().length)
+        .flatMap((n) => {
+          const r = n.getBoundingClientRect();
+          return r.width < 44 || r.height < 44
+            ? [
+                `${n.getAttribute("aria-label") ?? n.textContent} ${r.width}x${r.height}`,
+              ]
+            : [];
+        }),
+    );
   expect(small).toEqual([]);
   await expect(page.locator("body")).not.toContainText(/nợ/iu);
   expect(
@@ -64,10 +66,15 @@ test("Modebt AI: màn trống gọn, ngăn kéo, menu +, ô soạn đổi mic �
     page.getByRole("button", { name: "Chụp ảnh", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByTestId("image-menu").getByRole("button", { name: "Chọn ảnh có sẵn", exact: true }),
+    page
+      .getByTestId("image-menu")
+      .getByRole("button", { name: "Chọn ảnh có sẵn", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("image-menu")).toHaveCSS("opacity", "1");
-  await page.getByTestId("image-menu").getByRole("button", { name: "Chụp ảnh", exact: true }).focus();
+  await page
+    .getByTestId("image-menu")
+    .getByRole("button", { name: "Chụp ảnh", exact: true })
+    .focus();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("image-menu")).toBeHidden();
 
@@ -112,8 +119,9 @@ test("Modebt AI trên máy tính: cột nội dung giữa ~720px", async ({ page
   ).toBe(true);
 });
 
-
-test("feature cards open voice and read a fixture image (mock)", async ({ page }) => {
+test("feature cards open voice and read a fixture image (mock)", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -121,7 +129,9 @@ test("feature cards open voice and read a fixture image (mock)", async ({ page }
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+    .click();
   await basics(page);
   const screenshot = process.env.MODEBT_AI_QA_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot });
@@ -133,9 +143,79 @@ test("feature cards open voice and read a fixture image (mock)", async ({ page }
   const chooser = page.waitForEvent("filechooser");
   await page.getByTestId("feature-ocr").click();
   await (await chooser).setFiles("../eval/data/ocr/synthetic-001.jpg");
-  await expect(page.getByTestId("ai-reply")).toContainText("Bạn kiểm tra đề xuất rồi xác nhận");
+  await expect(page.getByTestId("ai-reply")).toContainText(
+    "Bạn kiểm tra đề xuất rồi xác nhận",
+  );
   await expect(page.getByTestId("document-card")).toContainText("600.000đ");
-  await expect(page.getByRole("button", { name: "Xác nhận", exact: true })).toBeEnabled();
+  await expect(
+    page.getByRole("button", { name: "Xác nhận", exact: true }),
+  ).toBeEnabled();
+  await basics(page);
+  expect(errors).toEqual([]);
+});
+
+test("supplier plan selects a subset, confirms once and undoes the batch (mock)", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/*", (route) => {
+    const u = new URL(route.request().url());
+    if (/^https?:$/.test(u.protocol) && u.origin !== "http://127.0.0.1:8086")
+      throw new Error("Mock test blocked external request");
+    return route.continue();
+  });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Nhập yêu cầu cho trợ lý" })
+    .fill("Lập kế hoạch trả nhà cung cấp");
+  await page.getByRole("button", { name: "Gửi", exact: true }).click();
+  const plan = page.getByTestId("plan-card");
+  await expect(plan).toBeVisible();
+  await expect(page.getByTestId("ai-reply")).toContainText(
+    "Bạn đang có 4.200.000đ",
+  );
+  await expect(page.getByTestId("ai-reply")).not.toContainText(
+    /giữ lại 0đ|thiếu 0đ|Thiếu nguồn 0đ|Tiền dự thu và vốn lưu động/,
+  );
+  const rows = plan.getByRole("checkbox"),
+    n = await rows.count();
+  expect(n).toBeGreaterThan(1);
+  await rows.last().click();
+  await expect(rows.last()).not.toBeChecked();
+  if (process.env.MODEBT_R14_SCREENSHOTS) {
+    await page.getByTestId("ai-conversation").evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await page.screenshot({
+      path:
+        process.env.MODEBT_R14_PLAN_SCREENSHOT ??
+        `${process.env.MODEBT_R14_SCREENSHOTS}/plan-review-390.png`,
+    });
+  }
+  const confirm = plan.getByRole("button", {
+    name: `Xác nhận ${n - 1} mục`,
+    exact: true,
+  });
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(plan).toContainText("Đã ghi");
+  const undo = plan.getByRole("button", {
+    name: "Hoàn tác cả lô",
+    exact: true,
+  });
+  await expect(undo).toBeEnabled();
+  await undo.scrollIntoViewIfNeeded();
+  if (process.env.MODEBT_R14_SCREENSHOTS)
+    await page.screenshot({
+      path: `${process.env.MODEBT_R14_SCREENSHOTS}/plan-confirmed-390.png`,
+    });
+  await undo.click();
+  await expect(plan).toContainText("Đã hoàn tác cả lô.");
   await basics(page);
   expect(errors).toEqual([]);
 });

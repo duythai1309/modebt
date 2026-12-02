@@ -10,7 +10,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "eval": "node eval/run.mjs"
+    "eval": "node eval/run.mjs",
+    "prebuild": "node scripts/sync-agent-skills.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

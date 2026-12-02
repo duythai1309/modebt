@@ -1,3 +1,5 @@
+import { PlanCard } from "./PlanCard";
+import { ReadCard } from "./ReadCards";
 import { View } from "react-native";
 import { CalendarClock, Store, UserRound } from "lucide-react-native";
 import { T } from "../components/ui";
@@ -7,6 +9,8 @@ import { BookLinesCard, DocumentCard } from "./DocumentCard";
 
 /** Data the AI looked up, drawn from real numbers (never AI-written text). */
 export function ResultCard({ card }: { card: AgentCard }) {
+  if(card.type === "plan") return <PlanCard plan={card.plan}/>;
+  if(card.type === "entries" || card.type === "aging" || card.type === "ranking" || card.type === "compare" || card.type === "forecast") return <ReadCard card={card}/>;
   if (card.type === "document") return <DocumentCard doc={card.doc} />;
   if (card.type === "book_lines") return <BookLinesCard lines={card.lines} />;
   if (card.type === "party") {

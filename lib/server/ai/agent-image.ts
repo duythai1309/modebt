@@ -20,12 +20,12 @@ export function imageProposal(
   now: Date,
   viewer = false,
 ): AgentResponse {
-  const response = agentReply("Anh/chị kiểm tra nội dung đọc từ ảnh nhé.");
+  const response = agentReply("Bạn kiểm tra nội dung đọc từ ảnh nhé.");
   response.usedAi = scan.usedAi;
   if (scan.kind === "book") {
     response.cards = [{ type: "book_lines", lines: scan.lines }];
     response.reply =
-      "Đã đọc trang sổ. Anh/chị kiểm tra từng dòng trước khi nhập.";
+      "Đã đọc trang sổ. Bạn kiểm tra từng dòng trước khi nhập.";
     const ambiguous = scan.lines.some(
       (line) =>
         parties.filter(
@@ -38,7 +38,7 @@ export function imageProposal(
       return {
         ...response,
         reply:
-          "Trang sổ có tên trùng nhau. Anh/chị chọn đúng đối tác trước khi nhập nhé.",
+          "Trang sổ có tên trùng nhau. Bạn chọn đúng đối tác trước khi nhập nhé.",
       };
     const parsed = ImportRequest.safeParse({
       lines: scan.lines.map((l) => ({
@@ -82,7 +82,7 @@ export function imageProposal(
     return {
       ...response,
       reply:
-        "Anh/chị đang có quyền xem. Vui lòng nhờ chủ cửa hàng ghi chứng từ.",
+        "Bạn đang có quyền xem. Vui lòng nhờ chủ cửa hàng ghi chứng từ.",
     };
   if (!role)
     return {
@@ -94,7 +94,7 @@ export function imageProposal(
   if (!p.name.value || !amount || !Number.isSafeInteger(amount))
     return {
       ...response,
-      reply: "Chưa rõ tên đối tác hoặc tổng tiền. Anh/chị gửi ảnh rõ hơn nhé.",
+      reply: "Chưa rõ tên đối tác hoặc tổng tiền. Bạn gửi ảnh rõ hơn nhé.",
     };
   const matches = matchCustomer(
     p.name.value,

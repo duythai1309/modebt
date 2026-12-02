@@ -1,3 +1,4 @@
+import { savePlans } from "@/lib/server/ai/agent-plans";
 import { AgentRequest } from "@/lib/contracts";
 import { requireShop } from "@/lib/server/auth";
 import { route } from "@/lib/server/http";
@@ -9,6 +10,7 @@ export const POST = route(async (request: Request) => {
   const response = await runAgent(req, ctx);
   return {
     ...response,
+    cards: await savePlans(ctx,response,req.source),
     actions: await saveActions(ctx, response.actions, req.source),
   };
 });

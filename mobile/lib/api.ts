@@ -41,6 +41,8 @@ import type {
   AgentRequest,
   AgentResponse,
   ConfirmAction,
+  ConfirmPlan,
+  PlanResult,
   ConfirmResult,
   CreatePromise,
 } from "../shared/contracts";
@@ -95,9 +97,9 @@ export function createApi(
         throw new ApiError(
           response.status,
           data &&
-          typeof data === "object" &&
-          "error" in data &&
-          typeof data.error === "string"
+            typeof data === "object" &&
+            "error" in data &&
+            typeof data.error === "string"
             ? data.error
             : "Chưa xử lý được. Bạn thử lại nhé.",
         );
@@ -118,6 +120,17 @@ export function createApi(
     }
   }
   return {
+    confirmPlan: (id: string, body: ConfirmPlan) =>
+      request<PlanResult>(
+        `ai/agent/plans/${encodeURIComponent(id)}/confirm`,
+        "POST",
+        body,
+      ),
+    undoPlan: (id: string) =>
+      request<{
+        entryIds: string[];
+        failed: { entryId: string; error: string }[];
+      }>(`ai/agent/plans/${encodeURIComponent(id)}/undo`, "POST", {}),
     agentImage: (form: FormData, signal?: AbortSignal) =>
       request<AgentResponse>(
         "ai/agent/image",
