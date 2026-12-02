@@ -13,6 +13,7 @@ import {
 import { GET as weekly } from "@/app/api/weekly/route";
 import type { Weekly } from "@/lib/contracts";
 import { loadCapital } from "@/lib/server/capital";
+import { buildCalendar, shiftDay } from "@/lib/core/calendar";
 const limit = createRateLimit(30, 3600000);
 
 export const POST = route(async (request: Request) => {
@@ -37,6 +38,25 @@ export const POST = route(async (request: Request) => {
     effectivePromises(ps.map(toPromise), now),
     now,
   );
+  const today = todayVietnam(now);
+  // Vòng 12: lời hẹn của khách (quá hẹn, hôm nay, 13 ngày tới) để trả lời "ai hẹn trả", "quá hẹn".
+  const calendar = buildCalendar({
+    customers: summaries.filter((p) => p.role === "customer"),
+    promises: ps.map(toPromise),
+    payableSchedule: f.report.payableSchedule,
+    today,
+    from: today,
+    to: shiftDay(today, 13),
+  });
+  const promises = [...calendar.overdue, ...calendar.events]
+    .filter((e) => e.kind === "collect")
+    .map((e) => ({
+      partyId: e.partyId,
+      name: e.partyName,
+      amount: e.amount,
+      date: e.date,
+      status: e.status,
+    }));
   const order = new Map(f.report.collectFirst.map((p, i) => [p.id, i]));
   const parties = summaries
     .sort((a, b) => (order.get(a.id) ?? 100) - (order.get(b.id) ?? 100))
@@ -49,7 +69,7 @@ export const POST = route(async (request: Request) => {
     }));
   return answerChat(messages, {
     shopName: f.ctx.shop.name,
-    today: todayVietnam(now),
+    today,
     totalOutstanding: f.report.totalOutstanding,
     totalPayable: f.report.totalPayable,
     dueWithin7Days: f.report.dueWithin7Days,
@@ -59,6 +79,7 @@ export const POST = route(async (request: Request) => {
     cashflow: f.days,
     parties,
     dueSoon: week.dueSoon,
+    promises,
     weekly: {
       weekStart: week.weekStart,
       weekEnd: week.weekEnd,
