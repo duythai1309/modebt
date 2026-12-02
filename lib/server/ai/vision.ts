@@ -360,10 +360,7 @@ export async function scanVision(
     calls++;
     const params = {
       model: selectedModel,
-      ...(selectedModel === "gpt-5.5" &&
-      ["money_regions", "isolated_cell", "classification"].includes(name)
-        ? { reasoning: { effort: "none" as const } }
-        : {}),
+      ...(selectedModel==="gpt-5.5"?{reasoning:{effort:(["money_regions","isolated_cell","classification"].includes(name)?"none":"low") as "none"|"low"}}:{}),
       ...(selectedModel === "gpt-5.5-pro"
         ? { reasoning: { effort: "medium" as const } }
         : {}),
