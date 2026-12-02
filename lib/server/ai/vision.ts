@@ -344,7 +344,7 @@ export async function scanVision(
   parties: { id: string; name: string; role: string }[],
   ai = visionClient(),
 ) {
-  const deadline = Date.now() + 28_000;
+  const deadline = Date.now() + 55_000;
   const bytes = Buffer.from(await image.arrayBuffer());
   const url = "data:" + image.type + ";base64," + bytes.toString("base64");
   let calls = 0;
@@ -360,7 +360,17 @@ export async function scanVision(
     calls++;
     const params = {
       model: selectedModel,
-      ...(selectedModel==="gpt-5.5"?{reasoning:{effort:(["money_regions","isolated_cell","classification"].includes(name)?"none":"low") as "none"|"low"}}:{}),
+      ...(selectedModel === "gpt-5.5"
+        ? {
+            reasoning: {
+              effort: (name === "classification"
+                ? "none"
+                : name === "document" || name === "book"
+                  ? "medium"
+                  : "low") as "none" | "low" | "medium",
+            },
+          }
+        : {}),
       ...(selectedModel === "gpt-5.5-pro"
         ? { reasoning: { effort: "medium" as const } }
         : {}),
@@ -420,7 +430,7 @@ export async function scanVision(
         "money_regions",
         "Xác định vị trí các ô: " +
           fields.join("; ") +
-          ". Chỉ trả bbox, field chỉ giữ mã ở trước dấu ngoặc, không kèm mô tả. Không đọc số hoặc tính toán. x,y là GÓC TRÊN TRÁI, KHÔNG phải tâm. width,height là kích thước. Tất cả tọa độ chuẩn hóa 0..1 trên ảnh xoay đúng chiều. Bao đủ chữ số đầu và cuối, sát MỘT ô. Không bao các ô lân cận. Dòng bằng chữ bao đủ mọi dòng.",
+          ". Chỉ trả bbox, field chỉ giữ mã ở trước dấu ngoặc, không kèm mô tả. Không đọc số hoặc tính toán. x,y là GÓC TRÊN TRÁI, KHÔNG phải tâm. width,height là kích thước. Tất cả tọa độ chuẩn hóa 0..1 trên ảnh xoay đúng chiều. Bao đủ chữ số đầu và cuối, sát MỘT ô. Không bao các ô lân cận. Dòng bằng chữ bao đủ mọi dòng. subtotal là ô Cộng tiền hàng, không lấy thành tiền dòng hàng. nonTaxable là phần không chịu thuế (giá chuyển quyền sử dụng đất).",
       )
     ).bbox;
   const isolatedReads = async (r: z.infer<typeof RegionSchema>) =>
@@ -447,6 +457,7 @@ export async function scanVision(
   // Classify and extract in parallel: an invoice (the common case) waits for one call, not two.
   const classifying = read(
     z.object({
+      handwritten: z.boolean(),
       type: z.enum([
         "vat_invoice",
         "sales_invoice",
@@ -457,11 +468,28 @@ export async function scanVision(
       ]),
     }),
     "classification",
-    "Phân loại chứng từ hoặc trang sổ.",
+    "Phân loại chứng từ hoặc trang sổ. handwritten=true khi bất kỳ giá trị được điền tay (không tính chữ ký hoặc con dấu).",
   );
   const extracting = read(DocSchema, "document", prompt);
   extracting.catch(() => undefined);
   const classified = await classifying;
+  const earlyRegions =
+    classified.handwritten || classified.type === "book"
+      ? locate(
+          classified.type === "book"
+            ? [
+                "lines.0.amount, lines.1.amount, ... cho từng dòng giao dịch còn hiệu lực",
+              ]
+            : [
+                "items.0.amount, items.1.amount, ... cho từng dòng hàng (không tách phần trong đó)",
+                "subtotal",
+                "nonTaxable",
+                "vatAmount",
+                "total",
+                "totalInWords",
+              ],
+        ).catch(() => [])
+      : null;
   if (classified.type === "book") {
     const output = await read(
       bookSchema,
@@ -480,11 +508,13 @@ export async function scanVision(
     const warnings: string[] = [];
     let bookRegions: z.infer<typeof RegionSchema>[] = [];
     try {
-      bookRegions = await locate(
-        output.lines.map(
-          (l, i) => "lines." + i + ".amount (tên " + l.partyName + ")",
-        ),
-      );
+      bookRegions = earlyRegions
+        ? await earlyRegions
+        : await locate(
+            output.lines.map(
+              (l, i) => "lines." + i + ".amount (tên " + l.partyName + ")",
+            ),
+          );
     } catch {
       warnings.push("Chưa xác định được ô tiền trong sổ.");
     }
@@ -540,25 +570,28 @@ export async function scanVision(
     };
   const full = await extracting;
   const original = DocSchema.parse(full);
+  original.handwritten ||= classified.handwritten;
   let doc = checkDoc(structuredClone(original), shop, !original.handwritten);
   const warnings: string[] = [];
   if (doc.handwritten || doc.checks.some((c) => !c.ok)) {
     let regions: z.infer<typeof RegionSchema>[] = [];
     try {
-      regions = await locate([
-        ...moneyCells(original)
-          .filter((c) => c.value !== null)
-          .map(
-            (c) =>
-              c.key +
-              " (" +
-              (c.key.startsWith("items.")
-                ? original.items[Number(c.key.split(".")[1])].name
-                : c.label) +
-              ")",
-          ),
-        ...(original.totalInWords.value !== null ? ["totalInWords"] : []),
-      ]);
+      regions = earlyRegions
+        ? await earlyRegions
+        : await locate([
+            ...moneyCells(original)
+              .filter((c) => c.value !== null)
+              .map(
+                (c) =>
+                  c.key +
+                  " (" +
+                  (c.key.startsWith("items.")
+                    ? original.items[Number(c.key.split(".")[1])].name
+                    : c.label) +
+                  ")",
+              ),
+            ...(original.totalInWords.value !== null ? ["totalInWords"] : []),
+          ]);
     } catch {
       warnings.push("Chưa xác định được ô cần đọc lại — kiểm tra ảnh.");
     }

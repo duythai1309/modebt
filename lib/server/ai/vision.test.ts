@@ -76,7 +76,7 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
     async (params: { text: { format: { name: string } } }) => ({
       output_text: JSON.stringify(
         params.text.format.name === "classification"
-          ? { type: "vat_invoice" }
+          ? { type: "vat_invoice", handwritten: false }
           : params.text.format.name === "money_regions"
             ? {
                 bbox: [
@@ -125,7 +125,7 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
       return {
         output_text: JSON.stringify(
           params.text.format.name === "classification"
-            ? { type: "vat_invoice" }
+            ? { type: "vat_invoice", handwritten: false }
             : { ...raw(), handwritten: false, bbox: null },
         ),
       };
@@ -155,7 +155,7 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
   const create = vi
     .fn()
     .mockResolvedValueOnce({
-      output_text: JSON.stringify({ type: "vat_invoice" }),
+      output_text: JSON.stringify({ type: "vat_invoice", handwritten: false }),
     })
     .mockResolvedValueOnce({
       output_text: JSON.stringify({ ...misread, bbox: null }),
@@ -224,7 +224,7 @@ it("independently reads handwritten book money and keeps warnings", async () => 
   const create = vi.fn(async (p: { text: { format: { name: string } } }) => ({
     output_text: JSON.stringify(
       p.text.format.name === "classification"
-        ? { type: "book" }
+        ? { type: "book", handwritten: true }
         : p.text.format.name === "money_regions"
           ? {
               bbox: [

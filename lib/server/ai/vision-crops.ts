@@ -38,6 +38,6 @@ export async function cropCell(
     .resize({ width: crop.width * 3, height: crop.height * 3 });
   const monochrome = suppressRed
     ? prepared.extractChannel(0)
-    : prepared.grayscale();
+    : prepared.modulate({ saturation: 1.2 });
   return monochrome.normalize().sharpen().png().toBuffer();
 }
