@@ -32,7 +32,8 @@ export async function cropCell(image: Buffer, box: z.infer<typeof BoxSchema>) {
   return sharp(upright)
     .extract(crop)
     .resize({ width: crop.width * 3, height: crop.height * 3 })
-    .grayscale()
+    // Red channel suppresses red form lines while retaining blue/black handwriting.
+    .extractChannel(0)
     .normalize()
     .sharpen()
     .png()
