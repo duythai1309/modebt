@@ -49,6 +49,7 @@ it("detects mismatches and lowers confidence", () => {
   r.issueDate.value = "2026-02-30";
   r.seller.taxCode.value = "123";
   r.vatAmount.value = 9;
+  r.totalInWords.value = "hai đồng"; // contradicts everything → nothing can be repaired
   const doc = checkDoc(r, { name: "Khác" });
   expect(doc.ledgerRole).toBeNull();
   expect(doc.checks.filter((c) => !c.ok).map((c) => c.rule)).toEqual(
@@ -65,6 +66,7 @@ it("detects mismatches and lowers confidence", () => {
 it("classifies then reads with high detail, and retries once for failed checks", async () => {
   const wrong = raw();
   wrong.total.value = 1;
+  wrong.totalInWords.value = null; // nothing printed twice → cannot be repaired locally
   const create = vi
     .fn()
     .mockResolvedValueOnce({
@@ -92,15 +94,20 @@ it("classifies then reads with high detail, and retries once for failed checks",
 });
 
 it("falls back after a pro transport timeout and keeps subsequent reads on the fallback model", async () => {
-  const create = vi
-    .fn()
-    .mockRejectedValueOnce(
-      new OpenAI.APIConnectionError({ message: "timeout" }),
-    )
-    .mockResolvedValueOnce({
-      output_text: JSON.stringify({ type: "vat_invoice" }),
-    })
-    .mockResolvedValueOnce({ output_text: JSON.stringify(raw()) });
+  // Answers by requested schema (calls run in parallel), failing every pro call like a timed-out model.
+  const create = vi.fn(
+    async (params: { model: string; text: { format: { name: string } } }) => {
+      if (params.model === "gpt-5.5-pro")
+        throw new OpenAI.APIConnectionError({ message: "timeout" });
+      return {
+        output_text: JSON.stringify(
+          params.text.format.name === "classification"
+            ? { type: "vat_invoice" }
+            : raw(),
+        ),
+      };
+    },
+  );
   const ai = {
     model: "gpt-5.5-pro",
     client: { responses: { create } },
@@ -111,10 +118,46 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
     [],
     ai,
   );
-  expect(result.modelCalls).toBe(3);
-  expect(create.mock.calls.map(([params]) => params.model)).toEqual([
-    "gpt-5.5-pro",
-    "gpt-5.5",
-    "gpt-5.5",
-  ]);
+  expect(result.doc?.total.value).toBe(truth.total);
+  const models = create.mock.calls.map(([params]) => params.model);
+  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(2);
+  expect(models.at(-1)).toBe("gpt-5.5");
+});
+
+it("repairs one misread number from the redundancy printed on the invoice, without re-reading", async () => {
+  const misread = raw();
+  misread.total.value = 516986783; // last digit misread
+  misread.vatAmount.value = 36285289; // one digit misread
+  const create = vi
+    .fn()
+    .mockResolvedValueOnce({
+      output_text: JSON.stringify({ type: "vat_invoice" }),
+    })
+    .mockResolvedValueOnce({ output_text: JSON.stringify(misread) });
+  const ai = {
+    model: "fake",
+    client: { responses: { create } },
+  } as unknown as ReturnType<typeof import("./vision").visionClient>;
+  const r = await scanVision(
+    new File(["x"], "x.jpg", { type: "image/jpeg" }),
+    { name: "Tiệm" },
+    [],
+    ai,
+  );
+  expect(r.modelCalls).toBe(2);
+  expect(r.doc?.total.value).toBe(truth.total);
+  expect(r.doc?.vatAmount.value).toBe(truth.vatAmount);
+  expect(r.doc?.total.confidence).toBeLessThanOrEqual(0.75);
+  expect(r.doc?.checks.every((c) => c.ok)).toBe(true);
+});
+
+it("does not count missing (cropped) fields as failed checks", () => {
+  const cropped = raw();
+  cropped.issueDate.value = null;
+  cropped.seller.taxCode.value = null;
+  cropped.buyer.taxCode.value = null;
+  const doc = checkDoc(cropped, { name: "Tiệm" });
+  expect(doc.checks.map((c) => c.rule)).not.toContain("date_valid");
+  expect(doc.checks.map((c) => c.rule)).not.toContain("tax_code_valid");
+  expect(doc.checks.every((c) => c.ok)).toBe(true);
 });

@@ -65,66 +65,167 @@ const bookSchema = z.object({
     )
     .max(100),
 });
+/**
+ * Uses the redundancy printed on every invoice (amount in words, subtotal + tax = total,
+ * rate × base = tax) to repair a single misread number. Only applies a fix when the
+ * repaired value makes the other printed numbers agree; repaired fields get confidence 0.75.
+ */
+export function reconcileDoc(doc: z.infer<typeof DocSchema>) {
+  const fixes: string[] = [];
+  const set = (
+    f: { value: number | null; confidence: number },
+    v: number,
+    why: string,
+  ) => {
+    if (f.value === v) return;
+    f.value = v;
+    f.confidence = Math.min(f.confidence, 0.75);
+    fixes.push(why);
+  };
+  const nt = () => doc.nonTaxable.value ?? 0;
+  const words =
+    doc.totalInWords.value !== null
+      ? vnNumberWords(doc.totalInWords.value)
+      : null;
+  const sub = doc.subtotal,
+    vat = doc.vatAmount,
+    tot = doc.total,
+    rate = doc.vatRate.value;
+  const rateOk = (s: number | null, v: number | null) =>
+    s !== null &&
+    v !== null &&
+    rate !== null &&
+    Math.abs(Math.round(s * rate) - v) <= Math.max(1, doc.items.length);
+  // 0) Base × rate (+ non-taxable) reproduces the amount in words → both tax and total are known.
+  if (words !== null && sub.value !== null && rate !== null) {
+    const v = Math.round(sub.value * rate);
+    if (sub.value + nt() + v === words) {
+      set(vat, v, "tiền thuế tính lại theo thuế suất");
+      set(tot, words, "tổng lấy theo số tiền bằng chữ");
+    }
+  }
+  // 1) Amount in words is the most legible copy of the total on handwritten invoices.
+  if (words !== null && words > 0 && tot.value !== words) {
+    const parts =
+      sub.value !== null && vat.value !== null
+        ? sub.value + nt() + vat.value
+        : null;
+    if (
+      tot.value === null ||
+      parts === words ||
+      (sub.value === null && vat.value === null)
+    )
+      set(tot, words, "tổng lấy theo số tiền bằng chữ");
+  }
+  // 2) Tax amount from base × rate when that makes the total add up.
+  if (
+    sub.value !== null &&
+    rate !== null &&
+    tot.value !== null &&
+    !rateOk(sub.value, vat.value)
+  ) {
+    const v = Math.round(sub.value * rate);
+    if (sub.value + nt() + v === tot.value)
+      set(vat, v, "tiền thuế tính lại theo thuế suất");
+  }
+  // 3) Taxable base from total − tax − non-taxable when the rate confirms it.
+  if (tot.value !== null && vat.value !== null) {
+    const s = tot.value - nt() - vat.value;
+    if (s > 0 && s !== sub.value && rateOk(s, vat.value))
+      set(sub, s, "tiền hàng tính lại từ tổng và thuế");
+  }
+  // 4) Non-taxable part (e.g. land-use right) = item total − taxable base when everything else agrees.
+  const items = doc.items.every((i) => i.amount !== null)
+    ? doc.items.reduce((n, i) => n + i.amount!, 0)
+    : null;
+  if (
+    items !== null &&
+    sub.value !== null &&
+    vat.value !== null &&
+    tot.value !== null
+  ) {
+    const rest = items - sub.value;
+    if (rest > 0 && sub.value + rest + vat.value === tot.value)
+      set(
+        doc.nonTaxable,
+        rest,
+        "phần không chịu thuế = thành tiền − tiền hàng",
+      );
+  }
+  return fixes;
+}
 export function checkDoc(
   raw: z.infer<typeof DocSchema>,
   shop: Pick<Shop, "name">,
 ): ScanDoc {
+  const fixes = reconcileDoc(raw);
   const doc: ScanDoc = { ...raw, checks: [], ledgerRole: null };
   const check = (rule: DocCheck["rule"], ok: boolean, detail: string) =>
     doc.checks.push({ rule, ok, detail });
-  const sum = doc.items.every((i) => i.amount !== null)
-    ? doc.items.reduce((n, i) => n + i.amount!, 0)
-    : null;
+  const sum =
+    doc.items.every((i) => i.amount !== null) && doc.items.length
+      ? doc.items.reduce((n, i) => n + i.amount!, 0)
+      : null;
   const subtotal = doc.subtotal.value,
     nt = doc.nonTaxable.value ?? 0,
     vat = doc.vatAmount.value,
     total = doc.total.value;
-  check(
-    "items_sum",
-    sum !== null && sum === (subtotal === null ? total : subtotal + nt),
-    "Tổng dòng hàng phải bằng tiền hàng và phần không chịu thuế.",
-  );
-  check(
-    "vat_math",
-    subtotal !== null &&
-      doc.vatRate.value !== null &&
-      vat !== null &&
+  // A check is only recorded when the document actually prints the fields it needs:
+  // a missing (cropped) field is not a contradiction and must not trigger a re-read.
+  if (sum !== null && (subtotal !== null || total !== null))
+    check(
+      "items_sum",
+      sum === (subtotal === null ? total : subtotal + nt) ||
+        (subtotal !== null && sum === subtotal),
+      "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế).",
+    );
+  if (subtotal !== null && doc.vatRate.value !== null && vat !== null)
+    check(
+      "vat_math",
       Math.abs(Math.round(subtotal * doc.vatRate.value) - vat) <=
         Math.max(1, doc.items.length),
-    "Thuế = cơ sở tính thuế × thuế suất.",
-  );
-  check(
-    "total_math",
+      "Thuế = cơ sở tính thuế × thuế suất.",
+    );
+  if (
     subtotal !== null &&
-      vat !== null &&
-      total !== null &&
-      subtotal + nt + vat === total,
-    "Tiền hàng + không chịu thuế + thuế = tổng.",
-  );
-  check(
-    "words_match",
     total !== null &&
-      doc.totalInWords.value !== null &&
+    (vat !== null || doc.vatRate.value === null)
+  )
+    check(
+      "total_math",
+      subtotal + nt + (vat ?? 0) === total,
+      "Tiền hàng + không chịu thuế + thuế = tổng.",
+    );
+  if (total !== null && doc.totalInWords.value !== null)
+    check(
+      "words_match",
       vnNumberWords(doc.totalInWords.value) === total,
-    "Số tiền bằng chữ phải khớp tổng.",
-  );
-  check(
-    "date_valid",
-    doc.issueDate.value !== null &&
+      "Số tiền bằng chữ phải khớp tổng.",
+    );
+  if (doc.issueDate.value !== null)
+    check(
+      "date_valid",
       z.iso.date().safeParse(doc.issueDate.value).success,
-    "Ngày chứng từ phải hợp lệ.",
-  );
+      "Ngày chứng từ phải hợp lệ.",
+    );
   const tax = [doc.seller.taxCode, doc.buyer.taxCode].filter(
     (t) => t.value !== null,
   );
-  check(
-    "tax_code_valid",
-    tax.length > 0 &&
+  if (tax.length)
+    check(
+      "tax_code_valid",
       tax.every((t) =>
         /^\d{10}(?:-?\d{3})?$/.test(t.value!.replace(/\s/g, "")),
       ),
-    "MST gồm 10 hoặc 10–3 chữ số.",
-  );
+      "MST gồm 10 hoặc 10–3 chữ số.",
+    );
+  for (const c of doc.checks)
+    if (
+      c.ok &&
+      fixes.length &&
+      ["vat_math", "total_math", "words_match"].includes(c.rule)
+    )
+      c.detail += " (đã tự sửa: " + fixes.join("; ") + ")";
   const lower = (f: { confidence: number }) => {
     f.confidence = Math.min(f.confidence, 0.5);
   };
@@ -209,7 +310,7 @@ export async function scanVision(
       r = await ai.client.responses.create(params);
     } catch (error) {
       if (
-        selectedModel === "gpt-5.5-pro" &&
+        params.model === "gpt-5.5-pro" &&
         (error instanceof OpenAI.APIConnectionError ||
           (error instanceof OpenAI.APIError && (error.status ?? 0) >= 500))
       ) {
@@ -233,7 +334,10 @@ export async function scanVision(
       );
     return schema.parse(JSON.parse(r.output_text));
   };
-  const classified = await read(
+  const prompt =
+    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. Không cộng thay các ô. Nêu confidence thấp khi mờ.";
+  // Classify and extract in parallel: an invoice (the common case) waits for one call, not two.
+  const classifying = read(
     z.object({
       type: z.enum([
         "vat_invoice",
@@ -247,6 +351,9 @@ export async function scanVision(
     "classification",
     "Phân loại chứng từ hoặc trang sổ.",
   );
+  const extracting = read(DocSchema, "document", prompt);
+  extracting.catch(() => undefined);
+  const classified = await classifying;
   if (classified.type === "book") {
     const output = await read(
       bookSchema,
@@ -277,9 +384,7 @@ export async function scanVision(
       usedAi: true,
       modelCalls: calls,
     };
-  const prompt =
-    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. Không cộng thay các ô. Nêu confidence thấp khi mờ.";
-  let doc = checkDoc(await read(DocSchema, "document", prompt), shop);
+  let doc = checkDoc(await extracting, shop);
   if (doc.checks.some((c) => !c.ok)) {
     const failed = doc.checks.filter((c) => !c.ok).map((c) => c.rule);
     const reread = await read(
