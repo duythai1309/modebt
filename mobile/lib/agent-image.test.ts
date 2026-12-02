@@ -52,10 +52,10 @@ it("maps camera/library and cancellation without adding a package", async () => 
   expect(await pickAgentImage("library")).toBeNull();
   expect(m.pick).toHaveBeenLastCalledWith(false);
 });
-it("resizes the longest edge to 2048, saves JPEG q.8, releases refs and deletes only the upload on dispose", async () => {
+it("resizes the longest edge to 1600, saves JPEG q.82, releases refs and deletes only the upload on dispose", async () => {
   const result = await agentImageForm("file://original.jpg");
-  expect(m.resize).toHaveBeenCalledWith({ width: 1365, height: 2048 });
-  expect(m.save).toHaveBeenCalledWith({ format: "jpeg", compress: 0.8 });
+  expect(m.resize).toHaveBeenCalledWith({ width: 1067, height: 1600 });
+  expect(m.save).toHaveBeenCalledWith({ format: "jpeg", compress: 0.82 });
   expect((result.form.get("image") as File).name).toBe("chung-tu.jpg");
   expect(m.deleted).not.toHaveBeenCalled();
   result.dispose();

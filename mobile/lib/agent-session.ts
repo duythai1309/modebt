@@ -2,6 +2,7 @@ import {
   ConfirmAction,
   type AgentRequest,
   type AgentResponse,
+  type AgentImageEvent,
   type ConfirmResult,
   type ProposedAction,
 } from "../shared/contracts";
@@ -14,7 +15,12 @@ export type AgentTurn =
       source: "text" | "voice" | "image";
       image?: string;
     }
-  | { id: string; role: "assistant"; response: AgentResponse };
+  | {
+      id: string;
+      role: "assistant";
+      response: AgentResponse;
+      imageStage?: "draft";
+    };
 export type ActionState = {
   status: "pending" | "confirming" | "done" | "cancelled" | "error";
   result?: ConfirmResult;
@@ -38,7 +44,11 @@ type Dependencies = {
   refresh(): Promise<unknown>;
   share(result: NonNullable<ConfirmResult["reminder"]>): Promise<unknown>;
   agent(req: AgentRequest, signal?: AbortSignal): Promise<AgentResponse>;
-  agentImage?(form: FormData, signal?: AbortSignal): Promise<AgentResponse>;
+  agentImage?(
+    form: FormData,
+    signal?: AbortSignal,
+    onEvent?: (event: AgentImageEvent) => void,
+  ): Promise<AgentResponse>;
   pickImage?(source: "camera" | "library"): Promise<string | null>;
   prepareImage?(uri: string): Promise<{ form: FormData; dispose(): void }>;
   confirmAction(id: string, body: ConfirmAction): Promise<ConfirmResult>;
@@ -254,13 +264,31 @@ export class AgentSession {
     return this.loading;
   }
   private persist() {
+    const durable = this.snapshot.turns.filter(
+      (t) =>
+        t.role !== "assistant" ||
+        (t.imageStage !== "draft" &&
+          !t.response.actions.some((a) => a.draft) &&
+          !t.response.cards.some(
+            (c) => c.type === "document" && c.doc.pending?.length,
+          )),
+    );
+    const durableIds = new Set(
+      durable.flatMap((t) =>
+        t.role === "assistant" ? t.response.actions.map((a) => a.id) : [],
+      ),
+    );
     const raw = JSON.stringify({
       // Picker data URLs may exceed localStorage quotas; blob/cache URIs are not
       // durable across reloads. Keep the preview in memory, persist the conversation.
-      turns: this.snapshot.turns.map((t) =>
+      turns: durable.map((t) =>
         t.role === "user" && t.image ? { ...t, image: undefined } : t,
       ),
-      actions: this.snapshot.actions,
+      actions: Object.fromEntries(
+        Object.entries(this.snapshot.actions).filter(([id]) =>
+          durableIds.has(id),
+        ),
+      ),
     });
     const gen = this.generation;
     this.writes = (storedWrites.get(this.deps.key) ?? this.writes)
@@ -340,6 +368,7 @@ export class AgentSession {
     this.persist();
     const abort = new AbortController();
     this.request = abort;
+    const assistantId = `assistant-${Date.now()}-${++this.sequence}`;
     let upload: { form: FormData; dispose(): void } | undefined;
     try {
       const messages = turns.map((t) => ({
@@ -354,7 +383,39 @@ export class AgentSession {
         if (gen !== this.generation || abort.signal.aborted) return;
         upload.form.set("text", text);
         upload.form.set("messages", JSON.stringify(messages));
-        response = await this.deps.agentImage(upload.form, abort.signal);
+        response = await this.deps.agentImage(
+          upload.form,
+          abort.signal,
+          (event) => {
+            if (
+              event.stage !== "draft" ||
+              gen !== this.generation ||
+              abort.signal.aborted
+            )
+              return;
+            const draft = {
+              ...event.response,
+              actions: event.response.actions.map((a) => ({
+                ...a,
+                draft: true,
+              })),
+            };
+            const actions = { ...this.snapshot.actions };
+            for (const a of draft.actions) actions[a.id] = initialAction(a);
+            this.publish({
+              turns: [
+                ...turns,
+                {
+                  id: assistantId,
+                  role: "assistant",
+                  response: draft,
+                  imageStage: "draft",
+                },
+              ],
+              actions,
+            });
+          },
+        );
       } else
         response = await this.deps.agent(
           { messages, source: source === "voice" ? "voice" : "text" },
@@ -370,7 +431,7 @@ export class AgentSession {
       const next = [
         ...turns,
         {
-          id: `assistant-${Date.now()}-${++this.sequence}`,
+          id: assistantId,
           role: "assistant" as const,
           response,
         },
@@ -400,6 +461,7 @@ export class AgentSession {
   edit = (id: string, patch: Partial<ConfirmAction>): void => {
     if (
       !this.proposal(id) ||
+      this.proposal(id)?.draft ||
       !!this.actionState(id).result ||
       ["done", "cancelled", "confirming"].includes(this.actionState(id).status)
     )
@@ -422,6 +484,10 @@ export class AgentSession {
       this.publish({
         error: "Không tìm thấy đề xuất. Bạn gửi lại yêu cầu nhé.",
       });
+      return Promise.resolve();
+    }
+    if (a.draft) {
+      this.publish({ error: "Đợi kiểm tra xong ảnh rồi xác nhận nhé." });
       return Promise.resolve();
     }
     if (!this.deps.canWrite()) {

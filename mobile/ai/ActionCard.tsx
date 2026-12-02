@@ -66,7 +66,8 @@ export function ActionCard({
   const needsParty =
     action.candidates.length > 0 && !e.partyId && !e.createParty;
   const [editingAmount, setEditingAmount] = useState(false);
-  const locked = state.status !== "pending" && state.status !== "error";
+  const locked =
+    !!action.draft || (state.status !== "pending" && state.status !== "error");
   // Màu theo ý nghĩa: tiền vào (khách trả) xanh lá, tiền ra (trả NCC) xanh dương.
   const kind = action.entry?.kind;
   const amountColor =
@@ -437,10 +438,17 @@ export function ActionCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              action.kind === "reminder" ? "Xác nhận và gửi" : "Xác nhận"
+              action.draft
+                ? "Đợi kiểm tra xong"
+                : action.kind === "reminder"
+                  ? "Xác nhận và gửi"
+                  : "Xác nhận"
             }
             disabled={
-              needsParty || state.status === "confirming" || amount === 0
+              action.draft ||
+              needsParty ||
+              state.status === "confirming" ||
+              amount === 0
             }
             onPress={onConfirm}
             style={({ pressed }) => [
@@ -463,13 +471,15 @@ export function ActionCard({
               <Check size={18} color="white" />
             )}
             <T weight="bold" style={{ color: "white", fontSize: 16 }}>
-              {state.status === "confirming"
-                ? "Đang ghi…"
-                : needsParty
-                  ? "Chọn người trước"
-                  : action.kind === "reminder"
-                    ? "Xác nhận & gửi"
-                    : "Xác nhận"}
+              {action.draft
+                ? "Đợi kiểm tra xong"
+                : state.status === "confirming"
+                  ? "Đang ghi…"
+                  : needsParty
+                    ? "Chọn người trước"
+                    : action.kind === "reminder"
+                      ? "Xác nhận & gửi"
+                      : "Xác nhận"}
             </T>
           </Pressable>
         </View>

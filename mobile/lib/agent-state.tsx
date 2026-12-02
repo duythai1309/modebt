@@ -56,7 +56,8 @@ function ScopedAgent({
         ready: () => !!shop,
         refresh,
         agent: (req, signal) => api.agent(req, signal),
-        agentImage: (form, signal) => api.agentImage(form, signal),
+        agentImage: (form, signal, onEvent) =>
+          api.agentImage(form, signal, onEvent),
         prepareImage: agentImageForm,
         pickImage: pickAgentImage,
         confirmAction: (id, body) => api.confirmAction(id, body),

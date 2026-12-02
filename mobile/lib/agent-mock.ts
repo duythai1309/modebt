@@ -8,6 +8,7 @@ import {
   type AgentPlan,
   type PlanResult,
   type AgentResponse,
+  type AgentImageEvent,
   type ProposedAction,
   type ConfirmResult,
   type ScanDoc,
@@ -100,6 +101,7 @@ export function createAgentMock(
     async agentImage(
       form: FormData,
       signal?: AbortSignal,
+      onEvent?: (event: AgentImageEvent) => void,
     ): Promise<AgentResponse> {
       const date =
         mockAgentDate(String(form.get("text") ?? ""), now()) ??
@@ -116,10 +118,55 @@ export function createAgentMock(
         },
         signal,
       );
-      return {
+      const final: AgentResponse = {
         ...response,
-        cards: [{ type: "document", doc: mockInvoiceDoc(today(now())) }],
+        cards: [
+          {
+            type: "document",
+            doc: { ...mockInvoiceDoc(today(now())), pending: [] },
+          },
+        ],
       };
+      if (onEvent) {
+        const wait = () =>
+          new Promise<void>((resolve, reject) => {
+            if (signal?.aborted)
+              return reject(new DOMException("Aborted", "AbortError"));
+            const cancel = () => {
+              clearTimeout(timer);
+              reject(new DOMException("Aborted", "AbortError"));
+            };
+            const timer = setTimeout(() => {
+              signal?.removeEventListener("abort", cancel);
+              resolve();
+            }, 1500);
+            signal?.addEventListener("abort", cancel, { once: true });
+          });
+        await wait();
+        onEvent({
+          stage: "draft",
+          response: {
+            ...final,
+            actions: final.actions.map((a) => ({
+              ...a,
+              id: `draft-${a.id}`,
+              draft: true,
+            })),
+            cards: [
+              {
+                type: "document",
+                doc: {
+                  ...mockInvoiceDoc(today(now())),
+                  pending: ["total", "vatAmount", "items.0.amount"],
+                },
+              },
+            ],
+          },
+        });
+        await wait();
+        onEvent({ stage: "final", response: final });
+      }
+      return final;
     },
     async agent(
       body: AgentRequest,

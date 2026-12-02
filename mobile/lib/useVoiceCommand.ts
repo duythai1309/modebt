@@ -13,7 +13,7 @@ import {
   voiceLevel,
   type VoiceCommandState,
 } from "./voice-command";
-import { webVoiceLevel } from "./web-voice";
+import { webVoiceLevel, WebVoiceRecorder } from "./web-voice";
 import { api, MOCK } from "./client";
 export type VoiceCommandValue = {
   state: VoiceCommandState;
@@ -27,13 +27,19 @@ export function useVoiceCommand(): VoiceCommandValue {
     isMeteringEnabled: true,
   });
   const status = useAudioRecorderState(recorder, 100);
+  const [webRecorder] = useState(() => new WebVoiceRecorder());
   const [voice] = useState(
     () =>
       new VoiceCommand({
         begin: (signal) =>
-          MOCK ? Promise.resolve(true) : beginRecording(recorder, signal),
+          MOCK
+            ? Promise.resolve(true)
+            : Platform.OS === "web"
+              ? webRecorder.begin(signal)
+              : beginRecording(recorder, signal),
         finish: async () => {
           if (MOCK) return "mock://voice";
+          if (Platform.OS === "web") return webRecorder.finish();
           if (recorder.isRecording) await recorder.stop();
           if (!recorder.uri)
             throw new Error("Chưa có bản ghi. Bạn thử nói lại nhé.");
@@ -49,6 +55,10 @@ export function useVoiceCommand(): VoiceCommandValue {
         },
         release: async () => {
           if (!MOCK) {
+            if (Platform.OS === "web") {
+              await webRecorder.release();
+              return;
+            }
             if (recorder.isRecording) await recorder.stop().catch(() => {});
             await setAudioModeAsync({ allowsRecording: false });
             discardAudio(recorder.uri);

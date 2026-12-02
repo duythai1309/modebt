@@ -280,7 +280,11 @@ it("image turns keep previews in memory, send multipart history, and clean uploa
     agentImage: vi.fn().mockResolvedValue(f.response),
   });
   await f.session.sendImage("blob:preview", "Ghi hoá đơn này hạn 15 ngày");
-  expect(extra.agentImage).toHaveBeenCalledWith(form, expect.any(AbortSignal));
+  expect(extra.agentImage).toHaveBeenCalledWith(
+    form,
+    expect.any(AbortSignal),
+    expect.any(Function),
+  );
   expect(extra.agent).not.toHaveBeenCalled();
   expect(extra.confirmAction).not.toHaveBeenCalled();
   expect(form.get("text")).toBe("Ghi hoá đơn này hạn 15 ngày");
@@ -351,4 +355,45 @@ it("picker rejection becomes a visible hook error without unhandled rejection; r
   f.session.reset();
   finish("blob:stale");
   expect(await pending).toBeNull();
+});
+
+it("renders a draft immediately, refuses confirm after stream failure and replaces it with final IDs", async () => {
+  const f = fixture();
+  const draft = {
+    ...f.response,
+    actions: [{ ...action(), id: "draft-action", draft: true }],
+  };
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const s = new AgentSession({
+    ...f.deps,
+    prepareImage: async () => ({ form: new FormData(), dispose: () => {} }),
+    agentImage: async (_form, _signal, onEvent) => {
+      onEvent?.({ stage: "draft", response: draft });
+      await pending;
+      return f.response;
+    },
+  });
+  const sending = s.sendImage("data:image/jpeg;base64,AA==");
+  await vi.waitFor(() =>
+    expect(
+      s
+        .getSnapshot()
+        .turns.some(
+          (t) => t.role === "assistant" && t.response.actions[0]?.draft,
+        ),
+    ).toBe(true),
+  );
+  await s.confirm("draft-action");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  finish();
+  await sending;
+  expect(
+    s.getSnapshot().turns.filter((t) => t.role === "assistant"),
+  ).toHaveLength(1);
+  expect(s.getSnapshot().turns.at(-1)).toMatchObject({
+    response: { actions: [{ id: "action" }] },
+  });
 });

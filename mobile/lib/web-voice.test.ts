@@ -12,3 +12,8 @@ it("keeps the decorative web waveform moving within 0..1", () => {
   expect(Math.min(...levels)).toBeGreaterThan(0);
   expect(Math.max(...levels)).toBeLessThan(1);
 });
+
+import {voiceMime} from "./web-voice";
+it("prefers opus and falls back to Safari MP4 or browser default by capability",()=>{
+ expect(voiceMime(()=>true)).toBe("audio/webm;codecs=opus");expect(voiceMime((m)=>m==="audio/mp4")).toBe("audio/mp4");expect(voiceMime(()=>false)).toBeUndefined();
+});

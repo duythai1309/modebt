@@ -219,3 +219,81 @@ test("supplier plan selects a subset, confirms once and undoes the batch (mock)"
   await basics(page);
   expect(errors).toEqual([]);
 });
+
+test("4000×3000 photo uploads as a normalized JPEG under 600 KB (mock)", async ({
+  page,
+}) => {
+  const sharp = (await import("sharp")).default;
+  const buffer = await sharp("../eval/data/ocr/synthetic-001.jpg")
+    .resize(4000, 3000, { fit: "fill" })
+    .jpeg({ quality: 98 })
+    .toBuffer();
+  await page.addInitScript(() => {
+    const append = FormData.prototype.append;
+    FormData.prototype.append = function (
+      name: string,
+      value: string | Blob,
+      filename?: string,
+    ) {
+      if (name === "image" && value instanceof Blob)
+        (window as unknown as { uploadedImage: unknown }).uploadedImage = {
+          bytes: value.size,
+          type: value.type,
+        };
+      Reflect.apply(
+        append,
+        this,
+        typeof value === "string"
+          ? [name, value]
+          : [name, value, filename ?? "blob"],
+      );
+    };
+  });
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+    .click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("feature-ocr").click();
+  await (
+    await chooser
+  ).setFiles({ name: "large.jpg", mimeType: "image/jpeg", buffer });
+  await expect(page.getByTestId("document-card")).toBeVisible();
+  const image = await page.evaluate(
+    () =>
+      (window as unknown as { uploadedImage: { bytes: number; type: string } })
+        .uploadedImage,
+  );
+  expect(image.type).toBe("image/jpeg");
+  expect(image.bytes).toBeLessThanOrEqual(600 * 1024);
+  expect(image.bytes).toBeLessThan(buffer.length);
+});
+
+test("OCR draft is visible but cannot confirm before final verification (mock)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+    .click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("feature-ocr").click();
+  await (await chooser).setFiles("../eval/data/ocr/synthetic-001.jpg");
+  const badge = page.getByTestId("document-pending");
+  await expect(badge).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Đợi kiểm tra xong", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Xác nhận", exact: true }),
+  ).toHaveCount(0);
+  await badge.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "../docs/screens/r15-ocr-draft-390.png" });
+  await expect(badge).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Xác nhận", exact: true }),
+  ).toBeEnabled();
+  await expect(page.getByTestId("document-card")).toHaveCount(1);
+  await expect(page.getByTestId("ai-reply")).not.toContainText("Đã ghi");
+  await basics(page);
+});
