@@ -20,7 +20,10 @@ begin
   outp:=jsonb_build_object('summary',cmd->>'summary');
   if k='import' then
     outp:=jsonb_build_object('summary',cmd->>'summary','import',public.import_lines(sid,cmd->'import'));
+    -- Lead review: the agent_actions_guard trigger only lets confirm mark an action used.
+    perform set_config('modebt.agent_confirm','on',true);
     update public.agent_actions set result=outp,used_at=now() where id=aid;
+    perform set_config('modebt.agent_confirm','',true);
     return outp;
   end if;
   if cmd ? 'party' and k in ('party','entry','promise','reminder') then
