@@ -1,6 +1,8 @@
+import { normalizeVi,stripHonorific } from "@/lib/core/vi";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  ImportRequest,
   ConfirmAction,
   CreateCustomer,
   CreateEntry,
@@ -72,6 +74,7 @@ type Outcome = {
   phone?: string | null;
   token?: string;
   cash?: ConfirmResult["cash"];
+  import?: import("@/lib/contracts").ImportResponse;
   summary: string;
 };
 type Stored = {
@@ -84,6 +87,7 @@ type Stored = {
 function result(a: ProposedAction, o: Outcome): ConfirmResult {
   const entry = o.entry && toEntry(o.entry);
   return {
+    ...(o.import && {import:o.import}),
     actionId: a.id,
     kind: a.kind,
     summary: o.summary,
@@ -157,7 +161,12 @@ export async function confirmAction(
       partyName = customer.name;
     }
   }
-  if (a.kind === "party" && a.party)
+  if (a.kind === "import" && a.import) {
+    const parsed=ImportRequest.parse(a.import);
+    for(const line of parsed.lines)validateEntryRole(line.role,line);
+    cmd.import=parsed.lines.map(line=>({...line,nameSearch:normalizeVi(stripHonorific(line.partyName))+" "+normalizeVi(line.partyName)}));
+    cmd.summary="Đã nhập "+parsed.lines.length+" dòng vào sổ.";
+  } else if (a.kind === "party" && a.party)
     cmd.party = partyRow(ctx.shop.id, CreateCustomer.parse(a.party));
   else if (a.kind === "entry" && a.entry) {
     const e = a.entry,
@@ -225,6 +234,7 @@ export async function confirmAction(
   } else if (a.kind !== "party")
     throw new HttpError(400, "Đề xuất không hợp lệ.");
   cmd.summary ??= {
+    import: "Đã nhập các dòng vào sổ.",
     party: "Đã thêm đối tác.",
     promise: "Đã lưu lời hẹn.",
     reminder: "Đã chuẩn bị lời nhắc để chia sẻ.",
