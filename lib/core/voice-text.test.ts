@@ -23,3 +23,30 @@ it("corrects one-character name errors only when uniquely matched", () => {
     "Anh Tân trả",
   );
 });
+
+import { digitizeVi } from "./voice-text";
+import { describe as d2, expect as e2, it as i2 } from "vitest";
+d2("digitizeVi", () => {
+  i2.each([
+    [
+      "Quán cà phê Góc Phố mua chịu một triệu rưỡi.",
+      "Quán cà phê Góc Phố mua chịu 1.500.000",
+    ],
+    [
+      "Nhập hai thùng nước của Đại lý Thành Công sáu trăm nghìn, hạn mười lăm ngày.",
+      "Nhập 2 thùng nước của Đại lý Thành Công 600.000, hạn 15 ngày",
+    ],
+    [
+      "Trả nhà cung cấp Gạo Đồng Xanh hai triệu đồng.",
+      "Trả nhà cung cấp Gạo Đồng Xanh 2.000.000 đồng",
+    ],
+    ["Thêm khách Anh Hưng.", "Thêm khách Anh Hưng"],
+    ["Anh Nam năm trăm nghìn", "Anh Nam 500.000"],
+    ["Chị Ba mua chịu năm chục", "Chị Ba mua chịu 50.000"],
+    [
+      "hẹn trả hai trăm năm mươi nghìn cuối tháng",
+      "hẹn trả 250.000 cuối tháng",
+    ],
+    ["Anh Tuấn mua chịu 50 nghìn", "Anh Tuấn mua chịu 50 nghìn"],
+  ])("%s", (input, want) => e2(digitizeVi(input)).toBe(want));
+});

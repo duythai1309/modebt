@@ -1,4 +1,4 @@
-import { spokenAmount } from "./voice-text";
+import { digitizeVi, spokenAmount } from "./voice-text";
 import type {
   AgentRequest,
   AgentResponse,
@@ -89,6 +89,12 @@ export function agentIntent(text: string): AgentToolName | null {
   if (/tong ket tuan|tom tat tuan/.test(s)) return "get_weekly";
   if (/bao cao|tong quan/.test(s)) return "get_reports";
   if (/^(tim|tra cuu|danh sach)/.test(s)) return "find_party";
+  // "<tên> hẹn trả 250.000 cuối tháng" is a promise, not a new sale.
+  if (
+    /\bhen (tra|thanh toan)\b/.test(s) &&
+    !/\b(mua chiu|ban chiu|nhap|lay hang)\b/.test(s)
+  )
+    return "create_promise";
   if (
     /\b(ghi|mua chiu|ban chiu|nhap|tra|nhan tien|thanh toan|lay hang)\b/.test(s)
   )
@@ -115,7 +121,7 @@ export function mockAgent(
   ctx: AgentContext,
   hints: AgentHints = {},
 ): AgentResponse {
-  const text = req.messages.at(-1)?.text.trim() ?? "",
+  const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? ""),
     s = normalizeVi(text);
   const tool = hints.tool ?? agentIntent(text);
   if (!tool) return agentReply("Anh/chị muốn xem sổ hay ghi một giao dịch?");

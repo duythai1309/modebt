@@ -88,3 +88,89 @@ export function correctVoiceNames(text: string, names: string[]): string {
   }
   return tokens.join(" ");
 }
+
+const NUM =
+  /^(?:khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|chuc|tram|nghin|ngan|trieu|ty|ti|linh|le|ruoi)$/;
+const STRUCT = /^(?:muoi|chuc|tram|nghin|ngan|trieu|ty|ti|ruoi)$/;
+const PLAIN_DIGIT = /^(?:khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin)$/;
+const UNIT_AFTER =
+  /^(?:ngay|tuan|thang|thung|goi|chai|cai|bao|ket|lon|hop|kg|ky|can|lit)$/;
+const SCALE: Record<string, number> = {
+  tram: 100,
+  nghin: 1000,
+  ngan: 1000,
+  trieu: 1e6,
+  ty: 1e9,
+  ti: 1e9,
+};
+
+function runValue(words: string[]): number | null {
+  let w = words;
+  let half = 0;
+  if (w.at(-1) === "ruoi") {
+    const scale = [...w].reverse().find((x) => x in SCALE);
+    if (!scale) return null;
+    half = SCALE[scale] / 2;
+    w = w.slice(0, -1);
+  }
+  const chucOnly = w.includes("chuc") && !w.some((x) => x in SCALE);
+  const n = vnNumberWords(w.join(" "));
+  if (n === null) return null;
+  return (chucOnly ? n * 1000 : n) + half;
+}
+
+/**
+ * Spoken numbers → digits so voice transcripts parse like typed text:
+ * "sáu trăm nghìn" → "600.000", "một triệu rưỡi" → "1.500.000", "mười lăm ngày" → "15 ngày".
+ * Lone digit words are kept (names like "chị Ba", "anh Nam") unless a unit follows ("ba ngày").
+ * Trailing sentence punctuation is dropped so it never sticks to a name.
+ */
+export function digitizeVi(text: string): string {
+  const parts = text.split(/(\s+)/);
+  const words = parts.filter((_, i) => i % 2 === 0);
+  const norm = words.map((w) => normalizeVi(w).replace(/[.,!?…]+$/, ""));
+  const out = [...words];
+  let i = 0;
+  while (i < norm.length) {
+    if (!NUM.test(norm[i])) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (
+      j < norm.length &&
+      NUM.test(norm[j]) &&
+      (j === i || !/[.,!?…]$/.test(words[j - 1]))
+    )
+      j++;
+    let start = i;
+    // Two plain digits in a row ("anh Nam năm trăm") → the first belongs to the name.
+    while (
+      start + 1 < j &&
+      PLAIN_DIGIT.test(norm[start]) &&
+      PLAIN_DIGIT.test(norm[start + 1])
+    )
+      start++;
+    const run = norm.slice(start, j);
+    const structured = run.some((x) => STRUCT.test(x));
+    const unitNext = j < norm.length && UNIT_AFTER.test(norm[j]);
+    const value = structured || unitNext ? runValue(run) : null;
+    if (value !== null && value > 0) {
+      const trail = words[j - 1].match(/[.,!?…]+$/)?.[0] ?? "";
+      const big = value >= 10000;
+      out[start] =
+        (big ? new Intl.NumberFormat("vi-VN").format(value) : String(value)) +
+        trail;
+      for (let k = start + 1; k < j; k++) out[k] = "";
+    }
+    i = j;
+  }
+  let k = 0;
+  const joined = parts
+    .map((p, idx) => (idx % 2 === 0 ? out[k++] : p))
+    .join("")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.,!?])/g, "$1")
+    .trim();
+  return joined.replace(/[.!?…]+$/, "").trim();
+}

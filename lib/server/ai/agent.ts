@@ -1,3 +1,4 @@
+import { digitizeVi } from "@/lib/core/voice-text";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import type { AgentRequest, AgentResponse } from "@/lib/contracts";
 import { agentIntent, agentReply } from "@/lib/core/agent-mock";
@@ -17,6 +18,15 @@ export async function runAgent(
   ctx: ShopContext,
   ai: Ai | null = getAi(),
 ): Promise<AgentResponse> {
+  // Voice transcripts spell numbers out; digitize once so the model, tools and parsers agree.
+  req = {
+    ...req,
+    messages: req.messages.map((m, i) =>
+      i === req.messages.length - 1 && m.role === "user"
+        ? { ...m, text: digitizeVi(m.text) }
+        : m,
+    ),
+  };
   const last = req.messages.at(-1);
   if (last?.role !== "user")
     throw new HttpError(400, "Vui lòng gửi câu hỏi của anh/chị.");
