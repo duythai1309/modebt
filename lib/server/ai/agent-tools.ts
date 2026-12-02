@@ -138,7 +138,11 @@ export async function executeAgentTool(
   // Only the person's own words are acted on: a model-quoted command is used when it
   // matches the last message after normalising case/accents/punctuation, else the message itself.
   const text =
-    commandText && normalizeVi(last).includes(normalizeVi(commandText))
+    commandText &&
+    /\b(?:va|roi)\b\s+(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(
+      normalizeVi(last),
+    ) &&
+    normalizeVi(last).includes(normalizeVi(commandText))
       ? commandText
       : last;
   const single: AgentRequest = { ...req, messages: [{ role: "user", text }] };
