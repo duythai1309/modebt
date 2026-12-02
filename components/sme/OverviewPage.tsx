@@ -505,7 +505,7 @@ function Kpis({
         className={"card ov-kpi" + (od.length ? " alert" : "")}
         onClick={() => onJump("overdue")}
       >
-        <span className="ov-kpi-label">Quá hạn</span>
+        <span className="ov-kpi-label">Nợ quá hạn</span>
         <strong className="ov-kpi-value">
           {od.length ? `${od.length} khoản` : "Không có"}
         </strong>
