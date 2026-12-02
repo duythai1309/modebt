@@ -37,6 +37,7 @@ import { VoidSheet } from "@/components/customer/VoidSheet";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 import "./party.css";
 import { Donut, Kpi, PageHead, Panel, SplitBar } from "./ui/Panel";
+import { BalancedColumns, type Filler } from "./ui/Balanced";
 import { Block } from "./ui/Block";
 import { FinancialOffers } from "./Round3";
 import {
@@ -251,6 +252,34 @@ export function PartyBook({
   const limit = paging.sig === sig ? paging.n : PAGE;
   const selected = initialId ?? rows[0]?.id ?? all[0]?.id;
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
+  const fillers: Filler[] = supplier
+    ? [
+        {
+          key: "dues",
+          node: (
+            <DueTimelinePanel
+              schedule={summary.data?.reports.payableSchedule ?? []}
+            />
+          ),
+        },
+        {
+          key: "offers",
+          node: (
+            <FinancialOffers
+              cash={summary.data?.cash ?? undefined}
+              monthly={undefined}
+            />
+          ),
+        },
+      ]
+    : [
+        { key: "promises", node: <UpcomingPromisesPanel /> },
+        {
+          key: "attention",
+          node: <AttentionPanel weekly={summary.data?.weekly ?? null} />,
+        },
+      ];
+
   return (
     <div className={"v2 pb " + (supplier ? "pb-pay" : "pb-collect")}>
       <PageHead
@@ -287,69 +316,32 @@ export function PartyBook({
         }
       />
 
-      <Block
-        id="pb-overview"
-        title="Tổng quan"
-        desc={
-          supplier
-            ? "Phải trả, quá hạn, kỳ đến hạn và tiền đang có để trả."
-            : "Phải thu, khách rủi ro và tiền thu được tuần này — bấm ô để lọc danh sách."
-        }
-      >
-        {supplier ? (
-          <SupplierTopV2 part="kpis" parties={all} summary={summary.data} />
-        ) : (
-          <CustomerTopV2
-            part="kpis"
-            parties={all}
-            summary={summary.data}
-            filter={filter}
-            onFilter={setFilter}
-          />
-        )}
-      </Block>
+      {supplier ? (
+        <SupplierTopV2 parties={all} summary={summary.data} />
+      ) : (
+        <CustomerTopV2
+          parties={all}
+          summary={summary.data}
+          filter={filter}
+          onFilter={setFilter}
+        />
+      )}
 
       <Block
-        id="pb-todo"
-        title="Cần xử lý"
+        id={supplier ? "pb-s-list" : "pb-c-list"}
+        title={supplier ? "Danh sách nhà cung cấp" : "Danh sách khách hàng"}
         desc={
           supplier
-            ? "Các kỳ trả sắp tới và tuần nào tiền đang có chưa đủ."
-            : "Nên nhắc ai trước và các lời hẹn khách sắp thanh toán."
+            ? "Tìm, lọc và sắp xếp; chọn một nhà cung cấp để xem chi tiết, lịch sử và ghi trả tiền."
+            : "Tìm, lọc và sắp xếp; chọn một khách để xem chi tiết, nhắc hoặc ghi nhận tiền."
         }
       >
-        {supplier ? (
-          <div className="pb-duo">
-            <DueTimelinePanel
-              schedule={summary.data?.reports.payableSchedule ?? []}
-            />
-            <SupplierTopV2 part="plan" parties={all} summary={summary.data} />
-          </div>
-        ) : (
-          <div className="pb-duo">
-            <CustomerTopV2
-              part="focus"
-              parties={all}
-              summary={summary.data}
-              filter={filter}
-              onFilter={setFilter}
-            />
-            <UpcomingPromisesPanel />
-          </div>
-        )}
-      </Block>
-
-      <Block
-        id="pb-list"
-        title="Danh sách"
-        desc={
-          supplier
-            ? "Tìm, lọc theo kỳ hạn và chọn một nhà cung cấp để đối chiếu lô hàng."
-            : "Tìm, lọc, sắp xếp và chọn một khách để xem sổ chi tiết."
-        }
-      >
-        <div className="pb-layout">
-          <div className="pb-col">
+        <BalancedColumns
+          className="pb-layout"
+          leftClassName="pb-col"
+          rightClassName="pb-col"
+          fillers={fillers}
+          left={
             <section className="card pb-master" aria-label="Danh sách">
               <div className="pb-controls">
                 <label className="pb-search">
@@ -473,9 +465,9 @@ export function PartyBook({
                 </div>
               )}
             </section>
-          </div>
-          <div className="pb-col">
-            {selected ? (
+          }
+          right={
+            selected ? (
               <PartyDetail
                 key={selected}
                 id={selected}
@@ -484,43 +476,12 @@ export function PartyBook({
               />
             ) : (
               <section className="card empty">
-                <h3>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h3>
+                <h2>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h2>
                 <p className="muted">Thông tin đối chiếu sẽ hiện tại đây.</p>
               </section>
-            )}
-          </div>
-        </div>
-      </Block>
-
-      <Block
-        id="pb-analysis"
-        title="Phân tích"
-        desc={
-          supplier
-            ? "Tiền phải trả dồn vào nhà cung cấp nào và gợi ý tài chính phù hợp."
-            : "Tiền chưa thu nằm bao lâu, mức rủi ro và diễn biến tuần này."
-        }
-      >
-        {supplier ? (
-          <div className="pb-duo">
-            <SupplierTopV2 part="share" parties={all} summary={summary.data} />
-            <FinancialOffers
-              cash={summary.data?.cash ?? undefined}
-              monthly={undefined}
-            />
-          </div>
-        ) : (
-          <div className="pb-trio">
-            <CustomerTopV2
-              part="charts"
-              parties={all}
-              summary={summary.data}
-              filter={filter}
-              onFilter={setFilter}
-            />
-            <AttentionPanel weekly={summary.data?.weekly ?? null} />
-          </div>
-        )}
+            )
+          }
+        />
       </Block>
       {add && (
         <AddCustomerSheet
@@ -1355,13 +1316,11 @@ const AGING_C = ["#f0a3c9", "#d82d8b", "#7a0049"];
 const RISK_C = { high: "#b42318", medium: "#d97706", low: "#15803d" } as const;
 
 function CustomerTopV2({
-  part,
   parties,
   summary,
   filter,
   onFilter,
 }: {
-  part: "kpis" | "focus" | "charts";
   parties: CustomerSummary[];
   summary: Summary | undefined;
   filter: string;
@@ -1384,199 +1343,218 @@ function CustomerTopV2({
     value: sumOf(open.filter((p) => p.risk.level === k)),
     n: open.filter((p) => p.risk.level === k).length,
   }));
-  if (part === "kpis")
-    return (
-      <div className="v2-kpis">
-        <Kpi
-          icon={Wallet}
-          label="Tổng phải thu"
-          value={r ? formatVnd(r.totalOutstanding) : "…"}
-          chip={`${open.length} khách`}
-          onClick={() => toggle("balance")}
-          pressed={filter === "balance"}
-          viz={
-            r ? (
-              <SplitBar
-                parts={[
-                  { value: r.aging.d0_7, color: AGING_C[0] },
-                  { value: r.aging.d8_30, color: AGING_C[1] },
-                  { value: r.aging.d31plus, color: AGING_C[2] },
-                ]}
-              />
-            ) : undefined
-          }
-        />
-        <Kpi
-          icon={ShieldAlert}
-          label="Rủi ro cao"
-          value={formatVnd(sumOf(high))}
-          chip={`${high.length} khách`}
-          tone={high.length ? "warn" : "neutral"}
-          onClick={() => toggle("high")}
-          pressed={filter === "high"}
-          viz={
-            <SplitBar
-              parts={[
-                { value: sumOf(high), color: RISK_C.high },
-                { value: sumOf(open) - sumOf(high), color: "#e2e8f0" },
-              ]}
-            />
-          }
-        />
-        <Kpi
-          icon={Clock}
-          label="Chờ trên 30 ngày"
-          value={r ? formatVnd(r.aging.d31plus) : "…"}
-          chip={
-            r ? `${pct(r.aging.d31plus, r.totalOutstanding)}% tổng` : undefined
-          }
-          tone="warn"
-          onClick={() => toggle("a2")}
-          pressed={filter === "a2"}
-        />
-        <Kpi
-          icon={HandCoins}
-          label="Đã thu tuần này"
-          value={w ? formatVnd(w.collected) : "—"}
-          chip={
-            ratio === null
-              ? undefined
-              : `${ratio >= 100 ? "▲" : "▼"} ${ratio}% bán chịu`
-          }
-          tone={ratio === null ? "neutral" : ratio >= 100 ? "up" : "down"}
-          viz={
-            w ? (
-              <SplitBar
-                parts={[
-                  { value: w.collected, color: "#15803d" },
-                  { value: w.newCredit, color: "#cbd5e1" },
-                ]}
-              />
-            ) : undefined
-          }
-        />
-        <Kpi
-          icon={ShoppingBag}
-          label="Bán chịu mới tuần này"
-          value={w ? formatVnd(w.newCredit) : "—"}
-          chip={
-            w ? `${formatDay(w.weekStart)}–${formatDay(w.weekEnd)}` : undefined
-          }
-        />
-        <Kpi
-          icon={CheckCircle2}
-          label="Đã thanh toán đủ"
-          value={String(parties.filter((p) => p.balance === 0).length)}
-          unit="khách"
-          tone="up"
-          onClick={() => toggle("paid")}
-          pressed={filter === "paid"}
-        />
-      </div>
-    );
-  if (part === "focus")
-    return (
-      <Panel
-        icon={ListOrdered}
-        title="Ưu tiên nhắc hôm nay"
-        subtitle="Xếp theo mức rủi ro và số tiền"
-        right={
-          <button
-            type="button"
-            className="v2-link v2-linkbtn"
-            onClick={() => onFilter("high")}
-          >
-            Tất cả rủi ro cao
-          </button>
-        }
-      >
-        {!focus.length && <p className="v2-note">Chưa có khách cần nhắc.</p>}
-        <ol className="v2-focus">
-          {focus.map((c, i) => (
-            <li key={c.id}>
-              <span className="v2-focus-rank">{i + 1}</span>
-              <Link
-                href={partyPath("customer", c.id)}
-                className="v2-focus-name"
-              >
-                <b>{c.name}</b>
-                <small>{contactReason(c)}</small>
-              </Link>
-              <b className="v2-focus-amt">{formatVnd(c.balance)}</b>
-              <span className="v2-focus-act">
-                <Link className="button" href={`/customers/${c.id}/remind`}>
-                  Nhắc
-                </Link>
-                {canWrite && (
-                  <button
-                    type="button"
-                    onClick={() => openEntry("payment", c.id)}
-                  >
-                    Nhận tiền
-                  </button>
-                )}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Panel>
-    );
   return (
     <>
-      <Panel
-        icon={PieChart}
-        title="Tiền chưa thu nằm bao lâu"
-        subtitle="Bấm ô “Chờ trên 30 ngày” để lọc"
+      <Block
+        id="pb-c-overview"
+        title="Tổng quan"
+        desc="Tiền khách đang giữ, mức rủi ro và kết quả thu tuần này. Bấm một ô để lọc danh sách bên dưới."
       >
-        <Donut
-          slices={[
-            {
-              label: "0–7 ngày",
-              value: r?.aging.d0_7 ?? 0,
-              color: AGING_C[0],
-            },
-            {
-              label: "8–30 ngày",
-              value: r?.aging.d8_30 ?? 0,
-              color: AGING_C[1],
-            },
-            {
-              label: "Trên 30 ngày",
-              value: r?.aging.d31plus ?? 0,
-              color: AGING_C[2],
-            },
-          ]}
-          centerValue={r ? compact(r.totalOutstanding) : "…"}
-          centerLabel="chưa thu"
-          size={132}
-        />
-      </Panel>
-      <Panel
-        icon={AlertTriangle}
-        title="Theo mức rủi ro"
-        subtitle="Số tiền chưa thu chia theo mức lưu ý"
+        <div className="v2-kpis">
+          <Kpi
+            icon={Wallet}
+            label="Tổng chưa thu"
+            value={r ? formatVnd(r.totalOutstanding) : "…"}
+            chip={`${open.length} khách`}
+            onClick={() => toggle("balance")}
+            pressed={filter === "balance"}
+            viz={
+              r ? (
+                <SplitBar
+                  parts={[
+                    { value: r.aging.d0_7, color: AGING_C[0] },
+                    { value: r.aging.d8_30, color: AGING_C[1] },
+                    { value: r.aging.d31plus, color: AGING_C[2] },
+                  ]}
+                />
+              ) : undefined
+            }
+          />
+          <Kpi
+            icon={ShieldAlert}
+            label="Rủi ro cao"
+            value={formatVnd(sumOf(high))}
+            chip={`${high.length} khách`}
+            tone={high.length ? "warn" : "neutral"}
+            onClick={() => toggle("high")}
+            pressed={filter === "high"}
+            viz={
+              <SplitBar
+                parts={[
+                  { value: sumOf(high), color: RISK_C.high },
+                  { value: sumOf(open) - sumOf(high), color: "#e2e8f0" },
+                ]}
+              />
+            }
+          />
+          <Kpi
+            icon={Clock}
+            label="Chờ trên 30 ngày"
+            value={r ? formatVnd(r.aging.d31plus) : "…"}
+            chip={
+              r
+                ? `${pct(r.aging.d31plus, r.totalOutstanding)}% tổng`
+                : undefined
+            }
+            tone="warn"
+            onClick={() => toggle("a2")}
+            pressed={filter === "a2"}
+          />
+          <Kpi
+            icon={HandCoins}
+            label="Đã thu tuần này"
+            value={w ? formatVnd(w.collected) : "—"}
+            chip={
+              ratio === null
+                ? undefined
+                : `${ratio >= 100 ? "▲" : "▼"} ${ratio}% bán chịu`
+            }
+            tone={ratio === null ? "neutral" : ratio >= 100 ? "up" : "down"}
+            viz={
+              w ? (
+                <SplitBar
+                  parts={[
+                    { value: w.collected, color: "#15803d" },
+                    { value: w.newCredit, color: "#cbd5e1" },
+                  ]}
+                />
+              ) : undefined
+            }
+          />
+          <Kpi
+            icon={ShoppingBag}
+            label="Bán chịu mới tuần này"
+            value={w ? formatVnd(w.newCredit) : "—"}
+            chip={
+              w
+                ? `${formatDay(w.weekStart)}–${formatDay(w.weekEnd)}`
+                : undefined
+            }
+          />
+          <Kpi
+            icon={CheckCircle2}
+            label="Đã thanh toán đủ"
+            value={String(parties.filter((p) => p.balance === 0).length)}
+            unit="khách"
+            tone="up"
+            onClick={() => toggle("paid")}
+            pressed={filter === "paid"}
+          />
+        </div>
+      </Block>
+      <Block
+        id="pb-c-focus"
+        title="Cần ưu tiên"
+        desc="Ai nên nhắc trước, tiền chưa thu đã nằm bao lâu và chia theo mức rủi ro."
       >
-        <Donut
-          slices={risk.map((x) => ({
-            label: `Rủi ro ${RISK_TEXT[x.k].toLowerCase()} · ${x.n} khách`,
-            value: x.value,
-            color: RISK_C[x.k],
-          }))}
-          centerValue={`${high.length}`}
-          centerLabel="khách rủi ro cao"
-          size={132}
-        />
-      </Panel>
+        <div className="v2-grid">
+          <div className="v2-span-6">
+            <Panel
+              icon={ListOrdered}
+              title="Ưu tiên nhắc hôm nay"
+              subtitle="Xếp theo mức rủi ro và số tiền"
+              right={
+                <button
+                  type="button"
+                  className="v2-link v2-linkbtn"
+                  onClick={() => onFilter("high")}
+                >
+                  Tất cả rủi ro cao
+                </button>
+              }
+            >
+              {!focus.length && (
+                <p className="v2-note">Chưa có khách cần nhắc.</p>
+              )}
+              <ol className="v2-focus">
+                {focus.map((c, i) => (
+                  <li key={c.id}>
+                    <span className="v2-focus-rank">{i + 1}</span>
+                    <Link
+                      href={partyPath("customer", c.id)}
+                      className="v2-focus-name"
+                    >
+                      <b>{c.name}</b>
+                      <small>{contactReason(c)}</small>
+                    </Link>
+                    <b className="v2-focus-amt">{formatVnd(c.balance)}</b>
+                    <span className="v2-focus-act">
+                      <Link
+                        className="button"
+                        href={`/customers/${c.id}/remind`}
+                      >
+                        Nhắc
+                      </Link>
+                      {canWrite && (
+                        <button
+                          type="button"
+                          onClick={() => openEntry("payment", c.id)}
+                        >
+                          Nhận tiền
+                        </button>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Panel>
+          </div>
+          <div className="v2-span-6 v2-col-stack">
+            <Panel
+              icon={PieChart}
+              title="Tiền chưa thu nằm bao lâu"
+              subtitle="Bấm ô “Chờ trên 30 ngày” để lọc"
+            >
+              <Donut
+                slices={[
+                  {
+                    label: "0–7 ngày",
+                    value: r?.aging.d0_7 ?? 0,
+                    color: AGING_C[0],
+                  },
+                  {
+                    label: "8–30 ngày",
+                    value: r?.aging.d8_30 ?? 0,
+                    color: AGING_C[1],
+                  },
+                  {
+                    label: "Trên 30 ngày",
+                    value: r?.aging.d31plus ?? 0,
+                    color: AGING_C[2],
+                  },
+                ]}
+                centerValue={r ? compact(r.totalOutstanding) : "…"}
+                centerLabel="chưa thu"
+                size={132}
+              />
+            </Panel>
+            <Panel
+              icon={AlertTriangle}
+              title="Theo mức rủi ro"
+              subtitle="Số tiền chưa thu chia theo mức lưu ý"
+            >
+              <Donut
+                slices={risk.map((x) => ({
+                  label: `Rủi ro ${RISK_TEXT[x.k].toLowerCase()} · ${x.n} khách`,
+                  value: x.value,
+                  color: RISK_C[x.k],
+                }))}
+                centerValue={`${high.length}`}
+                centerLabel="khách rủi ro cao"
+                size={132}
+              />
+            </Panel>
+          </div>
+        </div>
+      </Block>
     </>
   );
 }
 
 function SupplierTopV2({
-  part,
   parties,
   summary,
 }: {
-  part: "kpis" | "plan" | "share";
   parties: CustomerSummary[];
   summary: Summary | undefined;
 }) {
@@ -1599,148 +1577,166 @@ function SupplierTopV2({
   ).length;
   const top = open.slice(0, 4);
   const rest = open.slice(4).reduce((s, p) => s + p.balance, 0);
-  const PAL = ["#1e3a8a", "#1d4ed8", "#60a5fa", "#bfdbfe", "#e2e8f0"];
+  const PAL = ["#1e3a8a", "#1d4ed8", "#3b82f6", "#93c5fd", "#e2e8f0"];
   const short = known ? Math.max(0, (r?.totalPayable ?? 0) - cash!.total) : 0;
-  if (part === "kpis")
-    return (
-      <div className="v2-kpis">
-        <Kpi
-          icon={Truck}
-          label="Tổng phải trả"
-          value={r ? formatVnd(r.totalPayable) : "…"}
-          chip={`${open.length} NCC`}
-        />
-        <Kpi
-          icon={AlertTriangle}
-          label="Quá hạn"
-          value={r ? formatVnd(r.overduePay) : "…"}
-          chip={`${overdueN} NCC`}
-          tone={r && r.overduePay > 0 ? "warn" : "neutral"}
-        />
-        <Kpi
-          icon={CalendarClock}
-          label="Đến hạn 7 ngày tới"
-          value={r ? formatVnd(r.dueWithin7Days) : "…"}
-          chip={
-            r ? `${pct(r.dueWithin7Days, r.totalPayable)}% tổng` : undefined
-          }
-        />
-        <Kpi
-          icon={Wallet}
-          label="Tiền đang có"
-          value={known ? formatVnd(cash!.total) : "Chưa nhập"}
-          chip={
-            !known
-              ? "Cập nhật"
-              : short
-                ? `Thiếu ${compact(short)}`
-                : "Đủ trả hết"
-          }
-          tone={!known ? "neutral" : short ? "down" : "up"}
-          href="/reports#dong-tien"
-        />
-        <Kpi
-          icon={HandCoins}
-          label="Đã trả tuần này"
-          value={w ? formatVnd(w.paidSuppliers) : "—"}
-          chip={
-            w ? `${formatDay(w.weekStart)}–${formatDay(w.weekEnd)}` : undefined
-          }
-        />
-        <Kpi
-          icon={Users}
-          label="NCC đã trả đủ"
-          value={String(parties.filter((p) => p.balance === 0).length)}
-          unit="NCC"
-          tone="up"
-        />
-      </div>
-    );
-  if (part === "plan")
-    return (
-      <Panel
-        icon={CalendarClock}
-        title="Lịch trả theo tuần"
-        subtitle={
-          !known
-            ? "Nhập tiền đang có ở Báo cáo để biết tuần nào thiếu tiền"
-            : firstShort
-              ? `Tiền đang có đủ trả các kỳ trước ${formatDay(firstShort)}; phần sọc đỏ là phần cần thêm`
-              : "Tiền đang có đủ trả toàn bộ các kỳ đã hẹn"
-        }
-        right={
-          known ? (
-            <span className="v2-key">
-              <span>
-                <i style={{ background: "#1d4ed8" }} /> Đủ tiền
-              </span>
-              <span>
-                <i className="pb-short-key" /> Cần thêm
-              </span>
-            </span>
-          ) : undefined
-        }
-      >
-        <div className="pb-weeks" role="list">
-          {cols.map((c) => {
-            const t = c.covered + c.short;
-            return (
-              <div
-                key={c.key}
-                role="listitem"
-                className={"pb-week " + c.key}
-                aria-label={`${c.label}: ${formatVnd(t)}${c.short ? `, thiếu ${formatVnd(c.short)}` : ""}`}
-              >
-                <span className="pb-week-val">{t ? compact(t) : "—"}</span>
-                <span className="pb-week-track">
-                  {c.short > 0 && (
-                    <i
-                      className="short"
-                      style={{ height: (c.short / max) * 100 + "%" }}
-                    />
-                  )}
-                  {c.covered > 0 && (
-                    <i
-                      className="ok"
-                      style={{ height: (c.covered / max) * 100 + "%" }}
-                    />
-                  )}
-                </span>
-                <span className="pb-week-label">{c.label}</span>
-              </div>
-            );
-          })}
-        </div>
-      </Panel>
-    );
   return (
-    <Panel
-      icon={PieChart}
-      title="Phải trả theo nhà cung cấp"
-      subtitle="4 nhà cung cấp lớn nhất và phần còn lại"
-    >
-      <Donut
-        slices={[
-          ...top.map((p, i) => ({
-            label: p.name,
-            value: p.balance,
-            color: PAL[i],
-          })),
-          ...(rest
-            ? [
-                {
-                  label: `${open.length - 4} NCC khác`,
-                  value: rest,
-                  color: PAL[4],
-                },
-              ]
-            : []),
-        ]}
-        centerValue={r ? compact(r.totalPayable) : "…"}
-        centerLabel="phải trả"
-        size={132}
-      />
-    </Panel>
+    <>
+      <Block
+        id="pb-s-overview"
+        title="Tổng quan"
+        desc="Tổng phải trả, các kỳ sắp đến hạn và tiền đang có để trả."
+      >
+        <div className="v2-kpis">
+          <Kpi
+            icon={Truck}
+            label="Tổng cần trả"
+            value={r ? formatVnd(r.totalPayable) : "…"}
+            chip={`${open.length} NCC`}
+          />
+          <Kpi
+            icon={AlertTriangle}
+            label="Quá hạn"
+            value={r ? formatVnd(r.overduePay) : "…"}
+            chip={`${overdueN} NCC`}
+            tone={r && r.overduePay > 0 ? "warn" : "neutral"}
+          />
+          <Kpi
+            icon={CalendarClock}
+            label="Đến hạn 7 ngày tới"
+            value={r ? formatVnd(r.dueWithin7Days) : "…"}
+            chip={
+              r ? `${pct(r.dueWithin7Days, r.totalPayable)}% tổng` : undefined
+            }
+          />
+          <Kpi
+            icon={Wallet}
+            label="Tiền đang có"
+            value={known ? formatVnd(cash!.total) : "Chưa nhập"}
+            chip={
+              !known
+                ? "Cập nhật"
+                : short
+                  ? `Thiếu ${compact(short)}`
+                  : "Đủ trả hết"
+            }
+            tone={!known ? "neutral" : short ? "down" : "up"}
+            href="/reports#dong-tien"
+          />
+          <Kpi
+            icon={HandCoins}
+            label="Đã trả tuần này"
+            value={w ? formatVnd(w.paidSuppliers) : "—"}
+            chip={
+              w
+                ? `${formatDay(w.weekStart)}–${formatDay(w.weekEnd)}`
+                : undefined
+            }
+          />
+          <Kpi
+            icon={Users}
+            label="NCC đã trả đủ"
+            value={String(parties.filter((p) => p.balance === 0).length)}
+            unit="NCC"
+            tone="up"
+          />
+        </div>
+      </Block>
+      <Block
+        id="pb-s-focus"
+        title="Kế hoạch trả tiền"
+        desc="Tuần nào phải trả bao nhiêu, tiền đang có đủ đến kỳ nào và phải trả theo từng nhà cung cấp."
+      >
+        <div className="v2-grid">
+          <div className="v2-span-8">
+            <Panel
+              icon={CalendarClock}
+              title="Lịch trả theo tuần"
+              subtitle={
+                !known
+                  ? "Nhập tiền đang có ở Báo cáo để biết tuần nào thiếu tiền"
+                  : firstShort
+                    ? `Tiền đang có đủ trả các kỳ trước ${formatDay(firstShort)}; phần sọc đỏ là phần cần thêm`
+                    : "Tiền đang có đủ trả toàn bộ các kỳ đã hẹn"
+              }
+              right={
+                known ? (
+                  <span className="v2-key">
+                    <span>
+                      <i style={{ background: "#1d4ed8" }} /> Đủ tiền
+                    </span>
+                    <span>
+                      <i className="pb-short-key" /> Cần thêm
+                    </span>
+                  </span>
+                ) : undefined
+              }
+            >
+              <div className="pb-weeks" role="list">
+                {cols.map((c) => {
+                  const t = c.covered + c.short;
+                  return (
+                    <div
+                      key={c.key}
+                      role="listitem"
+                      className={"pb-week " + c.key}
+                      aria-label={`${c.label}: ${formatVnd(t)}${c.short ? `, thiếu ${formatVnd(c.short)}` : ""}`}
+                    >
+                      <span className="pb-week-val">
+                        {t ? compact(t) : "—"}
+                      </span>
+                      <span className="pb-week-track">
+                        {c.short > 0 && (
+                          <i
+                            className="short"
+                            style={{ height: (c.short / max) * 100 + "%" }}
+                          />
+                        )}
+                        {c.covered > 0 && (
+                          <i
+                            className="ok"
+                            style={{ height: (c.covered / max) * 100 + "%" }}
+                          />
+                        )}
+                      </span>
+                      <span className="pb-week-label">{c.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </Panel>
+          </div>
+          <div className="v2-span-4">
+            <Panel
+              icon={PieChart}
+              title="Cần trả theo nhà cung cấp"
+              subtitle="4 nhà cung cấp lớn nhất và phần còn lại"
+            >
+              <Donut
+                slices={[
+                  ...top.map((p, i) => ({
+                    label: p.name,
+                    value: p.balance,
+                    color: PAL[i],
+                  })),
+                  ...(rest
+                    ? [
+                        {
+                          label: `${open.length - 4} NCC khác`,
+                          value: rest,
+                          color: PAL[4],
+                        },
+                      ]
+                    : []),
+                ]}
+                centerValue={r ? compact(r.totalPayable) : "…"}
+                centerLabel="cần trả"
+                size={132}
+              />
+            </Panel>
+          </div>
+        </div>
+      </Block>
+    </>
   );
 }
 
