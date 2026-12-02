@@ -1,0 +1,25 @@
+{
+  "transcript": "Anh Tuấn giao hàng mua chịu hai lít tiền hàng, hai trăm nghìn đó.",
+  "history": [],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Anh Tuấn giao hàng",
+    "amount": 200000,
+    "kind": "credit"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "colloquial",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

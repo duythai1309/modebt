@@ -1,0 +1,26 @@
+{
+  "transcript": "À nhập của Nhà phân phối mì Sao Mai bốn trăm bảy mươi lăm nghìn, hẹn mùng năm tháng sau.",
+  "history": [],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Nhà phân phối mì Sao Mai",
+    "amount": 475000,
+    "kind": "purchase",
+    "dueDate": "{nextMonth5}"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "date",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

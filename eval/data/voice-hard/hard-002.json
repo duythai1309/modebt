@@ -1,0 +1,25 @@
+{
+  "transcript": "Ờ Quán cơm Bình Dân trả năm mươi, à không bảy mươi nghìn.",
+  "history": [],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Quán cơm Bình Dân",
+    "amount": 70000,
+    "kind": "payment"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "correction",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_300",
+    "snr_8dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 300,
+  "snrDb": 8
+}

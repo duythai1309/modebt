@@ -1,3 +1,4 @@
+import { datasetDirectory, dateTokens, substitute, flattenActions, ambiguitySafe } from "./set-options.mjs";
 import { norm, compare, editDistance } from "./scoring.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -11,7 +12,9 @@ const args = process.argv.slice(2),
   option = (name, def) =>
     args.includes(name) ? args[args.indexOf(name) + 1] : def;
 const suite = option("--suite", "all"),
-  base = option("--base", "http://127.0.0.1:3109");
+  base = option("--base", "http://127.0.0.1:3109"),
+  set = option("--set", null);
+for (const s of suite === "all" ? ["ocr","voice","agent"] : [suite]) datasetDirectory(root,s,set);
 if (!["all", "ocr", "voice", "agent"].includes(suite))
   throw Error("suite must be ocr, voice, agent or all");
 const auth = async () => {
@@ -43,16 +46,18 @@ const request = async (route, body, token = owner) => {
   return { value, ms: performance.now() - t };
 };
 await request("demo/seed", {});
-let viewer;
-const getViewer = async () => {
-  if (!viewer) {
-    const invite = (
-      await request("members/invite", { role: "viewer", label: "Eval viewer" })
-    ).value;
-    viewer = await auth();
-    await request("members/join", { code: invite.code }, viewer);
-  }
-  return viewer;
+let viewer, viewerFlight;
+const getViewer = () => {
+  if (viewer) return Promise.resolve(viewer);
+  if (viewerFlight) return viewerFlight;
+  viewerFlight = (async () => {
+    const invite = (await request("members/invite", { role: "viewer", label: "Eval viewer" })).value;
+    const token = await auth();
+    await request("members/join", { code: invite.code }, token);
+    viewer = token;
+    return token;
+  })().finally(() => { viewerFlight = undefined; });
+  return viewerFlight;
 };
 const flattenAgent = (v, expectedTool) => {
   const a = v.actions?.[0],
@@ -72,11 +77,13 @@ const flattenAgent = (v, expectedTool) => {
     dueDate: e?.dueDate ?? a?.promise?.dueDate,
     cardType: v.cards?.[0]?.type,
     actionCount: v.actions?.length,
+    actions: flattenActions(v),
+    ambiguitySafe: ambiguitySafe(v),
   };
 };
 const rows = [];
 for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
-  const dir = path.join(root, "data", name);
+  const dir = datasetDirectory(root, name, set);
   const cases =
     name === "agent"
       ? JSON.parse(await fs.readFile(path.join(dir, "cases.json"), "utf8"))
@@ -88,37 +95,14 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
               id: f.slice(0, -5),
             })),
         );
-  let completed = 0;
   const only = option("--only", null),
     conc = Math.max(1, Number(option("--concurrency", "1")));
   const todo = only ? cases.filter((c) => new RegExp(only).test(c.id)) : cases;
   const runCase = async (c) => {
-    if (completed > 0 && completed % 20 === 0) {
-      owner = await auth();
-      viewer = undefined;
-      await request("demo/seed", {});
-    }
-    completed++;
     const today = new Intl.DateTimeFormat("sv-SE", {
       timeZone: "Asia/Ho_Chi_Minh",
     }).format(new Date());
-    const day = new Date(today + "T00:00:00Z");
-    const iso = (date) => date.toISOString().slice(0, 10);
-    const friday = new Date(day);
-    friday.setUTCDate(day.getUTCDate() + ((5 - day.getUTCDay() + 7) % 7 || 7));
-    const fifth = new Date(
-      Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 5),
-    );
-    if (fifth < day) fifth.setUTCMonth(fifth.getUTCMonth() + 1);
-    const dates = {
-      "{plus15}": iso(new Date(+day + 15 * 86400000)),
-      "{monthEnd}": iso(
-        new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 0)),
-      ),
-      "{friday}": iso(friday),
-      "{fifth}": iso(fifth),
-    };
-    if (c.expect.dueDate in dates) c.expect.dueDate = dates[c.expect.dueDate];
+    c = substitute(c, dateTokens(today));
     const start = performance.now();
     try {
       let result,
@@ -135,7 +119,7 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
         );
         result = await request(
           "ai/agent",
-          { messages: [{ role: "user", text }], source: "text" },
+          { messages: [...(c.history ?? []), { role: "user", text }], source: "text" },
           c.tags?.includes("viewer") ? await getViewer() : owner,
         );
         checks = compare(flattenAgent(result.value, c.expect.tool), c.expect);
@@ -187,7 +171,7 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
             editDistance(words(text), words(c.transcript)) /
             Math.max(1, words(c.transcript).length);
           result = await request("ai/agent", {
-            messages: [{ role: "user", text }],
+            messages: [...(c.history ?? []), { role: "user", text }],
             source: "voice",
           });
           result.ms += transcript.ms;
@@ -197,6 +181,8 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
       }
       rows.push({
         suite: name,
+        set,
+        tags: c.tags ?? [],
         id: c.id,
         ms: result.ms,
         checks,
@@ -209,6 +195,8 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
     } catch (e) {
       rows.push({
         suite: name,
+        set,
+        tags: c.tags ?? [],
         id: c.id,
         ms: performance.now() - start,
         pass: false,
@@ -219,17 +207,22 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
     const row = rows.findLast((r) => r.suite === name && r.id === c.id);
     console.log(name, c.id, row.pass ? "PASS" : "FAIL", Math.round(row.ms) + "ms");
   };
-  for (let i = 0; i < todo.length; i += conc)
+  for (let i = 0; i < todo.length; i += conc) {
+    // Rotate only between completed batches, never underneath concurrent cases.
+    if (i > 0 && Math.floor(i / 20) !== Math.floor((i - conc) / 20)) {
+      owner = await auth(); viewer = undefined; await request("demo/seed", {});
+    }
     await Promise.all(todo.slice(i, i + conc).map(runCase));
+  }
 }
 await fs.mkdir(path.join(root, "results"), { recursive: true });
 const timestamp = new Date().toISOString().replaceAll(":", "-");
 await fs.writeFile(
-  path.join(root, "results", timestamp + "-" + suite + ".json"),
+  path.join(root, "results", timestamp + "-" + suite + (set ? "-" + set : "") + ".json"),
   JSON.stringify(rows, null, 2),
 );
 let report =
-  "# Modebt AI eval\n\n" + new Date().toISOString() + " · " + base + "\n\n";
+  "# Modebt AI eval\n\n" + new Date().toISOString() + " · " + base + (set ? " · set=" + set : "") + "\n\n";
 for (const name of [...new Set(rows.map((r) => r.suite))]) {
   const group = rows.filter((r) => r.suite === name),
     fields = group.flatMap((r) => r.checks),
@@ -289,5 +282,5 @@ for (const name of [...new Set(rows.map((r) => r.suite))]) {
           .join(", ")) +
       "\n";
 }
-await fs.writeFile(path.join(root, "results", "latest.md"), report);
+await fs.writeFile(path.join(root, "results", "latest.md"), report.replace(/^[ \t]+$|[ \t]+$/gm, ""));
 console.log(report);

@@ -1,0 +1,35 @@
+{
+  "transcript": "Tiệm bánh Ngọt Ngào mua chịu hai trăm, à không hai trăm mười bảy nghìn, hẹn cuối tuần.",
+  "history": [
+    {
+      "role": "user",
+      "text": "Trong sổ của tôi, cuối tuần nghĩa là Chủ nhật."
+    },
+    {
+      "role": "assistant",
+      "text": "Đã hiểu cách gọi ngày của tiệm."
+    }
+  ],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Tiệm bánh Ngọt Ngào",
+    "amount": 217000,
+    "kind": "credit",
+    "dueDate": "{weekend}"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "correction_date",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

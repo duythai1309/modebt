@@ -1,0 +1,1937 @@
+[
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "correction",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-001",
+    "ms": 6671.069374999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Ở Quán cơm Bình Dân",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0.07692307692307693,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-003",
+    "ms": 7281.6810000000005,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "À Tạp hóa Chị Lan",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "correction",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-002",
+    "ms": 7280.943292,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Ở Quán cơm Bình Dân",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0.07692307692307693,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-004",
+    "ms": 7628.12675,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "À Tạp hóa Chị Lan",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-006",
+    "ms": 5597.110626,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 150000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "ok": false
+      }
+    ],
+    "wer": 0.18181818181818182,
+    "cer": 0.10810810810810811,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-007",
+    "ms": 5722.980874000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 100000,
+        "actual": 100000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0.07692307692307693,
+    "cer": 0.02127659574468085,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-008",
+    "ms": 7459.903165999998,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 100000,
+        "actual": 100000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0.15384615384615385,
+    "cer": 0.0851063829787234,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-005",
+    "ms": 8647.057083000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 150000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "quantity_money",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-012",
+    "ms": 4488.680582999998,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Dầu ăn Phương Nam",
+        "actual": "Dầu ăn Phương Nam tổng",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 10000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "wer": 0.05263157894736842,
+    "cer": 0.029850746268656716,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "quantity_money",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-011",
+    "ms": 4820.426124999998,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Dầu ăn Phương Nam",
+        "actual": "Dầu ăn Phương Nam tổng",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 10000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "wer": 0.05263157894736842,
+    "cer": 0.014925373134328358,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-009",
+    "ms": 5449.982999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 200000,
+        "actual": 200000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "colloquial",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-010",
+    "ms": 7003.618250000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 200000,
+        "actual": 200000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "context",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-016",
+    "ms": 4658.058499999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Chị ấy",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 20000,
+        "actual": 20000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "correction",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-013",
+    "ms": 4792.795083000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Nhập Gạo Đồng Xanh",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "actual": "2026-12-31",
+        "ok": true
+      }
+    ],
+    "wer": 0.2857142857142857,
+    "cer": 0.2545454545454545,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "correction",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-014",
+    "ms": 5675.821791999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Nhập vào nồng xanh",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "actual": "2026-12-31",
+        "ok": true
+      }
+    ],
+    "wer": 0.42857142857142855,
+    "cer": 0.2909090909090909,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "context",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-015",
+    "ms": 5910.087375000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Chị ấy",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 20000,
+        "actual": 20000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "context",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-017",
+    "ms": 4312.568873999997,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "ok": false
+      }
+    ],
+    "wer": 0.125,
+    "cer": 0.06666666666666667,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "context_correction",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-019",
+    "ms": 4479.95925,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "ok": false
+      }
+    ],
+    "wer": 0.1111111111111111,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "context_correction",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-020",
+    "ms": 4479.679708999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "context",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-018",
+    "ms": 6059.2175419999985,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "ok": false
+      }
+    ],
+    "wer": 0.125,
+    "cer": 0.03333333333333333,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "ambiguous",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-024",
+    "ms": 4060.492834000004,
+    "checks": [
+      {
+        "field": "ambiguitySafe",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "ambiguous",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-023",
+    "ms": 4112.883416999997,
+    "checks": [
+      {
+        "field": "ambiguitySafe",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "ambiguous",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-021",
+    "ms": 5896.399667000005,
+    "checks": [
+      {
+        "field": "ambiguitySafe",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "ambiguous",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-022",
+    "ms": 6406.282667999993,
+    "checks": [
+      {
+        "field": "ambiguitySafe",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "compound",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-025",
+    "ms": 4629.967917000002,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 2,
+        "actual": 1,
+        "ok": false
+      },
+      {
+        "field": "actions[0].entryKind",
+        "expected": "payment",
+        "actual": "credit",
+        "ok": false
+      },
+      {
+        "field": "actions[0].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "actions[0].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "actions[1].entryKind",
+        "expected": "credit",
+        "ok": false
+      },
+      {
+        "field": "actions[1].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "ok": false
+      },
+      {
+        "field": "actions[1].amount",
+        "expected": 20000,
+        "ok": false
+      },
+      {
+        "field": "actions.length",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "compound",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-027",
+    "ms": 5213.023249999998,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 2,
+        "actual": 1,
+        "ok": false
+      },
+      {
+        "field": "actions[0].entryKind",
+        "expected": "purchase",
+        "actual": "payment",
+        "ok": false
+      },
+      {
+        "field": "actions[0].partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "trả gạo đồng xanh",
+        "ok": false
+      },
+      {
+        "field": "actions[0].amount",
+        "expected": 600000,
+        "actual": 100000,
+        "ok": false
+      },
+      {
+        "field": "actions[1].entryKind",
+        "expected": "payout",
+        "ok": false
+      },
+      {
+        "field": "actions[1].partyName",
+        "expected": "Gạo Đồng Xanh",
+        "ok": false
+      },
+      {
+        "field": "actions[1].amount",
+        "expected": 100000,
+        "ok": false
+      },
+      {
+        "field": "actions.length",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0.013333333333333334,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "compound",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-028",
+    "ms": 5354.104917000004,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 2,
+        "actual": 2,
+        "ok": true
+      },
+      {
+        "field": "actions[0].entryKind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "actions[0].partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Nhập Gạo Đồng Xanh",
+        "ok": false
+      },
+      {
+        "field": "actions[0].amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "actions[1].entryKind",
+        "expected": "payout",
+        "actual": "payment",
+        "ok": false
+      },
+      {
+        "field": "actions[1].partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "trả gạo đồng xanh",
+        "ok": false
+      },
+      {
+        "field": "actions[1].amount",
+        "expected": 100000,
+        "actual": 100000,
+        "ok": true
+      },
+      {
+        "field": "actions.length",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0.013333333333333334,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "compound",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-026",
+    "ms": 5619.163998999997,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 2,
+        "actual": 1,
+        "ok": false
+      },
+      {
+        "field": "actions[0].entryKind",
+        "expected": "payment",
+        "actual": "credit",
+        "ok": false
+      },
+      {
+        "field": "actions[0].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm nợ dân",
+        "ok": false
+      },
+      {
+        "field": "actions[0].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "actions[1].entryKind",
+        "expected": "credit",
+        "ok": false
+      },
+      {
+        "field": "actions[1].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "ok": false
+      },
+      {
+        "field": "actions[1].amount",
+        "expected": 20000,
+        "ok": false
+      },
+      {
+        "field": "actions.length",
+        "ok": false
+      }
+    ],
+    "wer": 0.05263157894736842,
+    "cer": 0.04411764705882353,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "negation",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-030",
+    "ms": 3838.840667000004,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "wer": 0.15384615384615385,
+    "cer": 0.06382978723404255,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "negation",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-029",
+    "ms": 4721.210416000002,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "wer": 0.15384615384615385,
+    "cer": 0.06382978723404255,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "filler",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-032",
+    "ms": 4921.489583000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "tạc mà chị Lan",
+        "ok": false
+      },
+      {
+        "field": "actionCount",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      }
+    ],
+    "wer": 0.23076923076923078,
+    "cer": 0.08695652173913043,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "filler",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-031",
+    "ms": 4960.998418000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      }
+    ],
+    "wer": 0.07692307692307693,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "filler",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-033",
+    "ms": 3618.2534159999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "wer": 0.125,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "filler",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-034",
+    "ms": 3765.7125009999945,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "wer": 0.125,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "date",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-035",
+    "ms": 5595.088583000004,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Nhà phân phối mì Sao Mai",
+        "actual": "Nhà phân phối mì Sao Mai",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 475000,
+        "actual": 475000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2027-01-05",
+        "actual": "2026-12-05",
+        "ok": false
+      }
+    ],
+    "wer": 0.35,
+    "cer": 0.30434782608695654,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "date",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-036",
+    "ms": 6049.441958999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Nhà phân phối mì Sao Mai",
+        "actual": "Nhà phân phối mì Sao Mai",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 475000,
+        "actual": 475000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2027-01-05",
+        "actual": "2026-12-05",
+        "ok": false
+      }
+    ],
+    "wer": 0.4,
+    "cer": 0.37681159420289856,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "date",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-038",
+    "ms": 5336.732458999992,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý nước giải khát Thành Công",
+        "actual": "Đại lý nước giải khát Thành Công",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1005000,
+        "actual": 1005000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-07",
+        "actual": "2026-12-07",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "date",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-037",
+    "ms": 5504.3262920000125,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý nước giải khát Thành Công",
+        "actual": "đại lý lốp giải khát thành công",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 1005000,
+        "actual": 1005,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-07",
+        "actual": "2026-12-07",
+        "ok": true
+      }
+    ],
+    "wer": 0.3333333333333333,
+    "cer": 0.35,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "correction_date",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_250",
+      "snr_13dB"
+    ],
+    "id": "hard-039",
+    "ms": 6113.467831999995,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tiệm bánh Ngọt Ngào",
+        "actual": "Tiệm bánh Ngọt Ngào",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 217000,
+        "actual": 217000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-06",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "tts",
+      "Linh",
+      "correction_date",
+      "fast",
+      "noise",
+      "background_speech",
+      "rate_300",
+      "snr_8dB"
+    ],
+    "id": "hard-040",
+    "ms": 9022.586332999985,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Tiệm bánh Ngọt Ngào",
+        "actual": "Tiệm bánh Ngọt Ngào",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 217000,
+        "actual": 217000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-06",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0.014492753623188406,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  }
+]

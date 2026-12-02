@@ -1,0 +1,47 @@
+{
+  "kind": "book",
+  "tags": [
+    "hard",
+    "synthetic",
+    "handwritten",
+    "font_Dancing_Script",
+    "glyph_jitter",
+    "low_resolution",
+    "digit_confusion",
+    "messy_book",
+    "crossed_out",
+    "margin_notes",
+    "jpeg_artifacts"
+  ],
+  "source": "Deterministic hard synthetic document; independent integer ground truth",
+  "expect": [
+    {
+      "partyName": "Tạp hóa Chị Lan",
+      "role": "customer",
+      "kind": "credit",
+      "amount": 178000,
+      "date": "2026-12-02"
+    },
+    {
+      "partyName": "Quán cơm Bình Dân",
+      "role": "customer",
+      "kind": "payment",
+      "amount": 70000,
+      "date": "2026-12-02"
+    },
+    {
+      "partyName": "Anh Tuấn giao hàng",
+      "role": "customer",
+      "kind": "credit",
+      "amount": 502000,
+      "date": "2026-12-02"
+    },
+    {
+      "partyName": "Quán cà phê Góc Phố",
+      "role": "customer",
+      "kind": "credit",
+      "amount": 663000,
+      "date": "2026-12-02"
+    }
+  ]
+}

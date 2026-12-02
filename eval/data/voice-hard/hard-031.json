@@ -1,0 +1,24 @@
+{
+  "transcript": "Nhắc Tạp hóa Chị Lan thanh toán, à chỉ soạn lời nhắc thôi.",
+  "history": [],
+  "expect": {
+    "tool": "draft_reminder",
+    "partyName": "Tạp hóa Chị Lan",
+    "actionCount": 1
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "filler",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

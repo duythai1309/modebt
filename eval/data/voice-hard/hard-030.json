@@ -1,0 +1,22 @@
+{
+  "transcript": "Ừm đừng ghi Quán cơm Bình Dân trả tiền, tôi chưa nhận được.",
+  "history": [],
+  "expect": {
+    "actionCount": 0
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "negation",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_300",
+    "snr_8dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 300,
+  "snrDb": 8
+}

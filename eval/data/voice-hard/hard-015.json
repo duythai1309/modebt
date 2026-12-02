@@ -1,0 +1,34 @@
+{
+  "transcript": "Chị ấy mua chịu thêm hai chục nghìn giúp tôi.",
+  "history": [
+    {
+      "role": "user",
+      "text": "Tôi muốn xem thông tin khách Tạp hóa Chị Lan."
+    },
+    {
+      "role": "assistant",
+      "text": "Đang xem sổ của Tạp hóa Chị Lan."
+    }
+  ],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Tạp hóa Chị Lan",
+    "amount": 20000,
+    "kind": "credit"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "context",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}

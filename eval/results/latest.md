@@ -1,17 +1,36 @@
-# Modebt vòng 10 — eval thật
+# Modebt AI eval
 
-Chạy trên localhost:3109, Supabase và OpenAI thật, phiên ẩn danh riêng được seed 52 đối tác. OCR dùng ảnh thật được cung cấp. Voice dùng 40 tệp từ worktree Track B. Agent có 67 ca. Không xác nhận thao tác ghi trong eval.
+2026-12-02T05:14:45.878Z · http://127.0.0.1:3122 · set=hard
 
-| Bộ | Ca đúng toàn bộ | Field accuracy | p50 | p95 | Model calls |
-|---|---:|---:|---:|---:|---:|
-| ocr | 0/1 | 63.16% | 158924 ms | 158924 ms | 4 |
-| voice | 23/40 | 80.47% | 4370 ms | 7233 ms | 154 |
-| agent | 57/67 | 93.17% | 2360 ms | 3977 ms | 164 |
+## voice
 
-Voice WER trung bình 3.40%, CER 1.29%. WER giữ dấu tiếng Việt, CER bỏ dấu và khoảng trắng như runner đã ghi rõ.
+14/40 cases pass. Field accuracy 63.58%. Request errors 0. Latency p50 5432 ms, p95 9270 ms. WER 0.1150. CER 0.0696.
 
-OCR checks OK 4/6. Các phép cộng có thể đúng dù model đọc sai chữ số. Ảnh thật vẫn sai thành tiền, subtotal, nonTaxable, vatAmount, total, totalInWords và note. Cần chủ cửa hàng đối chiếu ảnh trước khi xác nhận.
+Model calls 149 (unknown count in 0 successful responses).
 
-Vision mặc định gpt-5.5-pro, reasoning medium, detail high, timeout 90 giây mỗi lần gọi. Pro đã gặp timeout trên ảnh này; lượt OCR cuối chuyển sang gpt-5.5 sau lỗi kết nối/quá hạn và dùng tổng cộng 4 lần gọi. Transcribe dùng gpt-transcribe; text agent dùng gpt-5.4-mini (OPENAI_MODEL hiện có trong môi trường). Pro hỗ trợ reasoning medium theo [tài liệu OpenAI](https://developers.openai.com/api/docs/models/gpt-5.5-pro).
-
-Bảng tổng hợp dùng lượt OCR chạy lại sau khi thêm fallback và lượt all cho voice/agent. Hai JSON gốc giữ nguyên trong thư mục này. Migration 20261202000010_agent_import.sql mới chỉ viết và kiểm tra cú pháp; lead cần review/apply trước khi xác nhận import từ ảnh.
+- hard-002: partyName
+- hard-003: partyName
+- hard-004: partyName
+- hard-001: partyName
+- hard-006: partyName, amount, kind
+- hard-005: partyName, amount, kind
+- hard-011: partyName, amount
+- hard-012: partyName, amount
+- hard-015: partyName
+- hard-014: partyName
+- hard-016: partyName
+- hard-013: partyName, amount, kind, dueDate
+- hard-020: partyName, amount, kind
+- hard-018: partyName, amount, kind
+- hard-019: partyName, amount, kind
+- hard-017: partyName, amount, kind
+- hard-025: actionCount, actions[0].entryKind, actions[1].entryKind, actions[1].partyName, actions[1].amount, actions.length
+- hard-027: actions[0].partyName, actions[1].entryKind, actions[1].partyName
+- hard-026: actionCount, actions[0].entryKind, actions[0].partyName, actions[1].entryKind, actions[1].partyName, actions[1].amount, actions.length
+- hard-028: actions[0].partyName, actions[1].entryKind, actions[1].partyName
+- hard-032: partyName
+- hard-035: dueDate
+- hard-036: partyName, dueDate
+- hard-037: partyName
+- hard-039: dueDate
+- hard-040: dueDate

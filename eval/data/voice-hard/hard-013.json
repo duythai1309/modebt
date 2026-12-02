@@ -1,0 +1,26 @@
+{
+  "transcript": "Nhập Gạo Đồng Xanh năm trăm, à không sáu trăm nghìn, hạn cuối tháng.",
+  "history": [],
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Gạo Đồng Xanh",
+    "amount": 600000,
+    "kind": "purchase",
+    "dueDate": "{monthEnd}"
+  },
+  "tags": [
+    "hard",
+    "synthetic",
+    "tts",
+    "Linh",
+    "correction",
+    "fast",
+    "noise",
+    "background_speech",
+    "rate_250",
+    "snr_13dB"
+  ],
+  "source": "Foreground Linh + independently synthesized Vietnamese shop chatter and seeded noise; transcript is foreground only",
+  "rate": 250,
+  "snrDb": 13
+}
