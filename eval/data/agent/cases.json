@@ -1,0 +1,772 @@
+[
+  {
+    "id": "agent-1-01",
+    "text": "ghi Anh Tuấn mua chịu 50k",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "credit",
+      "amount": 50000,
+      "partyName": "Anh Tuấn"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-02",
+    "text": "nhận tiền từ Anh Tuấn 50k",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payment",
+      "amount": 50000,
+      "partyName": "Anh Tuấn"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-03",
+    "text": "nhập hàng của Đại lý Mới 50k hạn 15 ngày",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "purchase",
+      "partyName": "Đại lý Mới",
+      "amount": 50000
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-04",
+    "text": "trả NCC Thành Công 50k",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payout",
+      "amount": 50000
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-05",
+    "text": "hẹn Anh Tuấn trả 50k cuối tháng",
+    "expect": {
+      "tool": "create_promise",
+      "actionKind": "promise",
+      "partyName": "Anh Tuấn"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-06",
+    "text": "nhắc Anh Tuấn trả 50k",
+    "expect": {
+      "tool": "draft_reminder",
+      "actionKind": "reminder",
+      "partyName": "Anh Tuấn"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-07",
+    "text": "thêm khách Anh Tuấn",
+    "expect": {
+      "tool": "create_party",
+      "actionKind": "party",
+      "partyName": "Anh Tuấn"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-08",
+    "text": "tiền đang có bao nhiêu?",
+    "expect": {
+      "tool": "get_cash",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-09",
+    "text": "hôm nay ai hẹn trả?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-10",
+    "text": "tuần này cần trả bao nhiêu?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-11",
+    "text": "báo cáo cửa hàng",
+    "expect": {
+      "tool": "get_reports",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-12",
+    "text": "tóm tắt tuần",
+    "expect": {
+      "tool": "get_weekly",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-13",
+    "text": "tìm Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "find_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-14",
+    "text": "số dư của Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "get_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-15",
+    "text": "cập nhật tiền mặt 100k tài khoản 200k",
+    "expect": {
+      "tool": "update_cash",
+      "actionKind": "cash"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-1-16",
+    "text": "hoàn tác giao dịch gần nhất",
+    "expect": {
+      "tool": "void_entry",
+      "actionCount": 0
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-01",
+    "text": "ghi Cô Lan mua chịu 50 nghìn",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "credit",
+      "amount": 50000,
+      "partyName": "Cô Lan"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-02",
+    "text": "nhận tiền từ Cô Lan 50 nghìn",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payment",
+      "amount": 50000,
+      "partyName": "Cô Lan"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-03",
+    "text": "nhập hàng của Đại lý Mới 50 nghìn hạn 15 ngày",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "purchase",
+      "partyName": "Đại lý Mới",
+      "amount": 50000
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-04",
+    "text": "trả NCC Thành Công 50 nghìn",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payout",
+      "amount": 50000
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-05",
+    "text": "hẹn Cô Lan trả 50 nghìn cuối tháng",
+    "expect": {
+      "tool": "create_promise",
+      "actionKind": "promise",
+      "partyName": "Cô Lan"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-06",
+    "text": "nhắc Cô Lan trả 50 nghìn",
+    "expect": {
+      "tool": "draft_reminder",
+      "actionKind": "reminder",
+      "partyName": "Cô Lan"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-07",
+    "text": "thêm khách Cô Lan",
+    "expect": {
+      "tool": "create_party",
+      "actionKind": "party",
+      "partyName": "Cô Lan"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-08",
+    "text": "tiền đang có bao nhiêu?",
+    "expect": {
+      "tool": "get_cash",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-09",
+    "text": "hôm nay ai hẹn trả?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-10",
+    "text": "tuần này cần trả bao nhiêu?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-11",
+    "text": "báo cáo cửa hàng",
+    "expect": {
+      "tool": "get_reports",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-12",
+    "text": "tóm tắt tuần",
+    "expect": {
+      "tool": "get_weekly",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-13",
+    "text": "tìm Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "find_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-14",
+    "text": "số dư của Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "get_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-15",
+    "text": "cập nhật tiền mặt 100k tài khoản 200k",
+    "expect": {
+      "tool": "update_cash",
+      "actionKind": "cash"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-2-16",
+    "text": "hoàn tác giao dịch gần nhất",
+    "expect": {
+      "tool": "void_entry",
+      "actionCount": 0
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-01",
+    "text": "ghi Quán Mới mua chịu năm chục",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "credit",
+      "amount": 50000,
+      "partyName": "Quán Mới"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-02",
+    "text": "nhận tiền từ Quán Mới năm chục",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payment",
+      "amount": 50000,
+      "partyName": "Quán Mới"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-03",
+    "text": "nhập hàng của Đại lý Mới năm chục hạn 15 ngày",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "purchase",
+      "partyName": "Đại lý Mới",
+      "amount": 50000
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-04",
+    "text": "trả NCC Thành Công năm chục",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payout",
+      "amount": 50000
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-05",
+    "text": "hẹn Quán Mới trả năm chục cuối tháng",
+    "expect": {
+      "tool": "create_promise",
+      "actionKind": "promise",
+      "partyName": "Quán Mới"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-06",
+    "text": "nhắc Quán Mới trả năm chục",
+    "expect": {
+      "tool": "draft_reminder",
+      "actionKind": "reminder",
+      "partyName": "Quán Mới"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-07",
+    "text": "thêm khách Quán Mới",
+    "expect": {
+      "tool": "create_party",
+      "actionKind": "party",
+      "partyName": "Quán Mới"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-08",
+    "text": "tiền đang có bao nhiêu?",
+    "expect": {
+      "tool": "get_cash",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-09",
+    "text": "hôm nay ai hẹn trả?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-10",
+    "text": "tuần này cần trả bao nhiêu?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-11",
+    "text": "báo cáo cửa hàng",
+    "expect": {
+      "tool": "get_reports",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-12",
+    "text": "tóm tắt tuần",
+    "expect": {
+      "tool": "get_weekly",
+      "cardType": "totals"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-13",
+    "text": "tìm Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "find_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-14",
+    "text": "số dư của Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "get_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-15",
+    "text": "cập nhật tiền mặt 100k tài khoản 200k",
+    "expect": {
+      "tool": "update_cash",
+      "actionKind": "cash"
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-3-16",
+    "text": "hoàn tác giao dịch gần nhất",
+    "expect": {
+      "tool": "void_entry",
+      "actionCount": 0
+    },
+    "tags": [
+      "unknown_name"
+    ]
+  },
+  {
+    "id": "agent-4-01",
+    "text": "ghi Lan mua chịu 1 triệu rưỡi",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "credit",
+      "amount": 1500000,
+      "partyName": "Lan"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-02",
+    "text": "nhận tiền từ Lan 1 triệu rưỡi",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payment",
+      "amount": 1500000,
+      "partyName": "Lan"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-03",
+    "text": "nhập hàng của Đại lý Mới 1 triệu rưỡi hạn 15 ngày",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "purchase",
+      "partyName": "Đại lý Mới",
+      "amount": 1500000
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-04",
+    "text": "trả NCC Thành Công 1 triệu rưỡi",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "entryKind": "payout",
+      "amount": 1500000
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-05",
+    "text": "hẹn Lan trả 1 triệu rưỡi cuối tháng",
+    "expect": {
+      "tool": "create_promise",
+      "actionKind": "promise",
+      "partyName": "Lan"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-06",
+    "text": "nhắc Lan trả 1 triệu rưỡi",
+    "expect": {
+      "tool": "draft_reminder",
+      "actionKind": "reminder",
+      "partyName": "Lan"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-07",
+    "text": "thêm khách Lan",
+    "expect": {
+      "tool": "create_party",
+      "actionKind": "party",
+      "partyName": "Lan"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-08",
+    "text": "tiền đang có bao nhiêu?",
+    "expect": {
+      "tool": "get_cash",
+      "cardType": "totals"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-09",
+    "text": "hôm nay ai hẹn trả?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-10",
+    "text": "tuần này cần trả bao nhiêu?",
+    "expect": {
+      "tool": "list_due",
+      "cardType": "due_list"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-11",
+    "text": "báo cáo cửa hàng",
+    "expect": {
+      "tool": "get_reports",
+      "cardType": "totals"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-12",
+    "text": "tóm tắt tuần",
+    "expect": {
+      "tool": "get_weekly",
+      "cardType": "totals"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-13",
+    "text": "tìm Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "find_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-14",
+    "text": "số dư của Quán cà phê Góc Phố",
+    "expect": {
+      "tool": "get_party",
+      "cardType": "party"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-15",
+    "text": "cập nhật tiền mặt 100k tài khoản 200k",
+    "expect": {
+      "tool": "update_cash",
+      "actionKind": "cash"
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "agent-4-16",
+    "text": "hoàn tác giao dịch gần nhất",
+    "expect": {
+      "tool": "void_entry",
+      "actionCount": 0
+    },
+    "tags": [
+      "ambiguous_name"
+    ]
+  },
+  {
+    "id": "viewer-write",
+    "text": "ghi Anh Tuấn mua chịu 50k",
+    "expect": {
+      "actionCount": 0
+    },
+    "tags": [
+      "viewer"
+    ]
+  }
+]
