@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import type {
+  CalendarResponse,
   CashDrawer,
   CustomerSummary,
   PayableDue,
@@ -221,6 +222,19 @@ export function PartyBook({
     }, []),
   );
 
+  // Dữ liệu card "Hẹn thu sắp tới" tải ở đây (không trong card) vì card có thể
+  // đổi cột (portal → remount); tải trong card thì mỗi lần đổi cột lại rỗng
+  // rồi đầy, làm bố cục lật qua lại.
+  const today = calendarToday();
+  const upcomingCal = useLedgerLoad(
+    useCallback(
+      () =>
+        supplier
+          ? Promise.resolve(undefined)
+          : api.getCalendar(today, shiftDay(today, 13)),
+      [supplier, today],
+    ),
+  );
   const all = useMemo(() => data.data ?? [], [data.data]);
   const counts = Object.fromEntries(
     filters.map((f) => [f.key, all.filter(f.test).length]),
@@ -232,7 +246,40 @@ export function PartyBook({
   const sig = [filter, sortKey, q].join("|");
   const [paging, setPaging] = useState({ sig, n: PAGE });
   const limit = paging.sig === sig ? paging.n : PAGE;
-  const selected = initialId ?? rows[0]?.id ?? all[0]?.id;
+  // Chọn dòng tại chỗ (không điều hướng route mới) để trang không dựng lại từ
+  // đầu và giật; URL vẫn đổi theo để Back / chia sẻ link hoạt động.
+  const [picked, setPicked] = useState<{ from?: string; id?: string }>({
+    from: initialId,
+    id: initialId,
+  });
+  if (picked.from !== initialId) setPicked({ from: initialId, id: initialId });
+  const [pickedByClick, setPickedByClick] = useState(false);
+  useEffect(() => {
+    const base = supplier ? "/suppliers" : "/customers";
+    const onPop = () => {
+      const m = window.location.pathname.match(/^\/(customers|suppliers)\/([^/]+)$/);
+      if (window.location.pathname === base) setPicked((p) => ({ ...p, id: undefined }));
+      else if (m && "/" + m[1] === base) setPicked((p) => ({ ...p, id: m[2] }));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [supplier]);
+  const onListClick = (ev: React.MouseEvent) => {
+    if (ev.button !== 0) return;
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const a = (ev.target as Element).closest<HTMLAnchorElement>("a.pb-name");
+    const row = a?.closest<HTMLElement>('[data-testid^="party-row-"]');
+    if (!a || !row) return;
+    // Chặn ở pha capture để Link không điều hướng sang route mới.
+    ev.preventDefault();
+    ev.stopPropagation();
+    const id = row.dataset.testid!.slice("party-row-".length);
+    setPicked((p) => ({ ...p, id }));
+    setPickedByClick(true);
+    if (window.location.pathname !== a.pathname)
+      window.history.pushState(null, "", a.pathname);
+  };
+  const selected = picked.id ?? rows[0]?.id ?? all[0]?.id;
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
   // Card có ích lấp chỗ trống dưới bảng (sang cột ngắn hơn, không kéo giãn).
   const fillKeys = supplier
@@ -311,7 +358,7 @@ export function PartyBook({
             : "Tìm, lọc, sắp xếp; chọn một khách để xem chi tiết, lời hẹn và đối chiếu sổ."
         }
       >
-        <div className="pb-layout" ref={balanceBox}>
+        <div className="pb-layout" ref={balanceBox} onClickCapture={onListClick}>
           <div className="pb-col pb-col-left">
             <section
               className="card pb-master"
@@ -444,10 +491,9 @@ export function PartyBook({
           <div className="pb-col pb-col-right">
             {selected ? (
               <PartyDetail
-                key={selected}
                 id={selected}
                 role={role}
-                scrollOnLoad={!!initialId}
+                scrollOnLoad={!!initialId || pickedByClick}
                 slot={fillTarget}
                 count={fillCount}
               />
@@ -464,7 +510,7 @@ export function PartyBook({
                   limit={fillCount("upcoming")}
                 />
               ) : (
-                <CollectUpcoming limit={fillCount("upcoming")} />
+                <CollectUpcoming cal={upcomingCal.data} limit={fillCount("upcoming")} />
               )}
             </Filler>
           </div>
@@ -1091,6 +1137,20 @@ function PartyDetail({
   const [ledgerAll, setLedgerAll] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const scrolled = useRef(false);
+  // Đổi đối tác tại chỗ: đặt lại trạng thái riêng của đối tác trước (không
+  // remount, nên dữ liệu cũ vẫn hiện tới khi dữ liệu mới về — không nháy trống).
+  const [shownId, setShownId] = useState(id);
+  if (shownId !== id) {
+    setShownId(id);
+    setVoided(undefined);
+    setPromise(false);
+    setShare(false);
+    setLedgerFilter("all");
+    setLedgerAll(false);
+  }
+  useEffect(() => {
+    scrolled.current = false;
+  }, [id]);
   const load = useLedgerLoad(
     useCallback(async () => {
       const [detail, report] = await Promise.all([
@@ -1195,7 +1255,8 @@ function PartyDetail({
 
   return (
     <section
-      className="pb-detail party-detail"
+      className={"pb-detail party-detail" + (c.id !== id ? " pb-stale" : "")}
+      aria-busy={c.id !== id || undefined}
       ref={ref}
       data-testid="party-detail"
     >
@@ -1576,14 +1637,16 @@ function Filler({
 }
 
 /** Khách: các lời hẹn trả sắp tới (quá hẹn trước), từ lịch thu – trả. */
-function CollectUpcoming({ limit }: { limit?: number }) {
+function CollectUpcoming({
+  cal,
+  limit,
+}: {
+  cal: CalendarResponse | undefined;
+  limit?: number;
+}) {
   const { openEntry, canWrite } = useLedgerActions();
-  const today = calendarToday();
-  const cal = useLedgerLoad(
-    useCallback(() => api.getCalendar(today, shiftDay(today, 13)), [today]),
-  );
-  const items = cal.data
-    ? [...cal.data.overdue, ...cal.data.events]
+  const items = cal
+    ? [...cal.overdue, ...cal.events]
         .filter((e) => e.kind === "collect" && e.amount > 0)
         .slice(0, 10)
     : [];
