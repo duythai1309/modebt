@@ -24,7 +24,6 @@ import {
   Mic,
   ScanText,
   SquarePen,
-  Store,
   X,
 } from "lucide-react-native";
 import { T } from "../components/ui";
@@ -36,7 +35,7 @@ import { ActionCard } from "./ActionCard";
 import { ResultCard } from "./ResultCards";
 import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
-import { A, greeting, vnd } from "./theme";
+import { A, greeting } from "./theme";
 
 /** Cột nội dung giữa màn hình khi mở trên máy tính. */
 const COLUMN = 720;
@@ -44,7 +43,6 @@ const COLUMN = 720;
 /** Modebt AI: một màn hội thoại; trợ lý đọc sổ và chuẩn bị thao tác để xác nhận. */
 export function AiApp() {
   const insets = useSafeAreaInsets();
-  const { data } = useLedger();
   const agent = useAgent();
   const voice = useVoiceCommand();
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -180,15 +178,6 @@ export function AiApp() {
         open={drawer}
         onClose={() => setDrawer(false)}
         onNew={newChat}
-        shop={data?.shop.name ?? "Sổ của bạn"}
-        totals={
-          data
-            ? {
-                collect: data.reports.totalOutstanding,
-                pay: data.reports.totalPayable,
-              }
-            : null
-        }
         asked={agent.turns.filter(
           (t): t is Extract<AgentTurn, { role: "user" }> =>
             t.role === "user" && !!t.text,
@@ -421,7 +410,6 @@ function Welcome({
           }}
         >
           {greeting()}
-          {data?.shop.name ? `, ${data.shop.name}` : ""}
         </T>
         <T
           style={{
@@ -565,16 +553,12 @@ function Drawer({
   open,
   onClose,
   onNew,
-  shop,
-  totals,
   asked,
   onJump,
 }: {
   open: boolean;
   onClose: () => void;
   onNew: () => void;
-  shop: string;
-  totals: { collect: number; pay: number } | null;
   asked: { id: string; text?: string }[];
   onJump: (id: string) => void;
 }) {
@@ -644,41 +628,6 @@ function Drawer({
             label="Cuộc trò chuyện mới"
             onPress={onNew}
           />
-
-          <View
-            style={{
-              marginTop: 6,
-              padding: 14,
-              borderRadius: 16,
-              backgroundColor: A.surface,
-              gap: 6,
-            }}
-          >
-            <View
-              style={{ flexDirection: "row", gap: 8, alignItems: "center" }}
-            >
-              <Store size={18} color={A.muted} />
-              <T
-                weight="semi"
-                numberOfLines={1}
-                style={{ flex: 1, fontSize: 15 }}
-              >
-                {shop}
-              </T>
-            </View>
-            {totals && (
-              <T style={{ fontSize: 14, lineHeight: 21, color: A.muted }}>
-                Chưa thu{" "}
-                <T weight="semi" style={{ color: A.in, fontSize: 14 }}>
-                  {vnd(totals.collect)}
-                </T>
-                {"  ·  "}Cần trả{" "}
-                <T weight="semi" style={{ color: A.out, fontSize: 14 }}>
-                  {vnd(totals.pay)}
-                </T>
-              </T>
-            )}
-          </View>
 
           {asked.length > 0 && (
             <View style={{ marginTop: 10, gap: 2, flexShrink: 1 }}>

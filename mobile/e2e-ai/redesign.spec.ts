@@ -52,7 +52,7 @@ test("Modebt AI: màn trống gọn, ngăn kéo, menu +, ô soạn đổi mic �
   const drawer = page.getByTestId("ai-drawer");
   await expect(drawer).toBeVisible();
   await expect(drawer).toContainText("Cuộc trò chuyện mới");
-  await expect(drawer).toContainText("Chưa thu");
+  await expect(drawer).not.toContainText("Chưa thu");
   await basics(page);
   await page.getByRole("button", { name: "Đóng menu" }).first().click();
   await expect(drawer).toBeHidden();
