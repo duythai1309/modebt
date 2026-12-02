@@ -1,0 +1,81 @@
+{
+  "kind": "invoice",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "sales_invoice",
+    "handwritten",
+    "blurry"
+  ],
+  "expect": {
+    "docType": "sales_invoice",
+    "handwritten": true,
+    "formNo": null,
+    "series": null,
+    "invoiceNo": "0001224",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Công ty Minh Phát",
+      "taxCode": "0312345678",
+      "address": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+      "phone": "0901234567",
+      "bankAccount": null
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111",
+      "address": "12 Lê Lợi, TP. Hồ Chí Minh",
+      "phone": null,
+      "bankAccount": null
+    },
+    "paymentMethod": "CK",
+    "items": [
+      {
+        "name": "Bột giặt",
+        "unit": "Thùng",
+        "qty": 4,
+        "unitPrice": 75000,
+        "amount": 300000,
+        "note": null
+      },
+      {
+        "name": "Nước giải khát",
+        "unit": "Túi",
+        "qty": 5,
+        "unitPrice": 86000,
+        "amount": 430000,
+        "note": null
+      },
+      {
+        "name": "Gạo thơm",
+        "unit": "Thùng",
+        "qty": 1,
+        "unitPrice": 97000,
+        "amount": 97000,
+        "note": null
+      },
+      {
+        "name": "Dầu ăn",
+        "unit": "Túi",
+        "qty": 2,
+        "unitPrice": 108000,
+        "amount": 216000,
+        "note": null
+      }
+    ],
+    "subtotal": 1043000,
+    "nonTaxable": 0,
+    "vatRate": null,
+    "vatAmount": null,
+    "total": 1043000,
+    "totalInWords": "Một triệu không trăm bốn mươi ba nghìn đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "items_sum": true,
+      "total_math": true,
+      "words_match": true,
+      "date_valid": true,
+      "tax_code_valid": true
+    }
+  }
+}

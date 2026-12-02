@@ -1,0 +1,81 @@
+{
+  "kind": "invoice",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "receipt",
+    "printed",
+    "perspective"
+  ],
+  "expect": {
+    "docType": "receipt",
+    "handwritten": false,
+    "formNo": null,
+    "series": null,
+    "invoiceNo": "0001233",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Đại lý nước giải khát Thành Công",
+      "taxCode": "0312345678",
+      "address": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+      "phone": "0901234567",
+      "bankAccount": null
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111",
+      "address": "12 Lê Lợi, TP. Hồ Chí Minh",
+      "phone": null,
+      "bankAccount": null
+    },
+    "paymentMethod": "TM",
+    "items": [
+      {
+        "name": "Dầu ăn",
+        "unit": "Thùng",
+        "qty": 3,
+        "unitPrice": 97500,
+        "amount": 292500,
+        "note": null
+      },
+      {
+        "name": "Đường trắng",
+        "unit": "Túi",
+        "qty": 4,
+        "unitPrice": 108500,
+        "amount": 434000,
+        "note": null
+      },
+      {
+        "name": "Sữa tươi",
+        "unit": "Thùng",
+        "qty": 5,
+        "unitPrice": 119500,
+        "amount": 597500,
+        "note": null
+      },
+      {
+        "name": "Bột giặt",
+        "unit": "Túi",
+        "qty": 1,
+        "unitPrice": 130500,
+        "amount": 130500,
+        "note": null
+      }
+    ],
+    "subtotal": 1454500,
+    "nonTaxable": 0,
+    "vatRate": null,
+    "vatAmount": null,
+    "total": 1454500,
+    "totalInWords": "Một triệu bốn trăm năm mươi bốn nghìn năm trăm đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "items_sum": true,
+      "total_math": true,
+      "words_match": true,
+      "date_valid": true,
+      "tax_code_valid": true
+    }
+  }
+}

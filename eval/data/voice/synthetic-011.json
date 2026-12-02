@@ -1,0 +1,19 @@
+{
+  "transcript": "Quán cà phê Góc Phố mua chịu một triệu rưỡi.",
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Quán cà phê Góc Phố",
+    "amount": 1500000,
+    "kind": "credit"
+  },
+  "tags": [
+    "synthetic",
+    "tts",
+    "vi_VN",
+    "Linh",
+    "rate_220",
+    "clean"
+  ],
+  "referenceDate": "2026-12-02",
+  "source": "macOS say -v Linh + afconvert AAC, 10 commands × 4 acoustic profiles"
+}

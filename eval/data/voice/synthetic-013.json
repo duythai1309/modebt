@@ -1,0 +1,20 @@
+{
+  "transcript": "Nhập hai thùng nước của Đại lý nước giải khát Thành Công sáu trăm nghìn, hạn mười lăm ngày.",
+  "expect": {
+    "tool": "record_entry",
+    "partyName": "Đại lý nước giải khát Thành Công",
+    "amount": 600000,
+    "kind": "purchase",
+    "dueDate": "2026-12-17"
+  },
+  "tags": [
+    "synthetic",
+    "tts",
+    "vi_VN",
+    "Linh",
+    "rate_150",
+    "clean"
+  ],
+  "referenceDate": "2026-12-02",
+  "source": "macOS say -v Linh + afconvert AAC, 10 commands × 4 acoustic profiles"
+}

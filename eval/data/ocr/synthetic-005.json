@@ -1,0 +1,74 @@
+{
+  "kind": "invoice",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "vat_invoice",
+    "printed",
+    "dark"
+  ],
+  "expect": {
+    "docType": "vat_invoice",
+    "handwritten": false,
+    "formNo": "01GTKT0/001",
+    "series": "MD/26E",
+    "invoiceNo": "0001205",
+    "issueDate": "2026-12-02",
+    "seller": {
+      "name": "Đại lý nước giải khát Thành Công",
+      "taxCode": "0312345678",
+      "address": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+      "phone": "0901234567",
+      "bankAccount": null
+    },
+    "buyer": {
+      "name": "Tạp hóa Phú Lộc",
+      "taxCode": "0311111111",
+      "address": "12 Lê Lợi, TP. Hồ Chí Minh",
+      "phone": null,
+      "bankAccount": null
+    },
+    "paymentMethod": "TM",
+    "items": [
+      {
+        "name": "Sữa tươi",
+        "unit": "Thùng",
+        "qty": 5,
+        "unitPrice": 27500,
+        "amount": 137500,
+        "note": null
+      },
+      {
+        "name": "Bột giặt",
+        "unit": "Túi",
+        "qty": 1,
+        "unitPrice": 38500,
+        "amount": 38500,
+        "note": null
+      },
+      {
+        "name": "Nước giải khát",
+        "unit": "Thùng",
+        "qty": 2,
+        "unitPrice": 49500,
+        "amount": 99000,
+        "note": null
+      }
+    ],
+    "subtotal": 275000,
+    "nonTaxable": 0,
+    "vatRate": 0,
+    "vatAmount": 0,
+    "total": 275000,
+    "totalInWords": "Hai trăm bảy mươi lăm nghìn đồng",
+    "ledgerRole": "supplier",
+    "checks": {
+      "items_sum": true,
+      "total_math": true,
+      "words_match": true,
+      "date_valid": true,
+      "tax_code_valid": true,
+      "vat_math": true
+    }
+  }
+}

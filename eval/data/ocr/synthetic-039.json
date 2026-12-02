@@ -1,0 +1,52 @@
+{
+  "kind": "book",
+  "source": "Synthetic HTML rendered locally by eval/gen/ocr.mjs; all identities fictional",
+  "tags": [
+    "synthetic",
+    "book",
+    "handwritten",
+    "cropped"
+  ],
+  "expect": [
+    {
+      "partyName": "Quán cơm Bình Dân",
+      "role": "customer",
+      "kind": "credit",
+      "amount": 80000,
+      "date": "2026-12-02",
+      "dueDate": null,
+      "items": [],
+      "note": null
+    },
+    {
+      "partyName": "Quán cà phê Góc Phố",
+      "role": "customer",
+      "kind": "credit",
+      "amount": 150000,
+      "date": "2026-12-02",
+      "dueDate": null,
+      "items": [],
+      "note": null
+    },
+    {
+      "partyName": "Anh Tuấn",
+      "role": "customer",
+      "kind": "payment",
+      "amount": 220000,
+      "date": "2026-12-02",
+      "dueDate": null,
+      "items": [],
+      "note": null
+    },
+    {
+      "partyName": "Cô Lan",
+      "role": "customer",
+      "kind": "credit",
+      "amount": 290000,
+      "date": "2026-12-02",
+      "dueDate": null,
+      "items": [],
+      "note": null
+    }
+  ]
+}
