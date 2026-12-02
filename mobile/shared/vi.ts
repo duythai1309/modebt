@@ -68,11 +68,17 @@ export function parseAmountVi(text: string): number | null {
   const s = normalizeVi(text);
   const hits: { index: number; value: number }[] = [];
   const units =
-    /\b(\d+(?:[.,]\d+)?)\s*(trieu|tr|nghin|ngan|k)(?![a-z])(?:\s*(\d{1,3})(?!\d))?/g;
+    /\b(\d+(?:[.,]\d+)?)\s*(ty|trieu|tr|nghin|ngan|k)(?![a-z])(?:\s*(ruoi)\b|\s*(\d{1,3})(?!\d))?/g;
   for (const m of s.matchAll(units)) {
-    const million = m[2] === "tr" || m[2] === "trieu";
-    const base = Number(m[1].replace(",", ".")) * (million ? 1_000_000 : 1_000);
-    const tail = million && m[3] ? Number(m[3]) * 10 ** (6 - m[3].length) : 0;
+    // Vòng 12: "2 triệu rưỡi" = 2.500.000, "1 tỷ" = 1.000.000.000.
+    const unit =
+      m[2] === "ty" ? 1e9 : m[2] === "tr" || m[2] === "trieu" ? 1e6 : 1e3;
+    const base = Number(m[1].replace(",", ".")) * unit;
+    const tail = m[3]
+      ? unit / 2
+      : unit >= 1e6 && m[4]
+        ? Number(m[4]) * 10 ** (Math.log10(unit) - m[4].length)
+        : 0;
     hits.push({ index: m.index!, value: Math.round(base + tail) });
   }
   for (const m of s.matchAll(
