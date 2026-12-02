@@ -66,6 +66,7 @@ export function createApi(
     body?: unknown,
     multipart = false,
     externalSignal?: AbortSignal,
+    timeoutMs = 45000,
   ): Promise<T> {
     const accessToken = await token();
     const headers: Record<string, string> = {
@@ -76,7 +77,7 @@ export function createApi(
     const cancel = () => abort.abort();
     if (externalSignal?.aborted) cancel();
     externalSignal?.addEventListener("abort", cancel);
-    const timer = setTimeout(() => abort.abort(), 45000);
+    const timer = setTimeout(() => abort.abort(), timeoutMs);
     try {
       const response = await fetcher(`${base.replace(/\/$/, "")}/api/${path}`, {
         method,
@@ -114,6 +115,7 @@ export function createApi(
     }
   }
   return {
+    agentImage: (form: FormData, signal?: AbortSignal) => request<AgentResponse>("ai/agent/image", "POST", form, true, signal, 120000),
     agent: (body: AgentRequest, signal?: AbortSignal) => request<AgentResponse>("ai/agent", "POST", body, false, signal),
     confirmAction: (id: string, body: ConfirmAction) => request<ConfirmResult>(`ai/agent/actions/${encodeURIComponent(id)}/confirm`, "POST", body),
     cancelAction: (id: string) => request<{ ok: true }>(`ai/agent/actions/${encodeURIComponent(id)}/cancel`, "POST"),

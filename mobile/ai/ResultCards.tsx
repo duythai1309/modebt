@@ -143,6 +143,7 @@ export function ResultCard({ card }: { card: AgentCard }) {
       </View>
     );
   }
+  if (card.type !== "totals") return null; // Lead supplies document/book renderers.
   return (
     <View style={box}>
       <T weight="bold" style={{ fontSize: 15 }}>
