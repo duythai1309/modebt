@@ -36,6 +36,7 @@
 
 ## Kiểm tra trước khi báo xong
 - `npx tsc --noEmit`, `npm run lint`, unit `npx vitest run`.
+- Mock dev server: `NEXT_PUBLIC_MOCK=1 npx next dev -p <port>` (chỉ 1 dev server mỗi thư mục; tắt trước khi chạy e2e cùng cổng).
 - e2e mock trang mình sửa (cổng riêng, KHÔNG dùng 3100/3101/3102/3105/3109): Codex dùng PLAYWRIGHT_PORT=3121, Claude dùng 3122.
 - Chụp màn hình 1440 + 390: `node scripts/qa/r11-screens.mjs http://localhost:<port> blocks 1440,390` (mock dev server ở cổng riêng), overflowX phải = 0; so với ảnh tham chiếu.
 - Commit trên nhánh của mình, báo lại: commit hash, kết quả kiểm tra, đường dẫn ảnh chụp.
