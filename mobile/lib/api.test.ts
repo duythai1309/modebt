@@ -205,3 +205,10 @@ it("agentImage sends multipart bearer with text/history and no JSON content-type
     }),
   );
 });
+
+it("B3 rechecks session once after a GET 401, using the refreshed token",async()=>{
+ const token=vi.fn().mockResolvedValueOnce("old").mockResolvedValueOnce("new");const fetcher=vi.fn().mockResolvedValueOnce(new Response("",{status:401})).mockResolvedValueOnce(Response.json({id:"same-shop"}));const api=createApi("http://fake.test",token,fetcher);expect(await api.getShop()).toMatchObject({id:"same-shop"});expect(token).toHaveBeenLastCalledWith(true);expect(fetcher.mock.calls[1][1].headers.Authorization).toBe("Bearer new");
+});
+it("B3 never silently retries a write against a newly selected account",async()=>{
+ const token=vi.fn().mockResolvedValueOnce("old").mockResolvedValueOnce("different");const fetcher=vi.fn().mockResolvedValue(new Response('{"error":"Đăng nhập lại"}',{status:401}));const api=createApi("http://fake.test",token,fetcher);await expect(api.createCustomer({name:"Cô Lan"})).rejects.toMatchObject({status:401});expect(token).toHaveBeenLastCalledWith(true);expect(fetcher).toHaveBeenCalledTimes(1);
+});

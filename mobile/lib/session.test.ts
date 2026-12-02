@@ -1,3 +1,4 @@
+vi.mock("react-native", () => ({ Platform: { OS: "web" } }));
 import { it, expect, vi, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -38,7 +39,7 @@ it("reuses a saved anonymous session and persists through AsyncStorage", async (
     expect.objectContaining({
       auth: expect.objectContaining({
         persistSession: true,
-        detectSessionInUrl: false,
+        detectSessionInUrl: true,
       }),
     }),
   );
@@ -55,10 +56,17 @@ it("shares concurrent anonymous sign-ins and permits retry after an error", asyn
       error: null,
     });
   const { ensureSession } = await import("./session");
-  const a = ensureSession(),
-    b = ensureSession();
+  const a = ensureSession(true),
+    b = ensureSession(true);
   expect(a).toBe(b);
   await expect(a).rejects.toThrow("Chưa mở được phiên ẩn danh");
-  expect((await ensureSession()).access_token).toBe("new");
+  expect((await ensureSession(true)).access_token).toBe("new");
   expect(mocks.signInAnonymously).toHaveBeenCalledTimes(2);
+});
+
+it("B3 never creates an anonymous identity without a deliberate choice", async () => {
+  mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+  const { ensureSession } = await import("./session");
+  await expect(ensureSession()).rejects.toThrow("sổ tạm");
+  expect(mocks.signInAnonymously).not.toHaveBeenCalled();
 });

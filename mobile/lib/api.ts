@@ -41,6 +41,8 @@ import type {
   TodoResponse,
   AgentRequest,
   AgentResponse,
+  AgentHistory,
+  HistoryTurn,
   AgentImageEvent,
   ConfirmAction,
   ConfirmPlan,
@@ -58,7 +60,7 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
-export type TokenSource = () => Promise<string>;
+export type TokenSource = (force?: boolean) => Promise<string>;
 export function createApi(
   base: string,
   token: TokenSource,
@@ -87,7 +89,7 @@ export function createApi(
     externalSignal?.addEventListener("abort", cancel);
     const timer = setTimeout(() => abort.abort(), timeoutMs);
     try {
-      const response = await fetcher(`${base.replace(/\/$/, "")}/api/${path}`, {
+      let response = await fetcher(`${base.replace(/\/$/, "")}/api/${path}`, {
         method,
         headers,
         body:
@@ -98,6 +100,20 @@ export function createApi(
               : JSON.stringify(body),
         signal: abort.signal,
       });
+      if (response.status === 401) {
+        const fresh = await token(true);
+        if (method === "GET") {
+          const retryHeaders = { ...headers };
+          delete retryHeaders.Authorization;
+          if (fresh) retryHeaders.Authorization = `Bearer ${fresh}`;
+          response = await fetcher(`${base.replace(/\/$/, "")}/api/${path}`, {
+            method,
+            headers: retryHeaders,
+            signal: abort.signal,
+            credentials: "same-origin",
+          });
+        }
+      }
       if (
         response.ok &&
         onEvent &&
@@ -133,6 +149,15 @@ export function createApi(
     }
   }
   return {
+    getHistory: (options: { before?: string; actionIds?: string[] } = {}) => {
+      const q = new URLSearchParams({ limit: "50" });
+      if (options.before) q.set("before", options.before);
+      if (options.actionIds?.length)
+        q.set("actionIds", options.actionIds.join(","));
+      return request<AgentHistory>(`ai/history?${q}`);
+    },
+    appendHistory: (body: { turns: HistoryTurn[] }) =>
+      request<{ ok: true }>("ai/history", "POST", body),
     confirmPlan: (id: string, body: ConfirmPlan) =>
       request<PlanResult>(
         `ai/agent/plans/${encodeURIComponent(id)}/confirm`,

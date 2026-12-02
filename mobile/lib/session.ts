@@ -1,4 +1,5 @@
 import "react-native-url-polyfill/auto";
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createClient,
@@ -20,14 +21,26 @@ export function supabase() {
       storage: AsyncStorage,
       autoRefreshToken: true,
       persistSession: true,
-      detectSessionInUrl: false,
+      detectSessionInUrl: Platform.OS === "web",
+      flowType: "pkce",
       lock: processLock,
     },
   });
   return client;
 }
 let pending: Promise<Session> | null = null;
-export function ensureSession() {
+export async function peekSession() {
+  if (
+    !process.env.EXPO_PUBLIC_SUPABASE_URL ||
+    !process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  )
+    return null;
+  const current = await supabase().auth.getSession();
+  if (current.error)
+    throw new Error("Chưa tải được phiên sổ. Bạn thử lại nhé.");
+  return current.data.session;
+}
+export function ensureSession(allowAnonymous = false) {
   if (pending) return pending;
   pending = (async () => {
     const auth = supabase().auth;
@@ -35,6 +48,8 @@ export function ensureSession() {
     if (current.error)
       throw new Error("Chưa tải được phiên sổ. Kiểm tra kết nối và thử lại.");
     if (current.data.session) return current.data.session;
+    if (!allowAnonymous)
+      throw new Error("Bạn đăng nhập hoặc chọn dùng sổ tạm trước nhé.");
     const created = await auth.signInAnonymously();
     if (created.error)
       throw new Error(
