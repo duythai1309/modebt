@@ -202,3 +202,24 @@ it("compares monthly profit by code, forecasts overdue dues and never ranks an u
     ],
   });
 });
+
+it("asks for a missing collection promise date instead of guessing today", () => {
+  const r = runCodeSkill("collect_priority", { createPromises: true }, ctx);
+  expect(r.cards.some((c) => c.type === "plan")).toBe(false);
+  expect(r.reply).toContain("ngày nào");
+  expect(
+    runCodeSkill(
+      "collect_priority",
+      { createPromises: true, dueDate: "2026-12-03" },
+      ctx,
+    ).cards[1],
+  ).toMatchObject({
+    plan: {
+      items: expect.arrayContaining([
+        expect.objectContaining({
+          promise: expect.objectContaining({ dueDate: "2026-12-03" }),
+        }),
+      ]),
+    },
+  });
+});

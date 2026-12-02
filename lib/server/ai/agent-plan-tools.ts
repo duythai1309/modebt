@@ -24,8 +24,9 @@ import {
   round14Intent,
 } from "@/lib/core/skills";
 import type { AgentContext } from "@/lib/core/agent-mock";
-import { agentReply } from "@/lib/core/agent-mock";
+import { agentReply, agentDate } from "@/lib/core/agent-mock";
 import { normalizeVi, parseAmountVi } from "@/lib/core/vi";
+import { calendarToday } from "@/lib/core/calendar";
 import { statedNumbers } from "@/lib/core/number-guard";
 import { formatVnd } from "@/lib/core/format";
 import type { ShopContext } from "../store";
@@ -129,7 +130,18 @@ export async function executeExtra(
   if (tool === "run_skill") {
     const { name, args } = extraSchemas.run_skill.parse(raw);
     const text = req.messages.at(-1)!.text;
-    const requested = round14Intent(text);
+    const asksForDate = /ngày nào|bao nhiêu/.test(
+      req.messages.at(-2)?.text ?? "",
+    );
+    const previous = asksForDate
+      ? req.messages
+          .slice(0, -1)
+          .filter((m) => m.role === "user")
+          .reverse()
+          .map((m) => round14Intent(m.text))
+          .find((r) => r && "name" in r)
+      : null;
+    const requested = round14Intent(text) ?? previous;
     if (!requested || !("name" in requested) || requested.name !== name)
       throw new Error(
         "Bạn cần yêu cầu đúng kỹ năng trước khi chuẩn bị kế hoạch.",
@@ -143,9 +155,25 @@ export async function executeExtra(
       )
     )
       throw new Error("Số tiền cần có trong lời của bạn.");
-    if (args.createPromises && !/hen/.test(normalizeVi(text)))
+    if (
+      args.createPromises &&
+      !/hen/.test(
+        normalizeVi(
+          asksForDate
+            ? req.messages
+                .filter((m) => m.role === "user")
+                .slice(-2)
+                .map((m) => m.text)
+                .join(" ")
+            : text,
+        ),
+      )
+    )
       throw new Error("Bạn cần yêu cầu lập lời hẹn trước.");
-    if (args.dueDate && !text.includes(args.dueDate))
+    if (
+      args.dueDate &&
+      agentDate(text, calendarToday(new Date(ledger.now))) !== args.dueDate
+    )
       throw new Error("Bạn cho biết ngày hẹn cụ thể nhé.");
     return runCodeSkill(name, args, {
       ...ledger,

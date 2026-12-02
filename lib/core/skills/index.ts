@@ -406,8 +406,8 @@ export function runCodeSkill(
         return (
           Number(y.due) - Number(x.due) ||
           y.late - x.late ||
-          y.missed - x.missed ||
           b.balance - a.balance ||
+          y.missed - x.missed ||
           a.id.localeCompare(b.id)
         );
       })
@@ -427,6 +427,10 @@ export function runCodeSkill(
         })),
       },
     ];
+    if (args.createPromises && !args.dueDate && !ctx.viewer) {
+      r.reply = "Bạn muốn hẹn khách thanh toán ngày nào?";
+      return r;
+    }
     if (args.createPromises && !ctx.viewer)
       r.cards.push({
         type: "plan",
@@ -449,13 +453,13 @@ export function runCodeSkill(
         ),
       });
     r.reply =
-      "Mình ưu tiên khách đến/quá hẹn, thời gian trễ và lỡ hẹn, rồi số tiền. Bạn xem lý do từng khách nhé.";
+      "Mình ưu tiên khách đến/quá hẹn, thời gian trễ, số tiền và lỡ hẹn. Bạn xem lý do từng khách nhé.";
   } else if (name === "supplier_payment_plan") {
     const total = (ctx.cash?.cash ?? 0) + (ctx.cash?.bank ?? 0),
       available = Math.max(0, total - (args.reserve ?? 0));
     let remaining = available;
     const dues = (ctx.events ?? [])
-      .filter((e) => e.kind === "pay")
+      .filter((e) => e.kind === "pay" && e.date <= shiftDay(today, 30))
       .sort(
         (a, b) =>
           a.date.localeCompare(b.date) || a.partyId.localeCompare(b.partyId),
@@ -640,6 +644,14 @@ export function mockSkill(
     }
     if (intent.name === "collect_priority" && /lap.*hen|tao.*hen/.test(q))
       args.createPromises = true;
+    if (args.createPromises) {
+      const date = text.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
+      if (date && z.iso.date().safeParse(date).success) args.dueDate = date;
+      else if (/ngay mai/.test(q))
+        args.dueDate = shiftDay(calendarToday(new Date(ctx.now)), 1);
+      else if (/hom nay/.test(q))
+        args.dueDate = calendarToday(new Date(ctx.now));
+    }
     return runCodeSkill(intent.name as CodeSkillName, args, ctx);
   }
   if (intent.name === "business_advice") {
