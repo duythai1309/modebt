@@ -43,6 +43,7 @@ import type {
   AgentResponse,
   AgentHistory,
   HistoryTurn,
+  HistoryScope,
   AgentImageEvent,
   ConfirmAction,
   ConfirmPlan,
@@ -149,14 +150,24 @@ export function createApi(
     }
   }
   return {
-    getHistory: (options: { before?: string; actionIds?: string[] } = {}) => {
+    getHistory: (
+      options: {
+        before?: string;
+        actionIds?: string[];
+        scope?: HistoryScope;
+      } = {},
+    ) => {
       const q = new URLSearchParams({ limit: "50" });
+      if (options.scope) {
+        q.set("shopId", options.scope.shopId);
+        q.set("userId", options.scope.userId);
+      }
       if (options.before) q.set("before", options.before);
       if (options.actionIds?.length)
         q.set("actionIds", options.actionIds.join(","));
       return request<AgentHistory>(`ai/history?${q}`);
     },
-    appendHistory: (body: { turns: HistoryTurn[] }) =>
+    appendHistory: (body: { turns: HistoryTurn[]; scope?: HistoryScope }) =>
       request<{ ok: true }>("ai/history", "POST", body),
     confirmPlan: (id: string, body: ConfirmPlan) =>
       request<PlanResult>(

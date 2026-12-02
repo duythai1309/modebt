@@ -1,17 +1,21 @@
 "use client";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {sendEmailLogin,safeLoginNext,type EmailLoginResult} from "@/lib/core/email-login";
+import {
+  sendEmailLogin,
+  safeLoginNext,
+  type EmailLoginResult,
+} from "@/lib/core/email-login";
 import { auth } from "@/lib/client/auth";
 
 // Email sign-in. Supabase's default email (no custom SMTP) contains a sign-in link, so the link is the main path.
 // The 6-digit code field is kept for when a custom SMTP template includes {{ .Token }}.
 export function LoginForm() {
   const router = useRouter();
-  const params=useSearchParams();
-  const next=safeLoginNext(params.get("next"));
+  const params = useSearchParams();
+  const next = safeLoginNext(params.get("next"));
   const linkError = params.get("error") === "link";
-  const [flow,setFlow]=useState<EmailLoginResult|null>(null);
+  const [flow, setFlow] = useState<EmailLoginResult | null>(null);
   const [email, setEmail] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
@@ -35,15 +39,30 @@ export function LoginForm() {
         setBusy(true);
         setError("");
         try {
-          if(sent){const {error}=await auth().auth.verifyOtp({email,token,type:flow?.verificationType??"email"});if(error)throw error;}
-          else setFlow(await sendEmailLogin(auth().auth,email,`${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`));
+          if (sent) {
+            const { error } = await auth().auth.verifyOtp({
+              email,
+              token,
+              type: flow?.verificationType ?? "email",
+            });
+            if (error) throw error;
+          } else
+            setFlow(
+              await sendEmailLogin(
+                auth().auth,
+                email,
+                `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+              ),
+            );
           if (sent) router.replace(next);
           else setSent(true);
         } catch (e) {
           setError(
-            !sent && e instanceof Error ? e.message : sent
-              ? "Mã không đúng hoặc đã hết hạn"
-              : "Chưa gửi được email. Bạn kiểm tra địa chỉ và thử lại sau ít phút.",
+            !sent && e instanceof Error
+              ? e.message
+              : sent
+                ? "Mã không đúng hoặc đã hết hạn"
+                : "Chưa gửi được email. Bạn kiểm tra địa chỉ và thử lại sau ít phút.",
           );
         } finally {
           setBusy(false);
@@ -60,7 +79,11 @@ export function LoginForm() {
           onChange={(e) => setEmail(e.target.value)}
         />
       </label>
-      {flow && <p role="status" className="muted">{flow.notice}</p>}
+      {flow && (
+        <p role="status" className="muted">
+          {flow.notice}
+        </p>
+      )}
       {sent && (
         <p className="muted">
           Đã gửi email tới {email}. Mở email trên{" "}

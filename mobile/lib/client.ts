@@ -27,7 +27,7 @@ function setIdentity(next: AccountIdentity | null) {
 }
 export function cookieIdentity(
   fetcher: typeof fetch = fetch,
-  force=false,
+  force = false,
 ): Promise<AccountIdentity | null> {
   if (
     Platform.OS !== "web" ||
@@ -52,16 +52,16 @@ export function cookieIdentity(
       throw new Error("Chưa kết nối được. Bạn kiểm tra mạng rồi thử lại nhé.");
     })
     .finally(() => {
-      if(cookiePending===pending)cookiePending = null;
+      if (cookiePending === pending) cookiePending = null;
     });
-  cookiePending=pending;
+  cookiePending = pending;
   return pending;
 }
 export async function sharesWebSession(fetcher: typeof fetch = fetch) {
   return !!(await cookieIdentity(fetcher));
 }
 export async function apiToken(force = false) {
-  const cookie = await cookieIdentity(fetch,force);
+  const cookie = await cookieIdentity(fetch, force);
   if (cookie && !cookie.isAnonymous) {
     setIdentity(cookie);
     return "";

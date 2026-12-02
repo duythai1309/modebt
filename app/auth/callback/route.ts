@@ -5,12 +5,14 @@ import { createClient } from "@/lib/server/supabase";
 // Magic-link landing: Supabase redirects here with ?code=... (PKCE). Exchange it for a session cookie.
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const next=safeLoginNext(url.searchParams.get("next"));
+  const next = safeLoginNext(url.searchParams.get("next"));
   const code = url.searchParams.get("code");
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
   }
-  return NextResponse.redirect(new URL(`/login?error=link&next=${encodeURIComponent(next)}`, url.origin));
+  return NextResponse.redirect(
+    new URL(`/login?error=link&next=${encodeURIComponent(next)}`, url.origin),
+  );
 }

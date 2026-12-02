@@ -37,6 +37,12 @@ const ResponseSchema = z.custom<AgentResponse>((raw) => {
   );
 });
 export const HistoryAppend = z.strictObject({
+  scope: z
+    .object({
+      shopId: z.string().min(1).max(120),
+      userId: z.string().min(1).max(120),
+    })
+    .optional(),
   turns: z
     .array(
       z.discriminatedUnion("role", [
@@ -86,7 +92,12 @@ async function storedActions(ctx: ShopContext, ids: string[]) {
   );
 }
 export async function appendHistory(ctx: ShopContext, raw: unknown) {
-  const { turns } = HistoryAppend.parse(raw);
+  const { turns, scope } = HistoryAppend.parse(raw);
+  if (scope && (scope.shopId !== ctx.shop.id || scope.userId !== ctx.userId))
+    throw new HttpError(
+      409,
+      "Phiên đăng nhập đã đổi. Bạn tải lại sổ trước khi đồng bộ nhé.",
+    );
   const rows = await storedActions(
     ctx,
     flatten(turns).map((a) => a.id),
@@ -139,6 +150,13 @@ export async function readHistory(
   ctx: ShopContext,
   url: URL,
 ): Promise<AgentHistory> {
+  const expectedShop = url.searchParams.get("shopId"),
+    expectedUser = url.searchParams.get("userId");
+  if (
+    (expectedShop && expectedShop !== ctx.shop.id) ||
+    (expectedUser && expectedUser !== ctx.userId)
+  )
+    throw new HttpError(409, "Phiên đăng nhập đã đổi. Bạn tải lại sổ nhé.");
   const limit = z.coerce
     .number()
     .int()

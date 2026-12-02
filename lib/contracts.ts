@@ -708,3 +708,5 @@ export type HistoryTurn = { id:string; createdAt?:string } & (
 );
 export type HistoryActionState={status:"pending"|"done"|"cancelled"|"expired"|"unavailable";result?:ConfirmResult};
 export type AgentHistory={turns:HistoryTurn[];actions:Record<string,HistoryActionState>;nextCursor:string|null};
+
+export type HistoryScope = { shopId: string; userId: string };

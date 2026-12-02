@@ -42,8 +42,8 @@ function fixture() {
   };
   const scopes: unknown[][] = [];
   const from = (table: string) => {
-    let filters: ((r: Row) => boolean)[] = [],
-      limit = Infinity;
+    const filters: ((r: Row) => boolean)[] = [];
+    let limit = Infinity;
     const orders: { field: string; asc: boolean }[] = [];
     const q: Record<string, unknown> = {};
     q.select = () => q;
@@ -272,4 +272,28 @@ it("hydrates confirmed, undone, expired and unknown/foreign actions from server 
     await GET(new Request("http://localhost/api/ai/history"))
   ).json();
   expect(result.actions[aid].status).toBe("unavailable");
+});
+
+it("rejects an old device queue after the active account/shop changes", async () => {
+  const f = fixture();
+  const r = await POST(
+    new Request("http://localhost/api/ai/history", {
+      method: "POST",
+      body: JSON.stringify({
+        scope: { shopId: "old-shop", userId: "old-user" },
+        turns: [
+          { id: "old", role: "user", text: "Tin riêng cũ", source: "text" },
+        ],
+      }),
+    }),
+  );
+  expect(r.status).toBe(409);
+  expect(f.data.agent_turns).toEqual([]);
+  expect(
+    (
+      await GET(
+        new Request("http://localhost/api/ai/history?userId=someone-else"),
+      )
+    ).status,
+  ).toBe(409);
 });
