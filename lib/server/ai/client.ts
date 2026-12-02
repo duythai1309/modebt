@@ -15,3 +15,10 @@ export function redactPhones(text: string): string {
     "[đã ẩn SĐT]",
   );
 }
+
+// Every AI feature falls back to rules on error. Log why (status/code only, never user text),
+// otherwise a model that rejects every call looks exactly like a working one.
+export function logAiFallback(feature: string, error: unknown) {
+  const e = error as { status?: number; code?: string; name?: string; message?: string };
+  console.warn("[ai-fallback]", feature, e?.status ?? "", e?.code ?? e?.name ?? "", String(e?.message ?? "").slice(0, 160));
+}

@@ -1,7 +1,8 @@
 import type { RiskReason } from "@/lib/contracts";
 import { explainRisk } from "@/lib/core/ledger";
 import { numericValues } from "./reminder";
-import { redactPhones, getAi, type Ai } from "./client";
+import { plainText } from "./persona";
+import { redactPhones, getAi, type Ai, logAiFallback } from "./client";
 export async function explainRiskAi(
   reasons: RiskReason[],
   name: string,
@@ -18,7 +19,7 @@ export async function explainRiskAi(
       input: redactPhones(JSON.stringify({ name, reasons, fallback })),
       max_output_tokens: 300,
     });
-    const text = response.output_text.trim();
+    const text = plainText(response.output_text);
     const allowed = reasons.map((r) => r.value);
     if (
       text &&
@@ -27,7 +28,8 @@ export async function explainRiskAi(
       numericValues(text).every((v) => allowed.includes(v))
     )
       return text;
-  } catch {
+  } catch (error) {
+    logAiFallback("risk", error);
     /* Keep the rule-based explanation. */
   }
   return fallback;

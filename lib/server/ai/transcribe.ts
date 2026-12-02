@@ -2,6 +2,7 @@ import { correctVoiceNames } from "@/lib/core/voice-text";
 import OpenAI from "openai";
 import type { TranscribeResponse } from "@/lib/contracts";
 import { HttpError } from "../http";
+import { logAiFallback } from "./client";
 
 type Transcriber = {
   model: string;
@@ -64,7 +65,8 @@ export async function transcribe(
         names.slice(0, 50).join(", "),
     });
     return { text: correctVoiceNames(result.text, names) };
-  } catch {
+  } catch (error) {
+    logAiFallback("transcribe", error);
     throw new HttpError(502, "Chưa chuyển được giọng nói. Vui lòng thử lại.");
   }
 }

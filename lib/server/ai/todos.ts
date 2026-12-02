@@ -2,7 +2,7 @@ import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { TodoItem, TodoResponse } from "@/lib/contracts";
 import { formatVnd } from "@/lib/core/format";
-import { type Ai } from "./client";
+import { type Ai, logAiFallback } from "./client";
 
 const Output = z.object({
   summary: z.string().trim().min(1).max(240),
@@ -29,7 +29,7 @@ function numbers(text: string) {
   );
 }
 function validCopy(copy: string, source: string) {
-  if (/nợ|[<>]|(?:triệu|nghìn|ngàn|tỷ|tỉ|trăm|mươi|chục)(?!\p{L})/iu.test(copy))
+  if (/nợ|[<>*#`]|(?:triệu|nghìn|ngàn|tỷ|tỉ|trăm|mươi|chục)(?!\p{L})/iu.test(copy))
     return false;
   // Reject money spelled out in words; the ledger supplies VND as digits.
   if (
@@ -108,7 +108,8 @@ export async function rewriteTodos(
     }
     const ordered = base.items.map(t => items.find(candidate => candidate.id === t.id)!);
     return { ...base, items: ordered, summary: copy.summary, usedAi: true };
-  } catch {
+  } catch (error) {
+    logAiFallback("todos", error);
     return base;
   }
 }

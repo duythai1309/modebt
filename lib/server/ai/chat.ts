@@ -10,7 +10,8 @@ import {
 } from "@/lib/core/shop-chat";
 import { allowedNumbers, unbacked } from "@/lib/core/number-guard";
 import { normalizeVi } from "@/lib/core/vi";
-import { getAi, type Ai } from "./client";
+import { getAi, type Ai, logAiFallback } from "./client";
+import { plainText } from "./persona";
 
 const Output = z.object({
   topic: z.enum(["shop", "off_topic"]),
@@ -109,7 +110,8 @@ export async function answerChat(
       )
     )
       return fallback;
-    let answer = value.answer.replace(/\*\*/g, "").trim();
+    let answer = plainText(value.answer);
+    value.suggestions = value.suggestions.map(plainText);
     // Vòng 12: câu ngoài phạm vi không kèm số liệu; mọi số/ngày phải có trong dữ liệu đã gửi.
     if (value.topic === "off_topic")
       return {
@@ -158,7 +160,8 @@ export async function answerChat(
       suggestions: value.suggestions,
       usedAi: true,
     };
-  } catch {
+  } catch (error) {
+    logAiFallback("chat", error);
     return fallback;
   }
 }

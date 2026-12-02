@@ -8,7 +8,7 @@ import type { ChatCompletionMessageParam } from "openai/resources/chat/completio
 import type { AgentRequest, AgentResponse } from "@/lib/contracts";
 import { agentIntent, agentReply } from "@/lib/core/agent-mock";
 import { MAX_ACTIONS, resolveTurn } from "@/lib/core/agent-context";
-import { getAi, type Ai } from "./client";
+import { getAi, type Ai, logAiFallback } from "./client";
 import {
   agentTools,
   executeAgentTool,
@@ -230,7 +230,8 @@ async function answerAgent(
       )
         break;
     }
-  } catch {
+  } catch (error) {
+    logAiFallback("agent", error);
     /* Keep completed tools, otherwise use the deterministic interpreter. */
   }
   if (!r14 && intent && writeNames.has(intent) && !answer?.actions.length)

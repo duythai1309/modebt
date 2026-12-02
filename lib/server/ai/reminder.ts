@@ -1,7 +1,7 @@
 import type { Customer, Shop, Entry, Promise_, Tone } from "@/lib/contracts";
 import { balance, oldestUnpaidAt, lastPaymentAt } from "@/lib/core/ledger";
 import { formatVnd } from "@/lib/core/format";
-import { getAi, redactPhones, type Ai } from "./client";
+import { getAi, redactPhones, type Ai, logAiFallback } from "./client";
 const dayMonth = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Ho_Chi_Minh",
@@ -90,7 +90,8 @@ export async function writeReminder(
     // Vòng 12: never send the word "nợ", whatever the model wrote.
     if (checkNumbers(message, facts) && !/(?<!\p{L})nợ(?!\p{L})/iu.test(message))
       return { message, usedAi: true };
-  } catch {
+  } catch (error) {
+    logAiFallback("reminder", error);
     /* Deterministic template is available even if AI is down. */
   }
   return fallback;

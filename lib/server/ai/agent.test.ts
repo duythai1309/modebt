@@ -110,3 +110,19 @@ it("strips markdown the model adds: the apps render replies as plain text (scree
   );
   expect(r.reply).not.toContain("**");
 });
+
+it("logs why the model path fell back (status only, no user text) instead of failing silently", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const create = vi.fn(async () => {
+    throw Object.assign(new Error("Function tools with reasoning_effort are not supported"), { status: 400 });
+  });
+  const r = await runAgent(
+    { source: "text", messages: [{ role: "user", text: "Ngày mai nên ưu tiên liên hệ ai trước?" }] },
+    ctx,
+    { client: { chat: { completions: { create } } }, model: "fake" } as unknown as Ai,
+  );
+  expect(r.usedAi).toBe(false);
+  expect(warn).toHaveBeenCalledWith("[ai-fallback]", "agent", 400, expect.anything(), expect.stringContaining("reasoning_effort"));
+  expect(JSON.stringify(warn.mock.calls)).not.toContain("ưu tiên");
+  warn.mockRestore();
+});
