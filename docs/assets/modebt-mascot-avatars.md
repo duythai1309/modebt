@@ -33,3 +33,9 @@ Theo phản hồi chủ sản phẩm: bỏ khối tròn/mặt trắng, chuyển 
 - `/illustrations/dollar-mascot-cartoon.png`: PNG RGBA 1254×1254, nền trong suốt; dấu `$` magenta có mắt to, biểu cảm tinh nghịch, găng tay trắng và giày tím. Minh họa 2D cartoon tạo bằng imagegen, giữ nguyên pixel/alpha bản gốc.
 - `/illustrations/dollar-mascot-cartoon-thinking.svg`: bọc PNG gốc bằng SVG tự chứa (data URI) để xoay như đồng xu, nhún và chạy ba chấm. Không cần tải tài nguyên ngoài; hỗ trợ giảm chuyển động. 224×128 viewBox, gợi ý hiển thị 112×64 hoặc 84×48.
 - Demo `/illustrations/mascot-preview.html` đang hiển thị lựa chọn cartoon mới nhất. Các bản trước giữ nguyên file riêng.
+
+## Tư thế suy nghĩ + xoay tròn thực sự
+
+- `/illustrations/dollar-mascot-thoughtful.png`: chỉnh biểu cảm bằng imagegen, giữ phong cách/nhận diện; tay chống cằm, tay đỡ khuỷu, mắt nhìn lên, miệng nhỏ và chân đứng gọn. PNG gốc RGBA nền trong suốt.
+- `/illustrations/dollar-mascot-thoughtful-thinking.svg`: 256×160 viewBox, khung đủ chỗ xoay; dùng `rotate(0deg)` → `rotate(360deg)` quanh tâm, không dùng rotateY/rotateX/scaleX. Giữ dáng suy nghĩ một nhịp rồi xoay tròn, ba chấm tiếp tục chạy. Gợi ý hiển thị 128×80 hoặc 96×60.
+- Demo hiện chọn bộ thoughtful này. Đã kiểm tra ảnh giải mã được, ma trận chuyển động là quay 2D có determinant=1 (không phản chiếu), và chế độ giảm chuyển động dừng animation.
