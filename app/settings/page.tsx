@@ -9,6 +9,7 @@ import { useQrData } from "@/lib/client/useQrData";
 import { vietqrPayload } from "@/lib/core/vietqr";
 import { openNewDemoLedger } from "@/lib/client/new-demo";
 import { Members, SimulateToggle } from "@/components/sme/Round3";
+import { PhoneLinkCard } from "@/components/LoginForm";
 export default function Page() {
   const { data, error } = useLedgerLoad(useCallback(() => api.getShop(), []));
   const [status, setStatus] = useState("");
@@ -37,6 +38,7 @@ export default function Page() {
         </div>
       ) : (
         <div className="settings-grid">
+          <PhoneLinkCard />
           <section className="card">
             <h2>Thông tin tiệm</h2>
             <form

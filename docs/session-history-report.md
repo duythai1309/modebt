@@ -45,3 +45,10 @@ Test bao gồm fake auth, nâng cấp/collision/lỗi mạng, API cần auth + c
 5. Smoke thực tế sau cấu hình: nâng cấp sổ tạm, OTP PWA, cùng email hai thiết bị, xác nhận/hoàn tác rồi focus thiết bị kia. Task này chỉ fake/mock, chưa kiểm chứng Auth/SMTP hay RLS thật.
 
 Không deploy, không áp dụng migration, không merge main, không sửa main worktree.
+
+## Cập nhật 2026-12-03: đăng nhập bằng số điện thoại (demo, thay email)
+
+- Theo yêu cầu người dùng (bản demo cho BGK, chưa xét an toàn dữ liệu): nhập **chỉ số điện thoại**, không OTP/mật khẩu. Cùng số trên điện thoại và máy tính = cùng tài khoản, cùng sổ và lịch sử.
+- `POST /api/session/phone {phone}`: số → email nội bộ `sdt<số>@phone.modebt.test` (service role). Phiên ẩn danh hiện tại được gắn số (giữ UID/sổ); số đã có tài khoản thì mở tài khoản đó (sổ tạm không gộp); chưa có phiên thì tạo tài khoản mới. Phiên được tạo bằng `admin.generateLink(magiclink)` + `verifyOtp(token_hash)`: cookie cho web/PWA, trả `tokenHash` cho app native (bearer).
+- UI: `/login`, thẻ “Dùng chung sổ với điện thoại” ở Cài đặt (web), màn tài khoản trong `/ai`. Đã bỏ luồng email (`/api/session/email`, `/api/session/verify`). Không cần cấu hình SMTP/Manual Linking.
+- Cần `SUPABASE_SERVICE_ROLE_KEY` trên môi trường chạy. Chỉ kiểm thử fake/mock; chưa chạy với Supabase thật.

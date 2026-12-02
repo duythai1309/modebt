@@ -1,36 +1,42 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  sendEmailLogin,
+  formatPhone,
+  phoneFromEmail,
+  phoneLoginNotice,
   safeLoginNext,
-  type EmailLoginResult,
-} from "@/lib/core/email-login";
-import { auth } from "@/lib/client/auth";
+  type PhoneLoginResult,
+} from "@/lib/core/phone-login";
 
-// Email sign-in. Supabase's default email (no custom SMTP) contains a sign-in link, so the link is the main path.
-// The 6-digit code field is kept for when a custom SMTP template includes {{ .Token }}.
-export function LoginForm() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const next = safeLoginNext(params.get("next"));
-  const linkError = params.get("error") === "link";
-  const [flow, setFlow] = useState<EmailLoginResult | null>(null);
-  const [email, setEmail] = useState("");
-  const [token, setToken] = useState("");
-  const [sent, setSent] = useState(false);
+async function postPhone(phone: string): Promise<PhoneLoginResult> {
+  const r = await fetch("/api/session/phone", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error ?? "Chưa kết nối được. Bạn thử lại nhé.");
+  return data;
+}
+
+/** Same phone number on phone and computer = same ledger and chat history. Demo: no OTP. */
+export function PhoneLogin({ onDone }: { onDone: (r: PhoneLoginResult) => void }) {
+  const [phone, setPhone] = useState("");
+  const [current, setCurrent] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(
-    linkError
-      ? "Link đăng nhập đã hết hạn hoặc mở ở trình duyệt khác. Bạn gửi lại link nhé."
-      : "",
-  );
-  if (process.env.NEXT_PUBLIC_MOCK === "1")
-    return (
-      <button className="primary" onClick={() => router.replace("/so")}>
-        Vào bản thử
-      </button>
-    );
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    fetch("/api/session", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((v) => active && setCurrent(phoneFromEmail(v?.email)))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <form
       className="stack"
@@ -39,97 +45,75 @@ export function LoginForm() {
         setBusy(true);
         setError("");
         try {
-          if (sent) {
-            const { error } = await auth().auth.verifyOtp({
-              email,
-              token,
-              type: flow?.verificationType ?? "email",
-            });
-            if (error) throw error;
-          } else
-            setFlow(
-              await sendEmailLogin(
-                auth().auth,
-                email,
-                `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-              ),
-            );
-          if (sent) router.replace(next);
-          else setSent(true);
-        } catch (e) {
-          setError(
-            !sent && e instanceof Error
-              ? e.message
-              : sent
-                ? "Mã không đúng hoặc đã hết hạn"
-                : "Chưa gửi được email. Bạn kiểm tra địa chỉ và thử lại sau ít phút.",
-          );
-        } finally {
+          onDone(await postPhone(phone));
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Chưa kết nối được.");
           setBusy(false);
         }
       }}
     >
+      {current && (
+        <p role="status" className="muted">
+          Đang dùng sổ của số <strong>{formatPhone(current)}</strong>.
+        </p>
+      )}
       <label>
-        Email
+        Số điện thoại
         <input
-          type="email"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           required
-          value={email}
-          disabled={sent}
-          onChange={(e) => setEmail(e.target.value)}
+          placeholder="0912 345 678"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
         />
       </label>
-      {flow && (
-        <p role="status" className="muted">
-          {flow.notice}
-        </p>
-      )}
-      {sent && (
-        <p className="muted">
-          Đã gửi email tới {email}. Mở email trên{" "}
-          <strong>trình duyệt này</strong> và bấm link đăng nhập. Nếu email có
-          mã 6 số, bạn nhập mã bên dưới.
-        </p>
-      )}
-      {sent && (
-        <label>
-          Mã xác nhận (nếu có)
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-        </label>
-      )}
+      <p className="muted">
+        Nhập cùng một số trên điện thoại và máy tính để xem chung sổ và lịch sử
+        trò chuyện.
+      </p>
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      {!sent && (
-        <button disabled={busy} className="primary">
-          {busy ? "Đang gửi…" : "Gửi link đăng nhập"}
-        </button>
-      )}
-      {sent && token.length === 6 && (
-        <button disabled={busy} className="primary">
-          {busy ? "Đang xử lý…" : "Vào sổ chưa thu"}
-        </button>
-      )}
-      {sent && (
-        <button
-          type="button"
-          onClick={() => {
-            setSent(false);
-            setToken("");
-          }}
-        >
-          Đổi email / gửi lại
-        </button>
-      )}
+      <button disabled={busy || !phone.trim()} className="primary">
+        {busy ? "Đang mở sổ…" : current ? "Đổi số" : "Vào sổ"}
+      </button>
     </form>
+  );
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const next = safeLoginNext(useSearchParams().get("next"));
+  if (process.env.NEXT_PUBLIC_MOCK === "1")
+    return (
+      <button className="primary" onClick={() => router.replace("/so")}>
+        Vào bản thử
+      </button>
+    );
+  // Full navigation so every cached ledger view reloads under the new account.
+  return <PhoneLogin onDone={() => window.location.assign(next)} />;
+}
+
+export function PhoneLinkCard() {
+  const [notice, setNotice] = useState("");
+  if (process.env.NEXT_PUBLIC_MOCK === "1") return null;
+  return (
+    <section className="card">
+      <h2>Dùng chung sổ với điện thoại</h2>
+      {notice ? (
+        <p role="status">{notice}</p>
+      ) : (
+        <PhoneLogin
+          onDone={(r) => {
+            setNotice(phoneLoginNotice(r));
+            if (r.mode !== "same") setTimeout(() => window.location.reload(), 1200);
+          }}
+        />
+      )}
+    </section>
   );
 }

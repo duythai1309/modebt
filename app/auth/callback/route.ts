@@ -1,4 +1,4 @@
-import { safeLoginNext } from "@/lib/core/email-login";
+import { safeLoginNext } from "@/lib/core/phone-login";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/server/supabase";
 

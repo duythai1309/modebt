@@ -12,13 +12,19 @@ import { T } from "../components/ui";
 import { A } from "./theme";
 import {
   accountIdentity,
+  apiToken,
   subscribeIdentity,
   API_URL,
   MOCK,
 } from "../lib/client";
 import { useLedger } from "../lib/state";
-import { supabase, ensureSession } from "../lib/session";
-import { sendEmailLogin, type EmailLoginResult } from "../shared/email-login";
+import { supabase, ensureSession, peekSession } from "../lib/session";
+import {
+  formatPhone,
+  phoneFromEmail,
+  phoneLoginNotice,
+  type PhoneLoginResult,
+} from "../shared/phone-login";
 const button = {
   minHeight: 48,
   borderRadius: 24,
@@ -39,11 +45,32 @@ async function cookieRequest(path: string, body: unknown) {
     throw new Error(data.error ?? "Chưa kết nối được. Bạn thử lại nhé.");
   return data;
 }
+async function tokenPhoneLogin(phone: string): Promise<PhoneLoginResult> {
+  const session = await peekSession();
+  const r = await fetch(`${API_URL}/api/session/phone`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+    },
+    body: JSON.stringify({ phone }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok)
+    throw new Error(data.error ?? "Chưa kết nối được. Bạn thử lại nhé.");
+  if (data.tokenHash) {
+    const { error } = await supabase().auth.verifyOtp({
+      token_hash: data.tokenHash,
+      type: "email",
+    });
+    if (error) throw new Error("Chưa mở được sổ cho số này. Bạn thử lại nhé.");
+  }
+  return data;
+}
 function LoginContent({ onDone }: { onDone: () => void }) {
   const { refresh, data } = useLedger();
-  const [email, setEmail] = useState(""),
-    [code, setCode] = useState(""),
-    [flow, setFlow] = useState<EmailLoginResult | null>(null),
+  const [phone, setPhone] = useState(""),
+    [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const identity = accountIdentity();
@@ -52,40 +79,19 @@ function LoginContent({ onDone }: { onDone: () => void }) {
     typeof window !== "undefined" &&
     API_URL === window.location.origin &&
     identity?.source !== "local";
+  const current = phoneFromEmail(identity?.email);
   async function submit() {
     setBusy(true);
     setError("");
     try {
-      if (!flow) {
-        setFlow(
-          cookie
-            ? await cookieRequest("email", { email })
-            : await sendEmailLogin(
-                supabase().auth,
-                email,
-                typeof window !== "undefined"
-                  ? `${window.location.origin}/ai`
-                  : `${API_URL}/ai`,
-              ),
-        );
-      } else {
-        if (cookie)
-          await cookieRequest("verify", {
-            email,
-            token: code,
-            type: flow.verificationType,
-          });
-        else {
-          const { error } = await supabase().auth.verifyOtp({
-            email,
-            token: code,
-            type: flow.verificationType,
-          });
-          if (error) throw new Error("Mã không đúng hoặc đã hết hạn.");
-        }
-        await refresh();
-        onDone();
-      }
+      const result = cookie
+        ? await cookieRequest("phone", { phone })
+        : await tokenPhoneLogin(phone);
+      setNotice(phoneLoginNotice(result));
+      await apiToken(true);
+      await refresh();
+      setPhone("");
+      setTimeout(onDone, 1200);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Chưa kết nối được. Bạn thử lại nhé.",
@@ -100,18 +106,21 @@ function LoginContent({ onDone }: { onDone: () => void }) {
         Dùng chung sổ trên các thiết bị
       </T>
       <T style={{ fontSize: 15, lineHeight: 22, color: A.muted }}>
-        Đăng nhập cùng email trên điện thoại và máy tính để xem cùng dữ liệu và
-        lịch sử.
+        Nhập cùng một số điện thoại trên điện thoại và máy tính để xem chung sổ
+        và lịch sử trò chuyện.
       </T>
-      <T>Email</T>
+      {current ? (
+        <T>Đang dùng sổ của số {formatPhone(current)}.</T>
+      ) : null}
+      <T>Số điện thoại</T>
       <TextInput
-        accessibilityLabel="Email đăng nhập"
-        value={email}
-        onChangeText={setEmail}
-        editable={!busy && !flow}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
+        accessibilityLabel="Số điện thoại"
+        value={phone}
+        onChangeText={setPhone}
+        editable={!busy}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        placeholder="0912 345 678"
         style={{
           minHeight: 48,
           borderWidth: 1,
@@ -121,30 +130,7 @@ function LoginContent({ onDone }: { onDone: () => void }) {
           color: A.ink,
         }}
       />
-      {flow ? (
-        <>
-          <T accessibilityLiveRegion="polite">{flow.notice}</T>
-          <T style={{ color: A.muted, fontSize: 14 }}>
-            Mở link email trong trình duyệt đã gửi, hoặc nhập mã xác nhận nếu
-            email có mã. Với PWA, bạn có thể nhập mã ngay tại đây.
-          </T>
-          <TextInput
-            accessibilityLabel="Mã xác nhận email"
-            value={code}
-            onChangeText={setCode}
-            keyboardType="number-pad"
-            autoComplete="one-time-code"
-            maxLength={8}
-            style={{
-              minHeight: 48,
-              borderWidth: 1,
-              borderColor: A.line,
-              borderRadius: 12,
-              padding: 12,
-            }}
-          />
-        </>
-      ) : null}
+      {notice ? <T accessibilityLiveRegion="polite">{notice}</T> : null}
       {error ? (
         <T accessibilityRole="alert" style={{ color: A.danger }}>
           {error}
@@ -152,33 +138,15 @@ function LoginContent({ onDone }: { onDone: () => void }) {
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={flow ? "Xác nhận email" : "Gửi link đăng nhập"}
-        disabled={busy || !email.trim() || (!!flow && code.length < 6)}
+        accessibilityLabel="Vào sổ bằng số điện thoại"
+        disabled={busy || !phone.trim()}
         onPress={() => void submit()}
-        style={[button, { opacity: busy ? 0.6 : 1 }]}
+        style={[button, { opacity: busy || !phone.trim() ? 0.6 : 1 }]}
       >
         <T weight="bold" style={{ color: "white" }}>
-          {busy
-            ? "Đang xử lý…"
-            : flow
-              ? "Xác nhận email"
-              : "Gửi link đăng nhập"}
+          {busy ? "Đang mở sổ…" : current ? "Đổi số" : "Vào sổ"}
         </T>
       </Pressable>
-      {flow ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Đổi email hoặc gửi lại"
-          disabled={busy}
-          onPress={() => {
-            setFlow(null);
-            setCode("");
-          }}
-          style={{ minHeight: 44, justifyContent: "center" }}
-        >
-          <T style={{ color: A.brand }}>Đổi email / gửi lại</T>
-        </Pressable>
-      ) : null}
       {!data ? (
         <>
           <T style={{ color: A.muted, fontSize: 13 }}>
@@ -275,9 +243,11 @@ export function AccountAccess({ required = false }: { required?: boolean }) {
       >
         <T numberOfLines={1} style={{ fontSize: 12, color: A.muted }}>
           Đang dùng sổ: {data?.shop.name ?? "…"} ·{" "}
-          {identity?.isAnonymous || !identity?.email
-            ? "Sổ tạm trên máy này"
-            : identity.email}
+          {phoneFromEmail(identity?.email)
+            ? `Số ${formatPhone(phoneFromEmail(identity?.email)!)}`
+            : identity?.isAnonymous || !identity?.email
+              ? "Sổ tạm trên máy này · Bấm để dùng chung sổ"
+              : identity.email}
         </T>
       </Pressable>
       <Modal
@@ -307,7 +277,7 @@ export function AccountAccess({ required = false }: { required?: boolean }) {
           >
             <T weight="bold">Đang dùng sổ: {data?.shop.name}</T>
             <T style={{ color: A.muted }}>
-              Sổ tạm và sổ của tài khoản đã có là hai sổ riêng, không tự gộp.
+              Nếu số đã có sổ, bạn sẽ mở sổ của số đó; sổ tạm trên máy này không tự gộp vào.
             </T>
             <LoginContent onDone={() => setOpen(false)} />
             <Pressable
