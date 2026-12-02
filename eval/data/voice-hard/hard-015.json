@@ -3,11 +3,11 @@
   "history": [
     {
       "role": "user",
-      "text": "Ghi Tạp hóa Chị Lan mua chịu 50 nghìn."
+      "text": "Tôi muốn xem thông tin khách Tạp hóa Chị Lan."
     },
     {
       "role": "assistant",
-      "text": "Đang đề xuất cho Tạp hóa Chị Lan, chưa xác nhận."
+      "text": "Đang xem sổ của Tạp hóa Chị Lan."
     }
   ],
   "expect": {

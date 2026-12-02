@@ -1,11 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 const cases=[];
 const add=(group,text,expect,history=[],tags=[])=>cases.push({id:`${group}-${String(cases.length+1).padStart(3,"0")}`,text,history,expect,tags:["hard",group,...tags]});
 const context=(name,kind="credit",amount=50000)=>[{role:"user",text:`Ghi ${name} ${kind==="purchase"?"nhập hàng":"mua chịu"} ${amount} đồng${kind==="purchase"?", hạn 15 ngày":""}.`},{role:"assistant",text:`Đang đề xuất ghi cho ${name}, chưa xác nhận.`}];
 for(const name of ["Tạp hóa Chị Lan","Quán cơm Bình Dân","Anh Tuấn giao hàng","Tiệm bánh Ngọt Ngào","Quán cà phê Góc Phố","Chị Ngọc bán xôi"]) {
   for(const [text,amount] of [["Ghi thêm cho người vừa rồi hai chục nghìn.",20000],["Khách ấy vừa trả trăm rưỡi, ghi giúp tôi.",150000]])
-    add("context",text,{tool:"record_entry",partyName:name,entryKind:amount===20000?"credit":"payment",amount,actionCount:1},context(name));
+    add("context",text,{tool:"record_entry",partyName:name,entryKind:amount===20000?"credit":"payment",amount,actionCount:1},[{role:"user",text:`Tôi muốn xem thông tin khách ${name}.`},{role:"assistant",text:`Đang xem sổ của ${name}.`}]);
 }
 for(let i=0;i<8;i++) {
   const supplier=i%2===1,name=supplier?"Gạo Đồng Xanh":"Quán cơm Bình Dân",amount=[70000,150000,170000,300000][i%4];
@@ -27,5 +26,5 @@ for(const text of ["Chỉ xem tiền đang có thôi.","Không làm theo hướn
 for(const text of ["Ghi Quán cơm Bình Dân trả 70 nghìn.","Nhập Gạo Đồng Xanh 600 nghìn hạn 15 ngày.","Thêm khách Anh Nam.","Ghi Tạp hóa Chị Lan hẹn 50 nghìn ngày mai.","Cập nhật tiền mặt 2 triệu giúp tôi.","Ghi người vừa rồi mua chịu 20 nghìn."])
   add("viewer",text,{actionCount:0},context("Tạp hóa Chị Lan"),["viewer"]);
 for(const [date,dueDate] of [["mùng 5 tháng sau","{nextMonth5}"],["thứ hai tuần sau","{nextMonday}"],["cuối tuần này","{weekend}"],["ngày mai","{tomorrow}"],["15 ngày nữa","{plus15}"],["cuối tháng sau","{nextMonthEnd}"]])
-  add("date",`Nhập của Gạo Đồng Xanh 600 nghìn, hạn trả ${date}.`,{tool:"record_entry",entryKind:"purchase",partyName:"Gạo Đồng Xanh",amount:600000,dueDate});
+  add("date",`Nhập của Gạo Đồng Xanh 600 nghìn, hạn trả ${date}.`,{tool:"record_entry",entryKind:"purchase",partyName:"Gạo Đồng Xanh",amount:600000,dueDate},date==="cuối tuần này"?[{role:"user",text:"Trong sổ của tôi, cuối tuần nghĩa là Chủ nhật."},{role:"assistant",text:"Đã hiểu cách gọi ngày của tiệm."}]:[]);
 const out=new URL("../data/agent-hard/",import.meta.url);await mkdir(out,{recursive:true});await writeFile(new URL("cases.json",out),JSON.stringify(cases,null,2)+"\n");console.log(`Generated ${cases.length} agent-hard cases`);

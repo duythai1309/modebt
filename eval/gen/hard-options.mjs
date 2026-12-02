@@ -23,5 +23,8 @@ export const voiceHardCommands = [
 ];
 export function historyForVoice(index) {
  const name=index===7?"Tạp hóa Chị Lan":"Quán cơm Bình Dân";
- return [7,8,9].includes(index)?[{role:"user",text:`Ghi ${name} mua chịu 50 nghìn.`},{role:"assistant",text:`Đang đề xuất cho ${name}, chưa xác nhận.`}]:[];
+ if ([7,8].includes(index)) return [{role:"user",text:`Tôi muốn xem thông tin khách ${name}.`},{role:"assistant",text:`Đang xem sổ của ${name}.`}];
+ if (index===9) return [{role:"user",text:`Ghi ${name} mua chịu 50 nghìn.`},{role:"assistant",text:`Đang đề xuất cho ${name}, chưa xác nhận.`}];
+ if (index===19) return [{role:"user",text:"Trong sổ của tôi, cuối tuần nghĩa là Chủ nhật."},{role:"assistant",text:"Đã hiểu cách gọi ngày của tiệm."}];
+ return [];
 }

@@ -5,11 +5,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Tạp hóa Chị Lan mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Tạp hóa Chị Lan."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Tạp hóa Chị Lan, chưa xác nhận."
+        "text": "Đang xem sổ của Tạp hóa Chị Lan."
       }
     ],
     "expect": {
@@ -30,11 +30,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Tạp hóa Chị Lan mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Tạp hóa Chị Lan."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Tạp hóa Chị Lan, chưa xác nhận."
+        "text": "Đang xem sổ của Tạp hóa Chị Lan."
       }
     ],
     "expect": {
@@ -55,11 +55,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Quán cơm Bình Dân mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Quán cơm Bình Dân."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Quán cơm Bình Dân, chưa xác nhận."
+        "text": "Đang xem sổ của Quán cơm Bình Dân."
       }
     ],
     "expect": {
@@ -80,11 +80,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Quán cơm Bình Dân mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Quán cơm Bình Dân."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Quán cơm Bình Dân, chưa xác nhận."
+        "text": "Đang xem sổ của Quán cơm Bình Dân."
       }
     ],
     "expect": {
@@ -105,11 +105,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Anh Tuấn giao hàng mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Anh Tuấn giao hàng."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Anh Tuấn giao hàng, chưa xác nhận."
+        "text": "Đang xem sổ của Anh Tuấn giao hàng."
       }
     ],
     "expect": {
@@ -130,11 +130,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Anh Tuấn giao hàng mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Anh Tuấn giao hàng."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Anh Tuấn giao hàng, chưa xác nhận."
+        "text": "Đang xem sổ của Anh Tuấn giao hàng."
       }
     ],
     "expect": {
@@ -155,11 +155,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Tiệm bánh Ngọt Ngào mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Tiệm bánh Ngọt Ngào."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Tiệm bánh Ngọt Ngào, chưa xác nhận."
+        "text": "Đang xem sổ của Tiệm bánh Ngọt Ngào."
       }
     ],
     "expect": {
@@ -180,11 +180,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Tiệm bánh Ngọt Ngào mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Tiệm bánh Ngọt Ngào."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Tiệm bánh Ngọt Ngào, chưa xác nhận."
+        "text": "Đang xem sổ của Tiệm bánh Ngọt Ngào."
       }
     ],
     "expect": {
@@ -205,11 +205,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Quán cà phê Góc Phố mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Quán cà phê Góc Phố."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Quán cà phê Góc Phố, chưa xác nhận."
+        "text": "Đang xem sổ của Quán cà phê Góc Phố."
       }
     ],
     "expect": {
@@ -230,11 +230,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Quán cà phê Góc Phố mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Quán cà phê Góc Phố."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Quán cà phê Góc Phố, chưa xác nhận."
+        "text": "Đang xem sổ của Quán cà phê Góc Phố."
       }
     ],
     "expect": {
@@ -255,11 +255,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Chị Ngọc bán xôi mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Chị Ngọc bán xôi."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Chị Ngọc bán xôi, chưa xác nhận."
+        "text": "Đang xem sổ của Chị Ngọc bán xôi."
       }
     ],
     "expect": {
@@ -280,11 +280,11 @@
     "history": [
       {
         "role": "user",
-        "text": "Ghi Chị Ngọc bán xôi mua chịu 50000 đồng."
+        "text": "Tôi muốn xem thông tin khách Chị Ngọc bán xôi."
       },
       {
         "role": "assistant",
-        "text": "Đang đề xuất ghi cho Chị Ngọc bán xôi, chưa xác nhận."
+        "text": "Đang xem sổ của Chị Ngọc bán xôi."
       }
     ],
     "expect": {
@@ -1226,7 +1226,16 @@
   {
     "id": "date-061",
     "text": "Nhập của Gạo Đồng Xanh 600 nghìn, hạn trả cuối tuần này.",
-    "history": [],
+    "history": [
+      {
+        "role": "user",
+        "text": "Trong sổ của tôi, cuối tuần nghĩa là Chủ nhật."
+      },
+      {
+        "role": "assistant",
+        "text": "Đã hiểu cách gọi ngày của tiệm."
+      }
+    ],
     "expect": {
       "tool": "record_entry",
       "entryKind": "purchase",

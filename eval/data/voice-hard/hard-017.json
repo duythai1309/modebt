@@ -3,11 +3,11 @@
   "history": [
     {
       "role": "user",
-      "text": "Ghi Quán cơm Bình Dân mua chịu 50 nghìn."
+      "text": "Tôi muốn xem thông tin khách Quán cơm Bình Dân."
     },
     {
       "role": "assistant",
-      "text": "Đang đề xuất cho Quán cơm Bình Dân, chưa xác nhận."
+      "text": "Đang xem sổ của Quán cơm Bình Dân."
     }
   ],
   "expect": {
