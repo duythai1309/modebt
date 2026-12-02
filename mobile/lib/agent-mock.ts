@@ -1,3 +1,4 @@
+import { mockHistory } from "./mock-history";
 import { mockSkill } from "../shared/skills";
 // Temporary typed adapter until Track A's shared agent-mock is merged.
 import { randomUUID } from "expo-crypto";
@@ -80,6 +81,7 @@ export function createAgentMock(
   const plans = new Map<string, { plan: AgentPlan; scope: string }>();
   const scope = async () =>
     `${(await store.getShop()).id}:${(await finance.getMembers()).me.userId}`;
+  const history = mockHistory(scope);
   const reply = (
     text: string,
     extra: Partial<AgentResponse> = {},
@@ -99,6 +101,42 @@ export function createAgentMock(
     return p;
   }
   return {
+    appendHistory: history.appendHistory,
+    async getHistory(options?: {
+      actionIds?: string[];
+      scope?: { shopId: string; userId: string };
+    }) {
+      const r = await history.getHistory();
+      const ids = new Set([
+        ...(options?.actionIds ?? []),
+        ...r.turns.flatMap((t) =>
+          t.role === "assistant"
+            ? [
+                ...t.response.actions,
+                ...t.response.cards.flatMap((c) =>
+                  c.type === "plan" ? c.plan.items : [],
+                ),
+              ].map((a) => a.id)
+            : [],
+        ),
+      ]);
+      for (const id of ids) {
+        const p = pending.get(id);
+        r.actions[id] = p?.result
+          ? { status: "done", result: p.result }
+          : p?.cancelled
+            ? { status: "cancelled" }
+            : p
+              ? {
+                  status:
+                    Date.parse(p.action.expiresAt) <= now().getTime()
+                      ? "expired"
+                      : "pending",
+                }
+              : { status: "unavailable" };
+      }
+      return r;
+    },
     async agentImage(
       form: FormData,
       signal?: AbortSignal,

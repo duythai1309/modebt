@@ -126,20 +126,20 @@ it("viewer, expired, cancelled and unknown actions cannot write", async () => {
   await f.session.confirm("unknown");
   expect(f.deps.confirmAction).not.toHaveBeenCalled();
 });
-it("stores/restores by shop and VN date; bounds history and every request to 20 turns", async () => {
+it("keeps local history beyond 20 turns while bounding model context to 20", async () => {
   const f = fixture();
   for (let i = 0; i < 13; i++) await f.session.send("Hỏi " + i);
-  expect(f.session.getSnapshot().turns).toHaveLength(20);
+  expect(f.session.getSnapshot().turns).toHaveLength(26);
   expect(
     f.deps.agent.mock.calls.at(-1)![0].messages.length,
   ).toBeLessThanOrEqual(20);
   expect(f.deps.agent.mock.calls.at(-1)![0].messages.at(-1).role).toBe("user");
   await vi.waitFor(() =>
-    expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toHaveLength(20),
+    expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toHaveLength(26),
   );
   const restored = new AgentSession(f.deps);
   await restored.load();
-  expect(restored.getSnapshot().turns).toHaveLength(20);
+  expect(restored.getSnapshot().turns).toHaveLength(26);
   const other = new AgentSession({
     ...f.deps,
     key: agentStorageKey("other", "2026-12-02"),
@@ -396,4 +396,98 @@ it("renders a draft immediately, refuses confirm after stream failure and replac
   expect(s.getSnapshot().turns.at(-1)).toMatchObject({
     response: { actions: [{ id: "action" }] },
   });
+});
+
+it("B2 history keys do not change at midnight", () => {
+  expect(agentStorageKey("shop", "2026-12-02")).toBe(
+    agentStorageKey("shop", "2026-12-03"),
+  );
+});
+it("B1 loads and merges remote history and authoritative confirmed state", async () => {
+  const f = fixture();
+  const turn = {
+    id: "remote",
+    role: "assistant" as const,
+    response: f.response,
+    createdAt: "2026-12-02T03:00:00Z",
+  };
+  const s = new AgentSession({
+    ...f.deps,
+    getHistory: async () => ({
+      turns: [turn],
+      actions: {
+        [f.response.actions[0].id]: { status: "done", result: f.result },
+      },
+      nextCursor: null,
+    }),
+    appendHistory: async () => ({ ok: true as const }),
+  });
+  await s.load();
+  expect(s.getSnapshot().turns).toContainEqual(turn);
+  expect(s.actionState(f.response.actions[0].id).status).toBe("done");
+  await s.confirm(f.response.actions[0].id);
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+});
+
+it("B1 finished turns append once and remote/local cache merge preserves both devices", async () => {
+  const f = fixture();
+  const server: {
+    id: string;
+    role: "user";
+    text: string;
+    source: "text";
+    createdAt: string;
+  }[] = [
+    {
+      id: "phone",
+      role: "user",
+      text: "Câu từ điện thoại",
+      source: "text",
+      createdAt: "2026-12-01T00:00:00Z",
+    },
+  ];
+  const append = vi.fn(async (body: { turns: AgentTurn[] }) => {
+    void body;
+    return { ok: true as const };
+  });
+  const get = vi.fn(async () => ({
+    turns: server,
+    actions: {},
+    nextCursor: null,
+  }));
+  const s = new AgentSession({
+    ...f.deps,
+    getHistory: get,
+    appendHistory: append,
+  });
+  await s.load();
+  await s.send("Câu từ máy tính");
+  expect(
+    s
+      .getSnapshot()
+      .turns.some((t) => t.role === "user" && t.text === "Câu từ điện thoại"),
+  ).toBe(true);
+  expect(append).toHaveBeenCalled();
+  const sent = append.mock.calls.flatMap(
+    (c) => (c[0] as unknown as { turns: AgentTurn[] })?.turns ?? [],
+  );
+  expect(
+    sent.filter((t) => t.role === "user" && t.text === "Câu từ máy tính"),
+  ).toHaveLength(1);
+});
+it("B1 offline cached proposals fail closed until server state can be checked", async () => {
+  const f = fixture();
+  await f.session.send("Ghi khoản");
+  const s = new AgentSession({
+    ...f.deps,
+    getHistory: async () => {
+      throw new Error("offline");
+    },
+    appendHistory: async () => ({ ok: true as const }),
+  });
+  await s.load();
+  expect(s.actionState("action").status).toBe("unavailable");
+  await s.confirm("action");
+  expect(f.deps.confirmAction).not.toHaveBeenCalled();
+  expect(s.getSnapshot().turns).toHaveLength(2);
 });

@@ -1,6 +1,10 @@
+import { randomUUID } from "expo-crypto";
+import { historyActions, mergeHistory, durableHistory } from "./history";
 import {
   ConfirmAction,
   type AgentRequest,
+  type AgentHistory,
+  type HistoryTurn,
   type AgentResponse,
   type AgentImageEvent,
   type ConfirmResult,
@@ -14,15 +18,24 @@ export type AgentTurn =
       text: string;
       source: "text" | "voice" | "image";
       image?: string;
+      createdAt?: string;
     }
   | {
       id: string;
       role: "assistant";
       response: AgentResponse;
       imageStage?: "draft";
+      createdAt?: string;
     };
 export type ActionState = {
-  status: "pending" | "confirming" | "done" | "cancelled" | "error";
+  status:
+    | "pending"
+    | "confirming"
+    | "done"
+    | "cancelled"
+    | "error"
+    | "expired"
+    | "unavailable";
   result?: ConfirmResult;
   error?: string;
   edits: ConfirmAction;
@@ -37,8 +50,10 @@ type Dependencies = {
   storage: {
     getItem(key: string): Promise<string | null>;
     setItem(key: string, value: string): Promise<unknown>;
+    getAllKeys?(): Promise<readonly string[]>;
   };
   key: string;
+  legacyPrefix?: string;
   ready?: () => boolean;
   canWrite(): boolean;
   refresh(): Promise<unknown>;
@@ -55,9 +70,17 @@ type Dependencies = {
   cancelAction(id: string): Promise<unknown>;
   voidEntry(id: string, body: { reason: string }): Promise<unknown>;
   now?: () => number;
+  getHistory?(options?: {
+    before?: string;
+    actionIds?: string[];
+  }): Promise<AgentHistory>;
+  appendHistory?(body: { turns: HistoryTurn[] }): Promise<{ ok: true }>;
 };
-export const agentStorageKey = (shop: string, date: string) =>
-  `modebt:agent:${shop}:${date}`;
+export const agentStorageKey = (
+  shop: string,
+  _date?: string,
+  userId?: string,
+) => `modebt:agent:${shop}${userId ? `:user:${userId}` : ""}`;
 const message = (e: unknown) =>
   e instanceof Error ? e.message : "Chưa xử lý được. Bạn thử lại nhé.";
 export function initialAction(a: ProposedAction): ActionState {
@@ -151,6 +174,8 @@ export class AgentSession {
   private writes: Promise<unknown> = Promise.resolve();
   private flights = new Map<string, Promise<void>>();
   private sequence = 0;
+  private remoteIds = new Set<string>();
+  private syncing?: Promise<void>;
   constructor(private deps: Dependencies) {}
   getSnapshot = () => this.snapshot;
   subscribe = (fn: () => void) => {
@@ -207,7 +232,7 @@ export class AgentSession {
                           Array.isArray(t.response.actions) &&
                           Array.isArray(t.response.cards)),
                   )
-                  .slice(-20)
+                  .slice(-100)
               : [];
             for (const a of turns.flatMap((t) =>
               t.role === "assistant" ? t.response.actions : [],
@@ -249,6 +274,7 @@ export class AgentSession {
         }
         this.loaded = true;
         this.publish({ turns, actions, busy: false, error: null });
+        if (this.deps.getHistory) await this.syncHistory();
         return true;
       } catch {
         if (gen === this.generation)
@@ -263,6 +289,133 @@ export class AgentSession {
     })();
     return this.loading;
   }
+  importLocalHistory = async () => {
+    if (!this.deps.legacyPrefix || !this.deps.storage.getAllKeys) return;
+    if (this.snapshot.busy) return;
+    this.publish({ busy: true });
+    try {
+      const prefix = this.deps.legacyPrefix,
+        keys = (await this.deps.storage.getAllKeys()).filter(
+          (k) =>
+            k === prefix ||
+            (k.startsWith(prefix + ":") &&
+              /^\d{4}-\d{2}-\d{2}$/.test(k.slice(prefix.length + 1))),
+        );
+      let imported: HistoryTurn[] = [];
+      for (const key of keys) {
+        const raw = await this.deps.storage.getItem(key);
+        if (!raw) continue;
+        try {
+          const value = JSON.parse(raw);
+          if (Array.isArray(value.turns))
+            imported.push(
+              ...value.turns
+                .filter(
+                  (t: HistoryTurn) =>
+                    t &&
+                    typeof t.id === "string" &&
+                    (t.role === "user"
+                      ? typeof t.text === "string"
+                      : t.role === "assistant" &&
+                        typeof t.response?.reply === "string" &&
+                        Array.isArray(t.response.actions) &&
+                        Array.isArray(t.response.cards)),
+                )
+                .map((t: HistoryTurn) => ({
+                  ...t,
+                  createdAt:
+                    t.createdAt ??
+                    (key.slice(prefix.length + 1).match(/^\d{4}-\d{2}-\d{2}$/)
+                      ? key.slice(prefix.length + 1) + "T12:00:00+07:00"
+                      : new Date(
+                          this.deps.now?.() ?? Date.now(),
+                        ).toISOString()),
+                })),
+            );
+        } catch {
+          /* Keep malformed legacy files intact. */
+        }
+      }
+      this.publish({
+        turns: mergeHistory(
+          this.snapshot.turns,
+          durableHistory(imported),
+        ) as AgentTurn[],
+      });
+      this.persist();
+      await this.writes;
+    } finally {
+      this.publish({ busy: false });
+    }
+    await this.syncHistory();
+  };
+  syncHistory = (): Promise<void> => {
+    if (!this.deps.getHistory) return Promise.resolve();
+    if (this.syncing) return this.syncing;
+    if (this.snapshot.busy) return Promise.resolve();
+    const gen = this.generation;
+    this.syncing = (async () => {
+      this.publish({ busy: true });
+      try {
+        await this.writes;
+        const ids = historyActions(this.snapshot.turns)
+          .map((a) => a.id)
+          .filter((id) => /^[0-9a-f-]{36}$/i.test(id))
+          .slice(0, 100);
+        const remote = await this.deps.getHistory!({ actionIds: ids });
+        if (gen !== this.generation) return;
+        remote.turns.forEach((t) => this.remoteIds.add(t.id));
+        const turns = mergeHistory(
+          this.snapshot.turns,
+          remote.turns,
+        ) as AgentTurn[];
+        const actions = { ...this.snapshot.actions };
+        for (const a of historyActions(turns)) {
+          const truth = remote.actions[a.id] ?? {
+            status: "unavailable" as const,
+          };
+          actions[a.id] = {
+            ...initialAction(a),
+            ...actions[a.id],
+            ...truth,
+            result: truth.result,
+            ...(truth.status === "expired"
+              ? { error: "Đề xuất đã hết hạn. Bạn gửi lại yêu cầu nhé." }
+              : truth.status === "unavailable"
+                ? { error: "Chưa đối chiếu được đề xuất. Bạn tải lại nhé." }
+                : { error: undefined }),
+          };
+        }
+        this.publish({ turns, actions, error: null });
+        this.persist();
+        await this.writes;
+      } catch {
+        if (gen === this.generation) {
+          const actions = { ...this.snapshot.actions };
+          for (const a of historyActions(this.snapshot.turns))
+            if (
+              !["done", "cancelled", "expired"].includes(actions[a.id]?.status)
+            )
+              actions[a.id] = {
+                ...initialAction(a),
+                status: "unavailable",
+                error: "Chưa đối chiếu được với máy chủ.",
+              };
+          this.publish({
+            actions,
+            error:
+              "Chưa kết nối được lịch sử. Bản lưu trên máy vẫn còn; bạn thử lại nhé.",
+          });
+        }
+      } finally {
+        if (gen === this.generation) {
+          this.publish({ busy: false });
+          this.syncing = undefined;
+        }
+      }
+    })();
+    return this.syncing;
+  };
   private persist() {
     const durable = this.snapshot.turns.filter(
       (t) =>
@@ -293,12 +446,24 @@ export class AgentSession {
     const gen = this.generation;
     this.writes = (storedWrites.get(this.deps.key) ?? this.writes)
       .catch(() => {})
-      .then(() => this.deps.storage.setItem(this.deps.key, raw))
+      .then(async () => {
+        await this.deps.storage.setItem(this.deps.key, raw);
+        if (this.deps.appendHistory && gen === this.generation) {
+          const missing = durableHistory(durable).filter(
+            (t) => !this.remoteIds.has(t.id),
+          );
+          for (let i = 0; i < missing.length; i += 50) {
+            const batch = missing.slice(i, i + 50);
+            await this.deps.appendHistory({ turns: batch });
+            batch.forEach((t) => this.remoteIds.add(t.id));
+          }
+        }
+      })
       .catch(() => {
         if (gen === this.generation)
           this.publish({
             error:
-              "Chưa lưu được hội thoại trên máy. Bạn kiểm tra lại khi mở ứng dụng.",
+              "Chưa đồng bộ được hội thoại. Bản trên máy vẫn được giữ; bạn thử tải lại khi có mạng nhé.",
           });
       });
     const writing = this.writes;
@@ -357,21 +522,22 @@ export class AgentSession {
     const turns: AgentTurn[] = [
       ...this.snapshot.turns,
       {
-        id: `user-${Date.now()}-${++this.sequence}`,
+        id: `user-${randomUUID()}`,
+        createdAt: new Date(this.deps.now?.() ?? Date.now()).toISOString(),
         role: "user",
         text,
         source,
         ...(image ? { image } : {}),
       },
-    ].slice(-20) as AgentTurn[];
+    ].slice(-100) as AgentTurn[];
     this.publish({ turns, busy: true, error: null });
     this.persist();
     const abort = new AbortController();
     this.request = abort;
-    const assistantId = `assistant-${Date.now()}-${++this.sequence}`;
+    const assistantId = `assistant-${randomUUID()}`;
     let upload: { form: FormData; dispose(): void } | undefined;
     try {
-      const messages = turns.map((t) => ({
+      const messages = turns.slice(-20).map((t) => ({
         role: t.role,
         text: (t.role === "user" ? t.text : historyText(t.response)).slice(
           0,
@@ -437,8 +603,9 @@ export class AgentSession {
           id: assistantId,
           role: "assistant" as const,
           response,
+          createdAt: new Date(this.deps.now?.() ?? Date.now()).toISOString(),
         },
-      ].slice(-20);
+      ].slice(-100);
       const ids = new Set(
         next.flatMap((t) =>
           t.role === "assistant" ? t.response.actions.map((a) => a.id) : [],
@@ -451,6 +618,7 @@ export class AgentSession {
         if (!actions[a.id]) actions[a.id] = initialAction(a);
       this.publish({ turns: next, actions });
       this.persist();
+      if (this.deps.appendHistory) await this.writes;
     } catch (e) {
       if (gen === this.generation) this.publish({ error: message(e) });
     } finally {
@@ -486,6 +654,14 @@ export class AgentSession {
     if (!a) {
       this.publish({
         error: "Không tìm thấy đề xuất. Bạn gửi lại yêu cầu nhé.",
+      });
+      return Promise.resolve();
+    }
+    if (["expired", "unavailable"].includes(this.actionState(id).status)) {
+      this.publish({
+        error:
+          this.actionState(id).error ??
+          "Chưa đối chiếu được đề xuất. Bạn tải lại hội thoại nhé.",
       });
       return Promise.resolve();
     }

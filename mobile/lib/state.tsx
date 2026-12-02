@@ -19,7 +19,13 @@ import type {
   ScanResponse,
   AskBuyResponse,
 } from "../shared/contracts";
-import { api, apiToken, MOCK } from "./client";
+import {
+  api,
+  apiToken,
+  MOCK,
+  accountIdentity,
+  subscribeIdentity,
+} from "./client";
 import { supabase } from "./session";
 import { today } from "./format";
 import { draftFromParsed, emptyDraft, type Draft, roleForKind } from "./draft";
@@ -65,10 +71,13 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   );
   const [undoing, setUndoing] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revision = useRef(0);
   const refresh = useCallback(async () => {
+    const current = ++revision.current;
     setError("");
     try {
-      if (!MOCK) await apiToken();
+      if (!MOCK) await apiToken(true);
+      const userId = accountIdentity()?.id;
       const [shop, customers, suppliers, reports, membership] =
         await Promise.all([
           api.getShop(),
@@ -87,6 +96,11 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
           .filter((p) => p.status === "open" && p.dueDate <= today())
           .map((p) => ({ customer: d.customer, amount: p.amount })),
       );
+      if (
+        current !== revision.current ||
+        (!MOCK && userId !== accountIdentity()?.id)
+      )
+        return;
       setData({
         shop,
         customers,
@@ -96,9 +110,10 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         me: membership.me,
       });
     } catch (e) {
+      if (current !== revision.current) return;
       setError(e instanceof Error ? e.message : "Chưa tải được sổ.");
     } finally {
-      setLoading(false);
+      if (current === revision.current) setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -106,22 +121,44 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
     if (MOCK) return;
-    let auth;
+    let auth: ReturnType<typeof supabase>["auth"] | undefined;
     try {
       auth = supabase().auth;
     } catch {
-      return;
+      /* Same-origin cookie sessions do not need mobile Supabase config. */
     }
-    auth.startAutoRefresh();
-    const listener = AppState.addEventListener("change", (s) => {
-      if (s === "active") {
-        auth.startAutoRefresh();
+    auth?.startAutoRefresh();
+    let alive = true;
+    const changed = () => {
+      if (alive) {
+        setData(null);
+        setDraft(emptyDraft);
         void refresh();
-      } else auth.stopAutoRefresh();
+      }
+    };
+    const unsubscribe = subscribeIdentity(changed);
+    const authListener = auth?.onAuthStateChange(() => {
+      setTimeout(() => {
+        if (alive) void refresh();
+      }, 0);
     });
+    const focus = () => {
+      auth?.startAutoRefresh();
+      void refresh();
+    };
+    const listener = AppState.addEventListener("change", (s) => {
+      if (s === "active") focus();
+      else auth?.stopAutoRefresh();
+    });
+    if (typeof window !== "undefined") window.addEventListener("focus", focus);
     return () => {
+      alive = false;
+      unsubscribe();
       listener.remove();
-      auth.stopAutoRefresh();
+      authListener?.data.subscription.unsubscribe();
+      if (typeof window !== "undefined")
+        window.removeEventListener("focus", focus);
+      auth?.stopAutoRefresh();
     };
   }, [refresh]);
   const notify = useCallback((text: string, entry?: Entry) => {
