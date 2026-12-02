@@ -1,4 +1,4 @@
-import { normalizeVi,stripHonorific } from "@/lib/core/vi";
+import { normalizeVi, stripHonorific } from "@/lib/core/vi";
 import { randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -50,18 +50,16 @@ export async function saveActions(
     expiresAt: new Date(Date.now() + 900000).toISOString(),
   }));
   dbResult(
-    await ctx.supabase
-      .from("agent_actions")
-      .insert(
-        saved.map((a) => ({
-          id: a.id,
-          shop_id: ctx.shop.id,
-          user_id: ctx.userId,
-          proposal: a,
-          source,
-          expires_at: a.expiresAt,
-        })),
-      ),
+    await ctx.supabase.from("agent_actions").insert(
+      saved.map((a) => ({
+        id: a.id,
+        shop_id: ctx.shop.id,
+        user_id: ctx.userId,
+        proposal: a,
+        source,
+        expires_at: a.expiresAt,
+      })),
+    ),
   );
   return saved;
 }
@@ -87,7 +85,7 @@ type Stored = {
 function result(a: ProposedAction, o: Outcome): ConfirmResult {
   const entry = o.entry && toEntry(o.entry);
   return {
-    ...(o.import && {import:o.import}),
+    ...(o.import && { import: o.import }),
     actionId: a.id,
     kind: a.kind,
     summary: o.summary,
@@ -145,7 +143,7 @@ export async function confirmAction(
         throw new HttpError(400, "Chọn tạo mới hoặc chọn một đối tác.");
       pid = randomUUID();
       cmd.party = {
-        ...partyRow(ctx.shop.id, CreateCustomer.parse({ name, role })),
+        ...partyRow(ctx.shop.id, CreateCustomer.parse({ name, role, phone:a.party?.phone??null, note:a.entry?.note??null })),
         id: pid,
       };
     } else {
@@ -162,10 +160,16 @@ export async function confirmAction(
     }
   }
   if (a.kind === "import" && a.import) {
-    const parsed=ImportRequest.parse(a.import);
-    for(const line of parsed.lines)validateEntryRole(line.role,line);
-    cmd.import=parsed.lines.map(line=>({...line,nameSearch:normalizeVi(stripHonorific(line.partyName))+" "+normalizeVi(line.partyName)}));
-    cmd.summary="Đã nhập "+parsed.lines.length+" dòng vào sổ.";
+    const parsed = ImportRequest.parse(a.import);
+    for (const line of parsed.lines) validateEntryRole(line.role, line);
+    cmd.import = parsed.lines.map((line) => ({
+      ...line,
+      nameSearch:
+        normalizeVi(stripHonorific(line.partyName)) +
+        " " +
+        normalizeVi(line.partyName),
+    }));
+    cmd.summary = "Đã nhập " + parsed.lines.length + " dòng vào sổ.";
   } else if (a.kind === "party" && a.party)
     cmd.party = partyRow(ctx.shop.id, CreateCustomer.parse(a.party));
   else if (a.kind === "entry" && a.entry) {
