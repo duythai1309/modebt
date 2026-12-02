@@ -64,8 +64,12 @@ export async function parseEntry(
         // Names only (no phones) so the model can resolve misheard partner names.
         input: JSON.stringify({
           cau_noi: redactPhones(text),
-          khach_hang: customers.filter((c) => (c.role ?? "customer") === "customer").map((c) => c.name),
-          nha_cung_cap: customers.filter((c) => c.role === "supplier").map((c) => c.name),
+          khach_hang: customers
+            .filter((c) => (c.role ?? "customer") === "customer")
+            .map((c) => c.name),
+          nha_cung_cap: customers
+            .filter((c) => c.role === "supplier")
+            .map((c) => c.name),
         }),
         text: { format: zodTextFormat(AiParsed, "parsed_entry") },
         max_output_tokens: 1200,
@@ -77,10 +81,15 @@ export async function parseEntry(
           unitPrice: item.unitPrice === null ? undefined : item.unitPrice,
         }));
       const validated = ParsedEntry.parse(value);
-      const dueDate = validated.kind === "purchase"
-        ? parsed.dueDate ?? validated.dueDate
-        : undefined;
-      parsed = { ...validated, dueDate };
+      const dueDate =
+        validated.kind === "purchase"
+          ? (parsed.dueDate ?? validated.dueDate)
+          : undefined;
+      parsed = {
+        ...validated,
+        amount: parsed.amount ?? validated.amount,
+        dueDate,
+      };
       usedAi = true;
     } catch {
       /* Unavailable/invalid AI leaves the deterministic draft untouched. */
@@ -114,7 +123,10 @@ export async function parseEntry(
     : // No name from the parser (often misheard speech): score the whole sentence,
       // but require two shared words so a generic "quán" never picks a partner.
       matchCustomer(text, sameRole).filter(
-        (c) => normalizeVi(c.name).split(" ").filter((w) => spoken.has(w)).length >= 2,
+        (c) =>
+          normalizeVi(c.name)
+            .split(" ")
+            .filter((w) => spoken.has(w)).length >= 2,
       );
   return {
     parsed,

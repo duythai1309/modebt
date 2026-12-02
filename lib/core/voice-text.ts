@@ -45,5 +45,46 @@ export function correctVoiceNames(text: string, names: string[]): string {
       }
     }
   }
-  return result;
+  const tokens = result.split(/\s+/);
+  const near = (a: string, b: string) => {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0,
+      j = 0,
+      edits = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) {
+        i++;
+        j++;
+        continue;
+      }
+      if (++edits > 1) return false;
+      if (a.length >= b.length) i++;
+      if (b.length >= a.length) j++;
+    }
+    return edits + (a.length - i) + (b.length - j) <= 1;
+  };
+  for (let i = 0; i < tokens.length; i++) {
+    if (
+      names.some(
+        (name) =>
+          normalizeVi(
+            tokens.slice(i, i + name.split(/\s+/).length).join(" "),
+          ) === normalizeVi(name),
+      )
+    )
+      continue;
+    const matches = names.filter((name) => {
+      const words = name.split(/\s+/);
+      if (words.length < 2 || i + words.length > tokens.length) return false;
+      const original = normalizeVi(tokens.slice(i, i + words.length).join(" "));
+      const target = normalizeVi(name);
+      return original !== target && near(original, target);
+    });
+    if (matches.length === 1) {
+      const count = matches[0].split(/\s+/).length;
+      tokens.splice(i, count, ...matches[0].split(/\s+/));
+      i += count - 1;
+    }
+  }
+  return tokens.join(" ");
 }

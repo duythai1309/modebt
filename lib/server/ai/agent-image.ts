@@ -9,7 +9,7 @@ import { calendarToday } from "@/lib/core/calendar";
 import { formatVnd } from "@/lib/core/format";
 import { matchCustomer, normalizeVi } from "@/lib/core/vi";
 import type { ShopContext } from "../store";
-import { rowsFor } from "../store";
+import { loadDashboard } from "../dashboard";
 import { saveActions } from "./agent-actions";
 import { scanVision } from "./vision";
 export function imageProposal(
@@ -125,18 +125,24 @@ export function imageProposal(
     warnings: doc.checks.filter((c) => !c.ok).map((c) => c.detail),
     expiresAt: new Date(+now + 900000).toISOString(),
   };
-  if (!chosen) action.party={role,name:p.name.value,phone:p.phone.value&&/^0\d{9}$/.test(p.phone.value)?p.phone.value:null};
+  if (!chosen)
+    action.party = {
+      role,
+      name: p.name.value,
+      phone:
+        p.phone.value && /^0\d{9}$/.test(p.phone.value) ? p.phone.value : null,
+    };
   if (!chosen) action.warnings.push("Chọn đối tác phù hợp hoặc tạo mới.");
   response.actions = [action];
   return response;
 }
 export async function agentImage(image: File, text: string, ctx: ShopContext) {
-  const raw = await rowsFor(ctx.supabase, "customers", ctx.shop.id);
-  const parties = raw.map((p) => ({
-    id: String(p.id),
-    name: String(p.name),
-    role: String(p.role),
-    balance: 0,
+  const ledger = await loadDashboard(ctx);
+  const parties = ledger.customers.map((p) => ({
+    id: p.id,
+    name: p.name,
+    role: p.role,
+    balance: p.balance,
   }));
   const scan = await scanVision(image, ctx.shop, parties);
   const response = imageProposal(

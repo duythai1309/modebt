@@ -11,3 +11,15 @@ it("corrects registry names without rewriting spoken amounts", () =>
       "Quán cơm Bình Dân",
     ]),
   ).toBe("Quán cơm Bình Dân trả năm mươi nghìn"));
+it("interprets a numeric million and a half", () =>
+  expect(spokenAmount("nhập 1 triệu rưỡi")).toBe(1500000));
+it("corrects one-character name errors only when uniquely matched", () => {
+  expect(
+    correctVoiceNames("Quán cơm Bìn Dân trả năm mươi nghìn", [
+      "Quán cơm Bình Dân",
+    ]),
+  ).toBe("Quán cơm Bình Dân trả năm mươi nghìn");
+  expect(correctVoiceNames("Anh Tan trả", ["Anh Tân", "Anh Tâm"])).toBe(
+    "Anh Tân trả",
+  );
+});

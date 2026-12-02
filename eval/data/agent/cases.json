@@ -35,7 +35,8 @@
       "actionKind": "entry",
       "entryKind": "purchase",
       "partyName": "Đại lý Mới",
-      "amount": 50000
+      "amount": 50000,
+      "dueDate": "{plus15}"
     },
     "tags": [
       "unknown_name"
@@ -60,7 +61,8 @@
     "expect": {
       "tool": "create_promise",
       "actionKind": "promise",
-      "partyName": "Anh Tuấn"
+      "partyName": "Anh Tuấn",
+      "dueDate": "{monthEnd}"
     },
     "tags": [
       "unknown_name"
@@ -225,7 +227,8 @@
       "actionKind": "entry",
       "entryKind": "purchase",
       "partyName": "Đại lý Mới",
-      "amount": 50000
+      "amount": 50000,
+      "dueDate": "{plus15}"
     },
     "tags": [
       "unknown_name"
@@ -250,7 +253,8 @@
     "expect": {
       "tool": "create_promise",
       "actionKind": "promise",
-      "partyName": "Cô Lan"
+      "partyName": "Cô Lan",
+      "dueDate": "{monthEnd}"
     },
     "tags": [
       "unknown_name"
@@ -415,7 +419,8 @@
       "actionKind": "entry",
       "entryKind": "purchase",
       "partyName": "Đại lý Mới",
-      "amount": 50000
+      "amount": 50000,
+      "dueDate": "{plus15}"
     },
     "tags": [
       "unknown_name"
@@ -440,7 +445,8 @@
     "expect": {
       "tool": "create_promise",
       "actionKind": "promise",
-      "partyName": "Quán Mới"
+      "partyName": "Quán Mới",
+      "dueDate": "{monthEnd}"
     },
     "tags": [
       "unknown_name"
@@ -605,7 +611,8 @@
       "actionKind": "entry",
       "entryKind": "purchase",
       "partyName": "Đại lý Mới",
-      "amount": 1500000
+      "amount": 1500000,
+      "dueDate": "{plus15}"
     },
     "tags": [
       "ambiguous_name"
@@ -630,7 +637,8 @@
     "expect": {
       "tool": "create_promise",
       "actionKind": "promise",
-      "partyName": "Lan"
+      "partyName": "Lan",
+      "dueDate": "{monthEnd}"
     },
     "tags": [
       "ambiguous_name"
@@ -767,6 +775,36 @@
     },
     "tags": [
       "viewer"
+    ]
+  },
+  {
+    "id": "date-friday",
+    "text": "ghi Anh Tuấn mua chịu 50k hẹn thứ 6",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "partyName": "Anh Tuấn",
+      "amount": 50000,
+      "entryKind": "credit",
+      "dueDate": "{friday}"
+    },
+    "tags": [
+      "date"
+    ]
+  },
+  {
+    "id": "date-fifth",
+    "text": "ghi Anh Tuấn mua chịu 50k hẹn mùng 5",
+    "expect": {
+      "tool": "record_entry",
+      "actionKind": "entry",
+      "partyName": "Anh Tuấn",
+      "amount": 50000,
+      "entryKind": "credit",
+      "dueDate": "{fifth}"
+    },
+    "tags": [
+      "date"
     ]
   }
 ]

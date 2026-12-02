@@ -20,7 +20,7 @@ export async function runAgent(
   const last = req.messages.at(-1);
   if (last?.role !== "user")
     throw new HttpError(400, "Vui lòng gửi câu hỏi của anh/chị.");
-  let modelCalls=0;
+  let modelCalls = 0;
   const ledger = await loadAgentLedger(ctx, new Date());
   const intent = agentIntent(last.text);
   const fallback = () =>
@@ -28,7 +28,7 @@ export async function runAgent(
       ? executeAgentTool(intent, {}, req, ctx, ledger)
       : agentReply("Anh/chị muốn tra sổ hay ghi giao dịch?");
   if (!ai || (ledger.viewer && intent && writeNames.has(intent)))
-    return Object.assign(await fallback(),{modelCalls});
+    return Object.assign(await fallback(), { modelCalls });
   const messages: ChatCompletionMessageParam[] = [
     {
       role: "system",
@@ -105,10 +105,11 @@ export async function runAgent(
   } catch {
     /* Keep completed tools, otherwise use the deterministic interpreter. */
   }
-  if (intent === "record_entry" && !answer?.actions.length) return Object.assign(await fallback(),{modelCalls});
+  if (intent && writeNames.has(intent) && !answer?.actions.length)
+    return Object.assign(await fallback(), { modelCalls });
   if (answer) {
     answer.actions = answer.actions.slice(0, 3);
-    return Object.assign(answer,{modelCalls});
+    return Object.assign(answer, { modelCalls });
   }
-  return Object.assign(await fallback(),{modelCalls});
+  return Object.assign(await fallback(), { modelCalls });
 }

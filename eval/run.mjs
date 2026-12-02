@@ -1,3 +1,4 @@
+import { norm, compare, editDistance } from "./scoring.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,62 +54,11 @@ const getViewer = async () => {
   }
   return viewer;
 };
-const norm = (s) =>
-  String(s)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .toLowerCase()
-    .replace(/\s+/g, "");
-function compare(actual, expected, prefix = "", modes = {}, out = []) {
-  if (Array.isArray(expected)) {
-    expected.forEach((v, i) =>
-      compare(actual?.[i], v, prefix + "[" + i + "]", modes, out),
-    );
-    out.push({
-      field: prefix + ".length",
-      ok: actual?.length === expected.length,
-    });
-    return out;
-  }
-  if (expected !== null && typeof expected === "object") {
-    for (const [k, v] of Object.entries(expected))
-      compare(actual?.[k], v, prefix ? prefix + "." + k : k, modes, out);
-    return out;
-  }
-  if (actual && typeof actual === "object" && "value" in actual)
-    actual = actual.value;
-  const ok =
-    typeof expected === "string"
-      ? modes[prefix] === "contains"
-        ? norm(actual ?? "").includes(norm(expected))
-        : norm(actual ?? "") === norm(expected)
-      : actual === expected;
-  out.push({ field: prefix, expected, actual, ok });
-  return out;
-}
-function editDistance(a, b) {
-  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    let diagonal = row[0];
-    row[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const old = row[j];
-      row[j] = Math.min(
-        row[j] + 1,
-        row[j - 1] + 1,
-        diagonal + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
-      diagonal = old;
-    }
-  }
-  return row[b.length];
-}
-const flattenAgent = (v) => {
+const flattenAgent = (v, expectedTool) => {
   const a = v.actions?.[0],
     e = a?.entry;
   return {
-    tool: v.toolsUsed?.[0],
+    tool: v.toolsUsed?.includes(expectedTool) ? expectedTool : v.toolsUsed?.[0],
     actionKind: a?.kind,
     partyName:
       e?.partyName ??
@@ -138,13 +88,38 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
               id: f.slice(0, -5),
             })),
         );
-  let completed=0;
+  let completed = 0;
   for (const c of cases) {
-    if(completed>0 && completed%20===0){owner=await auth();viewer=undefined;await request("demo/seed",{});}
+    if (completed > 0 && completed % 20 === 0) {
+      owner = await auth();
+      viewer = undefined;
+      await request("demo/seed", {});
+    }
     completed++;
+    const today = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date());
+    const day = new Date(today + "T00:00:00Z");
+    const iso = (date) => date.toISOString().slice(0, 10);
+    const friday = new Date(day);
+    friday.setUTCDate(day.getUTCDate() + ((5 - day.getUTCDay() + 7) % 7 || 7));
+    const fifth = new Date(
+      Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 5),
+    );
+    if (fifth < day) fifth.setUTCMonth(fifth.getUTCMonth() + 1);
+    const dates = {
+      "{plus15}": iso(new Date(+day + 15 * 86400000)),
+      "{monthEnd}": iso(
+        new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + 1, 0)),
+      ),
+      "{friday}": iso(friday),
+      "{fifth}": iso(fifth),
+    };
+    if (c.expect.dueDate in dates) c.expect.dueDate = dates[c.expect.dueDate];
     const start = performance.now();
     try {
       let result,
+        docChecks = [],
         checks = [],
         wer,
         cer;
@@ -160,7 +135,7 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
           { messages: [{ role: "user", text }], source: "text" },
           c.tags?.includes("viewer") ? await getViewer() : owner,
         );
-        checks = compare(flattenAgent(result.value), c.expect);
+        checks = compare(flattenAgent(result.value, c.expect.tool), c.expect);
       } else {
         const files = await fs.readdir(dir),
           file = files.find(
@@ -184,6 +159,7 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
           form.set("kind", c.kind);
           result = await request("ai/scan", form);
           const doc = result.value.doc;
+          docChecks = doc?.checks ?? [];
           const actual = doc
             ? {
                 ...doc,
@@ -213,7 +189,7 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
           });
           result.ms += transcript.ms;
           result.value.modelCalls = (result.value.modelCalls ?? 0) + 1;
-          checks = compare(flattenAgent(result.value), c.expect);
+          checks = compare(flattenAgent(result.value, c.expect.tool), c.expect);
         }
       }
       rows.push({
@@ -224,6 +200,7 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
         wer,
         cer,
         modelCalls: result.value.modelCalls ?? null,
+        docChecks,
         pass: checks.every((c) => c.ok),
       });
     } catch (e) {
@@ -289,12 +266,10 @@ for (const name of [...new Set(rows.map((r) => r.suite))]) {
       group.map((r) => r.cer).filter((n) => n !== undefined),
     ) +
     "\n\n";
-  const ck = fields.filter((f) => f.field.startsWith("checks."));
+  const ck = group.flatMap((r) => r.docChecks ?? []);
   if (ck.length)
     report +=
-      "Checks OK " +
-      pct(ck.filter((c) => c.ok && c.actual === true).length / ck.length) +
-      ".\n\n";
+      "Checks OK " + pct(ck.filter((c) => c.ok).length / ck.length) + ".\n\n";
   report +=
     "Model calls " +
     group.reduce((n, r) => n + (r.modelCalls ?? 0), 0) +

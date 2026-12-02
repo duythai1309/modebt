@@ -153,7 +153,7 @@ export function visionClient() {
   if (!key) throw new HttpError(503, "Chưa cấu hình dịch vụ đọc ảnh");
   return {
     client: new OpenAI({ apiKey: key, timeout: 90000, maxRetries: 0 }),
-    model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-5.5",
+    model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-5.5-pro",
   };
 }
 export function imageFile(value: FormDataEntryValue | null): File {

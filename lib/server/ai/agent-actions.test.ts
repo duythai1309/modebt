@@ -196,13 +196,35 @@ it("confirms edited credit and promise together, replays exact result, and suppo
 });
 
 it("sends new party, credit and promise in a single atomic confirmation", async () => {
-  const {ctx,rpc,stored}=fixture();
-  stored.proposal={...proposal,entry:{...proposal.entry,partyId:null,partyName:"Anh Tuấn",dueDate:"2026-12-04"}};
-  await confirmAction(ctx,id,{createParty:true});
-  const command=rpc.mock.calls[0][1].cmd as {party:RecordRow;entry:RecordRow;promise:RecordRow};
-  expect(command.party).toMatchObject({name:"Anh Tuấn",role:"customer",shop_id:"mine"});
-  expect(command.entry).toMatchObject({customer_id:command.party.id,amount:50000});
-  expect(command.promise).toMatchObject({customer_id:command.party.id,due_date:"2026-12-04"});
+  const { ctx, rpc, stored } = fixture();
+  stored.proposal = {
+    ...proposal,
+    entry: {
+      ...proposal.entry,
+      partyId: null,
+      partyName: "Anh Tuấn",
+      dueDate: "2026-12-04",
+    },
+  };
+  await confirmAction(ctx, id, { createParty: true });
+  const command = rpc.mock.calls[0][1].cmd as {
+    party: RecordRow;
+    entry: RecordRow;
+    promise: RecordRow;
+  };
+  expect(command.party).toMatchObject({
+    name: "Anh Tuấn",
+    role: "customer",
+    shop_id: "mine",
+  });
+  expect(command.entry).toMatchObject({
+    customer_id: command.party.id,
+    amount: 50000,
+  });
+  expect(command.promise).toMatchObject({
+    customer_id: command.party.id,
+    due_date: "2026-12-04",
+  });
   expect(rpc).toHaveBeenCalledTimes(1);
   expect(fake.ledger).not.toHaveBeenCalled();
 });
@@ -213,4 +235,77 @@ it("records a typed (text) command as an ordinary manual entry", async () => {
   await confirmAction(ctx, id, {});
   const cmd = rpc.mock.calls[0][1].cmd as { entry: { source: string } };
   expect(cmd.entry.source).toBe("manual");
+});
+it("replays a completed book import with its entry IDs", async () => {
+  const { ctx, rpc, stored } = fixture();
+  stored.proposal = {
+    ...proposal,
+    kind: "import",
+    entry: undefined,
+    import: {
+      lines: [
+        {
+          partyName: "Anh Tuấn",
+          role: "customer",
+          kind: "credit",
+          amount: 50000,
+          items: [],
+        },
+      ],
+    },
+  };
+  stored.result = {
+    summary: "Đã nhập sổ.",
+    import: { createdEntries: 1, createdParties: 1, entryIds: [eid] },
+  };
+  expect(await confirmAction(ctx, id, {})).toMatchObject({
+    kind: "import",
+    import: { entryIds: [eid] },
+  });
+  expect(rpc).not.toHaveBeenCalled();
+});
+it("confirms a book import in the existing transactional import path", async () => {
+  const { ctx, rpc, stored } = fixture();
+  stored.proposal = {
+    ...proposal,
+    kind: "import",
+    entry: undefined,
+    import: {
+      lines: [
+        {
+          partyName: "Anh Tuấn",
+          role: "customer",
+          kind: "credit",
+          amount: 50000,
+          items: [],
+        },
+      ],
+    },
+  };
+  rpc.mockResolvedValueOnce({
+    data: {
+      summary: "Đã nhập sổ.",
+      import: { createdEntries: 1, createdParties: 1, entryIds: [eid] },
+    },
+    error: null,
+  } as never);
+  expect(await confirmAction(ctx, id, {})).toMatchObject({
+    kind: "import",
+    import: { createdEntries: 1, entryIds: [eid] },
+  });
+  expect(rpc).toHaveBeenCalledWith(
+    "confirm_agent_action",
+    expect.objectContaining({
+      cmd: expect.objectContaining({
+        kind: "import",
+        import: [
+          expect.objectContaining({
+            partyName: "Anh Tuấn",
+            nameSearch: "tuan anh tuan",
+            amount: 50000,
+          }),
+        ],
+      }),
+    }),
+  );
 });
