@@ -136,3 +136,51 @@ test("Nguồn vốn tile: edit inline, optimistic save, undo", async ({ page }) 
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+test("Lịch → Danh sách → Lịch: card lịch co lại, không còn khoảng trắng dưới lưới", async ({
+  browser,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "SME Desktop", "chỉ màn rộng");
+  for (const [width, sidebar] of [
+    [1440, "open"],
+    [1440, "collapsed"],
+    [1280, "collapsed"],
+  ] as const) {
+    const ctx = await browser.newContext({
+      baseURL,
+      viewport: { width, height: 900 },
+    });
+    const page = await ctx.newPage();
+    await page.addInitScript(
+      (s) => localStorage.setItem("modebt-sidebar", s),
+      sidebar,
+    );
+    const gapUnderGrid = () =>
+      page.evaluate(() => {
+        const card = document.querySelector(".ov-calendar-block")!;
+        const grid = card.querySelector(".ov-grid")!;
+        return (
+          card.getBoundingClientRect().bottom -
+          grid.getBoundingClientRect().bottom
+        );
+      });
+    await page.goto("/so");
+    await page
+      .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+      .click();
+    await expect(page.locator(".ov-grid")).toBeVisible();
+    await expect
+      .poll(gapUnderGrid, { message: `${width} ${sidebar} lúc đầu` })
+      .toBeLessThan(40);
+
+    await page.getByRole("tab", { name: "Danh sách khoản" }).click();
+    await expect(page.locator(".ov-grid")).toHaveCount(0);
+    await page.getByRole("tab", { name: "Lịch thu – trả" }).click();
+    await expect(page.locator(".ov-grid")).toBeVisible();
+    await expect
+      .poll(gapUnderGrid, { message: `${width} ${sidebar} sau khi đổi tab` })
+      .toBeLessThan(40);
+    await ctx.close();
+  }
+});
