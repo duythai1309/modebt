@@ -65,15 +65,60 @@ export const DocSchema = z.object({
   totalInWords: str,
   handwritten: z.boolean(),
 });
-/** Round 15b split read: header + totals (everything but the item table) and the item table. */
-export const SummarySchema = DocSchema.omit({ items: true });
-export const ItemsSchema = DocSchema.pick({ items: true });
-/** Merging the two split outputs gives exactly the combined DocSchema shape. */
+/**
+ * Round 15b split read. Output generation dominates the full read, so the fields needed for the
+ * first result (type, handwritten, number/series/date, party names + tax codes, all money and the
+ * amount in words) come from a SUMMARY call, and everything else (item table, addresses, phones,
+ * bank accounts, form number, payment method) from a DETAILS call running in parallel. Details are
+ * still required for the final result (ledger note + new party phone use them).
+ */
+const contact = party.pick({ address: true, phone: true, bankAccount: true });
+export const SummarySchema = DocSchema.pick({
+  docType: true,
+  series: true,
+  invoiceNo: true,
+  issueDate: true,
+  subtotal: true,
+  nonTaxable: true,
+  vatRate: true,
+  vatAmount: true,
+  total: true,
+  totalInWords: true,
+  handwritten: true,
+}).extend({
+  seller: party.pick({ name: true, taxCode: true }),
+  buyer: party.pick({ name: true, taxCode: true }),
+});
+export const DetailsSchema = DocSchema.pick({
+  formNo: true,
+  paymentMethod: true,
+  items: true,
+}).extend({ seller: contact, buyer: contact });
+/** Fields the details call fills; listed in `pending` while it runs. */
+export const DETAIL_KEYS = [
+  "items",
+  "formNo",
+  "paymentMethod",
+  ...(["seller", "buyer"] as const).flatMap((p) =>
+    ["address", "phone", "bankAccount"].map((k) => p + "." + k),
+  ),
+];
+const unknown = { value: null, confidence: 0 };
+/** Merging the two split outputs gives exactly the combined DocSchema shape. Without details
+ * (header-only draft) those fields are empty with confidence 0. */
 export function mergeSplit(
   summary: z.infer<typeof SummarySchema>,
-  items: z.infer<typeof ItemsSchema>,
+  details: z.infer<typeof DetailsSchema> | null,
 ): z.infer<typeof DocSchema> {
-  return DocSchema.parse({ ...summary, items: items.items });
+  const none = { address: unknown, phone: unknown, bankAccount: unknown };
+  return DocSchema.parse({
+    ...summary,
+    formNo: details?.formNo ?? unknown,
+    paymentMethod: details?.paymentMethod ?? unknown,
+    items: details?.items ?? [],
+    seller: { ...summary.seller, ...(details?.seller ?? none) },
+    buyer: { ...summary.buyer, ...(details?.buyer ?? none) },
+  });
 }
 const CellSchema = z.object({ value: z.string().nullable() });
 const bookSchema = z.object({
@@ -641,16 +686,16 @@ export async function scanVision(
   const summarizing = read(
     SummarySchema,
     "document_summary",
-    "Đọc phần đầu và phần tổng của chứng từ, KHÔNG đọc bảng dòng hàng: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, hình thức thanh toán, cơ sở tính thuế subtotal (ô Cộng tiền hàng, không phải thành tiền một dòng), phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ." +
+    "Đọc phần đầu và phần tổng của chứng từ, KHÔNG đọc bảng dòng hàng: số, ký hiệu, ngày ISO, tên và MST người bán/mua, cơ sở tính thuế subtotal (ô Cộng tiền hàng, không phải thành tiền một dòng), phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ." +
       rules,
     url,
     "high",
     abortExtract.signal,
   );
   const itemizing = read(
-    ItemsSchema,
-    "document_items",
-    "Chỉ đọc bảng dòng hàng: từng dòng tên, ĐVT, SL, đơn giá, thành tiền. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. Không đưa dòng Cộng tiền hàng, thuế, tổng cộng vào items. Chép nguyên văn từng ô độc lập, không tính toán; tiền nguyên VND. Nêu confidence thấp khi mờ.",
+    DetailsSchema,
+    "document_details",
+    "Đọc bảng dòng hàng: từng dòng tên, ĐVT, SL, đơn giá, thành tiền. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. Không đưa dòng Cộng tiền hàng, thuế, tổng cộng vào items. Đọc thêm mẫu số (formNo), hình thức thanh toán, địa chỉ/điện thoại/tài khoản của người bán và người mua. Chép nguyên văn từng ô độc lập, không tính toán; tiền nguyên VND. Nêu confidence thấp khi mờ.",
     url,
     "high",
     abortExtract.signal,
@@ -786,7 +831,7 @@ export async function scanVision(
   const summary = await summarizing.catch(() => null);
   // First draft: header + totals while the item table is still being read.
   if (summary && options.onDraft && !(await itemsWithin(ITEMS_GRACE_MS))) {
-    const head = DocSchema.parse({ ...summary, items: [] });
+    const head = mergeSplit(summary, null);
     head.handwritten ||= classified?.handwritten ?? false;
     if (!(classified?.type === "other" && head.docType === "other")) {
       const first = checkDoc(structuredClone(head), shop, !head.handwritten);
@@ -798,7 +843,7 @@ export async function scanVision(
           : [];
       options.onDraft({
         kind: "invoice",
-        doc: { ...first, pending: ["items", ...verify] },
+        doc: { ...first, pending: [...DETAIL_KEYS, ...verify] },
         lines: invoiceLines(first),
         warnings: roleWarning(first),
         usedAi: true,

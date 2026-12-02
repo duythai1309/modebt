@@ -61,3 +61,67 @@ calls/handwritten image 16.4 → 11.5, books −2 s.
 - `gpt-5.5-pro` reasoning effort unchanged for crop reads (unsure the model accepts `low`); default `gpt-6.2-sol` is already `low`.
 - Simulator assumptions (classify = 0.3× full read, locate ≈ book read, low-detail factors 0.5/0.85, misread rates) are
   listed at the top of `eval/sim/ocr-latency.mjs`.
+
+---
+
+# Round 15b — split full read (brief docs/briefs/2026-12-02-ocr-split-read.md)
+
+Still no API keys / network / Supabase / next dev / eval/run.mjs. Numbers are **PROJECTED**.
+
+## What changed (lib/server/ai/vision.ts)
+- The full read is two parallel high-detail calls on the same image:
+  - **summary** (`document_summary`): docType, handwritten, invoiceNo/series/issueDate, seller+buyer **name & taxCode**,
+    subtotal, nonTaxable, vatRate, vatAmount, total, totalInWords (with confidences).
+  - **details** (`document_details`): items[] + formNo, paymentMethod, seller/buyer address, phone, bankAccount.
+  - Contact fields are NOT dropped: `agent-image.ts` uses MST/address/phone in the entry note and phone for a new party,
+    and eval scores them. They are moved off the draft path into the details call (it was summary ≈ 333 vs items ≈ 96
+    output tokens; now ≈ 255 vs ≈ 175), so they still block the final result but not the first draft.
+- **Draft 1** as soon as summary returns (if details have not landed within 150 ms): items empty, contact fields null with
+  confidence 0, `pending` = `DETAIL_KEYS` (`items`, `formNo`, `paymentMethod`, `seller.address`…) + money cells to verify.
+  **Draft 2** (existing round 15 logic) when both are in and re-reads are still running; then **final**. Verification
+  (selective re-read, checkDoc incl. items_sum, voting, solveDigitConfusions, handwritten ≤ 0.55) runs on the merged doc.
+- **Fallback**: either split call fails → one combined `document` read with the original prompt (inside the 28 s budget).
+- **Env**: `OPENAI_VISION_MODEL` = full/summary/details/locate/book (default unchanged `gpt-6.2-sol`);
+  new optional `OPENAI_VISION_FAST_MODEL` = classification + isolated crop reads only (default: same as main model).
+  The pro→gpt-5.5 transport fallback applies only to main-model calls.
+- **Track A client (lead, please forward)**: `mobile/lib/image-stream.ts` on track-a throws
+  `"Phản hồi ảnh bị lặp."` on a second `draft` event (`seenDraft`). Round 15b sends up to 2 drafts; that check must
+  be removed so each draft replaces the card. Pending keys now include non-money keys (`items`, `seller.address`…).
+
+## Projected latency (node eval/sim/ocr-latency.mjs --reps 5 --scale 100)
+Latency model is now base + output tokens: B = 2.08 s, R = 55.7 output tokens/s (least squares on printed cases;
+chars/token 3.5 assumed). old = 8e1d0f0 (before round 15), r15 = a79d7d9, r15b = this branch.
+
+
+| group | version | recorded p50/p95 | draft p50 | draft p95 | final p50 | final p95 | calls/img | errors |
+|---|---|---|---|---|---|---|---|---|
+| all | old | 12.4 s / 27.4 s | 12.3 s | 28.0 s | 12.3 s | 28.0 s | 12.7 | 26 |
+| all | r15 |  | 9.4 s | 28.0 s | 10.9 s | 28.0 s | 9.5 | 26 |
+| all | r15b |  | 6.6 s | 28.0 s | 10.1 s | 28.0 s | 10.6 | 26 |
+| printed | old | 9.5 s / 28.5 s | 9.8 s | 17.7 s | 9.8 s | 17.7 s | 2.4 | 3 |
+| printed | r15 |  | 9.7 s | 13.6 s | 9.8 s | 17.1 s | 2.3 | 3 |
+| printed | r15b |  | 6.4 s | 7.9 s | 6.5 s | 14.5 s | 3.3 | 3 |
+| handwritten | old | 13.1 s / 28.5 s | 13.3 s | 28.0 s | 13.3 s | 28.0 s | 16.4 | 18 |
+| handwritten | r15 |  | 9.3 s | 28.0 s | 11.6 s | 28.0 s | 11.5 | 18 |
+| handwritten | r15b |  | 6.4 s | 28.0 s | 10.6 s | 28.0 s | 12.5 | 18 |
+| book | old | 8.3 s / 20.0 s | 10.5 s | 28.0 s | 10.5 s | 28.0 s | 13.0 | 5 |
+| book | r15 |  | 9.7 s | 28.0 s | 9.7 s | 28.0 s | 12.4 | 5 |
+| book | r15b |  | 9.8 s | 28.0 s | 9.8 s | 28.0 s | 13.8 | 5 |
+
+- p95 = 28 s for groups with handwritten/book cases comes from the stall assumption (6 % of requests, the recorded printed
+  tail rate, hit the deadline in every version) — it is not a property of the split.
+- r15b costs +1 call per image (two split calls instead of one full read); books also start both split calls before the
+  tiny classify routes them (both aborted). Book latency is over-projected in every version (sim 10.5 s vs recorded 8.3 s
+  for old), so compare books only relatively.
+- Final for handwritten (10.6 s) is bounded by verification after the details call, not by the split.
+
+## What the user should run to verify (NOT run by Track C)
+Isolated server from this worktree with real keys, e.g. port 3122, then:
+```
+node --env-file=.env.local eval/run.mjs --suite ocr --concurrency 4 --base http://127.0.0.1:3122
+node --env-file=.env.local eval/run.mjs --suite ocr --set hard --concurrency 4 --base http://127.0.0.1:3122
+node --env-file=.env.local eval/run.mjs --suite voice --concurrency 4 --base http://127.0.0.1:3122
+```
+Optional faster small passes: start the server with `OPENAI_VISION_FAST_MODEL=<model>` and rerun the two ocr commands.
+Compare field accuracy and p50/p95 with `eval/results/2026-12-02T05-49-34.251Z-ocr.json` / `…05-55-57.853Z-ocr-hard.json`.
+The eval runner measures the plain JSON endpoint (time-to-final); time-to-first-draft needs the NDJSON header.

@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import sharp from "sharp";
 import { expect, it, vi } from "vitest";
 import {
+  DETAIL_KEYS,
   DocSchema,
-  ItemsSchema,
+  DetailsSchema,
   SummarySchema,
   mergeSplit,
   planRereads,
@@ -150,7 +151,7 @@ it("printed + consistent: only the full read and low-detail classify, final only
   expect(r.modelCalls).toBe(3);
   expect(seen.find((s) => s.name === "classification")?.detail).toBe("low");
   expect(seen.find((s) => s.name === "document_summary")?.detail).toBe("high");
-  expect(seen.find((s) => s.name === "document_items")?.detail).toBe("high");
+  expect(seen.find((s) => s.name === "document_details")?.detail).toBe("high");
   expect(drafts).toEqual([]);
   expect(r.warnings).toEqual([]);
   expect(r.doc?.pending).toEqual([]);
@@ -162,7 +163,7 @@ it("handwritten + consistent: one isolated read per cell (no vote), still 'cần
   const { ai, seen } = fakeVision({
     doc: rawDoc(true),
     handwritten: true,
-    delay: { document_summary: 400, document_items: 400 }, // full read slower than locate + crops, as in production
+    delay: { document_summary: 400, document_details: 400 }, // full read slower than locate + crops, as in production
   });
   const drafts: VisionDraft[] = [];
   const r = await scanVision(file(), shop, [], ai, { onDraft: (d) => drafts.push(d) });
@@ -281,7 +282,7 @@ it("merging the summary and items outputs equals the combined document", () => {
   for (const raw of [rawDoc(false), rawDoc(true, 0.7)]) {
     const combined = DocSchema.parse(structuredClone(raw));
     expect(
-      mergeSplit(SummarySchema.parse(structuredClone(raw)), ItemsSchema.parse(structuredClone(raw))),
+      mergeSplit(SummarySchema.parse(structuredClone(raw)), DetailsSchema.parse(structuredClone(raw))),
     ).toEqual(combined);
   }
 });
@@ -303,7 +304,7 @@ it("split read gives the same final doc and warnings as a single combined read",
   }
 });
 
-it.each([["document_summary"], ["document_items"]])(
+it.each([["document_summary"], ["document_details"]])(
   "%s failing falls back to one combined read",
   async (name) => {
     const { ai, seen } = fakeVision({ doc: rawDoc(false), handwritten: false, fail: [name] });
@@ -319,7 +320,7 @@ it("draft sequence: header+totals first (items pending), then items with re-read
   const { ai } = fakeVision({
     doc: rawDoc(true),
     handwritten: true,
-    delay: { document_summary: 20, document_items: 400, isolated_cell: 600 },
+    delay: { document_summary: 20, document_details: 400, isolated_cell: 600 },
   });
   const drafts: VisionDraft[] = [];
   const r = await scanVision(file(), shop, [], ai, { onDraft: (d) => drafts.push(structuredClone(d)) });
@@ -335,10 +336,13 @@ it("draft sequence: header+totals first (items pending), then items with re-read
 });
 
 it("printed: one header draft when items are slow, final when they arrive (nothing to re-read)", async () => {
-  const { ai } = fakeVision({ doc: rawDoc(false), handwritten: false, delay: { document_items: 300 } });
+  const { ai } = fakeVision({ doc: rawDoc(false), handwritten: false, delay: { document_details: 300 } });
   const drafts: VisionDraft[] = [];
   const r = await scanVision(file(), shop, [], ai, { onDraft: (d) => drafts.push(d) });
-  expect(drafts.map((d) => d.doc.pending)).toEqual([["items"]]);
+  expect(drafts.map((d) => d.doc.pending)).toEqual([DETAIL_KEYS]);
+  expect(drafts[0].doc.seller.address).toEqual({ value: null, confidence: 0 });
+  expect(drafts[0].doc.seller.name.value).toBe(truth.seller.name);
+  expect(r.doc?.seller.address.value).toBe(truth.seller.address);
   expect(r.doc?.checks.every((c) => c.ok)).toBe(true);
 });
 

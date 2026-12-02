@@ -110,7 +110,7 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
     [],
     ai,
   );
-  expect(result.modelCalls).toBe(6); // classify + summary + items + locate + 2 crop reads
+  expect(result.modelCalls).toBe(6); // classify + summary + details + locate + 2 crop reads
   expect(result.doc?.total.value).toBe(truth.total);
   expect(result.doc?.total.confidence).toBeLessThanOrEqual(0.4);
   expect(result.warnings.join(" ")).toContain("516.936.789");
@@ -143,7 +143,7 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
   );
   expect(result.doc?.total.value).toBe(truth.total);
   const models = create.mock.calls.map(([params]) => params.model);
-  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(3); // classify + summary + items
+  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(3); // classify + summary + details
   expect(models.at(-1)).toBe("gpt-5.5");
 });
 
@@ -169,7 +169,7 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
     [],
     ai,
   );
-  expect(r.modelCalls).toBe(3); // classify + summary + items
+  expect(r.modelCalls).toBe(3); // classify + summary + details
   expect(r.doc?.total.value).toBe(truth.total);
   expect(r.doc?.vatAmount.value).toBe(truth.vatAmount);
   expect(r.doc?.total.confidence).toBeLessThanOrEqual(0.75);
