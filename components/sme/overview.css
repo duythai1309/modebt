@@ -1,18 +1,18 @@
 /* ===== Tổng quan (calendar-first) ===== */
 .ov {
-  --ov-in: #15803d;
-  --ov-in-soft: #e7f5ec;
+  --ov-in: var(--money-in);
+  --ov-in-soft: var(--money-in-soft);
   /* Phải trả = xanh dương, khác hẳn Quá hạn (đỏ) và Phải thu (xanh lá) */
-  --ov-out: #1d4ed8;
-  --ov-out-soft: #e8effd;
-  --payable: #1d4ed8;
-  --ov-od: #b42318;
-  --ov-od-soft: #fdecea;
+  --ov-out: var(--money-out);
+  --ov-out-soft: var(--money-out-soft);
+  --payable: var(--money-out);
+  --ov-od: var(--money-od);
+  --ov-od-soft: var(--money-od-soft);
   --ov-line: #ece4e9;
   --ov-muted: #6b5f68;
-  --ov-a0: #ee8fc0;
-  --ov-a1: #d82d8b;
-  --ov-a2: #7a0049;
+  --ov-a0: var(--money-in);
+  --ov-a1: var(--money-warn-bar);
+  --ov-a2: var(--money-od);
   gap: 20px;
 }
 .ov > *,
@@ -164,7 +164,7 @@
 .ov-kpi-cta {
   font-size: 14px;
   font-weight: 700;
-  color: var(--ov-od);
+  color: var(--brand);
 }
 .ov-pair {
   width: 100%;
@@ -450,12 +450,12 @@
 .ov-chip.collect {
   background: var(--ov-in-soft);
   border-color: var(--ov-in);
-  color: #0f5a2b;
+  color: var(--money-in-strong);
 }
 .ov-chip.pay {
   background: var(--ov-out-soft);
   border-color: var(--ov-out);
-  color: #8a2c0b;
+  color: var(--money-out-strong);
 }
 .ov-chip.od {
   background: var(--ov-od-soft);
@@ -614,11 +614,11 @@
 }
 .ov-avatar.collect {
   background: var(--ov-in-soft);
-  color: #0f5a2b;
+  color: var(--money-in-strong);
 }
 .ov-avatar.pay {
   background: var(--ov-out-soft);
-  color: #8a2c0b;
+  color: var(--money-out-strong);
 }
 .ov-ev-body {
   display: grid;
@@ -1446,10 +1446,10 @@
   white-space: nowrap;
 }
 .ov-day.soon.ev-in .ov-soon-tag {
-  color: #0f5a2b;
+  color: var(--money-in-strong);
 }
 .ov-day.soon.ev-out .ov-soon-tag {
-  color: #8a2c0b;
+  color: var(--money-out-strong);
 }
 /* chips need a solid base on coloured cells */
 .ov .ov-day[class*="ev-"] .ov-chip {
@@ -1698,7 +1698,7 @@
 .ov-holder-track > i {
   display: block;
   height: 100%;
-  background: var(--brand);
+  background: var(--money-in);
   border-radius: inherit;
 }
 .ov-holder-track > .high {
@@ -1842,4 +1842,26 @@
   .ov .ov-reference-main.bc-measuring > .bc-col-stretch > .bc-base > * {
     flex-grow: 0;
   }
+}
+
+/* ===== Màu theo ý nghĩa (money.css) ===== */
+.ov .ov-kpi-value.ov-in {
+  color: var(--money-in);
+}
+.ov .ov-kpi-value.ov-out {
+  color: var(--money-out);
+}
+.ov .ov-kpi.alert .ov-kpi-value {
+  color: var(--money-od);
+}
+.ov .ov-eyebrow {
+  color: var(--ov-muted);
+}
+.ov .ov-badge.today {
+  background: var(--money-warn-soft);
+  color: var(--money-warn-strong);
+}
+.ov .ov-badge-count {
+  background: var(--money-in);
+  color: white;
 }

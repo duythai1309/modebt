@@ -1,12 +1,12 @@
 /* ===== Khách hàng / Nhà cung cấp ===== */
 .pb {
-  --pb-in: #15803d;
-  --pb-in-soft: #e7f5ec;
-  --pb-out: #1d4ed8;
-  --payable: #1d4ed8;
-  --pb-out-soft: #e8effd;
-  --pb-od: #b42318;
-  --pb-od-soft: #fdecea;
+  --pb-in: var(--money-in);
+  --pb-in-soft: var(--money-in-soft);
+  --pb-out: var(--money-out);
+  --payable: var(--money-out);
+  --pb-out-soft: var(--money-out-soft);
+  --pb-od: var(--money-od);
+  --pb-od-soft: var(--money-od-soft);
   --pb-line: #ece4e9;
   --pb-muted: #6b5f68;
   max-width: 1320px;
@@ -310,11 +310,11 @@
 }
 .pb-avatar.collect {
   background: var(--pb-in-soft);
-  color: #0f5a2b;
+  color: var(--money-in-strong);
 }
 .pb-avatar.pay {
   background: var(--pb-out-soft);
-  color: #8a2c0b;
+  color: var(--money-out-strong);
 }
 .pb-avatar.lg {
   width: 52px;
@@ -397,8 +397,8 @@
   color: #0f5a2b;
 }
 .pb-badge.open {
-  background: var(--brand-tint);
-  color: var(--brand);
+  background: var(--money-warn-soft);
+  color: var(--money-warn-strong);
 }
 .pb-risk {
   display: inline-grid;
@@ -419,10 +419,10 @@
   background: var(--pb-od);
 }
 .pb-risk.medium {
-  color: #8a4b00;
+  color: var(--money-warn);
 }
 .pb-risk.medium i {
-  background: #d97706;
+  background: var(--money-warn-bar);
 }
 .pb-risk.low {
   color: var(--pb-in);
@@ -498,7 +498,7 @@
   font-variant-numeric: tabular-nums;
 }
 .pb-hero-amount strong.collect {
-  color: var(--brand);
+  color: var(--money-in);
 }
 .pb-hero-amount strong.pay {
   color: var(--pb-out);
@@ -584,7 +584,7 @@
   stroke-width: 2;
 }
 .pb-spark .line.collect {
-  stroke: var(--brand);
+  stroke: var(--money-in);
 }
 .pb-spark .line.pay {
   stroke: var(--pb-out);
@@ -593,7 +593,7 @@
   opacity: 0.1;
 }
 .pb-spark .area.collect {
-  fill: var(--brand);
+  fill: var(--money-in);
 }
 .pb-spark .area.pay {
   fill: var(--pb-out);
@@ -789,7 +789,7 @@
   font-weight: 700;
 }
 .pb-amt.up {
-  color: var(--brand);
+  color: var(--money-in);
 }
 .pb-amt.pay {
   color: var(--pb-out);
@@ -847,7 +847,7 @@
   --pb-accent: var(--pb-out);
 }
 .pb-collect {
-  --pb-accent: var(--brand);
+  --pb-accent: var(--money-in);
 }
 .pb-hero-grid {
   display: grid;
@@ -891,7 +891,7 @@
   line-height: 1.1;
 }
 .pb-collect .pb-money-big {
-  color: var(--brand);
+  color: var(--money-in);
 }
 .pb-pay .pb-money-big {
   color: var(--pb-out);
@@ -916,15 +916,15 @@
 }
 .pb-aging-bar .a0,
 .pb-sw.a0 {
-  background: #ee8fc0;
+  background: var(--money-in);
 }
 .pb-aging-bar .a1,
 .pb-sw.a1 {
-  background: #d82d8b;
+  background: var(--money-warn-bar);
 }
 .pb-aging-bar .a2,
 .pb-sw.a2 {
-  background: #7a0049;
+  background: var(--money-od);
 }
 .pb-aging-keys {
   display: grid;
@@ -1093,15 +1093,8 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.pb-pay .pb-row-act {
-  color: var(--pb-out);
-  border-color: #c7d7fb;
-}
 .pb .pb-row-act:hover {
   background: var(--brand-tint);
-}
-.pb-pay .pb-row-act:hover {
-  background: var(--pb-out-soft);
 }
 
 /* pay plan (suppliers) */
@@ -1413,4 +1406,9 @@
     display: block;
     clear: both;
   }
+}
+
+/* Nhà cung cấp: đã trả cũng là tiền ra → xanh dương */
+.pb-pay .pb-amt.down {
+  color: var(--money-out);
 }

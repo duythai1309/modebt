@@ -77,14 +77,36 @@ export function BalancedColumns({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(decide);
     };
+    // The wrappers and the last card of each column are stretched to the
+    // row height on wide screens, so their own size does not change when
+    // their content shrinks (e.g. Danh sách → Lịch). Watch the unstretched
+    // content one level further in, and any DOM change, instead.
     const ro = new ResizeObserver(schedule);
-    if (leftBase.current) ro.observe(leftBase.current);
-    if (rightBase.current) ro.observe(rightBase.current);
-    fillerEls.current.forEach((el) => ro.observe(el));
+    const watch = () => {
+      ro.disconnect();
+      const roots = [leftBase.current, rightBase.current];
+      fillerEls.current.forEach((el) => roots.push(el));
+      roots.forEach((root) => {
+        if (!root) return;
+        ro.observe(root);
+        for (const card of Array.from(root.children)) {
+          ro.observe(card);
+          for (const inner of Array.from(card.children)) ro.observe(inner);
+        }
+      });
+    };
+    watch();
+    const mo = new MutationObserver(() => {
+      watch();
+      schedule();
+    });
+    if (box.current)
+      mo.observe(box.current, { childList: true, subtree: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
+      mo.disconnect();
       window.removeEventListener("resize", schedule);
     };
   }, [keys, wideQuery, side]);

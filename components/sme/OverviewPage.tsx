@@ -19,8 +19,9 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
-import { CapitalPanel, CapitalTile } from "./CapitalPanel";
+import { CapitalTile } from "./CapitalPanel";
 import { BalancedColumns } from "./ui/Balanced";
+import "./money.css";
 import "./overview.css";
 
 // ---------------- helpers ----------------
@@ -657,7 +658,6 @@ function Kpis({
   onJump: (f: StatusFilter) => void;
 }) {
   const { canWrite } = useLedgerActions();
-  const [open, setOpen] = useState(false);
   const [capital, setCapital] = useState<CapitalSummary | null>(data.capital);
   const [seen, setSeen] = useState(data.capital);
   if (seen !== data.capital) {
@@ -677,7 +677,7 @@ function Kpis({
       <div className="ov-kpis">
         <Link href="/customers" className="card ov-kpi">
           <span className="ov-kpi-label">Phải thu</span>
-          <strong className="ov-kpi-value" data-testid="total-receivable">
+          <strong className="ov-kpi-value ov-in" data-testid="total-receivable">
             {formatVnd(r.totalOutstanding)}
           </strong>
           <span className="ov-kpi-sub">
@@ -692,7 +692,7 @@ function Kpis({
         </Link>
         <Link href="/suppliers" className="card ov-kpi">
           <span className="ov-kpi-label">Phải trả</span>
-          <strong className="ov-kpi-value" data-testid="total-payable">
+          <strong className="ov-kpi-value ov-out" data-testid="total-payable">
             {formatVnd(r.totalPayable)}
           </strong>
           <span className="ov-kpi-sub">
@@ -771,19 +771,10 @@ function Kpis({
         </button>
         <CapitalTile
           summary={capital}
-          open={open}
-          controls="ov-capital-panel"
-          onToggle={() => setOpen((v) => !v)}
+          canWrite={canWrite}
+          onSummary={setCapital}
         />
       </div>
-      <CapitalPanel
-        id="ov-capital-panel"
-        open={open}
-        summary={capital}
-        canWrite={canWrite}
-        onSummary={setCapital}
-        onClose={() => setOpen(false)}
-      />
     </>
   );
 }

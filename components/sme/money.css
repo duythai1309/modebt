@@ -1,0 +1,21 @@
+/* ===== Màu theo ý nghĩa tiền (dùng chung Tổng quan / Khách hàng / Nhà cung cấp) =====
+   Phải thu / tiền vào = xanh lá · Phải trả / tiền ra = xanh dương
+   Quá hạn / rủi ro cao = đỏ · Sắp đến hạn / cảnh báo = cam-vàng
+   Tổng trung tính = chữ đậm màu tối · Magenta (--brand) chỉ cho nút / link / hành động.
+   Chữ đều đạt AA (≥ 4.5:1) trên nền trắng và nền "soft" tương ứng. */
+:root {
+  --money-in: #15803d; /* 5.0:1 trên trắng */
+  --money-in-strong: #0f5a2b; /* 8.4:1 trên --money-in-soft */
+  --money-in-soft: #e7f5ec;
+  --money-out: #1d4ed8; /* 6.7:1 */
+  --money-out-strong: #1e40af; /* 7.6:1 trên --money-out-soft */
+  --money-out-soft: #e8effd;
+  --money-od: #b42318; /* 6.5:1 */
+  --money-od-soft: #fdecea;
+  --money-od-line: #f2c2bd;
+  --money-warn: #b45309; /* 5.0:1 — chữ cảnh báo */
+  --money-warn-strong: #7a4a00; /* 7.6:1 trên --money-warn-soft */
+  --money-warn-soft: #fff4dc;
+  --money-warn-bar: #d97706; /* chỉ cho thanh/chấm, không cho chữ */
+  --money-total: #1d1220;
+}

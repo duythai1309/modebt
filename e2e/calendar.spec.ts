@@ -93,7 +93,7 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
   });
 });
 
-test("Nguồn vốn tile: edit inline, optimistic save, undo", async ({ page }) => {
+test("Nguồn vốn: 1 ô nhập + Lưu, lưu lạc quan, hoàn tác", async ({ page }) => {
   await page.addInitScript(() =>
     document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
@@ -107,32 +107,83 @@ test("Nguồn vốn tile: edit inline, optimistic save, undo", async ({ page }) 
     .click();
   const tile = page.getByTestId("capital-tile");
   await expect(tile).toContainText("Chưa nhập");
-  await tile.click();
-  await expect(tile).toHaveAttribute("aria-expanded", "true");
-  const panel = page.getByRole("region", { name: "Chỉnh sửa nguồn vốn" });
-  await expect(panel).toContainText(
-    "Chưa nhập nguồn vốn — thêm để AI tư vấn chính xác hơn",
-  );
-  await panel.getByLabel("Số tiền (đ)").first().fill("60000000");
-  await expect(panel.getByLabel("Số tiền (đ)").first()).toHaveValue(
-    "60.000.000",
-  );
-  await panel.getByRole("button", { name: "Vay ngân hàng" }).click();
-  const loan = panel.locator(".cap-row").nth(1);
-  await loan.getByLabel("Tên").fill("Vay VCB");
-  await loan.getByLabel("Số tiền (đ)").fill("40000000");
-  await loan.getByLabel("Lãi %/tháng").fill("1,5");
-  await expect(loan).toContainText("Lãi ước tính 600.000đ/tháng");
-  await panel.getByRole("button", { name: "Lưu nguồn vốn" }).click();
-  await expect(panel).toBeHidden();
-  await expect(page.getByTestId("capital-total")).toHaveText("100.000.000đ");
-  await expect(tile).toContainText("Tự có 60% · Vay 40%");
+  // Chỉ 1 ô nhập số vốn đang có + nút Lưu
+  await tile.getByRole("button", { name: "Nhập vốn →" }).click();
+  const input = tile.getByLabel("Vốn đang có (đ)");
+  await expect(input).toBeFocused();
+  await expect(tile.locator("input")).toHaveCount(1);
+  await input.fill("60000000");
+  await expect(input).toHaveValue("60.000.000");
+  for (const b of await tile.getByRole("button").all()) {
+    const box = (await b.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await tile.getByRole("button", { name: "Lưu", exact: true }).click();
+  await expect(page.getByTestId("capital-total")).toHaveText("60.000.000đ");
+  await expect(
+    tile.getByRole("button", { name: "Sửa số vốn →" }),
+  ).toBeVisible();
+
+  // Sửa lại → lưu; rồi hoàn tác về số trước
+  await tile.getByRole("button", { name: "Sửa số vốn →" }).click();
+  await expect(input).toHaveValue("60.000.000");
+  await input.fill("75000000");
+  await input.press("Enter");
+  await expect(page.getByTestId("capital-total")).toHaveText("75.000.000đ");
   await page
     .getByRole("complementary", { name: "Thông báo nguồn vốn" })
     .getByRole("button", { name: "Hoàn tác" })
     .click();
-  await expect(page.getByTestId("capital-total")).toHaveText("Chưa nhập");
+  await expect(page.getByTestId("capital-total")).toHaveText("60.000.000đ");
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("Lịch → Danh sách → Lịch: card lịch co lại, không còn khoảng trắng dưới lưới", async ({
+  browser,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "SME Desktop", "chỉ màn rộng");
+  for (const [width, sidebar] of [
+    [1440, "open"],
+    [1440, "collapsed"],
+    [1280, "collapsed"],
+  ] as const) {
+    const ctx = await browser.newContext({
+      baseURL,
+      viewport: { width, height: 900 },
+    });
+    const page = await ctx.newPage();
+    await page.addInitScript(
+      (s) => localStorage.setItem("modebt-sidebar", s),
+      sidebar,
+    );
+    const gapUnderGrid = () =>
+      page.evaluate(() => {
+        const card = document.querySelector(".ov-calendar-block")!;
+        const grid = card.querySelector(".ov-grid")!;
+        return (
+          card.getBoundingClientRect().bottom -
+          grid.getBoundingClientRect().bottom
+        );
+      });
+    await page.goto("/so");
+    await page
+      .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+      .click();
+    await expect(page.locator(".ov-grid")).toBeVisible();
+    await expect
+      .poll(gapUnderGrid, { message: `${width} ${sidebar} lúc đầu` })
+      .toBeLessThan(40);
+
+    await page.getByRole("tab", { name: "Danh sách khoản" }).click();
+    await expect(page.locator(".ov-grid")).toHaveCount(0);
+    await page.getByRole("tab", { name: "Lịch thu – trả" }).click();
+    await expect(page.locator(".ov-grid")).toBeVisible();
+    await expect
+      .poll(gapUnderGrid, { message: `${width} ${sidebar} sau khi đổi tab` })
+      .toBeLessThan(40);
+    await ctx.close();
+  }
 });

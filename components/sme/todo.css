@@ -260,8 +260,8 @@
   color: var(--td-high);
 }
 .td-chip.today {
-  background: var(--brand);
-  color: white;
+  background: var(--money-warn-soft, #fff4dc);
+  color: var(--money-warn-strong, #7a4a00);
 }
 .td-chip.soon {
   background: #fff4dc;

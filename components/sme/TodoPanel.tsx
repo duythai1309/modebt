@@ -30,6 +30,7 @@ import { calendarToday } from "@/lib/core/calendar";
 import { formatDay } from "@/lib/core/format";
 import { dueDays } from "@/lib/client/display";
 import { PromiseSheet } from "@/components/customer/PromiseSheet";
+import "./money.css";
 import "./todo.css";
 
 const ICONS: Record<TodoKind, LucideIcon> = {
