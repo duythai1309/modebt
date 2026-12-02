@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 const assets=new URL('../../public/illustrations/',import.meta.url);
 const svg=await readFile(new URL('modebt-ai-sparkle.svg',assets),'utf8');
-const size=144,count=48,delay=50;
+const size=288,count=60,delay=40;
 const browser=await chromium.launch({channel:'chrome'}),frames=[];
 try{
  const page=await browser.newPage({viewport:{width:size,height:size},deviceScaleFactor:1});
@@ -22,6 +22,6 @@ try{
  if(await page.locator('.icon').evaluate(n=>getComputedStyle(n).animationName)!=='none')throw Error('Reduced motion failed');
 }finally{await browser.close();}
 const output=fileURLToPath(new URL('modebt-ai-sparkle.gif',assets));
-await sharp(Buffer.concat(frames),{raw:{width:size,height:size*count,channels:4,pageHeight:size}}).gif({loop:0,delay:Array(count).fill(delay),colours:128,effort:7,dither:.2}).toFile(output);
+await sharp(Buffer.concat(frames),{raw:{width:size,height:size*count,channels:4,pageHeight:size}}).gif({loop:0,delay:Array(count).fill(delay),colours:256,effort:7,dither:0}).toFile(output);
 const meta=await sharp(output,{animated:true}).metadata();if(meta.pages<2||meta.pageHeight!==size||!meta.hasAlpha||meta.loop!==0||meta.delay.reduce((a,b)=>a+b,0)!==count*delay)throw Error('Invalid GIF');
 console.log(JSON.stringify({output,width:size,height:size,frames:meta.pages,durationMs:count*delay}));

@@ -1,17 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
-<title id="title">Modebt AI đang suy nghĩ</title><desc id="desc">Ô vuông hồng tím bo góc, một ngôi sao trắng lớn và hai ngôi sao nhỏ lấp lánh.</desc>
+<title id="title">Ngôi sao Modebt AI đang suy nghĩ</title><desc id="desc">Ba ngôi sao trắng không nền, nhấp nhô nhẹ và phát tia sáng tím theo nhịp.</desc>
 <style>
-.icon{animation:breathe 2.4s ease-in-out infinite;transform-origin:80px 80px}
-.main-star{animation:glow 2.4s ease-in-out infinite;transform-origin:78px 80px}
+.icon{animation:float 2.4s ease-in-out infinite}
+.main-star{animation:pulse 2.4s ease-in-out infinite;transform-origin:78px 80px}
 .small-a{animation:twinkle 1.2s ease-in-out infinite;transform-origin:110px 49px}
 .small-b{animation:twinkle 1.2s ease-in-out -.6s infinite;transform-origin:49px 104px}
-@keyframes breathe{0%,100%{transform:scale(.98)}50%{transform:scale(1)}}
-@keyframes glow{0%,100%{transform:scale(.97);opacity:.9}50%{transform:scale(1.03);opacity:1}}
-@keyframes twinkle{0%,100%{transform:scale(.8);opacity:.45}50%{transform:scale(1.08);opacity:1}}
-@media(prefers-reduced-motion:reduce){.icon,.main-star,.small-a,.small-b{animation:none}}
+.rays{stroke:#A65BEF;stroke-width:1.8;stroke-linecap:round;fill:none;stroke-dasharray:12;opacity:.4;animation:rays 2.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes twinkle{0%,100%{transform:scale(.88);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+@keyframes rays{0%,18%,100%{opacity:0;stroke-dashoffset:12}45%{opacity:.9;stroke-dashoffset:6}65%{opacity:1;stroke-dashoffset:0}85%{opacity:0;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.icon,.main-star,.small-a,.small-b,.rays{animation:none}}
 </style>
-<defs><linearGradient id="magenta" x1="24" y1="16" x2="136" y2="144" gradientUnits="userSpaceOnUse"><stop stop-color="#880052"/><stop offset=".5" stop-color="#A00067"/><stop offset="1" stop-color="#AF006F"/></linearGradient></defs>
-<g class="icon"><rect x="16" y="16" width="128" height="128" rx="31" fill="url(#magenta)"/><rect x="16.7" y="16.7" width="126.6" height="126.6" rx="30.3" fill="none" stroke="#DB69AC" stroke-opacity=".28" stroke-width="1.4"/>
-<path class="main-star" d="M78 43C81 43 82 46 83 50L89 68L107 74C112 75 112 80 107 82L89 88L83 108C82 112 78 113 76 108L69 90L49 84C44 82 44 78 49 76L68 69L73 50C74 46 75 43 78 43Z" fill="#FFFDFE"/>
-<g class="small-a" fill="#FFFDFE"><rect x="107.2" y="40" width="5.6" height="18" rx="2.8"/><rect x="101" y="46.2" width="18" height="5.6" rx="2.8"/></g>
-<g class="small-b" fill="#FFFDFE"><rect x="46.7" y="98" width="4.6" height="12" rx="2.3"/><rect x="43" y="101.7" width="12" height="4.6" rx="2.3"/></g></g></svg>
+<defs><linearGradient id="white-star" x1="60" y1="45" x2="90" y2="110" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset=".65" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3E9FF"/></linearGradient></defs>
+<g transform="translate(-40 -40) scale(1.5)"><g class="icon">
+<g class="rays"><path d="M49 43L43 36M111 68L120 63M104 105L111 113M44 85L36 87"/></g>
+<path class="main-star" d="M78 43C81 43 82 46 83 50L89 68L107 74C112 75 112 80 107 82L89 88L83 108C82 112 78 113 76 108L69 90L49 84C44 82 44 78 49 76L68 69L73 50C74 46 75 43 78 43Z" fill="url(#white-star)" stroke="#9850DB" stroke-width=".85" paint-order="stroke fill"/>
+<g class="small-a" fill="#FFFDFE" stroke="#9850DB" stroke-width=".7" paint-order="stroke fill"><path d="M110 40C112 40 112.8 41 112.8 43V46.2H116C118 46.2 119 47 119 49S118 51.8 116 51.8H112.8V55C112.8 57 112 58 110 58S107.2 57 107.2 55V51.8H104C102 51.8 101 51 101 49S102 46.2 104 46.2H107.2V43C107.2 41 108 40 110 40Z"/></g>
+<g class="small-b" fill="#FFFDFE" stroke="#9850DB" stroke-width=".7" paint-order="stroke fill"><path d="M49 98C50.6 98 51.3 98.7 51.3 100V101.7H53C54.3 101.7 55 102.4 55 104S54.3 106.3 53 106.3H51.3V108C51.3 109.3 50.6 110 49 110S46.7 109.3 46.7 108V106.3H45C43.7 106.3 43 105.6 43 104S43.7 101.7 45 101.7H46.7V100C46.7 98.7 47.4 98 49 98Z"/></g>
+</g></g></svg>

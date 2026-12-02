@@ -58,11 +58,15 @@ Khung `dollar-mascot-thoughtful-fidget.png` do imagegen chỉnh từ bản gốc
 
 ## Mascot biểu tượng ngôi sao theo ảnh tham chiếu
 
-Thêm một phương án riêng, giữ ô vuông magenta bo góc, ngôi sao trắng lớn và hai dấu sao nhỏ như biểu tượng Modebt AI người dùng gửi. Không lấy nền ảnh chụp hoặc dòng chữ bên dưới, không thêm mặt/tay/chân.
+Phương án ngôi sao dựa theo biểu tượng Modebt AI người dùng gửi. Bản hiện tại đã bỏ ô nền magenta, giữ ngôi sao trắng lớn và hai sao nhỏ; không lấy nền ảnh chụp hoặc dòng chữ bên dưới, không thêm mặt/tay/chân.
 
-- `/illustrations/modebt-ai-sparkle.gif`: GIF nền trong suốt 144×144, 48 frame/2,4 giây, lặp vô hạn; nền phồng rất nhẹ, sao chính sáng lên và hai sao nhỏ lấp lánh lệch nhịp. Không xoay/lật. Các chu kỳ khớp nhau để vòng lặp mượt.
+- `/illustrations/modebt-ai-sparkle.gif`: GIF nền trong suốt 288×288, 60 frame/2,4 giây, lặp vô hạn; cụm sao lên xuống nhịp nhàng, sao chính sáng và hai sao nhỏ lấp lánh, kèm bốn tia sáng tím. Không xoay/lật. Các chu kỳ khớp nhau để vòng lặp mượt.
 - `/illustrations/modebt-ai-sparkle.svg`: bản vector có animation CSS, hỗ trợ giảm chuyển động.
 - `/illustrations/modebt-ai-sparkle.png`: hình tĩnh sao trắng đầy đủ dùng khi giảm chuyển động.
 - `/illustrations/sparkle-mascot-preview.html`: demo riêng, hiển thị 72px trên điện thoại; phương án mascot đô la vẫn giữ nguyên.
 
 Dựng lại bằng `node scripts/qa/mascot-sparkle-gif.mjs`, dùng SVG gốc + browser render và sharp encode. Đã kiểm tra GIF nhiều frame/alpha/tổng thời lượng, giảm chuyển động, ảnh tải được và preview không tràn ở 390px.
+
+### Nâng độ nét và bỏ nền
+
+Nguồn SVG không còn khối vuông hay màu nền, chỉ ba ngôi sao trắng viền tím mảnh và tia sáng tím. Render 288px (4× cho hiển thị mobile 72px), 25fps, bảng màu GIF 256 màu không dithering để giữ đường viền gọn. Đã kiểm tra độ trong suốt, 60 frame/2,4 giây và preview điện thoại; hiệu ứng vẫn tôn trọng giảm chuyển động.
