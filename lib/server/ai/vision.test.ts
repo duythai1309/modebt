@@ -63,34 +63,48 @@ it("detects mismatches and lowers confidence", () => {
   );
   expect(doc.total.confidence).toBe(0.5);
 });
-it("classifies then reads with high detail, and retries once for failed checks", async () => {
+it("reads a handwritten amount from an isolated enlarged crop and retains disagreement", async () => {
   const wrong = raw();
-  wrong.total.value = 1;
-  wrong.totalInWords.value = null; // nothing printed twice → cannot be repaired locally
-  const create = vi
-    .fn()
-    .mockResolvedValueOnce({
-      output_text: JSON.stringify({ type: "vat_invoice" }),
-    })
-    .mockResolvedValueOnce({ output_text: JSON.stringify(wrong) })
-    .mockResolvedValueOnce({ output_text: JSON.stringify(raw()) });
+  wrong.total.value = 516936789;
+  const sharp = (await import("sharp")).default;
+  const bytes = await sharp({
+    create: { width: 200, height: 100, channels: 3, background: "#eee" },
+  })
+    .png()
+    .toBuffer();
+  const create = vi.fn(
+    async (params: { text: { format: { name: string } } }) => ({
+      output_text: JSON.stringify(
+        params.text.format.name === "classification"
+          ? { type: "vat_invoice" }
+          : params.text.format.name === "document"
+            ? {
+                ...wrong,
+                bbox: [
+                  {
+                    field: "total",
+                    box: { x: 0.5, y: 0.5, width: 0.4, height: 0.1 },
+                  },
+                ],
+              }
+            : { value: String(truth.total) },
+      ),
+    }),
+  );
   const ai = {
     model: "fake",
     client: { responses: { create } },
   } as unknown as ReturnType<typeof import("./vision").visionClient>;
   const result = await scanVision(
-    new File(["x"], "x.jpg", { type: "image/jpeg" }),
+    new File([new Uint8Array(bytes)], "x.png", { type: "image/png" }),
     { name: "Tiệm" },
     [],
     ai,
   );
   expect(result.modelCalls).toBe(3);
   expect(result.doc?.total.value).toBe(truth.total);
-  expect(
-    create.mock.calls.every(
-      ([arg]) => arg.input[0].content[0].detail === "high",
-    ),
-  ).toBe(true);
+  expect(result.doc?.total.confidence).toBeLessThanOrEqual(0.4);
+  expect(result.warnings.join(" ")).toContain("516.936.789");
 });
 
 it("falls back after a pro transport timeout and keeps subsequent reads on the fallback model", async () => {
@@ -103,7 +117,7 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
         output_text: JSON.stringify(
           params.text.format.name === "classification"
             ? { type: "vat_invoice" }
-            : raw(),
+            : { ...raw(), handwritten: false, bbox: null },
         ),
       };
     },
@@ -126,6 +140,7 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
 
 it("repairs one misread number from the redundancy printed on the invoice, without re-reading", async () => {
   const misread = raw();
+  misread.handwritten = false;
   misread.total.value = 516986783; // last digit misread
   misread.vatAmount.value = 36285289; // one digit misread
   const create = vi
@@ -133,7 +148,9 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
     .mockResolvedValueOnce({
       output_text: JSON.stringify({ type: "vat_invoice" }),
     })
-    .mockResolvedValueOnce({ output_text: JSON.stringify(misread) });
+    .mockResolvedValueOnce({
+      output_text: JSON.stringify({ ...misread, bbox: null }),
+    });
   const ai = {
     model: "fake",
     client: { responses: { create } },
