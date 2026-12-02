@@ -251,6 +251,16 @@ export function resolveTurn(
     )
       command = insertName(previous, named[0].name);
     else if (
+      // Vòng 16: AI hỏi "Chị Nhi hay Nhi bán rau?" → "Nhi bán rau" thay đúng tên trong lệnh cũ.
+      named.length === 1 &&
+      before.length === 1 &&
+      named[0].id !== before[0].id &&
+      prevIntent &&
+      WRITE.has(prevIntent) &&
+      (askedName || onlyName)
+    )
+      command = replaceName(previous, before[0].name, named[0].name);
+    else if (
       named.length === 1 &&
       before.length === 1 &&
       prevIntent &&

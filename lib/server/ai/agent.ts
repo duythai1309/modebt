@@ -8,6 +8,7 @@ import type { AgentRequest, AgentResponse } from "@/lib/contracts";
 import { agentIntent, agentReply } from "@/lib/core/agent-mock";
 import { MAX_ACTIONS, resolveTurn } from "@/lib/core/agent-context";
 import { getAi, type Ai } from "./client";
+import { agentStep } from "./agent-model";
 import {
   agentTools,
   executeAgentTool,
@@ -108,16 +109,14 @@ export async function runAgent(
   try {
     for (let step = 0; step < (loaded ? 6 : 4); step++) {
       modelCalls++;
-      const completion = await ai.client.chat.completions.create({
-        model: ai.model,
+      // Vòng 16: think briefly first (who is "Con Nhi", which way the money goes, ask or act).
+      const message = await agentStep(
+        ai,
         messages,
-        tools: agentTools(ledger.viewer).filter(
+        agentTools(ledger.viewer).filter(
           (t) => !loaded || skillTools(loaded).includes(t.function.name),
         ),
-        parallel_tool_calls: false,
-        store: false,
-      });
-      const message = completion.choices[0]?.message;
+      );
       const call = message?.tool_calls?.[0];
       if (message?.content && !message.tool_calls?.length) {
         // The model writes the final answer (or small talk) itself; only wording whose numbers
@@ -197,6 +196,20 @@ export async function runAgent(
         });
         continue;
       }
+      if (call.function.name === "ask_user") {
+        // The question and every choice must only repeat names/amounts the person or a tool gave.
+        const sources = [...outputs, ...req.messages.map((m) => m.text)];
+        const card = response.cards.find((c) => c.type === "choices");
+        const question = verifiedWording(response.reply, sources);
+        if (card && card.type === "choices") {
+          card.options = card.options.filter((o) =>
+            verifiedWording(o, sources),
+          );
+          if (card.options.length < 2 || !question)
+            response.cards = response.cards.filter((c) => c !== card);
+        }
+        response.reply = question ?? "Bạn nói rõ hơn giúp mình nhé.";
+      }
       if (loaded && call.function.name === "propose_plan")
         for (const card of response.cards)
           if (card.type === "plan") card.plan.skill = loaded;
@@ -239,6 +252,7 @@ export async function runAgent(
       if (
         // run_skill continues so the model can explain the computed result in its own words.
         call.function.name === "propose_plan" ||
+        call.function.name === "ask_user" ||
         answer.actions.length >= MAX_ACTIONS
       )
         break;

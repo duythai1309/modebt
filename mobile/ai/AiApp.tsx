@@ -357,7 +357,11 @@ function Turn({ turn }: { turn: AgentTurn }) {
         </T>
       </View>
       {r.cards.map((c, i) => (
-        <ResultCard key={i} card={c} />
+        <ResultCard
+          key={i}
+          card={c}
+          onPick={(text) => void agent.send(text, "text")}
+        />
       ))}
       {r.actions.map((a) => (
         <ActionCard

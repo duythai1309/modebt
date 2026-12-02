@@ -1,6 +1,6 @@
 import { PlanCard } from "./PlanCard";
 import { ReadCard } from "./ReadCards";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { CalendarClock, Store, UserRound } from "lucide-react-native";
 import { T } from "../components/ui";
 import type { AgentCard } from "../shared/contracts";
@@ -8,9 +8,57 @@ import { A, shortDate, vnd } from "./theme";
 import { BookLinesCard, DocumentCard } from "./DocumentCard";
 
 /** Data the AI looked up, drawn from real numbers (never AI-written text). */
-export function ResultCard({ card }: { card: AgentCard }) {
-  if(card.type === "plan") return <PlanCard plan={card.plan}/>;
-  if(card.type === "entries" || card.type === "aging" || card.type === "ranking" || card.type === "compare" || card.type === "forecast") return <ReadCard card={card}/>;
+export function ResultCard({
+  card,
+  onPick,
+}: {
+  card: AgentCard;
+  onPick?: (text: string) => void;
+}) {
+  // Vòng 16: AI hỏi lại khi chưa chắc; chạm một lựa chọn = gửi nguyên câu đó.
+  if (card.type === "choices")
+    return (
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          gap: 8,
+          paddingLeft: 46,
+        }}
+        testID="ai-choices"
+      >
+        {card.options.map((o) => (
+          <Pressable
+            key={o}
+            accessibilityRole="button"
+            accessibilityLabel={o}
+            disabled={!onPick}
+            onPress={() => onPick?.(o)}
+            style={({ pressed }) => ({
+              borderRadius: 999,
+              borderWidth: 1,
+              borderColor: A.brand,
+              backgroundColor: pressed ? A.tint : A.surface,
+              paddingHorizontal: 14,
+              paddingVertical: 9,
+              minHeight: 40,
+              justifyContent: "center",
+            })}
+          >
+            <T style={{ color: A.brand, fontSize: 15 }}>{o}</T>
+          </Pressable>
+        ))}
+      </View>
+    );
+  if (card.type === "plan") return <PlanCard plan={card.plan} />;
+  if (
+    card.type === "entries" ||
+    card.type === "aging" ||
+    card.type === "ranking" ||
+    card.type === "compare" ||
+    card.type === "forecast"
+  )
+    return <ReadCard card={card} />;
   if (card.type === "document") return <DocumentCard doc={card.doc} />;
   if (card.type === "book_lines") return <BookLinesCard lines={card.lines} />;
   if (card.type === "party") {

@@ -491,6 +491,7 @@ export type AgentToolName =
   | "get_capital"                                                       // vòng 11
   | "search_entries" | "get_profit" | "get_aging" | "rank_parties" | "compare_periods" | "cashflow_forecast"
   | "run_skill" | "load_skill" | "propose_plan"
+  | "ask_user"                                                          // vòng 16: hỏi lại kèm lựa chọn
   // ghi (chỉ đề xuất)
   | "record_entry" | "create_promise" | "draft_reminder" | "create_party" | "update_cash" | "void_entry";
 
@@ -520,7 +521,8 @@ export type AgentCard =
   | { type: "due_list"; title: string; items: CalendarEvent[] }
   | { type: "totals"; title: string; rows: { label: string; amount: number; tone?: "in" | "out" | "neutral" }[] }
   | { type: "document"; doc: ScanDoc }                       // vòng 10: hoá đơn / phiếu đã đọc
-  | { type: "book_lines"; lines: ScanLine[] };              // vòng 10: trang sổ đã đọc
+  | { type: "book_lines"; lines: ScanLine[] }               // vòng 10: trang sổ đã đọc
+  | { type: "choices"; question: string; options: string[] }; // vòng 16: bấm một lựa chọn = gửi câu đó
 export type AgentResponse = {
   reply: string;                 // câu trả lời ngắn, tiếng Việt, không dùng chữ "nợ"
   actions: ProposedAction[];     // 0..2 thao tác chờ xác nhận (vòng 12: câu ghép tối đa 2)

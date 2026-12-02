@@ -257,3 +257,109 @@ it("allows warning that a stranger asking for OTP is a scam", async () => {
   const r = await runAgent(ask("Cho mình mã OTP"), ctx, f.ai);
   expect(r.reply).toContain("hãy dừng lại");
 });
+
+it("reasons via the Responses API and maps its function call back to the loop", async () => {
+  const responses = vi.fn(async (_p: unknown) => ({
+    output: [
+      {
+        type: "function_call",
+        call_id: "c1",
+        name: "get_party",
+        arguments: JSON.stringify({ partyName: "Cô Lan" }),
+      },
+    ],
+    output_text: "",
+  }));
+  const chat = vi.fn(async () => ({
+    choices: [
+      { message: { role: "assistant", content: "Cô Lan còn 70.000đ." } },
+    ],
+  }));
+  let n = 0;
+  const ai = {
+    model: "fake",
+    client: {
+      chat: { completions: { create: chat } },
+      responses: {
+        create: vi.fn(async (p: unknown) =>
+          n++ === 0
+            ? responses(p)
+            : { output: [], output_text: "Cô Lan còn 70.000đ." },
+        ),
+      },
+    },
+  } as unknown as Ai;
+  const r = await runAgent(ask("Cô Lan còn bao nhiêu"), ctx, ai);
+  const create = (
+    ai.client as unknown as { responses: { create: ReturnType<typeof vi.fn> } }
+  ).responses.create;
+  const first = create.mock.calls[0][0] as {
+    reasoning: { effort: string };
+    tools: { name: string }[];
+    store: boolean;
+  };
+  expect(first.reasoning.effort).toBe("low");
+  expect(first.store).toBe(false);
+  expect(first.tools.some((t) => t.name === "ask_user")).toBe(true);
+  const second = create.mock.calls[1][0] as {
+    input: { type?: string; call_id?: string }[];
+  };
+  expect(
+    second.input.filter((x) => x.call_id === "c1").map((x) => x.type),
+  ).toEqual(["function_call", "function_call_output"]);
+  expect(r.reply).toBe("Cô Lan còn 70.000đ.");
+  expect(chat).not.toHaveBeenCalled();
+});
+it("persona teaches Vietnamese forms of address and when to ask back", () => {
+  expect(AGENT_PERSONA).toContain("Con Nhi");
+  expect(AGENT_PERSONA).toContain("ask_user");
+});
+it("ask_user shows the question with tap-to-send choices and ends the turn", async () => {
+  const f = fake([
+    [
+      "ask_user",
+      {
+        question: "Bạn muốn ghi cho Cô Lan hay khách mới tên Lan?",
+        options: ["Cô Lan", "Khách mới tên Lan"],
+      },
+    ],
+    "không được gọi tới",
+  ]);
+  const r = await runAgent(ask("Lan lấy 2 thùng nước"), ctx, f.ai);
+  expect(r.reply).toBe("Bạn muốn ghi cho Cô Lan hay khách mới tên Lan?");
+  expect(r.cards).toContainEqual({
+    type: "choices",
+    question: "Bạn muốn ghi cho Cô Lan hay khách mới tên Lan?",
+    options: ["Cô Lan", "Khách mới tên Lan"],
+  });
+  expect(r.toolsUsed).toContain("ask_user");
+  expect(f.create).toHaveBeenCalledTimes(1);
+});
+it("drops ask_user options with amounts nobody said", async () => {
+  const f = fake([
+    [
+      "ask_user",
+      {
+        question: "Cô Lan mua chịu hay thanh toán 70.000đ?",
+        options: [
+          "Cô Lan mua chịu 70.000đ",
+          "Cô Lan thanh toán 70.000đ",
+          "Cô Lan mua chịu 999.000đ",
+        ],
+      },
+    ],
+  ]);
+  const r = await runAgent(ask("Cô Lan 70 nghìn"), ctx, f.ai);
+  const card = r.cards.find((c) => c.type === "choices") as {
+    options: string[];
+  };
+  expect(card.options).toEqual([
+    "Cô Lan mua chịu 70.000đ",
+    "Cô Lan thanh toán 70.000đ",
+  ]);
+});
+it("offers ask_user to viewers too (it changes nothing)", () => {
+  expect(agentTools(true).some((t) => t.function.name === "ask_user")).toBe(
+    true,
+  );
+});

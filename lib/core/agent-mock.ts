@@ -82,7 +82,12 @@ export function partiesIn<T extends { id: string; name: string }>(
 ): T[] {
   // Full names match without accents; a bare name ("Tuấn") must keep its accents so
   // "tuần sau" is not read as Anh Tuấn.
-  const words = (v: string) => v.toLowerCase().normalize("NFC").replace(/[^\p{L}\d]+/gu, " ").trim();
+  const words = (v: string) =>
+    v
+      .toLowerCase()
+      .normalize("NFC")
+      .replace(/[^\p{L}\d]+/gu, " ")
+      .trim();
   const loose = " " + words(normalizeVi(text)) + " ";
   const strict = " " + words(text) + " ";
   const forms = parties
@@ -91,7 +96,9 @@ export function partiesIn<T extends { id: string; name: string }>(
       const bare = words(stripHonorific(p.name));
       return [
         { p, form: full, s: loose },
-        ...(bare !== words(p.name) && bare.length >= 3 ? [{ p, form: bare, s: strict }] : []),
+        ...(bare !== words(p.name) && bare.length >= 3
+          ? [{ p, form: bare, s: strict }]
+          : []),
       ];
     })
     .sort((a, b) => b.form.length - a.form.length);
@@ -131,7 +138,11 @@ export function agentIntent(text: string): AgentToolName | null {
     )
   )
     return "list_due";
-  if (/(so du|con bao nhieu|con thieu|hen (bao gio|khi nao)|bao gio tra|khi nao tra)/.test(s))
+  if (
+    /(so du|con bao nhieu|con thieu|hen (bao gio|khi nao)|bao gio tra|khi nao tra)/.test(
+      s,
+    )
+  )
     return "get_party";
   if (/(tien dang co|ngan keo|tien mat)/.test(s)) return "get_cash";
   if (/tong ket tuan|tom tat tuan/.test(s)) return "get_weekly";
@@ -144,10 +155,21 @@ export function agentIntent(text: string): AgentToolName | null {
   )
     return "create_promise";
   if (
-    /\b(ghi|mua chiu|ban chiu|nhap|tra|nhan tien|thanh toan|lay hang)\b/.test(s)
+    /\b(ghi|mua chiu|ban chiu|nhap|tra|nhan tien|thanh toan|lay hang)\b/.test(
+      s,
+    ) ||
+    // Vòng 16: "Con Nhi nợ 200k" — "nợ" kèm số tiền là lệnh ghi; "ai còn nợ" (không số) là câu hỏi.
+    (/\bno\b/.test(s) && /\d/.test(s))
   )
     return "record_entry";
   return null;
+}
+/** Vòng 16: khách mới "Con Nhi"/"Thằng Tí" lưu tên "Nhi"/"Tí"; "Bé Na", "Chị Hằng" giữ nguyên. */
+function casualName(name: string): string {
+  const first = normalizeVi(name.trim().split(/\s+/)[0] ?? "");
+  return ["con", "thang", "cai", "dua"].includes(first)
+    ? stripHonorific(name)
+    : name;
 }
 export function agentReply(reply: string, tool?: AgentToolName): AgentResponse {
   return {
@@ -205,15 +227,24 @@ export function mockAgent(
       "Bạn tách từng thao tác để mình ghi đúng đối tác và số tiền nhé.",
       tool,
     );
-  const kind = /^(nhan tien|thu tien)/.test(s)
-    ? "payment"
-    : /\b(nhap|tra ncc|tra nha cung cap|tra dai ly)\b/.test(s)
-      ? /^tra/.test(s)
-        ? "payout"
-        : "purchase"
-      : /\b(mua chiu|ban chiu)\b/.test(s)
-        ? "credit"
-        : parsed.kind;
+  // Vòng 16: chiều tiền. "Tôi/mình (còn) nợ X 2 triệu" hay "mình còn phải trả X" = mình còn phải
+  // trả X (nhà cung cấp). "Nợ X 200k" không có chủ ngữ thì không đoán mà hỏi lại.
+  const owe =
+    /^(?:toi|minh|em|tao|chung toi|nha minh)\s+(?:con\s+|dang\s+|van\s+)*(?:no|phai tra)\s+/.exec(
+      s,
+    );
+  const bareOwe = write && tool === "record_entry" && /^no\s+\S/.test(s);
+  const kind = owe
+    ? "purchase"
+    : /^(nhan tien|thu tien)/.test(s)
+      ? "payment"
+      : /\b(nhap|tra ncc|tra nha cung cap|tra dai ly)\b/.test(s)
+        ? /^tra/.test(s)
+          ? "payout"
+          : "purchase"
+        : /\b(mua chiu|ban chiu)\b/.test(s)
+          ? "credit"
+          : parsed.kind;
   const supplier = kind === "purchase" || kind === "payout";
   let name =
     hints.partyName ??
@@ -223,10 +254,15 @@ export function mockAgent(
         "",
       )
       .split(
-        /\s+(?:đang\s|mua\s|lấy\s|mua chịu|đã trả|trả|thanh toán|hẹn|vào thứ|thứ\s+\d|cuối tháng|\d)/iu,
+        /\s+(?:đang\s|mua\s|lấy\s|nợ\s|còn nợ\s|mua chịu|đã trả|trả|thanh toán|hẹn|vào thứ|thứ\s+\d|cuối tháng|\d)/iu,
       )[0]
       .trim();
-  if (!hints.partyName && kind === "purchase")
+  const afterWords = (n: number) =>
+    text.trim().split(/\s+/).slice(n).join(" ").split(/\s+\d/)[0].trim();
+  if (!hints.partyName && owe)
+    name = afterWords(owe[0].trim().split(/\s+/).length);
+  else if (!hints.partyName && bareOwe) name = afterWords(1);
+  else if (!hints.partyName && kind === "purchase")
     name = text
       .split(/\s+của\s+/iu)
       .at(-1)!
@@ -247,8 +283,45 @@ export function mockAgent(
     (p) =>
       normalizeVi(stripHonorific(p.name)) === normalizeVi(stripHonorific(name)),
   );
-  const choices = exact.length ? exact : matches;
-  const chosen = exact.length === 1 ? exact[0] : null;
+  let choices = exact.length ? exact : matches;
+  let chosen = exact.length === 1 ? exact[0] : null;
+  let ambiguous = exact.length > 1;
+  // Vòng 16: "Nhi" khớp cả "Chị Nhi" lẫn "Nhi bán rau" → hỏi chọn, trừ khi đã nói đủ tên.
+  const core = normalizeVi(stripHonorific(name));
+  const namesakes = pool.filter((p) => {
+    const n = normalizeVi(stripHonorific(p.name));
+    return n === core || n.startsWith(core + " ");
+  });
+  if (
+    chosen &&
+    namesakes.length > 1 &&
+    !normalizeVi(text).includes(normalizeVi(chosen.name))
+  ) {
+    chosen = null;
+    choices = namesakes;
+    ambiguous = true;
+    // Show what was said ("Nhi"), never one namesake as if already picked.
+    name = stripHonorific(
+      namesakes.find((p) => normalizeVi(stripHonorific(p.name)) === core)
+        ?.name ?? name,
+    );
+  }
+  if (bareOwe && amount) {
+    const who = chosen?.name ?? casualName(name);
+    const r = agentReply(
+      `Khoản ${formatVnd(amount)} với ${who} là bên nào chưa thanh toán vậy bạn?`,
+      tool,
+    );
+    r.cards.push({
+      type: "choices",
+      question: r.reply,
+      options: [
+        `Ghi ${who} mua chịu ${formatVnd(amount)}`,
+        `Mình còn phải trả ${who} ${formatVnd(amount)}`,
+      ],
+    });
+    return r;
+  }
   const sums = (title: string, rows: { label: string; amount: number }[]) =>
     result.cards.push({ type: "totals", title, rows });
   if (tool === "list_due") {
@@ -287,7 +360,9 @@ export function mockAgent(
               c.nextDue.label +
               " " +
               formatVnd(c.nextDue.amount) +
-              (c.nextDue.days ? " sau " + c.nextDue.days + " ngày." : " hôm nay.")
+              (c.nextDue.days
+                ? " sau " + c.nextDue.days + " ngày."
+                : " hôm nay.")
             : "")
         : c.sentence;
     if (week)
@@ -312,7 +387,11 @@ export function mockAgent(
         { label: "Tổng vốn", amount: c.totalCapital, tone: "neutral" },
         { label: "Vay", amount: c.borrowed, tone: "out" },
         { label: "Lãi/tháng", amount: c.monthlyInterest, tone: "out" },
-        { label: "Vốn lưu động", amount: c.workingCapital, tone: c.workingCapital >= 0 ? "in" : "out" },
+        {
+          label: "Vốn lưu động",
+          amount: c.workingCapital,
+          tone: c.workingCapital >= 0 ? "in" : "out",
+        },
       ],
     });
     result.suggestions = week
@@ -356,7 +435,7 @@ export function mockAgent(
       candidates: [],
       expiresAt: new Date(+now + 900000).toISOString(),
     };
-    const label = chosen?.name ?? name;
+    const label = chosen?.name ?? casualName(name);
     if (
       tool === "record_entry" ||
       tool === "create_promise" ||
@@ -379,8 +458,7 @@ export function mockAgent(
       a.lines.push({ label: "Đối tác", value: label });
     }
     if (tool === "record_entry") {
-      if (!amount)
-        return agentReply("Bạn cho biết số tiền cần ghi nhé.", tool);
+      if (!amount) return agentReply("Bạn cho biết số tiền cần ghi nhé.", tool);
       const verb = {
         credit: "Ghi bán chịu",
         payment: "Nhận tiền",
@@ -467,8 +545,7 @@ export function mockAgent(
         { label: "Tiền mặt", value: formatVnd(cash) },
         { label: "Tài khoản", value: formatVnd(bank) },
       ];
-    } else
-      return agentReply("Bạn chọn giao dịch cần hủy trong sổ nhé.", tool);
+    } else return agentReply("Bạn chọn giao dịch cần hủy trong sổ nhé.", tool);
     const value = a.entry?.amount ?? a.promise?.amount;
     if (value) a.lines.push({ label: "Số tiền", value: formatVnd(value) });
     if (date && (a.entry?.dueDate || a.promise)) {
@@ -476,7 +553,11 @@ export function mockAgent(
       if (date < today) a.warnings.push("Ngày hẹn đã qua.");
     }
     result.actions = [a];
-    result.reply = "Bạn kiểm tra thông tin rồi xác nhận nhé.";
+    result.reply = ambiguous
+      ? `Sổ có ${a.candidates.length} người tên ${label}. Bạn chọn đúng người trong thẻ rồi xác nhận nhé.`
+      : a.entry && !a.entry.partyId
+        ? `${label} chưa có trong sổ, mình để sẵn tạo mới. Bạn kiểm tra rồi xác nhận nhé.`
+        : "Bạn kiểm tra thông tin rồi xác nhận nhé.";
   }
   return result;
 }

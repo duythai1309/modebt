@@ -104,7 +104,7 @@ const SCALE: Record<string, number> = {
   ti: 1e9,
 };
 
-function runValue(words: string[]): number | null {
+function runValue(words: string[], money = false): number | null {
   let w = words;
   let half = 0;
   if (w.at(-1) === "ruoi") {
@@ -116,7 +116,10 @@ function runValue(words: string[]): number | null {
   const chucOnly = w.includes("chuc") && !w.some((x) => x in SCALE);
   const n = vnNumberWords(w.join(" "));
   if (n === null) return null;
-  return (chucOnly ? n * 1000 : n) + half;
+  // Vòng 16: ngoài chợ "hai trăm (rưỡi)" không kèm đơn vị nghĩa là trăm nghìn.
+  const tramOnly =
+    money && w.includes("tram") && !w.some((x) => x in SCALE && x !== "tram");
+  return chucOnly || tramOnly ? (n + half) * 1000 : n + half;
 }
 
 /**
@@ -154,7 +157,7 @@ export function digitizeVi(text: string): string {
     const run = norm.slice(start, j);
     const structured = run.some((x) => STRUCT.test(x));
     const unitNext = j < norm.length && UNIT_AFTER.test(norm[j]);
-    const value = structured || unitNext ? runValue(run) : null;
+    const value = structured || unitNext ? runValue(run, !unitNext) : null;
     if (value !== null && value > 0) {
       const trail = words[j - 1].match(/[.,!?…]+$/)?.[0] ?? "";
       const big = value >= 10000;

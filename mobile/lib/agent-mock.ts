@@ -25,6 +25,7 @@ import {
   addDays,
 } from "./format";
 import { initialAction, validateAgentEdits } from "./agent-session";
+import { parseAmountVi } from "../shared/vi";
 import { monthRange, validDate, buildMockCalendar } from "./calendar";
 export function mockAgentDate(text: string, now: Date): string | null {
   const q = normalizeVi(text);
@@ -176,6 +177,32 @@ export function createAgentMock(
         text = req.messages.at(-1)!;
       if (text.role !== "user") throw new Error("Tin cuối cần là lời của bạn.");
       const q = normalizeVi(text.text);
+      // Vòng 16 (như server): "Nợ X 200k" không rõ ai nợ ai → hỏi lại kèm lựa chọn bấm được.
+      const bareOwe =
+        /^nợ\s+(.+?)\s+(\d[\d.,]*\s*(?:k|nghìn|ngàn|triệu|đ)?)$/iu.exec(
+          text.text.trim(),
+        );
+      if (bareOwe) {
+        const who = bareOwe[1].trim();
+        const amount = parseAmountVi(bareOwe[2]);
+        if (amount) {
+          const money = formatVnd(amount);
+          const question = `Khoản ${money} với ${who} là bên nào chưa thanh toán vậy bạn?`;
+          return reply(question, {
+            cards: [
+              {
+                type: "choices",
+                question,
+                options: [
+                  `Ghi ${who} mua chịu ${money}`,
+                  `Mình còn phải trả ${who} ${money}`,
+                ],
+              },
+            ],
+            toolsUsed: ["ask_user"],
+          });
+        }
+      }
       const report = await store.getReports();
       const customers = await store.listCustomers();
       const suppliers = await store.listCustomers({ role: "supplier" });

@@ -86,6 +86,10 @@ export const extraSchemas = {
     args: SkillArgs.default({}),
   }),
   load_skill: z.strictObject({ name: z.enum(promptNames) }),
+  ask_user: z.strictObject({
+    question: z.string().trim().min(1).max(200),
+    options: z.array(z.string().trim().min(1).max(60)).min(2).max(4),
+  }),
   propose_plan: z.strictObject({
     title: z.string().trim().min(1).max(100),
     items: z.array(PlanItem).min(1).max(10),
@@ -104,6 +108,8 @@ export const extraDescriptions = {
   run_skill:
     "Chạy kỹ năng code. collect_priority: hôm nay/ngày mai nên làm gì, nên thu ai trước; supplier_payment_plan: lập kế hoạch trả nhà cung cấp theo tiền đang có; end_of_day_close: chốt sổ cuối ngày. Mọi tiền/thứ tự do code tính.",
   load_skill: `Đọc hướng dẫn kỹ năng rồi dùng các tool được cho phép: ${JSON.stringify(promptSkills)}`,
+  ask_user:
+    "Hỏi lại người dùng khi chưa chắc: tên khớp nhiều người, chưa rõ khách hay nhà cung cấp, chưa rõ ai còn phải trả ai, thiếu số tiền. Đưa 2–4 lựa chọn ngắn; mỗi lựa chọn là câu người dùng có thể gửi lại nguyên văn (vd 'Ghi Chị Nhi mua chịu 200.000đ'). Không đoán khi còn mơ hồ.",
   propose_plan:
     "CHỈ khi người dùng yêu cầu từ 2 thao tác trở lên: đề xuất tối đa 10 thao tác, không ghi sổ. Một giao dịch đơn (kể cả khách mới) thì dùng record_entry. params phải theo schema tool ghi, hoặc commandText nguyên văn người dùng.",
 };
@@ -123,6 +129,12 @@ export async function executeExtra(
 ): Promise<AgentResponse> {
   if (tool in readSchemas)
     return readTool(tool as keyof typeof readSchemas, raw, ledger);
+  if (tool === "ask_user") {
+    const { question, options } = extraSchemas.ask_user.parse(raw);
+    const r = agentReply(question, tool);
+    r.cards.push({ type: "choices", question, options });
+    return r;
+  }
   if (tool === "load_skill") {
     const { name } = extraSchemas.load_skill.parse(raw);
     loadSkill(name);

@@ -17,7 +17,7 @@ const req = (text: string): AgentRequest => ({
 });
 describe("executor", () => {
   it("offers only read tools to viewers and rejects a forged write", async () => {
-    expect(agentTools(true)).toHaveLength(15);
+    expect(agentTools(true)).toHaveLength(16); // vòng 16: + ask_user (không ghi gì)
     const r = await executeAgentTool(
       "record_entry",
       {},

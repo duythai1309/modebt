@@ -20,6 +20,16 @@ const honorifics = new Set([
   "di",
   "cau",
   "mo",
+  // Vòng 16: cách gọi ngoài chợ ("Con Nhi", "Thằng Tí", "Bé Na", "Thím Sáu", "Chế Tư", "Má Hai").
+  "con",
+  "thang",
+  "be",
+  "cai",
+  "thim",
+  "duong",
+  "che",
+  "ma",
+  "dua",
 ]);
 export function stripHonorific(s: string): string {
   const words = s.trim().split(/\s+/);
