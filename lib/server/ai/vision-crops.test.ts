@@ -27,3 +27,18 @@ it("crops and enlarges a small actual image by three", async () => {
   const meta = await sharp(result).metadata();
   expect([meta.width, meta.height]).toEqual([90, 72]);
 });
+
+it("retains the decoded JPEG pixels without an additional lossy encoding", async () => {
+  const { prepareCropImage } = await import("./vision-crops");
+  const pixels = Buffer.from(
+    Array.from({ length: 24 * 24 * 3 }, (_, i) => (i * 71) % 256),
+  );
+  const jpeg = await sharp(pixels, {
+    raw: { width: 24, height: 24, channels: 3 },
+  })
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  const decoded = await sharp(jpeg).raw().toBuffer();
+  const prepared = await prepareCropImage(jpeg);
+  expect(prepared.data.equals(decoded)).toBe(true);
+});

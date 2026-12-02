@@ -23,21 +23,33 @@ export function pixelBox(
   if (right <= left || bottom <= top) throw Error("Empty crop");
   return { left, top, width: right - left, height: bottom - top };
 }
-export async function cropCell(
-  image: Buffer,
+export async function prepareCropImage(image: Buffer) {
+  return sharp(image, { limitInputPixels: 40_000_000 })
+    .rotate()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+}
+export async function cropPreparedCell(
+  image: Awaited<ReturnType<typeof prepareCropImage>>,
   box: z.infer<typeof BoxSchema>,
   suppressRed = true,
 ) {
-  const upright = await sharp(image, { limitInputPixels: 40_000_000 })
-    .rotate()
-    .toBuffer();
-  const meta = await sharp(upright).metadata();
-  const crop = pixelBox(box, meta.width!, meta.height!);
-  const prepared = sharp(upright)
+  const { data, info } = image;
+  const crop = pixelBox(box, info.width, info.height);
+  const prepared = sharp(data, {
+    raw: { width: info.width, height: info.height, channels: info.channels },
+  })
     .extract(crop)
     .resize({ width: crop.width * 3, height: crop.height * 3 });
   const monochrome = suppressRed
     ? prepared.extractChannel(0)
     : prepared.modulate({ saturation: 1.2 });
   return monochrome.normalize().sharpen().png().toBuffer();
+}
+export async function cropCell(
+  image: Buffer,
+  box: z.infer<typeof BoxSchema>,
+  suppressRed = true,
+) {
+  return cropPreparedCell(await prepareCropImage(image), box, suppressRed);
 }

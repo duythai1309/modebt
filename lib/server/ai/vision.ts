@@ -1,4 +1,8 @@
-import { cropCell, RegionSchema } from "./vision-crops";
+import {
+  prepareCropImage,
+  cropPreparedCell,
+  RegionSchema,
+} from "./vision-crops";
 import {
   moneyCells,
   voteCells,
@@ -472,11 +476,13 @@ export async function scanVision(
           ". Chỉ trả bbox, field chỉ giữ mã ở trước dấu ngoặc, không kèm mô tả. Không đọc số hoặc tính toán. x,y là GÓC TRÊN TRÁI, KHÔNG phải tâm. width,height là kích thước. Tất cả tọa độ chuẩn hóa 0..1 trên ảnh xoay đúng chiều. Bao đủ chữ số đầu và cuối, sát MỘT ô. Không bao các ô lân cận. Dòng bằng chữ bao đủ mọi dòng. subtotal là ô Cộng tiền hàng, không lấy thành tiền dòng hàng. nonTaxable là phần không chịu thuế (giá chuyển quyền sử dụng đất).",
       )
     ).bbox;
+  let prepared: ReturnType<typeof prepareCropImage> | undefined;
   const isolatedReads = async (r: z.infer<typeof RegionSchema>) =>
     Promise.all(
       [true, false].map(async (red) => {
         try {
-          const crop = await cropCell(bytes, r.box, red);
+          prepared ??= prepareCropImage(bytes);
+          const crop = await cropPreparedCell(await prepared, r.box, red);
           const result = await read(
             CellSchema,
             "isolated_cell",
