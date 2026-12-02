@@ -41,3 +41,8 @@ const cases: [string, number | null][] = [
 it.each(cases)("reads %s", (text, value) =>
   expect(vnNumberWords(text)).toBe(value),
 );
+
+it("accepts the decorative end mark convention used on Vietnamese invoices", () => {
+  expect(vnNumberWords("năm mươi nghìn đồng./.")).toBe(50000);
+  expect(vnNumberWords("một triệu đồng /")).toBe(1000000);
+});

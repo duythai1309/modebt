@@ -1,3 +1,14 @@
+import {
+  prepareCropImage,
+  cropPreparedCell,
+  RegionSchema,
+} from "./vision-crops";
+import {
+  moneyCells,
+  voteCells,
+  solveDigitConfusions,
+  voteNumber,
+} from "./vision-consistency";
 import OpenAI from "openai";
 import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
@@ -52,6 +63,7 @@ export const DocSchema = z.object({
   totalInWords: str,
   handwritten: z.boolean(),
 });
+const CellSchema = z.object({ value: z.string().nullable() });
 const bookSchema = z.object({
   lines: z
     .array(
@@ -192,9 +204,10 @@ export function reconcileDoc(doc: z.infer<typeof DocSchema>) {
 export function checkDoc(
   raw: z.infer<typeof DocSchema>,
   shop: Pick<Shop, "name">,
+  reconcile = true,
 ): ScanDoc {
   normalizeDoc(raw);
-  const fixes = reconcileDoc(raw);
+  const fixes = reconcile ? reconcileDoc(raw) : [];
   const doc: ScanDoc = { ...raw, checks: [], ledgerRole: null };
   const check = (rule: DocCheck["rule"], ok: boolean, detail: string) =>
     doc.checks.push({ rule, ok, detail });
@@ -314,7 +327,7 @@ export function visionClient() {
   if (!key) throw new HttpError(503, "Chưa cấu hình dịch vụ đọc ảnh");
   return {
     client: new OpenAI({ apiKey: key, timeout: 90000, maxRetries: 0 }),
-    model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-5.5",
+    model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-6.2-sol",
   };
 }
 export function imageFile(value: FormDataEntryValue | null): File {
@@ -335,21 +348,36 @@ export async function scanVision(
   parties: { id: string; name: string; role: string }[],
   ai = visionClient(),
 ) {
-  const url =
-    "data:" +
-    image.type +
-    ";base64," +
-    Buffer.from(await image.arrayBuffer()).toString("base64");
+  const deadline = Date.now() + 28_000;
+  const bytes = Buffer.from(await image.arrayBuffer());
+  const url = "data:" + image.type + ";base64," + bytes.toString("base64");
   let calls = 0;
   let selectedModel = ai.model;
   const read = async <T extends z.ZodType>(
     schema: T,
     name: string,
     instructions: string,
+    imageUrl = url,
   ) => {
+    if (Date.now() >= deadline)
+      throw new HttpError(504, "Đọc ảnh vượt thời gian chờ.");
     calls++;
     const params = {
       model: selectedModel,
+      ...(selectedModel === "gpt-5.5"
+        ? {
+            reasoning: {
+              effort: (name === "classification"
+                ? "none"
+                : name === "document" || name === "book"
+                  ? "medium"
+                  : "low") as "none" | "low" | "medium",
+            },
+          }
+        : {}),
+      ...(selectedModel === "gpt-6.2-sol"
+        ? { reasoning: { effort: "low" as const } }
+        : {}),
       ...(selectedModel === "gpt-5.5-pro"
         ? { reasoning: { effort: "medium" as const } }
         : {}),
@@ -360,14 +388,19 @@ export async function scanVision(
       input: [
         {
           role: "user",
-          content: [{ type: "input_image", image_url: url, detail: "high" }],
+          content: [
+            { type: "input_image", image_url: imageUrl, detail: "high" },
+          ],
         },
       ],
       text: { format: zodTextFormat(schema, name) },
     } satisfies OpenAI.Responses.ResponseCreateParamsNonStreaming;
     let r;
     try {
-      r = await ai.client.responses.create(params);
+      r = await ai.client.responses.create(params, {
+        timeout: Math.max(1, deadline - Date.now()),
+        maxRetries: 0,
+      });
     } catch (error) {
       if (
         params.model === "gpt-5.5-pro" &&
@@ -376,11 +409,14 @@ export async function scanVision(
       ) {
         selectedModel = "gpt-5.5";
         calls++;
-        r = await ai.client.responses.create({
-          ...params,
-          model: selectedModel,
-          reasoning: { effort: "medium" },
-        });
+        r = await ai.client.responses.create(
+          {
+            ...params,
+            model: selectedModel,
+            reasoning: { effort: "medium" },
+          },
+          { timeout: Math.max(1, deadline - Date.now()), maxRetries: 0 },
+        );
       } else
         throw new HttpError(
           502,
@@ -392,13 +428,81 @@ export async function scanVision(
         502,
         "Model chưa đọc được chứng từ. Anh/chị thử lại nhé.",
       );
-    return schema.parse(JSON.parse(r.output_text));
+    const decode = (text: string) => {
+      const first = text.indexOf("{"),
+        last = text.lastIndexOf("}");
+      return schema.parse(
+        JSON.parse(
+          first >= 0 && last >= first ? text.slice(first, last + 1) : text,
+        ),
+      );
+    };
+    try {
+      return decode(r.output_text);
+    } catch {
+      if (selectedModel === "gpt-5.5" || Date.now() + 1500 >= deadline)
+        throw new HttpError(
+          502,
+          "Chưa đọc được cấu trúc chứng từ. Anh/chị thử lại nhé.",
+        );
+      calls++;
+      try {
+        const retry = await ai.client.responses.create(
+          {
+            ...params,
+            model: "gpt-5.5",
+            reasoning: { effort: "low" },
+            instructions:
+              params.instructions + " Chỉ trả đối tượng JSON đúng schema.",
+          },
+          { timeout: Math.max(1, deadline - Date.now()), maxRetries: 0 },
+        );
+        return decode(retry.output_text);
+      } catch {
+        throw new HttpError(
+          502,
+          "Chưa đọc được cấu trúc chứng từ. Anh/chị thử lại nhé.",
+        );
+      }
+    }
   };
+  const locate = async (fields: string[]) =>
+    (
+      await read(
+        z.object({ bbox: z.array(RegionSchema).max(105) }),
+        "money_regions",
+        "Xác định vị trí các ô: " +
+          fields.join("; ") +
+          ". Chỉ trả bbox, field chỉ giữ mã ở trước dấu ngoặc, không kèm mô tả. Không đọc số hoặc tính toán. x,y là GÓC TRÊN TRÁI, KHÔNG phải tâm. width,height là kích thước. Tất cả tọa độ chuẩn hóa 0..1 trên ảnh xoay đúng chiều. Bao đủ chữ số đầu và cuối, sát MỘT ô. Không bao các ô lân cận. Dòng bằng chữ bao đủ mọi dòng. subtotal là ô Cộng tiền hàng, không lấy thành tiền dòng hàng. nonTaxable là phần không chịu thuế (giá chuyển quyền sử dụng đất).",
+      )
+    ).bbox;
+  let prepared: ReturnType<typeof prepareCropImage> | undefined;
+  const isolatedReads = async (r: z.infer<typeof RegionSchema>) =>
+    Promise.all(
+      [true, false].map(async (red) => {
+        try {
+          prepared ??= prepareCropImage(bytes);
+          const crop = await cropPreparedCell(await prepared, r.box, red);
+          const result = await read(
+            CellSchema,
+            "isolated_cell",
+            r.field === "totalInWords"
+              ? "Chép nguyên văn ô số tiền bằng chữ. Không sửa để khớp với số khác. Không đọc được để null."
+              : "Chép từng chữ số trong MỘT ô tiền đã phóng to. Không tính toán, suy diễn, thêm hoặc bớt chữ số. Không đoán phần bị cắt. Không đọc được để null.",
+            "data:image/png;base64," + crop.toString("base64"),
+          );
+          return result.value;
+        } catch {
+          return null;
+        }
+      }),
+    );
   const prompt =
-    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. handwritten=true nếu BẤT KỲ giá trị nào (tên, số tiền, ngày, số lượng) được viết tay, kể cả khi điền tay trên mẫu in sẵn; chỉ false khi mọi giá trị đều in máy. Không cộng thay các ô. Nêu confidence thấp khi mờ.";
+    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. handwritten=true nếu BẤT KỲ giá trị nào (tên, số tiền, ngày, số lượng) được viết tay, kể cả khi điền tay trên mẫu in sẵn; chỉ false khi mọi giá trị đều in máy. Không cộng thay các ô. Chép nguyên văn từng ô độc lập; tuyệt đối không sửa chữ số/bằng chữ để khớp số khác. Nêu confidence thấp khi mờ.";
   // Classify and extract in parallel: an invoice (the common case) waits for one call, not two.
   const classifying = read(
     z.object({
+      handwritten: z.boolean(),
       type: z.enum([
         "vat_invoice",
         "sales_invoice",
@@ -409,16 +513,33 @@ export async function scanVision(
       ]),
     }),
     "classification",
-    "Phân loại chứng từ hoặc trang sổ.",
+    "Phân loại chứng từ hoặc trang sổ. handwritten=true khi bất kỳ giá trị được điền tay (không tính chữ ký hoặc con dấu).",
   );
   const extracting = read(DocSchema, "document", prompt);
   extracting.catch(() => undefined);
   const classified = await classifying;
+  const earlyRegions =
+    classified.handwritten || classified.type === "book"
+      ? locate(
+          classified.type === "book"
+            ? [
+                "lines.0.amount, lines.1.amount, ... cho từng dòng giao dịch còn hiệu lực",
+              ]
+            : [
+                "items.0.amount, items.1.amount, ... cho từng dòng hàng (không tách phần trong đó)",
+                "subtotal",
+                "nonTaxable",
+                "vatAmount",
+                "total",
+                "totalInWords",
+              ],
+        ).catch(() => [])
+      : null;
   if (classified.type === "book") {
     const output = await read(
       bookSchema,
       "book",
-      "Đọc từng dòng sổ; mua chịu=credit, đã thanh toán=payment. Tiền nguyên VND.",
+      "Đọc từng dòng giao dịch còn hiệu lực của sổ. Bỏ dòng bị gạch hủy; ghi chú bên lề không phải giao dịch. Tên lặp ở các dòng vẫn là từng giao dịch riêng. Mua chịu=credit, đã thanh toán=payment. Chép nguyên văn từng số, không tính toán. Tiền nguyên VND.",
     );
     const lines: ScanLine[] = output.lines.map((l) => ({
       ...l,
@@ -429,10 +550,57 @@ export async function scanVision(
       items: [],
       note: null,
     }));
+    const warnings: string[] = [];
+    let bookRegions: z.infer<typeof RegionSchema>[] = [];
+    try {
+      bookRegions = earlyRegions
+        ? await earlyRegions
+        : await locate(
+            output.lines.map(
+              (l, i) => "lines." + i + ".amount (tên " + l.partyName + ")",
+            ),
+          );
+    } catch {
+      warnings.push("Chưa xác định được ô tiền trong sổ.");
+    }
+    const regions = new Map(bookRegions.map((r) => [r.field, r.box]));
+    await Promise.all(
+      lines.map(async (line, i) => {
+        const box = regions.get("lines." + i + ".amount");
+        if (!box || i >= 24) {
+          line.confidence = Math.min(line.confidence, 0.4);
+          warnings.push(
+            "Dòng " + (i + 1) + " chưa có lần đọc độc lập — kiểm tra ảnh.",
+          );
+          return;
+        }
+        try {
+          const reads = await isolatedReads({
+            field: "lines." + i + ".amount",
+            box,
+          });
+          const vote = voteNumber(line.amount, reads);
+          if (vote.disagreement) {
+            warnings.push(
+              "Dòng " +
+                (i + 1) +
+                " đọc được " +
+                vote.alternatives.join(" hoặc ") +
+                " — kiểm tra ảnh.",
+            );
+            line.confidence = Math.min(line.confidence, 0.4);
+          }
+          line.amount = vote.value;
+        } catch {
+          line.confidence = Math.min(line.confidence, 0.4);
+          warnings.push("Dòng " + (i + 1) + " cần kiểm tra lại số tiền.");
+        }
+      }),
+    );
     return {
       kind: "book" as const,
       lines,
-      warnings: [],
+      warnings,
       usedAi: true,
       modelCalls: calls,
     };
@@ -445,19 +613,82 @@ export async function scanVision(
       usedAi: true,
       modelCalls: calls,
     };
-  let doc = checkDoc(await extracting, shop);
-  if (doc.checks.some((c) => !c.ok)) {
-    const failed = doc.checks.filter((c) => !c.ok).map((c) => c.rule);
-    const reread = await read(
-      DocSchema,
-      "document_reread",
-      prompt +
-        " Đọc lại có mục tiêu các ô đang lệch: " +
-        failed.join(", ") +
-        ". Bản đọc trước: " +
-        JSON.stringify(doc),
+  const full = await extracting;
+  const original = DocSchema.parse(full);
+  original.handwritten ||= classified.handwritten;
+  let doc = checkDoc(structuredClone(original), shop, !original.handwritten);
+  const warnings: string[] = [];
+  if (doc.handwritten || doc.checks.some((c) => !c.ok)) {
+    let regions: z.infer<typeof RegionSchema>[] = [];
+    try {
+      regions = earlyRegions
+        ? await earlyRegions
+        : await locate([
+            ...moneyCells(original)
+              .filter((c) => c.value !== null)
+              .map(
+                (c) =>
+                  c.key +
+                  " (" +
+                  (c.key.startsWith("items.")
+                    ? original.items[Number(c.key.split(".")[1])].name
+                    : c.label) +
+                  ")",
+              ),
+            ...(original.totalInWords.value !== null ? ["totalInWords"] : []),
+          ]);
+    } catch {
+      warnings.push("Chưa xác định được ô cần đọc lại — kiểm tra ảnh.");
+    }
+    const keys = new Set([
+      ...moneyCells(original).map((c) => c.key),
+      "totalInWords",
+    ]);
+    const unique = new Set<string>();
+    const usable = regions
+      .filter((r) => {
+        if (!keys.has(r.field) || unique.has(r.field)) return false;
+        unique.add(r.field);
+        return true;
+      })
+      .slice(0, 24);
+    const readings = await Promise.all(
+      usable.map(async (r) => [r.field, await isolatedReads(r)] as const),
     );
-    doc = checkDoc(reread, shop);
+    const isolated = new Map<string, (string | null)[]>(readings);
+    // Every disagreement is retained before any arithmetic repair.
+    const voted = structuredClone(original);
+    warnings.push(...voteCells(voted, isolated));
+    for (const cell of moneyCells(voted))
+      if (cell.value !== null && !isolated.has(cell.key)) {
+        cell.lower();
+        warnings.push(cell.label + " chưa có lần đọc độc lập — kiểm tra ảnh.");
+      }
+    if (voted.totalInWords.value !== null && !isolated.has("totalInWords")) {
+      voted.totalInWords.confidence = Math.min(
+        voted.totalInWords.confidence,
+        0.4,
+      );
+      warnings.push("Bằng chữ chưa có lần đọc độc lập — kiểm tra ảnh.");
+    }
+    warnings.push(...solveDigitConfusions(voted));
+    const validMoney = (d: typeof doc) => {
+      const checks = d.checks.filter((c) =>
+        ["items_sum", "vat_math", "total_math", "words_match"].includes(c.rule),
+      );
+      return checks.length > 0 && checks.every((c) => c.ok);
+    };
+    if (!validMoney(checkDoc(voted, shop, false)) && validMoney(doc)) {
+      const originals = new Map(
+        moneyCells(original).map((c) => [c.key, c.value]),
+      );
+      moneyCells(voted).forEach((c) => c.set(originals.get(c.key) ?? null));
+      voted.totalInWords.value = original.totalInWords.value;
+      warnings.push(
+        "Các ô phóng to chưa đối chiếu được — giữ bản đọc đầy đủ để kiểm tra.",
+      );
+    }
+    doc = checkDoc(voted, shop, false);
   }
   const role = doc.ledgerRole ?? "supplier",
     p = role === "supplier" ? doc.seller : doc.buyer;
@@ -491,9 +722,10 @@ export async function scanVision(
     kind: "invoice" as const,
     doc,
     lines,
-    warnings: doc.ledgerRole
-      ? []
-      : ["Chưa rõ cửa hàng là bên mua hay bên bán."],
+    warnings: [
+      ...warnings,
+      ...(doc.ledgerRole ? [] : ["Chưa rõ cửa hàng là bên mua hay bên bán."]),
+    ],
     usedAi: true,
     modelCalls: calls,
   };

@@ -327,3 +327,13 @@ Eval thật ở worktree riêng /tmp/modebt-r10-eval, cổng 3109, Supabase + Op
 - Chưa chạy bộ OCR tổng hợp của Track B trong lượt đo này. Eval không xác nhận ghi sổ; import thật cần lead review/apply migration trước.
 
 Kiểm tra cuối: npm test đạt 294/294, 55 file; tsc và lint sạch. Lint bỏ qua public/ai là bundle Expo đã sinh. Test gồm đọc số, checks hóa đơn thật, retry/fallback, ảnh và quyền viewer, confirm import/replay, kiểm tra route ảnh, và scorer. Không deploy hoặc apply migration.
+
+## Vòng 12
+
+OCR viết tay có bbox/crop ×3, hai lượt đọc ô độc lập, vote kèm cảnh báo confidence ≤0,4, solver chỉ nhận nghiệm duy nhất tối đa hai chữ số, budget model 28 giây và decode lossless. Model mặc định đổi gpt-5.5 → gpt-6.2-sol; OPENAI_VISION_MODEL vẫn ưu tiên. Không sửa contract/mobile/components, không migration/deploy.
+
+Code chốt `12e7f89`; các bước chính `bf938cc`, `3bd7853`, `fe94a2b`, `c8c03af`, `3819257`, `c032fd0`, `b0389af`, `13423e9`. Test tuần tự: 336/336 (59 file), typecheck/lint/diff-check sạch.
+
+Eval thật QA riêng 3121: bộ cũ 34→36/41, field 99,31→99,24%, p95 14.355→28.504 ms; bộ khó 19→37/40, field 93,58→99,67%, p95 18.668→17.341 ms. Baseline hard là JSON Track B trên main/3122, sau dùng đúng dataset đã commit 7a7c4aa. Trung bình model calls cũ 2,10→10,43 (sau chỉ 40 response có bộ đếm), khó 2,23→14,40. Bộ cũ sau có 1 timeout502 tính trượt nhưng không có field checks; không coi field accuracy là cải thiện. Ảnh thật 5/5 ô tiền đúng, vẫn trượt hai trường chuỗi. Bộ khó còn hai invoiceNo và một amount sai.
+
+Chi tiết cách đo, giới hạn, commit và bốn JSON gốc: [eval/results/round12-a.md](../eval/results/round12-a.md). Lead merge Track B trước A để có runner --set/dataset. Cần tiếp tục xử lý timeout, lỗi số ít còn lại và chi phí nhiều crop; chưa bỏ bước đối chiếu ảnh của người dùng.

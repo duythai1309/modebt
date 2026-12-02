@@ -143,7 +143,12 @@ export function imageProposal(
           role,
           balance: c.balance,
         })),
-    warnings: doc.checks.filter((c) => !c.ok).map((c) => c.detail),
+    warnings: [
+      ...new Set([
+        ...scan.warnings,
+        ...doc.checks.filter((c) => !c.ok).map((c) => c.detail),
+      ]),
+    ],
     expiresAt: new Date(+now + 900000).toISOString(),
   };
   if (!chosen)
