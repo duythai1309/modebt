@@ -6,6 +6,7 @@ import {
   type ComponentRef,
 } from "react";
 import {
+  AccessibilityInfo,
   Animated,
   Easing,
   Image,
@@ -37,9 +38,12 @@ import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
 import { A, greeting } from "./theme";
 
-// Mascot ngôi sao Modebt AI (Codex, track-b 7622dc7): bản tĩnh + bản đang nghĩ.
+// Mascot "$" (Codex, track-b ff0f7ab): avatar câu trả lời + bản đang nghĩ.
 const MASCOT = require("../assets/ai/mascot.png");
 const MASCOT_THINKING = require("../assets/ai/mascot-thinking.gif");
+// Ngôi sao Modebt AI (Codex, track-b 7622dc7): chỉ ở màn trống, GIF nhún lên xuống; ảnh tĩnh khi giảm chuyển động.
+const SPARKLE = require("../assets/ai/sparkle.gif");
+const SPARKLE_STILL = require("../assets/ai/sparkle.png");
 
 /** Cột nội dung giữa màn hình khi mở trên máy tính. */
 const COLUMN = 720;
@@ -382,6 +386,21 @@ function Welcome({
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState("");
   const empty = !!data && !data.customers.length && !data.suppliers.length;
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((v) => live && setReduceMotion(v))
+      .catch(() => undefined);
+    const sub = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduceMotion,
+    );
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, []);
   return (
     <View
       style={{
@@ -394,7 +413,7 @@ function Welcome({
       <View style={{ alignItems: "center", gap: 8, paddingHorizontal: 8 }}>
         <Image
           testID="ai-mascot"
-          source={MASCOT}
+          source={reduceMotion ? SPARKLE_STILL : SPARKLE}
           accessibilityLabel="Mascot trợ lý Modebt"
           style={{ width: 96, height: 96 }}
           resizeMode="contain"
