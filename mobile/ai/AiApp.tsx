@@ -37,7 +37,7 @@ import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
 import { A, greeting } from "./theme";
 
-// Mascot trợ lý (thiết kế của Codex, track-b ff0f7ab): bản tĩnh + bản đang nghĩ.
+// Mascot ngôi sao Modebt AI (Codex, track-b 7622dc7): bản tĩnh + bản đang nghĩ.
 const MASCOT = require("../assets/ai/mascot.png");
 const MASCOT_THINKING = require("../assets/ai/mascot-thinking.gif");
 
