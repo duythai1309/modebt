@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import type {
@@ -32,6 +33,7 @@ import { ShareLinkButton } from "@/components/customer/ShareLinkButton";
 import { VoidSheet } from "@/components/customer/VoidSheet";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 import { Block } from "./ui/Block";
+import { useFitCount, useSlotBalance } from "./ui/useSlotBalance";
 import "./money.css";
 import "./party.css";
 
@@ -232,6 +234,13 @@ export function PartyBook({
   const limit = paging.sig === sig ? paging.n : PAGE;
   const selected = initialId ?? rows[0]?.id ?? all[0]?.id;
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
+  // Card có ích lấp chỗ trống dưới bảng (sang cột ngắn hơn, không kéo giãn).
+  const fillKeys = supplier
+    ? ["upcoming", "ledger"]
+    : ["upcoming", "promises", "ledger"];
+  const { box: balanceBox, target: fillTarget } = useSlotBalance({
+    keys: fillKeys,
+  });
 
   return (
     <div className={"pb " + (supplier ? "pb-pay" : "pb-collect")}>
@@ -298,138 +307,159 @@ export function PartyBook({
             : "Tìm, lọc, sắp xếp; chọn một khách để xem chi tiết, lời hẹn và đối chiếu sổ."
         }
       >
-        <div className="pb-layout">
-          <section className="card pb-master" aria-label="Danh sách">
-            <div className="pb-controls">
-              <label className="pb-search">
-                <Search size={18} aria-hidden="true" />
-                <input
-                  data-search-parties
-                  aria-label={supplier ? "Tìm nhà cung cấp" : "Tìm khách"}
-                  value={q}
-                  placeholder={supplier ? "Tìm nhà cung cấp…" : "Tìm theo tên…"}
-                  onChange={(e) => setQ(e.target.value)}
+        <div className="pb-layout" ref={balanceBox}>
+          <div className="pb-col pb-col-left">
+            <section
+              className="card pb-master"
+              aria-label="Danh sách"
+              data-balance-base="left"
+            >
+              <div className="pb-controls">
+                <label className="pb-search">
+                  <Search size={18} aria-hidden="true" />
+                  <input
+                    data-search-parties
+                    aria-label={supplier ? "Tìm nhà cung cấp" : "Tìm khách"}
+                    value={q}
+                    placeholder={
+                      supplier ? "Tìm nhà cung cấp…" : "Tìm theo tên…"
+                    }
+                    onChange={(e) => setQ(e.target.value)}
+                  />
+                </label>
+                <label className="pb-sort">
+                  <span>Sắp xếp</span>
+                  <select
+                    value={sort.key}
+                    onChange={(e) => setSortKey(e.target.value)}
+                  >
+                    {sorts.map((s) => (
+                      <option key={s.key} value={s.key}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="pb-chips" role="tablist" aria-label="Lọc">
+                {filters.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f.key}
+                    onClick={() => setFilter(f.key)}
+                  >
+                    {f.label}{" "}
+                    <span className="pb-count">{counts[f.key] ?? 0}</span>
+                  </button>
+                ))}
+              </div>
+              {data.error && (
+                <p className="error" role="alert">
+                  {data.error}
+                </p>
+              )}
+              {!data.data && !data.error && (
+                <p className="skeleton">Đang mở danh sách…</p>
+              )}
+              {data.data && rows.length > 0 && (
+                <p className="pb-total">
+                  {rows.length} {supplier ? "nhà cung cấp" : "khách"} ·{" "}
+                  {supplier ? "cần trả" : "chưa thu"}{" "}
+                  <b>{formatVnd(shownTotal)}</b>
+                </p>
+              )}
+              {supplier ? (
+                <SupplierSchedule
+                  rows={rows.slice(0, limit)}
+                  selected={selected}
+                  max={max}
                 />
-              </label>
-              <label className="pb-sort">
-                <span>Sắp xếp</span>
-                <select
-                  value={sort.key}
-                  onChange={(e) => setSortKey(e.target.value)}
-                >
-                  {sorts.map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="pb-chips" role="tablist" aria-label="Lọc">
-              {filters.map((f) => (
+              ) : (
+                <div className="table-scroll">
+                  <table
+                    className="pb-table"
+                    data-testid={supplier ? "supplier-table" : "customer-table"}
+                  >
+                    <thead>
+                      <tr>
+                        <th>{supplier ? "Nhà cung cấp" : "Khách"}</th>
+                        <th className="num">
+                          {supplier ? "Cần trả" : "Chưa thu"}
+                        </th>
+                        <th>{supplier ? "Hạn gần nhất" : "Chờ"}</th>
+                        <th>{supplier ? "Kỳ tới" : "Rủi ro"}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.slice(0, limit).map((c) => (
+                        <PartyRow
+                          key={c.id}
+                          c={c}
+                          role={role}
+                          max={max}
+                          selected={selected === c.id}
+                        />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              {rows.length > limit && (
                 <button
-                  key={f.key}
                   type="button"
-                  role="tab"
-                  aria-selected={filter === f.key}
-                  onClick={() => setFilter(f.key)}
+                  className="pb-more"
+                  onClick={() => setPaging({ sig, n: limit + PAGE })}
                 >
-                  {f.label}{" "}
-                  <span className="pb-count">{counts[f.key] ?? 0}</span>
+                  Xem thêm {Math.min(PAGE, rows.length - limit)} (
+                  {rows.length - limit} còn lại)
                 </button>
-              ))}
-            </div>
-            {data.error && (
-              <p className="error" role="alert">
-                {data.error}
-              </p>
-            )}
-            {!data.data && !data.error && (
-              <p className="skeleton">Đang mở danh sách…</p>
-            )}
-            {data.data && rows.length > 0 && (
-              <p className="pb-total">
-                {rows.length} {supplier ? "nhà cung cấp" : "khách"} ·{" "}
-                {supplier ? "cần trả" : "chưa thu"}{" "}
-                <b>{formatVnd(shownTotal)}</b>
-              </p>
-            )}
-            {supplier ? (
-              <SupplierSchedule
-                rows={rows.slice(0, limit)}
-                selected={selected}
-                max={max}
+              )}
+              {data.data && !rows.length && (
+                <div className="empty pb-empty">
+                  <p>
+                    {q
+                      ? "Chưa tìm thấy tên phù hợp."
+                      : all.length
+                        ? "Không có ai khớp bộ lọc này."
+                        : "Chưa có đối tác trong sổ này."}
+                  </p>
+                  {!all.length && (
+                    <button onClick={() => setAdd(true)}>
+                      Thêm {supplier ? "nhà cung cấp" : "khách hàng"}
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+            {fillKeys.map((k) => (
+              <div key={k} className="pb-slot" data-slot={k} />
+            ))}
+          </div>
+          <div className="pb-col pb-col-right">
+            {selected ? (
+              <PartyDetail
+                key={selected}
+                id={selected}
+                role={role}
+                scrollOnLoad={!!initialId}
+                slot={fillTarget}
               />
             ) : (
-              <div className="table-scroll">
-                <table
-                  className="pb-table"
-                  data-testid={supplier ? "supplier-table" : "customer-table"}
-                >
-                  <thead>
-                    <tr>
-                      <th>{supplier ? "Nhà cung cấp" : "Khách"}</th>
-                      <th className="num">
-                        {supplier ? "Cần trả" : "Chưa thu"}
-                      </th>
-                      <th>{supplier ? "Hạn gần nhất" : "Chờ"}</th>
-                      <th>{supplier ? "Kỳ tới" : "Rủi ro"}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.slice(0, limit).map((c) => (
-                      <PartyRow
-                        key={c.id}
-                        c={c}
-                        role={role}
-                        max={max}
-                        selected={selected === c.id}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <section className="card empty" data-balance-base="right">
+                <h2>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h2>
+                <p className="muted">Thông tin đối chiếu sẽ hiện tại đây.</p>
+              </section>
             )}
-            {rows.length > limit && (
-              <button
-                type="button"
-                className="pb-more"
-                onClick={() => setPaging({ sig, n: limit + PAGE })}
-              >
-                Xem thêm {Math.min(PAGE, rows.length - limit)} (
-                {rows.length - limit} còn lại)
-              </button>
-            )}
-            {data.data && !rows.length && (
-              <div className="empty pb-empty">
-                <p>
-                  {q
-                    ? "Chưa tìm thấy tên phù hợp."
-                    : all.length
-                      ? "Không có ai khớp bộ lọc này."
-                      : "Chưa có đối tác trong sổ này."}
-                </p>
-                {!all.length && (
-                  <button onClick={() => setAdd(true)}>
-                    Thêm {supplier ? "nhà cung cấp" : "khách hàng"}
-                  </button>
-                )}
-              </div>
-            )}
-          </section>
-          {selected ? (
-            <PartyDetail
-              key={selected}
-              id={selected}
-              role={role}
-              scrollOnLoad={!!initialId}
-            />
-          ) : (
-            <section className="card empty">
-              <h2>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h2>
-              <p className="muted">Thông tin đối chiếu sẽ hiện tại đây.</p>
-            </section>
-          )}
+            <Filler fill="upcoming" target={fillTarget("upcoming")}>
+              {supplier ? (
+                <PayUpcoming schedule={summary.data?.reports.payableSchedule} />
+              ) : (
+                <CollectUpcoming />
+              )}
+            </Filler>
+          </div>
         </div>
       </Block>
       {add && (
@@ -501,7 +531,9 @@ function PartyRow({
         </Link>
       </td>
       <td className="num">
-        {c.balance === 0 ? (
+        {!supplier && c.balance < 0 ? (
+          <span className="pb-over">Trả dư {formatVnd(-c.balance)}</span>
+        ) : c.balance === 0 ? (
           <span className="pb-paid">
             {supplier ? "Đã trả đủ" : "Đã thanh toán đủ"}
           </span>
@@ -1030,10 +1062,13 @@ function PartyDetail({
   id,
   role,
   scrollOnLoad,
+  slot,
 }: {
   id: string;
   role: PartyRole;
   scrollOnLoad: boolean;
+  /** Ô chờ ở cột trái cho card "promises" / "ledger" khi cột trái ngắn hơn. */
+  slot: (key: string) => HTMLElement | null;
 }) {
   const supplier = role === "supplier";
   const { openEntry, notify, canWrite } = useLedgerActions();
@@ -1145,7 +1180,7 @@ function PartyDetail({
       ref={ref}
       data-testid="party-detail"
     >
-      <div className="card pb-hero">
+      <div className="card pb-hero" data-balance-base="right">
         <div className="pb-hero-top">
           <span
             className={"pb-avatar lg " + (supplier ? "pay" : "collect")}
@@ -1167,12 +1202,14 @@ function PartyDetail({
             </p>
           </div>
           <div className="pb-hero-amount">
-            <span>{supplier ? "Cần trả" : "Chưa thu"}</span>
+            <span>
+              {supplier ? "Cần trả" : c.balance < 0 ? "Trả dư" : "Chưa thu"}
+            </span>
             <strong
               data-testid="party-balance"
-              className={supplier ? "pay" : "collect"}
+              className={supplier ? "pay" : c.balance < 0 ? "over" : "collect"}
             >
-              {formatVnd(c.balance)}
+              {formatVnd(Math.abs(c.balance))}
             </strong>
           </div>
         </div>
@@ -1239,120 +1276,130 @@ function PartyDetail({
         {!supplier && share && <ShareLinkButton id={id} />}
       </div>
 
-      {!supplier && promises.length > 0 && <PromiseList promises={promises} />}
+      {!supplier && promises.length > 0 && (
+        <Filler fill="promises" target={slot("promises")}>
+          <PromiseList promises={promises} />
+        </Filler>
+      )}
 
-      <section className="card pb-ledger">
-        <header className="pb-ledger-head">
-          <div>
-            <h3>
-              {supplier ? "Đối chiếu theo lô hàng" : `Đối chiếu sổ ${c.name}`}
-            </h3>
-          </div>
-          <div className="pb-seg" role="group" aria-label="Lọc giao dịch">
-            {(
-              [
-                ["all", "Tất cả"],
-                ["up", supplier ? "Nhập hàng" : "Mua chịu"],
-                ["down", supplier ? "Đã trả" : "Thanh toán"],
-              ] as const
-            ).map(([k, label]) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={ledgerFilter === k}
-                onClick={() => setLedgerFilter(k)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </header>
-        {supplier && schedule[0] && (
-          <p className="pb-notice">
-            Cần chuẩn bị <b>{formatVnd(schedule[0].amount)}</b> trước ngày{" "}
-            {formatDay(schedule[0].dueDate)} cho kỳ gần nhất. Các khoản đã trả
-            được trừ vào kỳ hạn sớm nhất trước.
-          </p>
-        )}
-        {!entries.length ? (
-          <p className="pb-muted">
-            Chưa có giao dịch. Ghi khoản đầu tiên để bắt đầu đối chiếu.
-          </p>
-        ) : (
-          <div className="pb-ledger-table" role="table" aria-label="Giao dịch">
-            <div className="pb-lrow head" role="row">
-              <span role="columnheader">Ngày</span>
-              <span role="columnheader">Nội dung</span>
-              <span role="columnheader" className="num">
-                Số tiền
-              </span>
-              <span role="columnheader" className="num pb-run">
-                Số dư sau
-              </span>
+      <Filler fill="ledger" target={slot("ledger")}>
+        <section className="card pb-ledger">
+          <header className="pb-ledger-head">
+            <div>
+              <h3>
+                {supplier ? "Đối chiếu theo lô hàng" : `Đối chiếu sổ ${c.name}`}
+              </h3>
             </div>
-            {ledger.map((e) => {
-              const up = increase(e.kind);
-              return (
+            <div className="pb-seg" role="group" aria-label="Lọc giao dịch">
+              {(
+                [
+                  ["all", "Tất cả"],
+                  ["up", supplier ? "Nhập hàng" : "Mua chịu"],
+                  ["down", supplier ? "Đã trả" : "Thanh toán"],
+                ] as const
+              ).map(([k, label]) => (
                 <button
-                  key={e.id}
+                  key={k}
                   type="button"
-                  role="row"
-                  className={
-                    "pb-lrow entry-line" + (e.voidedAt ? " voided" : "")
-                  }
-                  disabled={!!e.voidedAt}
-                  title={
-                    e.voidedAt ? undefined : "Bấm để sửa hoặc hủy khoản này"
-                  }
-                  onClick={() => setVoided(e)}
+                  aria-pressed={ledgerFilter === k}
+                  onClick={() => setLedgerFilter(k)}
                 >
-                  <span role="cell" className="pb-date">
-                    {formatDay(e.occurredAt)}
-                  </span>
-                  <span role="cell" className="pb-desc">
-                    <b>{labels[e.kind]}</b>
-                    <small>
-                      {e.voidedAt
-                        ? `Đã hủy: ${e.voidReason}`
-                        : [
-                            e.note,
-                            e.items.length ? `${e.items.length} món` : null,
-                            e.dueDate ? `hạn ${formatDay(e.dueDate)}` : null,
-                            e.source === "voice"
-                              ? "ghi bằng giọng nói"
-                              : e.source === "scan"
-                                ? "từ ảnh"
-                                : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                    </small>
-                  </span>
-                  <span
-                    role="cell"
-                    className={
-                      "num pb-amt " +
-                      (e.voidedAt
-                        ? ""
-                        : up
-                          ? supplier
-                            ? "pay"
-                            : "up"
-                          : "down")
-                    }
-                  >
-                    {up ? "+" : "−"}
-                    {formatVnd(e.amount)}
-                  </span>
-                  <span role="cell" className="num pb-run">
-                    {e.voidedAt ? "—" : formatVnd(after.get(e.id) ?? 0)}
-                  </span>
+                  {label}
                 </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
+              ))}
+            </div>
+          </header>
+          {supplier && schedule[0] && (
+            <p className="pb-notice">
+              Cần chuẩn bị <b>{formatVnd(schedule[0].amount)}</b> trước ngày{" "}
+              {formatDay(schedule[0].dueDate)} cho kỳ gần nhất. Các khoản đã trả
+              được trừ vào kỳ hạn sớm nhất trước.
+            </p>
+          )}
+          {!entries.length ? (
+            <p className="pb-muted">
+              Chưa có giao dịch. Ghi khoản đầu tiên để bắt đầu đối chiếu.
+            </p>
+          ) : (
+            <div
+              className="pb-ledger-table"
+              role="table"
+              aria-label="Giao dịch"
+            >
+              <div className="pb-lrow head" role="row">
+                <span role="columnheader">Ngày</span>
+                <span role="columnheader">Nội dung</span>
+                <span role="columnheader" className="num">
+                  Số tiền
+                </span>
+                <span role="columnheader" className="num pb-run">
+                  Số dư sau
+                </span>
+              </div>
+              {ledger.map((e) => {
+                const up = increase(e.kind);
+                return (
+                  <button
+                    key={e.id}
+                    type="button"
+                    role="row"
+                    className={
+                      "pb-lrow entry-line" + (e.voidedAt ? " voided" : "")
+                    }
+                    disabled={!!e.voidedAt}
+                    title={
+                      e.voidedAt ? undefined : "Bấm để sửa hoặc hủy khoản này"
+                    }
+                    onClick={() => setVoided(e)}
+                  >
+                    <span role="cell" className="pb-date">
+                      {formatDay(e.occurredAt)}
+                    </span>
+                    <span role="cell" className="pb-desc">
+                      <b>{labels[e.kind]}</b>
+                      <small>
+                        {e.voidedAt
+                          ? `Đã hủy: ${e.voidReason}`
+                          : [
+                              e.note,
+                              e.items.length ? `${e.items.length} món` : null,
+                              e.dueDate ? `hạn ${formatDay(e.dueDate)}` : null,
+                              e.source === "voice"
+                                ? "ghi bằng giọng nói"
+                                : e.source === "scan"
+                                  ? "từ ảnh"
+                                  : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                      </small>
+                    </span>
+                    <span
+                      role="cell"
+                      className={
+                        "num pb-amt " +
+                        (e.voidedAt
+                          ? ""
+                          : up
+                            ? supplier
+                              ? "pay"
+                              : "up"
+                            : "down")
+                      }
+                    >
+                      {up ? "+" : "−"}
+                      {formatVnd(e.amount)}
+                    </span>
+                    <span role="cell" className="num pb-run">
+                      {e.voidedAt ? "—" : formatVnd(after.get(e.id) ?? 0)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </Filler>
       {voided && (
         <VoidSheet
           entry={voided}
@@ -1471,5 +1518,153 @@ function BalanceSpark({
         <span>Hôm nay</span>
       </div>
     </figure>
+  );
+}
+
+/** Bọc card có thể đổi cột: ở trái thì portal vào ô chờ, ở phải thì để tại chỗ. */
+function Filler({
+  fill,
+  target,
+  children,
+}: {
+  fill: string;
+  target: HTMLElement | null;
+  children: React.ReactNode;
+}) {
+  const node = (
+    <div className="pb-fill" data-fill={fill}>
+      {children}
+    </div>
+  );
+  return target ? createPortal(node, target) : node;
+}
+
+/** Khách: các lời hẹn trả sắp tới (quá hẹn trước), từ lịch thu – trả. */
+function CollectUpcoming() {
+  const { openEntry, canWrite } = useLedgerActions();
+  const today = calendarToday();
+  const cal = useLedgerLoad(
+    useCallback(() => api.getCalendar(today, shiftDay(today, 13)), [today]),
+  );
+  const items = cal.data
+    ? [...cal.data.overdue, ...cal.data.events]
+        .filter((e) => e.kind === "collect" && e.amount > 0)
+        .slice(0, 10)
+    : [];
+  const [fitRef, fitN] = useFitCount(items.length);
+  if (!items.length) return null;
+  return (
+    <section
+      className="card pb-upcoming"
+      aria-labelledby="pb-up-c"
+      ref={fitRef}
+    >
+      <header>
+        <h3 id="pb-up-c">Hẹn thu sắp tới</h3>
+        <p className="pb-muted">
+          Khách đã hẹn trả trong 2 tuần, quá hẹn lên trước.
+        </p>
+      </header>
+      <ul>
+        {items.slice(0, fitN).map((e) => (
+          <li key={e.id}>
+            <Link
+              href={partyPath("customer", e.partyId)}
+              className="pb-up-name"
+            >
+              <b>{e.partyName}</b>
+              <small>
+                {formatDay(e.date)}{" "}
+                <span
+                  className={
+                    "pb-badge " +
+                    (e.status === "overdue"
+                      ? "od"
+                      : e.status === "today"
+                        ? "soon"
+                        : "")
+                  }
+                >
+                  {e.status === "overdue"
+                    ? "Quá hẹn"
+                    : e.status === "today"
+                      ? "Hôm nay"
+                      : dueLabel(e.date)}
+                </span>
+              </small>
+            </Link>
+            <b className="pb-up-amt pb-up-in">{formatVnd(e.amount)}</b>
+            {canWrite && (
+              <button
+                type="button"
+                className="pb-row-act"
+                aria-label={`Nhận tiền từ ${e.partyName}`}
+                onClick={() => openEntry("payment", e.partyId)}
+              >
+                Nhận tiền
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Nhà cung cấp: các kỳ trả gần nhất của mọi NCC. */
+function PayUpcoming({ schedule }: { schedule: PayableDue[] | undefined }) {
+  const { openEntry, canWrite } = useLedgerActions();
+  const items = (schedule ?? []).filter((d) => d.amount > 0).slice(0, 10);
+  const [fitRef, fitN] = useFitCount(items.length);
+  if (!items.length) return null;
+  return (
+    <section
+      className="card pb-upcoming"
+      aria-labelledby="pb-up-s"
+      ref={fitRef}
+    >
+      <header>
+        <h3 id="pb-up-s">Các kỳ trả sắp tới</h3>
+        <p className="pb-muted">
+          Kỳ gần nhất của mọi nhà cung cấp, quá hạn lên trước.
+        </p>
+      </header>
+      <ul>
+        {items.slice(0, fitN).map((d) => {
+          const days = dueDays(d.dueDate);
+          return (
+            <li key={d.supplierId + d.dueDate}>
+              <Link
+                href={partyPath("supplier", d.supplierId)}
+                className="pb-up-name"
+              >
+                <b>{d.supplierName}</b>
+                <small>
+                  {formatDay(d.dueDate)}{" "}
+                  <span
+                    className={
+                      "pb-badge " + (days < 0 ? "od" : days <= 7 ? "soon" : "")
+                    }
+                  >
+                    {dueLabel(d.dueDate)}
+                  </span>
+                </small>
+              </Link>
+              <b className="pb-up-amt pb-up-out">{formatVnd(d.amount)}</b>
+              {canWrite && (
+                <button
+                  type="button"
+                  className="pb-row-act"
+                  aria-label={`Đã trả ${d.supplierName}`}
+                  onClick={() => openEntry("payout", d.supplierId)}
+                >
+                  Đã trả
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

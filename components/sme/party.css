@@ -1449,3 +1449,104 @@
     font-size: 15px;
   }
 }
+
+/* ===== Cân hai cột danh sách | chi tiết bằng card có ích (useSlotBalance) ===== */
+.pb-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.pb-col > *,
+.pb-fill {
+  min-width: 0;
+}
+.pb-fill:empty,
+.pb-slot:empty {
+  display: none;
+}
+.pb-slot {
+  display: grid;
+}
+/* Có card dưới bảng thì bảng không dính (sticky) để không đè lên card đó */
+.pb-col-left:has(.pb-slot:not(:empty)) .pb-master {
+  position: static;
+}
+.pb-detail > .pb-fill {
+  display: grid;
+}
+.pb-upcoming {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+}
+.pb-upcoming h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.pb-upcoming header p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.pb-upcoming ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.pb-upcoming li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--pb-line);
+}
+.pb-upcoming li:first-child {
+  border-top: 0;
+}
+.pb-up-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  color: var(--text);
+  text-decoration: none;
+}
+.pb-up-name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pb-up-name small {
+  font-size: 12px;
+  color: var(--pb-muted);
+}
+.pb-up-name:hover b {
+  color: var(--brand);
+}
+.pb-up-amt {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pb-up-amt.pb-up-in {
+  color: var(--money-in);
+}
+.pb-up-amt.pb-up-out {
+  color: var(--pb-out);
+}
+/* Khách trả dư: số trung tính xanh dương, không thanh tiến độ */
+.pb-over {
+  color: var(--money-out);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pb-hero-amount strong.over {
+  color: var(--money-out);
+}
+@media (max-width: 1100px) {
+  .pb-col {
+    display: contents;
+  }
+}
