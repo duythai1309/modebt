@@ -1,4 +1,4 @@
-import { AGENT_PERSONA, verifiedWording } from "./persona";
+import { AGENT_PERSONA, plainText, verifiedWording } from "./persona";
 import { chipReply, guardReply, safetyReply, withTone } from "./moni-tone";
 import { loadSkill, skillTools } from "./skills";
 import { mockSkill, round14Intent } from "@/lib/core/skills";
@@ -40,7 +40,9 @@ export async function runAgent(
       : null;
   if (safe) return Object.assign(safe, { modelCalls: 0 });
   const r = await answerAgent(req, ctx, ai);
-  return Object.assign(withTone(r, text), {
+  const out = withTone(r, text);
+  out.reply = plainText(out.reply); // last line of defence for every model-worded path
+  return Object.assign(out, {
     modelCalls: (r as { modelCalls?: number }).modelCalls,
   });
 }

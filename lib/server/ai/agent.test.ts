@@ -91,3 +91,22 @@ it("a compound turn with one unclear amount proposes the clear part and asks abo
     ledgerParties.length = 0;
   }
 });
+
+it("strips markdown the model adds: the apps render replies as plain text (screenshot 02/12)", async () => {
+  const { plainText } = await import("./persona");
+  expect(plainText("Ngày mai, bạn nên ưu tiên liên hệ **Quán cà phê Góc Phố** và **Tiệm sửa xe 24h** trước.")).toBe(
+    "Ngày mai, bạn nên ưu tiên liên hệ Quán cà phê Góc Phố và Tiệm sửa xe 24h trước.",
+  );
+  expect(plainText("## Gợi ý\n`Cô Lan` và __Chị Hoa__")).toBe("Gợi ý\nCô Lan và Chị Hoa");
+  const replies = [
+    { tool_calls: [{ id: "c", type: "function", function: { name: "list_due", arguments: "{}" } }] },
+    { content: "Bạn nên ưu tiên liên hệ **Quán cà phê Góc Phố** trước." },
+  ];
+  const create = vi.fn(async () => ({ choices: [{ message: { role: "assistant", content: null, ...replies.shift() } }] }));
+  const r = await runAgent(
+    { source: "text", messages: [{ role: "user", text: "Ngày mai nên ưu tiên liên hệ ai trước?" }] },
+    ctx,
+    { client: { chat: { completions: { create } } }, model: "fake" } as unknown as Ai,
+  );
+  expect(r.reply).not.toContain("**");
+});
