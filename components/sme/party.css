@@ -1327,3 +1327,36 @@
     display: none;
   }
 }
+
+/* ===== Vòng 11: block có tiêu đề ===== */
+.pb-duo,
+.pb-trio {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.pb-trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pb-duo > *,
+.pb-trio > * {
+  min-width: 0;
+}
+@media (max-width: 1280px) {
+  .pb-trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pb-trio > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 960px) {
+  .pb-duo,
+  .pb-trio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.v2.pb > .blk + .blk {
+  margin-top: 6px;
+}
