@@ -40,3 +40,29 @@ it("refuses incomplete, malformed or error streams and final actions still marke
   ])
     await expect(readImageStream(stream([source]), () => {})).rejects.toThrow();
 });
+
+it("accepts a header draft then a full draft before final (round 15b)", async () => {
+  const r = {
+    reply: "x",
+    actions: [],
+    cards: [],
+    toolsUsed: [],
+    suggestions: [],
+    usedAi: true,
+  };
+  const body =
+    [
+      { stage: "draft", response: r },
+      { stage: "draft", response: r },
+      { stage: "final", response: r },
+    ]
+      .map((e) => JSON.stringify(e))
+      .join("\n") + "\n";
+  const fn = vi.fn();
+  await readImageStream(new Response(body), fn);
+  expect(fn.mock.calls.map(([e]) => e.stage)).toEqual([
+    "draft",
+    "draft",
+    "final",
+  ]);
+});

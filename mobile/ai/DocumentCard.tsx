@@ -112,6 +112,21 @@ export function DocumentCard({ doc }: { doc: ScanDoc }) {
       <PartyRow label="Bên bán" p={doc.seller} />
       <PartyRow label="Bên mua" p={doc.buyer} />
 
+      {doc.items.length === 0 && doc.pending?.includes("items") && (
+        <T
+          testID="document-items-pending"
+          style={{
+            fontSize: 14,
+            color: A.muted,
+            padding: 10,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: A.line,
+          }}
+        >
+          Đang đọc dòng hàng…
+        </T>
+      )}
       {doc.items.length > 0 && (
         <View
           style={{

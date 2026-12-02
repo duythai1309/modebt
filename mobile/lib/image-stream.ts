@@ -43,7 +43,7 @@ export async function readImageStream(
   const decoder = new TextDecoder();
   let buffer = "",
     bytes = 0,
-    seenDraft = false;
+    drafts = 0;
   const abort = () => void reader.cancel();
   signal?.addEventListener("abort", abort, { once: true });
   const line = (text: string) => {
@@ -57,8 +57,8 @@ export async function readImageStream(
     }
     if (e.stage === "error") throw new ImageStreamError(e.error);
     if (e.stage === "draft") {
-      if (seenDraft) throw new ImageStreamError("Phản hồi ảnh bị lặp.");
-      seenDraft = true;
+      // Vòng 15b: server có thể gửi 2 bản nháp (đầu hoá đơn, rồi đủ dòng hàng); mỗi bản thay thẻ cũ.
+      if (++drafts > 3) throw new ImageStreamError("Phản hồi ảnh bị lặp.");
     }
     onEvent(e);
     return e.stage === "final" ? e.response : undefined;
