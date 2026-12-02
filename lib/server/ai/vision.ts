@@ -65,6 +65,16 @@ export const DocSchema = z.object({
   totalInWords: str,
   handwritten: z.boolean(),
 });
+/** Round 15b split read: header + totals (everything but the item table) and the item table. */
+export const SummarySchema = DocSchema.omit({ items: true });
+export const ItemsSchema = DocSchema.pick({ items: true });
+/** Merging the two split outputs gives exactly the combined DocSchema shape. */
+export function mergeSplit(
+  summary: z.infer<typeof SummarySchema>,
+  items: z.infer<typeof ItemsSchema>,
+): z.infer<typeof DocSchema> {
+  return DocSchema.parse({ ...summary, items: items.items });
+}
 const CellSchema = z.object({ value: z.string().nullable() });
 const bookSchema = z.object({
   lines: z
@@ -330,6 +340,8 @@ export function visionClient() {
   return {
     client: new OpenAI({ apiKey: key, timeout: 90000, maxRetries: 0 }),
     model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-6.2-sol",
+    // Round 15b: optional faster model for the small passes (classification, isolated crop reads).
+    fastModel: process.env.OPENAI_VISION_FAST_MODEL?.trim() || undefined,
   };
 }
 export function imageFile(value: FormDataEntryValue | null): File {
@@ -443,23 +455,27 @@ export async function scanVision(
     if (Date.now() >= deadline)
       throw new HttpError(504, "Đọc ảnh vượt thời gian chờ.");
     calls++;
+    // Small passes may use OPENAI_VISION_FAST_MODEL; full/summary/items reads use the main model.
+    const fast =
+      !!ai.fastModel && (name === "classification" || name === "isolated_cell");
+    const model = fast ? ai.fastModel! : selectedModel;
     const params = {
-      model: selectedModel,
-      ...(selectedModel === "gpt-5.5"
+      model,
+      ...(model === "gpt-5.5"
         ? {
             reasoning: {
               effort: (name === "classification"
                 ? "none"
-                : name === "document" || name === "book"
+                : name === "document" || name.startsWith("document_") || name === "book"
                   ? "medium"
                   : "low") as "none" | "low" | "medium",
             },
           }
         : {}),
-      ...(selectedModel === "gpt-6.2-sol"
+      ...(model === "gpt-6.2-sol"
         ? { reasoning: { effort: "low" as const } }
         : {}),
-      ...(selectedModel === "gpt-5.5-pro"
+      ...(model === "gpt-5.5-pro"
         ? { reasoning: { effort: "medium" as const } }
         : {}),
       store: false,
@@ -485,6 +501,7 @@ export async function scanVision(
     } catch (error) {
       if (
         params.model === "gpt-5.5-pro" &&
+        !fast &&
         !signal?.aborted &&
         (error instanceof OpenAI.APIConnectionError ||
           (error instanceof OpenAI.APIError && (error.status ?? 0) >= 500))
@@ -519,7 +536,7 @@ export async function scanVision(
     try {
       return decode(r.output_text);
     } catch {
-      if (selectedModel === "gpt-5.5" || Date.now() + 1500 >= deadline)
+      if (model === "gpt-5.5" || Date.now() + 1500 >= deadline)
         throw new HttpError(
           502,
           "Chưa đọc được cấu trúc chứng từ. Bạn thử lại nhé.",
@@ -617,15 +634,40 @@ export async function scanVision(
     url,
     "low",
   );
-  const extracting = read(
-    DocSchema,
-    "document",
-    prompt,
+  // Round 15b: the full read is split into two parallel calls on the same image so the first
+  // result (header + totals) is not waiting for the long item table to be generated.
+  const rules =
+    " handwritten=true nếu BẤT KỲ giá trị nào (tên, số tiền, ngày, số lượng) được viết tay, kể cả khi điền tay trên mẫu in sẵn; chỉ false khi mọi giá trị đều in máy. Không cộng thay các ô. Chép nguyên văn từng ô độc lập; tuyệt đối không sửa chữ số/bằng chữ để khớp số khác. Nêu confidence thấp khi mờ.";
+  const summarizing = read(
+    SummarySchema,
+    "document_summary",
+    "Đọc phần đầu và phần tổng của chứng từ, KHÔNG đọc bảng dòng hàng: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, hình thức thanh toán, cơ sở tính thuế subtotal (ô Cộng tiền hàng, không phải thành tiền một dòng), phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ." +
+      rules,
     url,
     "high",
     abortExtract.signal,
   );
-  extracting.catch(() => undefined);
+  const itemizing = read(
+    ItemsSchema,
+    "document_items",
+    "Chỉ đọc bảng dòng hàng: từng dòng tên, ĐVT, SL, đơn giá, thành tiền. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. Không đưa dòng Cộng tiền hàng, thuế, tổng cộng vào items. Chép nguyên văn từng ô độc lập, không tính toán; tiền nguyên VND. Nêu confidence thấp khi mờ.",
+    url,
+    "high",
+    abortExtract.signal,
+  );
+  summarizing.catch(() => undefined);
+  itemizing.catch(() => undefined);
+  // Items landing within this grace window after the summary skip the header-only draft,
+  // so the client does not flash two drafts that arrive together.
+  const ITEMS_GRACE_MS = 150;
+  const itemsWithin = (ms: number) =>
+    Promise.race([
+      itemizing.then(
+        () => true,
+        () => true,
+      ),
+      new Promise<boolean>((r) => setTimeout(() => r(false), ms)),
+    ]);
   const classified = await classifying.catch(() => null);
   if (classified?.type === "book") {
     abortExtract.abort();
@@ -709,19 +751,6 @@ export async function scanVision(
         })
         .catch(() => [] as z.infer<typeof RegionSchema>[])
     : null;
-  const full = await extracting;
-  const original = DocSchema.parse(full);
-  original.handwritten ||= classified?.handwritten ?? false;
-  if (classified?.type === "other" && original.docType === "other")
-    return {
-      kind: "invoice" as const,
-      lines: [] as ScanLine[],
-      warnings: ["Ảnh chưa thể hiện chứng từ hoặc sổ."],
-      usedAi: true,
-      modelCalls: calls,
-    };
-  let doc = checkDoc(structuredClone(original), shop, !original.handwritten);
-  const warnings: string[] = [];
   const invoiceLines = (d: ScanDoc): ScanLine[] => {
     const role = d.ledgerRole ?? "supplier",
       p = role === "supplier" ? d.seller : d.buyer;
@@ -754,6 +783,46 @@ export async function scanVision(
   };
   const roleWarning = (d: ScanDoc) =>
     d.ledgerRole ? [] : ["Chưa rõ cửa hàng là bên mua hay bên bán."];
+  const summary = await summarizing.catch(() => null);
+  // First draft: header + totals while the item table is still being read.
+  if (summary && options.onDraft && !(await itemsWithin(ITEMS_GRACE_MS))) {
+    const head = DocSchema.parse({ ...summary, items: [] });
+    head.handwritten ||= classified?.handwritten ?? false;
+    if (!(classified?.type === "other" && head.docType === "other")) {
+      const first = checkDoc(structuredClone(head), shop, !head.handwritten);
+      const verify =
+        head.handwritten || first.checks.some((c) => !c.ok)
+          ? planRereads(head, shop)
+              .filter((c) => c.reads > 0)
+              .map((c) => c.key)
+          : [];
+      options.onDraft({
+        kind: "invoice",
+        doc: { ...first, pending: ["items", ...verify] },
+        lines: invoiceLines(first),
+        warnings: roleWarning(first),
+        usedAi: true,
+        modelCalls: calls,
+      });
+    }
+  }
+  const items = summary ? await itemizing.catch(() => null) : null;
+  // Either split call failed → one combined read (same prompt as before) within the 28 s budget.
+  const original =
+    summary && items
+      ? mergeSplit(summary, items)
+      : DocSchema.parse(await read(DocSchema, "document", prompt));
+  original.handwritten ||= classified?.handwritten ?? false;
+  if (classified?.type === "other" && original.docType === "other")
+    return {
+      kind: "invoice" as const,
+      lines: [] as ScanLine[],
+      warnings: ["Ảnh chưa thể hiện chứng từ hoặc sổ."],
+      usedAi: true,
+      modelCalls: calls,
+    };
+  let doc = checkDoc(structuredClone(original), shop, !original.handwritten);
+  const warnings: string[] = [];
   if (doc.handwritten || doc.checks.some((c) => !c.ok)) {
     const plan = planRereads(original, shop).filter((c) => c.reads > 0);
     const planned = new Map(plan.map((c) => [c.key, c.reads]));

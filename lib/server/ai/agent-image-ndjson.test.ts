@@ -83,3 +83,13 @@ it("without the Accept header the endpoint is unchanged (single JSON, no draft c
   expect(await res.json()).toMatchObject({ reply: "Đọc ảnh" });
   expect(fake.image.mock.calls[0][3]).toBeUndefined();
 });
+
+it("streams several drafts (Round 15b header draft, then items) before the final", async () => {
+  fake.image.mockImplementation(async (_i, _t, _c, onDraft) => {
+    onDraft(reply(true));
+    onDraft(reply(true));
+    return reply(false);
+  });
+  const list = await events(await POST(request("application/x-ndjson")));
+  expect(list.map((e) => e.stage)).toEqual(["draft", "draft", "final"]);
+});

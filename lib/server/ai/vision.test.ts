@@ -86,7 +86,7 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
                   },
                 ],
               }
-            : params.text.format.name === "document"
+            : params.text.format.name.startsWith("document")
               ? {
                   ...wrong,
                   bbox: [
@@ -110,7 +110,7 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
     [],
     ai,
   );
-  expect(result.modelCalls).toBe(5);
+  expect(result.modelCalls).toBe(6); // classify + summary + items + locate + 2 crop reads
   expect(result.doc?.total.value).toBe(truth.total);
   expect(result.doc?.total.confidence).toBeLessThanOrEqual(0.4);
   expect(result.warnings.join(" ")).toContain("516.936.789");
@@ -143,7 +143,7 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
   );
   expect(result.doc?.total.value).toBe(truth.total);
   const models = create.mock.calls.map(([params]) => params.model);
-  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(2);
+  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(3); // classify + summary + items
   expect(models.at(-1)).toBe("gpt-5.5");
 });
 
@@ -152,14 +152,13 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
   misread.handwritten = false;
   misread.total.value = 516986783; // last digit misread
   misread.vatAmount.value = 36285289; // one digit misread
-  const create = vi
-    .fn()
-    .mockResolvedValueOnce({
-      output_text: JSON.stringify({ type: "vat_invoice", handwritten: false }),
-    })
-    .mockResolvedValueOnce({
-      output_text: JSON.stringify({ ...misread, bbox: null }),
-    });
+  const create = vi.fn(async (p: { text: { format: { name: string } } }) => ({
+    output_text: JSON.stringify(
+      p.text.format.name === "classification"
+        ? { type: "vat_invoice", handwritten: false }
+        : { ...misread, bbox: null },
+    ),
+  }));
   const ai = {
     model: "fake",
     client: { responses: { create } },
@@ -170,7 +169,7 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
     [],
     ai,
   );
-  expect(r.modelCalls).toBe(2);
+  expect(r.modelCalls).toBe(3); // classify + summary + items
   expect(r.doc?.total.value).toBe(truth.total);
   expect(r.doc?.vatAmount.value).toBe(truth.vatAmount);
   expect(r.doc?.total.confidence).toBeLessThanOrEqual(0.75);
@@ -295,7 +294,7 @@ it("recovers malformed classification output without treating it as bad user inp
     ai,
   );
   expect(output.doc?.total.value).toBe(truth.total);
-  expect(output.modelCalls).toBe(3);
+  expect(output.modelCalls).toBe(4); // classify, classify retry, summary, items
   expect(
     create.mock.calls.some(
       ([p]) => p.model === "gpt-5.5" && p.text.format.name === "classification",
