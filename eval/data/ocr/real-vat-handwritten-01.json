@@ -1,0 +1,28 @@
+{
+  "kind": "invoice",
+  "source": "Ảnh hoá đơn GTGT viết tay thật (người dùng cung cấp, 2026-12-02); phần đầu và chữ ký bị cắt.",
+  "tags": ["real", "handwritten", "vat_invoice", "cropped", "non_taxable_part"],
+  "expect": {
+    "docType": "vat_invoice",
+    "handwritten": true,
+    "paymentMethod": null,
+    "items": [
+      {
+        "name": "Doanh thu nhượng bán căn hộ E1-7",
+        "unit": "Căn",
+        "qty": 1,
+        "unitPrice": null,
+        "amount": 480701520,
+        "note": "trong đó: giá chuyển quyền SDĐ 117.848.827; giá bán nhà 362.852.693 (theo HĐ góp vốn số 77/TTL-2006 ngày 30/6/2006, 95% giá trị HĐ)"
+      }
+    ],
+    "subtotal": 362852693,
+    "nonTaxable": 117848827,
+    "vatRate": 0.1,
+    "vatAmount": 36285269,
+    "total": 516986789,
+    "totalInWords": "Năm trăm mười sáu triệu, chín trăm tám mươi sáu nghìn, bảy trăm tám mươi chín đồng",
+    "checks": { "vat_math": true, "total_math": true, "words_match": true }
+  },
+  "match": { "items[0].name": "contains" }
+}

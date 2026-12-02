@@ -245,7 +245,7 @@ export type ScanLine = {
   confidence: number;           // 0..1; < 0.6 => UI flags "cần kiểm tra"
   note: string | null;          // e.g. "Chữ mờ"
 };
-export type ScanResponse = { kind: ScanKind; lines: ScanLine[]; warnings: string[]; usedAi: boolean };
+export type ScanResponse = { kind: ScanKind; lines: ScanLine[]; warnings: string[]; usedAi: boolean; doc?: ScanDoc };  // doc: vòng 10, kind=invoice
 
 // POST /api/import  ImportRequest -> ImportResponse
 // Creates missing parties by name (same role) and one entry per line, source "scan". All-or-nothing.
@@ -491,7 +491,7 @@ export type AgentToolName =
   // ghi (chỉ đề xuất)
   | "record_entry" | "create_promise" | "draft_reminder" | "create_party" | "update_cash" | "void_entry";
 
-export type ActionKind = "entry" | "promise" | "reminder" | "party" | "cash" | "void";
+export type ActionKind = "entry" | "promise" | "reminder" | "party" | "cash" | "void" | "import";  // import: vòng 10 (trang sổ chụp)
 export type ActionCandidate = { partyId: string; name: string; role: PartyRole; balance: number };
 export type ProposedAction = {
   id: string;                    // id phía server, dùng để xác nhận
@@ -505,6 +505,7 @@ export type ProposedAction = {
   party?: { role: PartyRole; name: string; phone: string | null };
   cash?: { cash: number; bank: number };
   void?: { entryId: string; reason: string; summary: string };
+  import?: { lines: z.infer<typeof ImportLine>[] };                    // vòng 10
   candidates: ActionCandidate[]; // > 0 khi tên mơ hồ / chưa có: client bắt chọn (hoặc "Tạo mới") trước khi xác nhận
   warnings: string[];            // "Số tiền lớn hơn số dư hiện tại 120.000đ", "Ngày hẹn đã qua"…
   expiresAt: string;
@@ -512,7 +513,9 @@ export type ProposedAction = {
 export type AgentCard =
   | { type: "party"; party: CustomerSummary }
   | { type: "due_list"; title: string; items: CalendarEvent[] }
-  | { type: "totals"; title: string; rows: { label: string; amount: number; tone?: "in" | "out" | "neutral" }[] };
+  | { type: "totals"; title: string; rows: { label: string; amount: number; tone?: "in" | "out" | "neutral" }[] }
+  | { type: "document"; doc: ScanDoc }                       // vòng 10: hoá đơn / phiếu đã đọc
+  | { type: "book_lines"; lines: ScanLine[] };              // vòng 10: trang sổ đã đọc
 export type AgentResponse = {
   reply: string;                 // câu trả lời ngắn, tiếng Việt, không dùng chữ "nợ"
   actions: ProposedAction[];     // 0..3 thao tác chờ xác nhận
@@ -543,6 +546,64 @@ export type ConfirmResult = {
   reminder?: { message: string; shareUrl: string; phone: string | null }; // client mở Zalo/SMS share sheet
   party?: Customer;
   cash?: CashDrawer;
+  import?: ImportResponse;                                // vòng 10
   undo: { entryId: string } | null; // hoàn tác = POST /api/entries/:id/void (đã có)
 };
 // POST /api/ai/agent/actions/:id/cancel -> { ok: true }
+
+
+// ===================== Round 10 — AI nhìn ảnh (OCR) + giọng nói chuẩn + Eval =====================
+// Brief: docs/briefs/2026-12-02-vision-voice-eval.md
+// Số tiền luôn là số nguyên VND. Mọi phép kiểm tra cộng/thuế/bằng chữ do CODE làm (checks), không do AI.
+export type DocType = "vat_invoice" | "sales_invoice" | "delivery_note" | "receipt" | "other";
+export type DocField<T> = { value: T | null; confidence: number };   // 0..1; < 0.6 => UI tô "cần kiểm tra"
+export type DocParty = {
+  name: DocField<string>; taxCode: DocField<string>; address: DocField<string>;
+  phone: DocField<string>; bankAccount: DocField<string>;
+};
+export type DocItem = {
+  name: string; unit: string | null; qty: number | null; unitPrice: number | null; amount: number | null;
+  confidence: number; note: string | null;            // vd "trong đó: giá chuyển quyền SDĐ"
+};
+export type DocCheckRule =
+  | "items_sum"        // tổng thành tiền các dòng ≈ subtotal (hoặc total khi không có thuế)
+  | "vat_math"         // subtotal × vatRate ≈ vatAmount (±1đ/dòng làm tròn)
+  | "total_math"       // subtotal (+ phần không chịu thuế) + vatAmount = total
+  | "words_match"      // totalInWords đọc ra số == total
+  | "date_valid" | "tax_code_valid";
+export type DocCheck = { rule: DocCheckRule; ok: boolean; detail: string };
+export type ScanDoc = {
+  docType: DocType;
+  formNo: DocField<string>;        // Mẫu số
+  series: DocField<string>;        // Ký hiệu
+  invoiceNo: DocField<string>;     // Số
+  issueDate: DocField<string>;     // YYYY-MM-DD
+  seller: DocParty;
+  buyer: DocParty;
+  paymentMethod: DocField<string>; // "TM", "CK", "TM/CK"...
+  items: DocItem[];
+  subtotal: DocField<number>;      // Cộng tiền hàng (cơ sở tính thuế)
+  nonTaxable: DocField<number>;    // phần không chịu thuế GTGT nếu có (vd giá quyền SDĐ)
+  vatRate: DocField<number>;       // 0, 0.05, 0.08, 0.1 ... (null nếu không có)
+  vatAmount: DocField<number>;
+  total: DocField<number>;         // Tổng cộng tiền thanh toán
+  totalInWords: DocField<string>;
+  handwritten: boolean;
+  checks: DocCheck[];
+  ledgerRole: PartyRole | null;    // supplier nếu cửa hàng là người mua, customer nếu cửa hàng là người bán, null nếu không rõ
+};
+
+// POST /api/ai/agent/image  multipart: image (jpeg/png/webp/heic ≤ 8 MB), text? (lời kèm ảnh), messages? (JSON AgentMessage[])
+//   -> AgentResponse
+//   hoá đơn/phiếu: cards [{type:"document"}], actions [entry purchase (supplier=seller) | credit (customer=buyer)] có candidates như vòng 8
+//   trang sổ:      cards [{type:"book_lines"}], actions [{kind:"import"}] (1 action cho cả trang)
+//   ảnh khác:      reply giải thích, không action.
+// ProposedAction.import?: { lines: ImportLine[] }   ConfirmResult.import?: ImportResponse
+// Confirm "import" dùng lại logic POST /api/import trong cùng request (không cần migration mới).
+
+// Eval (không phải API sản phẩm): eval/README.md
+//   eval/data/ocr/<case>.{jpg|png} + <case>.json  { kind: "invoice"|"book", expect: Partial<ScanDoc values> | ScanLine-like[] , tags: string[] }
+//   eval/data/voice/<case>.m4a + <case>.json      { transcript: string, expect: { tool, partyName?, amount?, kind?, dueDate? }, tags }
+//   eval/data/agent/cases.json                    [{ id, text, expect: { tool, actionKind?, partyName?, amount?, entryKind?, dueDate?, cardType? }, tags }]
+//   npm run eval -- --suite ocr|voice|agent|all [--base http://127.0.0.1:3109]
+//   -> eval/results/<ISO>-<suite>.json + eval/results/latest.md (field accuracy, pass rate, latency p50/p95)
