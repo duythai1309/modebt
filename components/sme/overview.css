@@ -1748,7 +1748,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ov .ov-reference-main > .ov-side > .td {
+  .ov .ov-reference-main > .ov-side > .bc-base {
+    display: contents;
+  }
+  .ov .ov-reference-main > .ov-side .td {
     grid-column: 1 / -1;
     order: 0;
   }
@@ -1806,7 +1809,37 @@
   align-items: start;
 }
 @media (max-width: 1180px) {
-  .ov .ov-reference-main > .ov-side > .ov-daypanel {
+  .ov .ov-reference-main > .ov-side .ov-daypanel {
     order: 0;
+  }
+}
+
+/* Lịch | cột phải cân nhau (BalancedColumns): card tuổi tiền rơi vào cột ngắn hơn */
+.ov .ov-reference-main > .ov-left {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.ov .ov-reference-main > .ov-left > .bc-base {
+  display: grid;
+}
+@media (max-width: 1180px) {
+  .ov .ov-reference-main > .ov-left,
+  .ov .ov-reference-main > .ov-left > .bc-base {
+    display: contents;
+  }
+}
+@media (min-width: 1181px) {
+  .ov .ov-reference-main > .bc-col-stretch > .bc-base:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ov .ov-reference-main > .bc-col-stretch > .bc-base:last-child > :last-child {
+    flex-grow: 1;
+  }
+  .ov .ov-reference-main.bc-measuring > .bc-col-stretch > .bc-base > * {
+    flex-grow: 0;
   }
 }
