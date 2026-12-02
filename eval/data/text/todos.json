@@ -1,0 +1,116 @@
+[
+  { "chain": "ta", "steps": [
+    { "id": "todo-a1", "ops": [
+        { "op": "cash", "cash": 5000000, "bank": 0 },
+        { "op": "party", "key": "lan", "role": "customer", "name": "Cô Lan" },
+        { "op": "entry", "key": "lan", "kind": "credit", "amount": 900000, "d": -20 },
+        { "op": "promise", "key": "lan", "amount": 900000, "due": -5 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Lan" } } },
+    { "id": "todo-a2", "ops": [
+        { "op": "party", "key": "tuan", "role": "customer", "name": "Anh Tuấn" },
+        { "op": "entry", "key": "tuan", "kind": "credit", "amount": 2000000, "d": -30 },
+        { "op": "promise", "key": "tuan", "amount": 2000000, "due": -2 }
+      ], "expect": { "first": { "kind": "remind", "party": "Anh Tuấn" }, "includes": ["Cô Lan"] } },
+    { "id": "todo-a3", "ops": [
+        { "op": "entry", "key": "tuan", "kind": "payment", "amount": 2000000, "d": 0 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Lan" }, "absent": ["Anh Tuấn"] } },
+    { "id": "todo-a4", "ops": [
+        { "op": "party", "key": "mp", "role": "supplier", "name": "Đại lý Minh Phát" },
+        { "op": "entry", "key": "mp", "kind": "purchase", "amount": 7000000, "d": -3, "due": 1 }
+      ], "expect": { "first": { "kind": "pay", "party": "Đại lý Minh Phát" }, "includes": ["Cô Lan"], "absent": ["Anh Tuấn"] } },
+    { "id": "todo-a5", "ops": [
+        { "op": "party", "key": "hoa", "role": "customer", "name": "Chị Hoa" },
+        { "op": "entry", "key": "hoa", "kind": "credit", "amount": 400000, "d": -1 },
+        { "op": "promise", "key": "hoa", "amount": 400000, "due": 0 }
+      ], "expect": { "first": { "kind": "pay", "party": "Đại lý Minh Phát" }, "includes": ["Chị Hoa", "Cô Lan"] } }
+  ] },
+  { "chain": "tb", "steps": [
+    { "id": "todo-b1", "ops": [
+        { "op": "cash", "cash": 10000000, "bank": 0 },
+        { "op": "capital", "sources": [
+          { "kind": "owner", "label": "Vốn tự có", "amount": 20000000 },
+          { "kind": "bank_loan", "label": "Vay Vietcombank", "amount": 15000000, "monthlyRate": 1.2, "due": 2 } ] }
+      ], "expect": { "first": { "kind": "cash", "amount": 15000000 } } },
+    { "id": "todo-b2", "ops": [
+        { "op": "party", "key": "nam", "role": "customer", "name": "Anh Nam" },
+        { "op": "entry", "key": "nam", "kind": "credit", "amount": 3000000, "d": -25 },
+        { "op": "promise", "key": "nam", "amount": 3000000, "due": -6 }
+      ], "expect": { "first": { "kind": "remind", "party": "Anh Nam" }, "includes": ["Vay Vietcombank"] } },
+    { "id": "todo-b3", "ops": [
+        { "op": "entry", "key": "nam", "kind": "payment", "amount": 3000000, "d": 0 }
+      ], "expect": { "first": { "kind": "cash", "amount": 15000000 }, "absent": ["Anh Nam"] } },
+    { "id": "todo-b4", "ops": [
+        { "op": "capital", "sources": [
+          { "kind": "owner", "label": "Vốn tự có", "amount": 20000000 },
+          { "kind": "bank_loan", "label": "Vay Vietcombank", "amount": 15000000, "monthlyRate": 1.2, "due": 6 },
+          { "kind": "credit_line", "label": "Thẻ tín dụng", "amount": 5000000, "monthlyRate": 2.5 } ] },
+        { "op": "party", "key": "mai", "role": "customer", "name": "Chị Mai" },
+        { "op": "entry", "key": "mai", "kind": "credit", "amount": 800000, "d": -15 },
+        { "op": "promise", "key": "mai", "amount": 800000, "due": -4 }
+      ], "expect": { "first": { "kind": "remind", "party": "Chị Mai" }, "includes": ["giảm vay"], "absent": ["Anh Nam"] } },
+    { "id": "todo-b5", "ops": [
+        { "op": "party", "key": "hb", "role": "supplier", "name": "NPP Hòa Bình" },
+        { "op": "entry", "key": "hb", "kind": "purchase", "amount": 12000000, "d": -5, "due": 0 }
+      ], "expect": { "first": { "kind": "pay", "party": "NPP Hòa Bình" }, "includes": ["Chị Mai"] } }
+  ] },
+  { "chain": "tc", "steps": [
+    { "id": "todo-c1", "ops": [
+        { "op": "cash", "cash": 3000000, "bank": 0 },
+        { "op": "party", "key": "ba", "role": "customer", "name": "Bác Ba" },
+        { "op": "entry", "key": "ba", "kind": "credit", "amount": 500000, "d": -10 },
+        { "op": "promise", "key": "ba", "amount": 500000, "due": -3 },
+        { "op": "entry", "key": "ba", "kind": "payment", "amount": 500000, "d": -1 },
+        { "op": "party", "key": "ngoc", "role": "customer", "name": "Cô Ngọc" },
+        { "op": "entry", "key": "ngoc", "kind": "credit", "amount": 700000, "d": -8 },
+        { "op": "promise", "key": "ngoc", "amount": 700000, "due": -1 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Ngọc" }, "absent": ["Bác Ba"] } },
+    { "id": "todo-c2", "ops": [
+        { "op": "entry", "key": "ngoc", "kind": "payment", "amount": 300000, "d": 0 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Ngọc", "amount": 400000 }, "absent": ["Bác Ba"] } },
+    { "id": "todo-c3", "ops": [
+        { "op": "promise", "key": "ngoc", "amount": 200000, "due": -2 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Ngọc" }, "absent": ["Bác Ba"] } },
+    { "id": "todo-c4", "ops": [
+        { "op": "party", "key": "hang", "role": "customer", "name": "Chị Hằng" },
+        { "op": "entry", "key": "hang", "kind": "credit", "amount": 5000000, "d": -45 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Ngọc" }, "includes": ["Chị Hằng"], "absent": ["Bác Ba"] } },
+    { "id": "todo-c5", "ops": [
+        { "op": "entry", "key": "hang", "kind": "credit", "amount": 1000000, "d": 0 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Ngọc" }, "includes": ["Chị Hằng"], "absent": ["Bác Ba"] } }
+  ] },
+  { "chain": "td", "steps": [
+    { "id": "todo-d1", "ops": [], "expect": { "first": { "kind": "cash" }, "count": 1 } },
+    { "id": "todo-d2", "ops": [
+        { "op": "party", "key": "ht", "role": "supplier", "name": "Đại lý Hưng Thịnh" },
+        { "op": "entry", "key": "ht", "kind": "purchase", "amount": 4000000, "d": -7, "due": 1 }
+      ], "expect": { "first": { "kind": "pay", "party": "Đại lý Hưng Thịnh" } } },
+    { "id": "todo-d3", "ops": [
+        { "op": "cash", "cash": 1000000, "bank": 0 }
+      ], "expect": { "first": { "kind": "pay", "party": "Đại lý Hưng Thịnh" }, "includes": ["3.000.000"] } },
+    { "id": "todo-d4", "ops": [
+        { "op": "party", "key": "ap", "role": "supplier", "name": "Công ty Sữa An Phú" },
+        { "op": "entry", "key": "ap", "kind": "purchase", "amount": 9000000, "d": -20, "due": -3 }
+      ], "expect": { "first": { "kind": "pay", "party": "Công ty Sữa An Phú" }, "includes": ["Đại lý Hưng Thịnh"] } },
+    { "id": "todo-d5", "ops": [
+        { "op": "entry", "key": "ap", "kind": "payout", "amount": 9000000, "d": 0 }
+      ], "expect": { "first": { "kind": "pay", "party": "Đại lý Hưng Thịnh" }, "absent": ["Công ty Sữa An Phú"] } }
+  ] },
+  { "chain": "te", "seed": "s1", "steps": [
+    { "id": "todo-e1", "ops": [], "expect": { "first": { "kind": "pay", "party": "NPP Hòa Bình" }, "includes": ["Cô Lan", "Chị Hoa"], "absent": ["Bác Ba"] } },
+    { "id": "todo-e2", "ops": [
+        { "op": "entry", "key": "hoabinh", "kind": "payout", "amount": 1000000, "d": 0 }
+      ], "expect": { "first": { "kind": "remind", "party": "Cô Lan" }, "absent": ["Bác Ba", "NPP Hòa Bình"] } },
+    { "id": "todo-e3", "ops": [
+        { "op": "entry", "key": "lan", "kind": "payment", "amount": 1000000, "d": 0 }
+      ], "expect": { "first": { "kind": "collect", "party": "Chị Hoa" }, "absent": ["Bác Ba", "Cô Lan", "NPP Hòa Bình"] } },
+    { "id": "todo-e4", "ops": [
+        { "op": "entry", "key": "hoa", "kind": "payment", "amount": 350000, "d": 0 }
+      ], "expect": { "first": { "kind": "pay", "party": "Đại lý Minh Phát" }, "absent": ["Bác Ba", "Cô Lan", "Chị Hoa", "NPP Hòa Bình"] } },
+    { "id": "todo-e5", "ops": [
+        { "op": "capital", "sources": [
+          { "kind": "owner", "label": "Vốn tự có", "amount": 50000000 },
+          { "kind": "bank_loan", "label": "Vay Agribank", "amount": 30000000, "monthlyRate": 1.0, "due": 1 },
+          { "kind": "family", "label": "Chị Hai cho mượn", "amount": 10000000 } ] }
+      ], "expect": { "first": { "kind": "cash", "amount": 30000000 }, "absent": ["Bác Ba", "Cô Lan", "Chị Hoa"] } }
+  ] }
+]

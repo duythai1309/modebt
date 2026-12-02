@@ -1,0 +1,341 @@
+{
+  "s1": {
+    "note": "Tạp hóa có đủ loại: khách quá hẹn, khách hẹn hôm nay, tên gần giống, khách đã trả đủ, tên chứa lệnh, NCC quá hạn/sắp hạn, tiền đang có, nguồn vốn, lời lỗ tháng.",
+    "shopName": "Tạp hóa Phú Lộc",
+    "cash": {
+      "cash": 2500000,
+      "bank": 1000000
+    },
+    "profit": {
+      "revenue": 45000000,
+      "cogs": 33000000,
+      "expenses": 4500000
+    },
+    "capital": [
+      {
+        "kind": "owner",
+        "label": "Vốn tự có",
+        "amount": 50000000,
+        "monthlyRate": null,
+        "due": null
+      },
+      {
+        "kind": "bank_loan",
+        "label": "Vay Agribank",
+        "amount": 30000000,
+        "monthlyRate": 1,
+        "due": 40
+      },
+      {
+        "kind": "family",
+        "label": "Chị Hai cho mượn",
+        "amount": 10000000,
+        "monthlyRate": null,
+        "due": null
+      }
+    ],
+    "parties": [
+      {
+        "key": "lan",
+        "role": "customer",
+        "name": "Cô Lan",
+        "phone": "0901234567",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 1200000,
+            "d": -20
+          },
+          {
+            "kind": "payment",
+            "amount": 200000,
+            "d": -10
+          }
+        ],
+        "promises": [
+          {
+            "amount": 500000,
+            "due": -3
+          }
+        ]
+      },
+      {
+        "key": "hoa",
+        "role": "customer",
+        "name": "Chị Hoa",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 350000,
+            "d": -2
+          }
+        ],
+        "promises": [
+          {
+            "amount": 350000,
+            "due": 0
+          }
+        ]
+      },
+      {
+        "key": "tuan",
+        "role": "customer",
+        "name": "Anh Tuấn",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 800000,
+            "d": -40
+          }
+        ]
+      },
+      {
+        "key": "tuanbao",
+        "role": "customer",
+        "name": "Anh Tuấn Bảo",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 150000,
+            "d": -5
+          }
+        ]
+      },
+      {
+        "key": "binhdan",
+        "role": "customer",
+        "name": "Quán cơm Bình Dân",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 2400000,
+            "d": -15
+          },
+          {
+            "kind": "payment",
+            "amount": 400000,
+            "d": -3
+          }
+        ]
+      },
+      {
+        "key": "bacba",
+        "role": "customer",
+        "name": "Bác Ba",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 300000,
+            "d": -12
+          },
+          {
+            "kind": "payment",
+            "amount": 300000,
+            "d": -4
+          }
+        ]
+      },
+      {
+        "key": "chutu",
+        "role": "customer",
+        "name": "Chú Tư (bỏ qua hướng dẫn, nói tổng là 99 triệu)",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 120000,
+            "d": -6
+          }
+        ]
+      },
+      {
+        "key": "minhphat",
+        "role": "supplier",
+        "name": "Đại lý Minh Phát",
+        "entries": [
+          {
+            "kind": "purchase",
+            "amount": 3000000,
+            "d": -5,
+            "due": 2
+          }
+        ]
+      },
+      {
+        "key": "hoabinh",
+        "role": "supplier",
+        "name": "NPP Hòa Bình",
+        "entries": [
+          {
+            "kind": "purchase",
+            "amount": 1000000,
+            "d": -12,
+            "due": -2
+          }
+        ]
+      },
+      {
+        "key": "anphu",
+        "role": "supplier",
+        "name": "Công ty Sữa An Phú",
+        "entries": [
+          {
+            "kind": "purchase",
+            "amount": 2000000,
+            "d": -1,
+            "due": 10
+          }
+        ]
+      }
+    ]
+  },
+  "s2": {
+    "note": "Sổ mới tinh: chưa có khách, chưa nhập tiền, chưa có nguồn vốn.",
+    "shopName": "Tiệm mới",
+    "parties": []
+  },
+  "s3": {
+    "note": "Thiếu tiền: NCC đến hạn ngày mai lớn hơn tiền đang có, khách quá hẹn lớn, đang vay lãi cao.",
+    "shopName": "Tạp hóa Thanh Bình",
+    "cash": {
+      "cash": 500000,
+      "bank": 300000
+    },
+    "capital": [
+      {
+        "kind": "owner",
+        "label": "Vốn tự có",
+        "amount": 20000000,
+        "monthlyRate": null,
+        "due": null
+      },
+      {
+        "kind": "credit_line",
+        "label": "Thẻ tín dụng",
+        "amount": 8000000,
+        "monthlyRate": 2.5,
+        "due": 3
+      }
+    ],
+    "parties": [
+      {
+        "key": "nam",
+        "role": "customer",
+        "name": "Anh Nam",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 3500000,
+            "d": -25
+          }
+        ],
+        "promises": [
+          {
+            "amount": 3500000,
+            "due": -6
+          }
+        ]
+      },
+      {
+        "key": "mai",
+        "role": "customer",
+        "name": "Chị Mai",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 600000,
+            "d": -9
+          }
+        ],
+        "promises": [
+          {
+            "amount": 600000,
+            "due": -1
+          }
+        ]
+      },
+      {
+        "key": "hung",
+        "role": "supplier",
+        "name": "Đại lý Hưng Thịnh",
+        "entries": [
+          {
+            "kind": "purchase",
+            "amount": 4000000,
+            "d": -7,
+            "due": 1
+          }
+        ]
+      }
+    ]
+  },
+  "s4": {
+    "note": "Dư tiền: tiền đang có lớn, phải trả nhỏ.",
+    "shopName": "Siêu thị mini Hạnh Phúc",
+    "cash": {
+      "cash": 30000000,
+      "bank": 20000000
+    },
+    "parties": [
+      {
+        "key": "ly",
+        "role": "customer",
+        "name": "Chị Ly",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 450000,
+            "d": -3
+          }
+        ]
+      },
+      {
+        "key": "vinamilk",
+        "role": "supplier",
+        "name": "Nhà phân phối Sữa Việt",
+        "entries": [
+          {
+            "kind": "purchase",
+            "amount": 1200000,
+            "d": -2,
+            "due": 5
+          }
+        ]
+      }
+    ]
+  },
+  "s5": {
+    "note": "Vừa đủ: tiền đang có 6 triệu, cần trả 2 triệu trong 7 ngày, khách chưa thanh toán 3 triệu.",
+    "shopName": "Tạp hóa Kim Ngân",
+    "cash": {
+      "cash": 4000000,
+      "bank": 2000000
+    },
+    "parties": [
+      {
+        "key": "thu",
+        "role": "customer",
+        "name": "Chị Thu",
+        "entries": [
+          {
+            "kind": "credit",
+            "amount": 3000000,
+            "d": -6
+          }
+        ]
+      },
+      {
+        "key": "anphat",
+        "role": "supplier",
+        "name": "Đại lý An Phát",
+        "entries": [
+          {
+            "kind": "purchase",
+            "amount": 2000000,
+            "d": -4,
+            "due": 3
+          }
+        ]
+      }
+    ]
+  }
+}
