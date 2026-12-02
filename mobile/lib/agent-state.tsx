@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { AppState, Share } from "react-native";
+import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   AgentSession,
@@ -17,6 +17,7 @@ import {
 import type { ConfirmAction } from "../shared/contracts";
 import { api } from "./client";
 import { useLedger } from "./state";
+import { shareReminder } from "./share-reminder";
 import { today } from "./format";
 export type { AgentTurn, ActionState } from "./agent-session";
 export type AgentValue = {
@@ -55,11 +56,7 @@ function ScopedAgent({
         confirmAction: (id, body) => api.confirmAction(id, body),
         cancelAction: (id) => api.cancelAction(id),
         voidEntry: (id, body) => api.voidEntry(id, body),
-        share: (r) =>
-          Share.share({
-            title: "Lời nhắc thanh toán · Modebt",
-            message: r.message,
-          }),
+        share: shareReminder,
       }),
   );
   useEffect(() => {

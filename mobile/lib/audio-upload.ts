@@ -4,16 +4,23 @@ export const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 export async function audioForm(uri: string) {
   const form = new FormData();
   if (Platform.OS === "web") {
-    const blob = await (await fetch(uri)).blob();
+    const response = await fetch(uri);
+    if (!response.ok)
+      throw new Error("Chưa đọc được bản ghi. Bạn thử nói lại nhé.");
+    const blob = await response.blob();
     if (!blob.size || blob.size > MAX_AUDIO_BYTES)
       throw new Error(
         "Bản ghi trống hoặc vượt quá 4 MB. Bạn nói ngắn hơn nhé.",
       );
-    const type = blob.type.includes("mp4") ? "audio/mp4" : "audio/webm";
+    const type = blob.type.split(";")[0].trim().toLowerCase();
+    if (!["audio/mp4", "audio/webm"].includes(type))
+      throw new Error(
+        "Trình duyệt chưa hỗ trợ định dạng ghi âm này. Bạn nhập bằng tay nhé.",
+      );
     form.append(
       "audio",
-      new Blob([blob], { type }),
-      type === "audio/mp4" ? "ghi-am.m4a" : "ghi-am.webm",
+      blob,
+      type === "audio/mp4" ? "voice.mp4" : "voice.webm",
     );
   } else {
     const file = new File(uri);

@@ -52,7 +52,8 @@
     "export:web": "expo export -p web",
     "e2e": "playwright test",
     "web:ai": "EXPO_PUBLIC_APP_VARIANT=ai expo start --web --port 8085",
-    "export:web:ai": "EXPO_PUBLIC_APP_VARIANT=ai expo export -p web"
+    "export:web:ai": "EXPO_PUBLIC_APP_VARIANT=ai expo export -p web",
+    "export:pwa": "EXPO_PUBLIC_APP_VARIANT=ai EXPO_PUBLIC_MOCK=0 EXPO_PUBLIC_WEB_BASE=/ai EXPO_PUBLIC_API_URL= expo export -p web --output-dir ../public/ai && node scripts/pwa-postprocess.mjs"
   },
   "private": true
 }
