@@ -362,7 +362,7 @@ export async function scanVision(
     calls++;
     const params = {
       model: selectedModel,
-      ...(imageUrl !== url && selectedModel === "gpt-5.5"
+      ...(selectedModel === "gpt-5.5"
         ? { reasoning: { effort: "none" as const } }
         : {}),
       ...(selectedModel === "gpt-5.5-pro"
