@@ -502,8 +502,8 @@ function CashflowPanel({ data, range }: { data: Data; range: Range }) {
         <p className="rp-alert" role="status">
           ! Nếu khách trả đúng hẹn, tiền vẫn hụt từ{" "}
           {weekday(firstNegative.date)} {ddmm(firstNegative.date)} (
-          {formatVnd(firstNegative.balance)}). Cân nhắc dời bớt hạn trả hoặc
-          nhắc khách sớm.
+          {formatVnd(firstNegative.balance)}). Cân nhắc dời bớt hạn trả hoặc thu
+          tiền khách sớm.
         </p>
       )}
       <div className="rp-chart-head">

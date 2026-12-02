@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   UsersRound,
   Truck,
-  Bell,
   ChartNoAxesCombined,
   Settings2,
   Plus,
@@ -25,7 +24,7 @@ import { api } from "@/lib/client/api";
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const publicPage = path.startsWith("/s/");
-  const { openEntry, openReminder, canWrite } = useLedgerActions();
+  const { openEntry, canWrite } = useLedgerActions();
   const shop = useLedgerLoad(
     useCallback(
       () => (publicPage ? Promise.resolve(null) : api.getShop()),
@@ -78,16 +77,11 @@ function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", key);
   }, [openEntry]);
   const active = (href: string) =>
-    href === "/so"
-      ? path === "/so"
-      : href === "/customers"
-        ? path.startsWith(href) && !path.includes("/remind")
-        : path.startsWith(href);
+    href === "/so" ? path === "/so" : path.startsWith(href);
   const links = [
     { href: "/so", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/customers", label: "Khách hàng", icon: UsersRound },
     { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
-    { href: "/reminders", label: "Nhắc thanh toán", icon: Bell },
     { href: "/reports", label: "Báo cáo", icon: ChartNoAxesCombined },
     { href: "/ask", label: "Hỏi AI", icon: Sparkles },
     { href: "/import", label: "Nhập từ ảnh", icon: ScanLine },
@@ -113,40 +107,23 @@ function Shell({ children }: { children: React.ReactNode }) {
           </button>
         )}
         <nav aria-label="Menu Modebt">
-          {links.map(({ href, label, icon: Icon }) =>
-            href === "/reminders" ? (
-              <button
-                className={path.includes("/remind") ? "active" : ""}
-                key={href}
-                title={collapsed ? label : undefined}
-                aria-label={collapsed ? label : undefined}
-                onClick={() => {
-                  setMenu(false);
-                  if (search.current) search.current.open = false;
-                  openReminder();
-                }}
-              >
-                <Icon size={20} aria-hidden="true" />
-                <span className="nav-label">{label}</span>
-              </button>
-            ) : (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active(href) ? "page" : undefined}
-                className={active(href) ? "active" : ""}
-                title={collapsed ? label : undefined}
-                aria-label={collapsed ? label : undefined}
-                onClick={() => {
-                  setMenu(false);
-                  if (search.current) search.current.open = false;
-                }}
-              >
-                <Icon size={20} aria-hidden="true" />
-                <span className="nav-label">{label}</span>
-              </Link>
-            ),
-          )}
+          {links.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active(href) ? "page" : undefined}
+              className={active(href) ? "active" : ""}
+              title={collapsed ? label : undefined}
+              aria-label={collapsed ? label : undefined}
+              onClick={() => {
+                setMenu(false);
+                if (search.current) search.current.open = false;
+              }}
+            >
+              <Icon size={20} aria-hidden="true" />
+              <span className="nav-label">{label}</span>
+            </Link>
+          ))}
         </nav>
       </>
     );

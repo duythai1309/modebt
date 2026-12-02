@@ -172,15 +172,20 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toHaveText("330.000đ");
-  // Next keeps previously visited routes mounted but hidden; pick the visible link.
-  await page
-    .getByRole("link", { name: "Nhắc thanh toán", exact: true })
-    .filter({ visible: true })
-    .click();
-  await expect(page.getByLabel("Lời nhắc", { exact: true })).toHaveValue(
-    /Kính gửi Quán cà phê Góc Phố.*330\.000đ/,
-  );
-  await shot(page, "remind", isMobile);
+  // Web không còn tính năng nhắc khách: không mục menu, không nút Nhắc nào.
+  await expect(
+    page.getByRole("button", { name: /^Nhắc/ }).filter({ visible: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: /^Nhắc/ }).filter({ visible: true }),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("region", { name: "Ưu tiên thu tiền hôm nay" })
+      .filter({ visible: true })
+      .getByRole("button", { name: "Hẹn thanh toán" })
+      .first(),
+  ).toBeVisible();
   await navigate(page, "Báo cáo");
   await expect(
     page.getByRole("heading", { name: "Báo cáo", exact: true }),
@@ -221,7 +226,7 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
   );
 });
 
-test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → nhận tiền → nhắc → đối chiếu", async ({
+test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → nhận tiền → đối chiếu", async ({
   page,
   context,
 }) => {
@@ -257,17 +262,11 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toHaveText("1.800.000đ");
-  await page
-    .getByRole("button", { name: "Đặt nhắc trước hạn", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Đã bật nhắc trước hạn", exact: true }),
-  ).toBeVisible();
   await expect(
     page
       .getByTestId("party-detail")
       .filter({ visible: true })
-      .getByRole("link", { name: "Nhắc thanh toán", exact: true }),
+      .getByRole("button", { name: /nhắc/i }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Ghi đã trả", exact: true }).click();
   await page.getByLabel("Số tiền", { exact: true }).fill("400000");
@@ -296,26 +295,16 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toHaveText("135.000đ");
   await closeToast(page);
-  await page
-    .getByRole("link", { name: "Nhắc thanh toán", exact: true })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Nhẹ nhàng", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Rõ ràng", exact: true }).click();
-  await expect(page.getByLabel("Lời nhắc", { exact: true })).toHaveValue(
-    /135\.000đ/,
+  // Route nhắc cũ chuyển về danh sách khách hàng.
+  await page.evaluate(
+    (p) =>
+      (
+        window as unknown as { next: { router: { push(p: string): void } } }
+      ).next.router.push(p),
+    `/customers/${ids.rice}/remind`,
   );
-  await page.getByRole("button", { name: "Sao chép", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("Đã sao chép lời nhắc");
-  let question = "";
-  page.once("dialog", (d) => {
-    question = d.message();
-    void d.dismiss();
-  });
-  await page.getByRole("button", { name: "Sao chép", exact: true }).click();
-  expect(question).toContain("Bạn vừa nhắc Quán cơm Bình Dân hôm nay");
-  await page.getByRole("link", { name: "Về sổ khách", exact: true }).click();
+  await expect(page).toHaveURL(/\/customers$/);
+  await selectParty(page, ids.rice);
   await page.getByRole("button", { name: "Link xem sổ", exact: true }).click();
   await page
     .getByRole("button", { name: "Lấy link xem sổ", exact: true })
@@ -342,10 +331,7 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   );
 });
 
-test("mở sổ mới, tìm không dấu, phím N/Esc và nhắc nhà cung cấp chỉ nội bộ", async ({
-  page,
-  isMobile,
-}) => {
+test("mở sổ mới, tìm không dấu, phím N/Esc", async ({ page, isMobile }) => {
   await page.goto("/so");
   await page
     .getByRole("button", { name: "Bắt đầu sổ mới", exact: true })

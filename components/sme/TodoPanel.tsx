@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownLeft,
-  BellRing,
   CalendarPlus,
   Check,
   ChevronDown,
@@ -35,7 +34,7 @@ import "./todo.css";
 
 const ICONS: Record<TodoKind, LucideIcon> = {
   collect: HandCoins,
-  remind: BellRing,
+  remind: HandCoins, // web không còn nhắc khách: xử lý như nhận tiền
   promise: CalendarPlus,
   pay: Truck,
   cash: Wallet,
@@ -43,7 +42,7 @@ const ICONS: Record<TodoKind, LucideIcon> = {
   review: TrendingDown,
 };
 const ACTION_LABEL: Record<TodoItem["action"]["type"], string> = {
-  remind: "Nhắc",
+  remind: "Nhận tiền",
   payment: "Nhận tiền",
   promise: "Hẹn ngày",
   payout: "Ghi đã trả",
@@ -164,8 +163,8 @@ export function TodoPanel({
 
   const run = (item: TodoItem) => {
     const a = item.action;
-    if (a.type === "remind") router.push(`/customers/${a.customerId}/remind`);
-    else if (a.type === "payment") openEntry("payment", a.customerId);
+    if (a.type === "remind" || a.type === "payment")
+      openEntry("payment", a.customerId);
     else if (a.type === "payout") openEntry("payout", a.supplierId);
     else if (a.type === "promise") setPromiseFor(a.customerId);
     else if (a.href.startsWith("/so#")) {

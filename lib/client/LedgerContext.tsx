@@ -5,7 +5,6 @@ export type LedgerActions = {
   canWrite: boolean;
   openEntry: (kind: EntryKind, id?: string) => void;
   openQuick: () => void;
-  openReminder: () => void;
   notify: (entry: Entry, name?: string) => void;
 };
 export const LedgerContext = createContext<LedgerActions | null>(null);
