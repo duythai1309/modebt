@@ -24,34 +24,35 @@ export function imageProposal(
   response.usedAi = scan.usedAi;
   if (scan.kind === "book") {
     response.cards = [{ type: "book_lines", lines: scan.lines }];
-    response.reply =
-      "Đã đọc trang sổ. Bạn kiểm tra từng dòng trước khi nhập.";
-    const ambiguous = scan.lines.some(
-      (line) =>
-        parties.filter(
-          (p) =>
-            p.role === line.role &&
-            normalizeVi(p.name) === normalizeVi(line.partyName),
-        ).length > 1,
+    response.reply = "Đã đọc trang sổ. Bạn kiểm tra từng dòng trước khi nhập.";
+    // Vòng 16: tên trùng trong sổ không chặn cả trang. Dòng rõ ràng → một đề xuất nhập;
+    // dòng trùng tên → đề xuất ghi riêng có ô chọn đúng người (tối đa 3 đề xuất mỗi lượt).
+    const same = (line: (typeof scan.lines)[number]) =>
+      parties.filter(
+        (p) =>
+          p.role === line.role &&
+          normalizeVi(p.name) === normalizeVi(line.partyName),
+      );
+    const clear = scan.lines.filter((l) => same(l).length <= 1);
+    const dupAll = scan.lines.filter((l) => same(l).length > 1);
+    const dup = dupAll.filter(
+      (l): l is typeof l & { amount: number } => !!l.amount,
     );
-    if (ambiguous)
-      return {
-        ...response,
-        reply:
-          "Trang sổ có tên trùng nhau. Bạn chọn đúng đối tác trước khi nhập nhé.",
-      };
-    const parsed = ImportRequest.safeParse({
-      lines: scan.lines.map((l) => ({
-        ...l,
-        partyId: null,
-        ...(l.date && z.iso.date().safeParse(l.date).success
-          ? { occurredAt: new Date(l.date + "T12:00:00+07:00").toISOString() }
-          : {}),
-      })),
-    });
-    if (parsed.success && !viewer)
-      response.actions = [
-        {
+    if (viewer) return response;
+    if (clear.length) {
+      const parsed = ImportRequest.safeParse({
+        lines: clear.map((l) => ({
+          ...l,
+          partyId: null,
+          ...(l.date && z.iso.date().safeParse(l.date).success
+            ? {
+                occurredAt: new Date(l.date + "T12:00:00+07:00").toISOString(),
+              }
+            : {}),
+        })),
+      });
+      if (parsed.success)
+        response.actions.push({
           id: "draft",
           kind: "import",
           title: "Nhập " + parsed.data.lines.length + " dòng từ sổ",
@@ -63,8 +64,47 @@ export function imageProposal(
           warnings: scan.warnings,
           candidates: [],
           expiresAt: new Date(+now + 900000).toISOString(),
+        });
+    }
+    const room = Math.max(0, 3 - response.actions.length);
+    for (const [k, l] of dup.slice(0, room).entries())
+      response.actions.push({
+        id: "draft-" + k,
+        kind: "entry",
+        title: "Ghi " + l.partyName + " " + formatVnd(l.amount),
+        entry: {
+          partyId: null,
+          partyName: l.partyName,
+          role: l.role,
+          kind: l.kind,
+          amount: l.amount,
+          note: l.note ?? null,
+          dueDate: null,
         },
-      ];
+        lines: [
+          { label: "Đối tác", value: l.partyName },
+          { label: "Số tiền", value: formatVnd(l.amount) },
+        ],
+        warnings: [
+          "Sổ có nhiều người tên " + l.partyName + ". Hãy chọn đúng người.",
+        ],
+        candidates: same(l).map((p) => ({
+          partyId: p.id,
+          name: p.name,
+          role: p.role as "customer" | "supplier",
+          balance: p.balance,
+        })),
+        expiresAt: new Date(+now + 900000).toISOString(),
+      });
+    const left = [...dup.slice(room), ...dupAll.filter((l) => !l.amount)];
+    if (dupAll.length)
+      response.reply =
+        "Trang sổ có tên trùng với nhiều người trong sổ. Bạn chọn đúng người ở thẻ bên dưới rồi xác nhận nhé." +
+        (left.length
+          ? " Dòng " +
+            left.map((l) => l.partyName).join(", ") +
+            " chưa nhập, bạn gửi riêng sau nhé."
+          : "");
     return response;
   }
   if (!scan.doc) return { ...response, reply: scan.warnings.join(" ") };
@@ -81,14 +121,28 @@ export function imageProposal(
   if (viewer)
     return {
       ...response,
-      reply:
-        "Bạn đang có quyền xem. Vui lòng nhờ chủ cửa hàng ghi chứng từ.",
+      reply: "Bạn đang có quyền xem. Vui lòng nhờ chủ cửa hàng ghi chứng từ.",
     };
-  if (!role)
-    return {
-      ...response,
-      reply: "Cửa hàng là bên mua hay bên bán trên chứng từ này?",
-    };
+  if (!role) {
+    // Vòng 16: hỏi chiều bằng nút bấm; mỗi nút là một lệnh đầy đủ để AI Agent ghi ngay.
+    const reply = "Cửa hàng là bên mua hay bên bán trên chứng từ này?";
+    const total = doc.total.value;
+    const options: string[] = [];
+    if (total && Number.isSafeInteger(total)) {
+      if (doc.seller.name.value)
+        options.push(
+          `Nhập hàng chịu của ${doc.seller.name.value} ${formatVnd(total)}`,
+        );
+      if (doc.buyer.name.value)
+        options.push(
+          `Ghi ${doc.buyer.name.value} mua chịu ${formatVnd(total)}`,
+        );
+    }
+    if (options.length === 1) options.push("Ghi sổ khác: để mình nói lại");
+    if (options.length >= 2)
+      response.cards.push({ type: "choices", question: reply, options });
+    return { ...response, reply };
+  }
   const p = role === "supplier" ? doc.seller : doc.buyer,
     amount = doc.total.value;
   if (!p.name.value || !amount || !Number.isSafeInteger(amount))
