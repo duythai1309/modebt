@@ -56,57 +56,69 @@ export function readDigits(text: string | null): number | null {
   const n = Number(text.replace(/[^\d]/g, ""));
   return Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
+export function voteNumber(original: number | null, reads: (string | null)[]) {
+  const values = reads.map(readDigits);
+  const counts = new Map<number, number>();
+  for (const n of [original, ...values])
+    if (n !== null) counts.set(n, (counts.get(n) ?? 0) + 1);
+  const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+  const selected =
+    ranked[0]?.[1] > 1 && ranked[0]?.[1] > (ranked[1]?.[1] ?? 0)
+      ? ranked[0][0]
+      : original;
+  return {
+    value: selected,
+    disagreement: values.some((n) => n === null || n !== original),
+    alternatives: [
+      ...new Set([original, ...values].filter((n): n is number => n !== null)),
+    ],
+  };
+}
 export function voteCells(
   doc: MoneyDoc,
-  isolated: Map<string, string | null>,
+  isolated: Map<string, string | null | (string | null)[]>,
 ): string[] {
   const warnings: string[] = [];
   for (const cell of moneyCells(doc)) {
     if (!isolated.has(cell.key)) continue;
-    const next = readDigits(isolated.get(cell.key)!);
-    if (next === null) {
+    const observed = isolated.get(cell.key)!;
+    const reads = Array.isArray(observed) ? observed : [observed];
+    const vote = voteNumber(cell.value, reads);
+    if (vote.disagreement) {
       cell.lower();
-      warnings.push(cell.label + " chưa đọc rõ ở ảnh phóng to — kiểm tra ảnh.");
-      continue;
-    }
-    if (next !== cell.value) {
       warnings.push(
         cell.label +
           " đọc được " +
-          (cell.value === null ? "chưa rõ" : formatVnd(cell.value)) +
-          " hoặc " +
-          formatVnd(next) +
+          vote.alternatives.map(formatVnd).join(" hoặc ") +
           " — kiểm tra ảnh.",
       );
-      cell.set(next);
-      cell.lower();
     }
+    cell.set(vote.value);
   }
   if (isolated.has("totalInWords")) {
-    const next = isolated.get("totalInWords")?.trim() || null;
+    const input = isolated.get("totalInWords")!;
+    const reads = Array.isArray(input) ? input : [input];
     const original = doc.totalInWords.value;
-    if (next !== null && vnNumberWords(next) !== null) {
-      if (vnNumberWords(next) !== vnNumberWords(original ?? "")) {
-        warnings.push(
-          "Bằng chữ đọc được “" +
-            (original ?? "chưa rõ") +
-            "” hoặc “" +
-            next +
-            "” — kiểm tra ảnh.",
-        );
-        doc.totalInWords.confidence = Math.min(
-          doc.totalInWords.confidence,
-          0.4,
-        );
-        doc.total.confidence = Math.min(doc.total.confidence, 0.4);
-      }
-      if (vnNumberWords(next) !== vnNumberWords(original ?? ""))
-        doc.totalInWords.value = next;
-    } else {
-      doc.totalInWords.confidence = Math.min(doc.totalInWords.confidence, 0.4);
+    const options = [original, ...reads],
+      values = options.map((s) => vnNumberWords(s ?? ""));
+    const counts = new Map<number, number>();
+    values.forEach((v) => {
+      if (v !== null) counts.set(v, (counts.get(v) ?? 0) + 1);
+    });
+    const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+    if (values.slice(1).some((v) => v === null || v !== values[0])) {
       warnings.push(
-        "Chưa đọc rõ số tiền bằng chữ ở ảnh phóng to — kiểm tra ảnh.",
+        "Bằng chữ đọc được " +
+          [...new Set(options.filter(Boolean))]
+            .map((s) => "“" + s + "”")
+            .join(" hoặc ") +
+          " — kiểm tra ảnh.",
       );
+      doc.totalInWords.confidence = Math.min(doc.totalInWords.confidence, 0.4);
+      doc.total.confidence = Math.min(doc.total.confidence, 0.4);
+    }
+    if (ranked[0]?.[1] > 1 && ranked[0][1] > (ranked[1]?.[1] ?? 0)) {
+      doc.totalInWords.value = options[values.indexOf(ranked[0][0])];
     }
   }
   return warnings;

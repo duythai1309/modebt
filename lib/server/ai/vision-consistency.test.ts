@@ -28,7 +28,10 @@ function invoice(): MoneyDoc {
 it("compares independent cells without hiding contradictions", () => {
   const d = invoice(),
     before = d.vatAmount.value;
-  const warnings = voteCells(d, new Map([["vatAmount", "36.285.569"]]));
+  const warnings = voteCells(
+    d,
+    new Map([["vatAmount", ["36.285.569", "36.285.569"]]]),
+  );
   expect(d.vatAmount.value).toBe(36285569);
   expect(d.vatAmount.confidence).toBeLessThanOrEqual(0.4);
   expect(warnings.join(" ")).toContain("36.285.269đ hoặc 36.285.569đ");
@@ -84,4 +87,15 @@ it("parses only digit transcriptions", () => {
   expect(readDigits(" 36.285.269 đ ")).toBe(36285269);
   expect(readDigits("không rõ")).toBeNull();
   expect(readDigits("12 triệu")).toBeNull();
+});
+
+it("repairs the numeric interpretation of the written words only when uniquely determined", () => {
+  const d = invoice();
+  d.totalInWords.value =
+    "năm trăm mười sáu triệu chín trăm ba mươi sáu nghìn bảy trăm tám mươi chín đồng";
+  const fixes = solveDigitConfusions(d);
+  expect(fixes).toHaveLength(1);
+  expect(fixes[0]).toContain("bằng chữ");
+  expect(d.totalInWords.value).toContain("tám mươi sáu nghìn");
+  expect(d.totalInWords.confidence).toBeLessThanOrEqual(0.4);
 });

@@ -23,19 +23,21 @@ export function pixelBox(
   if (right <= left || bottom <= top) throw Error("Empty crop");
   return { left, top, width: right - left, height: bottom - top };
 }
-export async function cropCell(image: Buffer, box: z.infer<typeof BoxSchema>) {
+export async function cropCell(
+  image: Buffer,
+  box: z.infer<typeof BoxSchema>,
+  suppressRed = true,
+) {
   const upright = await sharp(image, { limitInputPixels: 40_000_000 })
     .rotate()
     .toBuffer();
   const meta = await sharp(upright).metadata();
   const crop = pixelBox(box, meta.width!, meta.height!);
-  return sharp(upright)
+  const prepared = sharp(upright)
     .extract(crop)
-    .resize({ width: crop.width * 3, height: crop.height * 3 })
-    // Red channel suppresses red form lines while retaining blue/black handwriting.
-    .extractChannel(0)
-    .normalize()
-    .sharpen()
-    .png()
-    .toBuffer();
+    .resize({ width: crop.width * 3, height: crop.height * 3 });
+  const monochrome = suppressRed
+    ? prepared.extractChannel(0)
+    : prepared.grayscale();
+  return monochrome.normalize().sharpen().png().toBuffer();
 }

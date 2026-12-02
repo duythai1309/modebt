@@ -3,7 +3,7 @@ import {
   moneyCells,
   voteCells,
   solveDigitConfusions,
-  readDigits,
+  voteNumber,
 } from "./vision-consistency";
 import OpenAI from "openai";
 import { z } from "zod";
@@ -59,12 +59,8 @@ export const DocSchema = z.object({
   totalInWords: str,
   handwritten: z.boolean(),
 });
-const LocatedDocSchema = DocSchema.extend({
-  bbox: z.array(RegionSchema).max(105).nullable(),
-});
 const CellSchema = z.object({ value: z.string().nullable() });
 const bookSchema = z.object({
-  bbox: z.array(RegionSchema).max(100).nullable(),
   lines: z
     .array(
       z.object({
@@ -364,7 +360,8 @@ export async function scanVision(
     calls++;
     const params = {
       model: selectedModel,
-      ...(selectedModel === "gpt-5.5"
+      ...(selectedModel === "gpt-5.5" &&
+      ["money_regions", "isolated_cell", "classification"].includes(name)
         ? { reasoning: { effort: "none" as const } }
         : {}),
       ...(selectedModel === "gpt-5.5-pro"
@@ -419,8 +416,37 @@ export async function scanVision(
       );
     return schema.parse(JSON.parse(r.output_text));
   };
+  const locate = async (fields: string[]) =>
+    (
+      await read(
+        z.object({ bbox: z.array(RegionSchema).max(105) }),
+        "money_regions",
+        "Xác định vị trí các ô: " +
+          fields.join("; ") +
+          ". Chỉ trả bbox, field chỉ giữ mã ở trước dấu ngoặc, không kèm mô tả. Không đọc số hoặc tính toán. x,y là GÓC TRÊN TRÁI, KHÔNG phải tâm. width,height là kích thước. Tất cả tọa độ chuẩn hóa 0..1 trên ảnh xoay đúng chiều. Bao đủ chữ số đầu và cuối, sát MỘT ô. Không bao các ô lân cận. Dòng bằng chữ bao đủ mọi dòng.",
+      )
+    ).bbox;
+  const isolatedReads = async (r: z.infer<typeof RegionSchema>) =>
+    Promise.all(
+      [true, false].map(async (red) => {
+        try {
+          const crop = await cropCell(bytes, r.box, red);
+          const result = await read(
+            CellSchema,
+            "isolated_cell",
+            r.field === "totalInWords"
+              ? "Chép nguyên văn ô số tiền bằng chữ. Không sửa để khớp với số khác. Không đọc được để null."
+              : "Chép từng chữ số trong MỘT ô tiền đã phóng to. Không tính toán, suy diễn, thêm hoặc bớt chữ số. Không đoán phần bị cắt. Không đọc được để null.",
+            "data:image/png;base64," + crop.toString("base64"),
+          );
+          return result.value;
+        } catch {
+          return null;
+        }
+      }),
+    );
   const prompt =
-    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. handwritten=true nếu BẤT KỲ giá trị nào (tên, số tiền, ngày, số lượng) được viết tay, kể cả khi điền tay trên mẫu in sẵn; chỉ false khi mọi giá trị đều in máy. Không cộng thay các ô. Chép nguyên văn từng ô độc lập; tuyệt đối không sửa chữ số/bằng chữ để khớp số khác. Nêu confidence thấp khi mờ. Khi viết tay, trả bbox cho từng items.0.amount, items.1.amount..., subtotal, nonTaxable, vatAmount, total, totalInWords. box dùng x,y,width,height chuẩn hóa 0..1 trên ảnh gốc, bao sát giá trị trong ô (không bao nhãn/ô lân cận); totalInWords bao toàn bộ các dòng bằng chữ. Bản in rõ có bbox=null.";
+    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. handwritten=true nếu BẤT KỲ giá trị nào (tên, số tiền, ngày, số lượng) được viết tay, kể cả khi điền tay trên mẫu in sẵn; chỉ false khi mọi giá trị đều in máy. Không cộng thay các ô. Chép nguyên văn từng ô độc lập; tuyệt đối không sửa chữ số/bằng chữ để khớp số khác. Nêu confidence thấp khi mờ.";
   // Classify and extract in parallel: an invoice (the common case) waits for one call, not two.
   const classifying = read(
     z.object({
@@ -436,14 +462,14 @@ export async function scanVision(
     "classification",
     "Phân loại chứng từ hoặc trang sổ.",
   );
-  const extracting = read(LocatedDocSchema, "document", prompt);
+  const extracting = read(DocSchema, "document", prompt);
   extracting.catch(() => undefined);
   const classified = await classifying;
   if (classified.type === "book") {
     const output = await read(
       bookSchema,
       "book",
-      "Đọc từng dòng giao dịch còn hiệu lực của sổ. Bỏ dòng bị gạch hủy; ghi chú bên lề không phải giao dịch. Tên lặp ở các dòng vẫn là từng giao dịch riêng. Mua chịu=credit, đã thanh toán=payment. Chép nguyên văn từng số, không tính toán. Tiền nguyên VND. Trả bbox cho lines.0.amount, lines.1.amount... chỉ bao ô số tiền, box x,y,width,height chuẩn hóa 0..1.",
+      "Đọc từng dòng giao dịch còn hiệu lực của sổ. Bỏ dòng bị gạch hủy; ghi chú bên lề không phải giao dịch. Tên lặp ở các dòng vẫn là từng giao dịch riêng. Mua chịu=credit, đã thanh toán=payment. Chép nguyên văn từng số, không tính toán. Tiền nguyên VND.",
     );
     const lines: ScanLine[] = output.lines.map((l) => ({
       ...l,
@@ -455,7 +481,17 @@ export async function scanVision(
       note: null,
     }));
     const warnings: string[] = [];
-    const regions = new Map((output.bbox ?? []).map((r) => [r.field, r.box]));
+    let bookRegions: z.infer<typeof RegionSchema>[] = [];
+    try {
+      bookRegions = await locate(
+        output.lines.map(
+          (l, i) => "lines." + i + ".amount (tên " + l.partyName + ")",
+        ),
+      );
+    } catch {
+      warnings.push("Chưa xác định được ô tiền trong sổ.");
+    }
+    const regions = new Map(bookRegions.map((r) => [r.field, r.box]));
     await Promise.all(
       lines.map(async (line, i) => {
         const box = regions.get("lines." + i + ".amount");
@@ -467,30 +503,22 @@ export async function scanVision(
           return;
         }
         try {
-          const crop = await cropCell(bytes, box);
-          const cell = await read(
-            CellSchema,
-            "isolated_cell",
-            "Chép đúng từng chữ số trong ô tiền này. Không suy diễn. Chữ mờ để value=null.",
-            "data:image/png;base64," + crop.toString("base64"),
-          );
-          const amount = readDigits(cell.value);
-          if (amount !== null && amount !== line.amount) {
+          const reads = await isolatedReads({
+            field: "lines." + i + ".amount",
+            box,
+          });
+          const vote = voteNumber(line.amount, reads);
+          if (vote.disagreement) {
             warnings.push(
               "Dòng " +
                 (i + 1) +
                 " đọc được " +
-                String(line.amount ?? "chưa rõ") +
-                " hoặc " +
-                amount +
+                vote.alternatives.join(" hoặc ") +
                 " — kiểm tra ảnh.",
             );
-            line.amount = amount;
             line.confidence = Math.min(line.confidence, 0.4);
-          } else if (amount === null) {
-            line.confidence = Math.min(line.confidence, 0.4);
-            warnings.push("Chưa đọc rõ tiền ở dòng " + (i + 1) + ".");
           }
+          line.amount = vote.value;
         } catch {
           line.confidence = Math.min(line.confidence, 0.4);
           warnings.push("Dòng " + (i + 1) + " cần kiểm tra lại số tiền.");
@@ -518,19 +546,24 @@ export async function scanVision(
   let doc = checkDoc(structuredClone(original), shop, !original.handwritten);
   const warnings: string[] = [];
   if (doc.handwritten || doc.checks.some((c) => !c.ok)) {
-    let regions = full.bbox ?? [];
-    if (!regions.length && !doc.handwritten) {
-      try {
-        regions = (
-          await read(
-            z.object({ bbox: z.array(RegionSchema).max(105) }),
-            "money_regions",
-            "Xác định bbox của các ô tiền và bằng chữ. Không tính toán, không đọc giá trị. Các field: items.0.amount..., subtotal, nonTaxable, vatAmount, total, totalInWords; tọa độ chuẩn hóa x,y,width,height trên ảnh gốc.",
-          )
-        ).bbox;
-      } catch {
-        warnings.push("Chưa xác định được ô cần đọc lại — kiểm tra ảnh.");
-      }
+    let regions: z.infer<typeof RegionSchema>[] = [];
+    try {
+      regions = await locate([
+        ...moneyCells(original)
+          .filter((c) => c.value !== null)
+          .map(
+            (c) =>
+              c.key +
+              " (" +
+              (c.key.startsWith("items.")
+                ? original.items[Number(c.key.split(".")[1])].name
+                : c.label) +
+              ")",
+          ),
+        ...(original.totalInWords.value !== null ? ["totalInWords"] : []),
+      ]);
+    } catch {
+      warnings.push("Chưa xác định được ô cần đọc lại — kiểm tra ảnh.");
     }
     const keys = new Set([
       ...moneyCells(original).map((c) => c.key),
@@ -544,27 +577,10 @@ export async function scanVision(
         return true;
       })
       .slice(0, 24);
-    const readings = await Promise.allSettled(
-      usable.map(async (r) => {
-        const crop = await cropCell(bytes, r.box);
-        const output = await read(
-          CellSchema,
-          "isolated_cell",
-          r.field === "totalInWords"
-            ? "Đây là duy nhất ô số tiền bằng chữ đã phóng to. Chép nguyên văn tiếng Việt, không tính toán hoặc sửa số cho khớp. Không đọc được thì value=null."
-            : "Đây là duy nhất một ô tiền đã phóng to. Chép đúng từng CHỮ SỐ nhìn thấy, không tính toán, không làm tròn, không sửa cho khớp. Trả chuỗi chữ số (có thể có dấu phân cách), mờ thì value=null.",
-          "data:image/png;base64," + crop.toString("base64"),
-        );
-        return [r.field, output.value] as const;
-      }),
+    const readings = await Promise.all(
+      usable.map(async (r) => [r.field, await isolatedReads(r)] as const),
     );
-    const isolated = new Map<string, string | null>();
-    readings.forEach((r, i) =>
-      isolated.set(
-        usable[i].field,
-        r.status === "fulfilled" ? r.value[1] : null,
-      ),
-    );
+    const isolated = new Map<string, (string | null)[]>(readings);
     // Every disagreement is retained before any arithmetic repair.
     const voted = structuredClone(original);
     warnings.push(...voteCells(voted, isolated));
@@ -581,6 +597,22 @@ export async function scanVision(
       warnings.push("Bằng chữ chưa có lần đọc độc lập — kiểm tra ảnh.");
     }
     warnings.push(...solveDigitConfusions(voted));
+    const validMoney = (d: typeof doc) => {
+      const checks = d.checks.filter((c) =>
+        ["items_sum", "vat_math", "total_math", "words_match"].includes(c.rule),
+      );
+      return checks.length > 0 && checks.every((c) => c.ok);
+    };
+    if (!validMoney(checkDoc(voted, shop, false)) && validMoney(doc)) {
+      const originals = new Map(
+        moneyCells(original).map((c) => [c.key, c.value]),
+      );
+      moneyCells(voted).forEach((c) => c.set(originals.get(c.key) ?? null));
+      voted.totalInWords.value = original.totalInWords.value;
+      warnings.push(
+        "Các ô phóng to chưa đối chiếu được — giữ bản đọc đầy đủ để kiểm tra.",
+      );
+    }
     doc = checkDoc(voted, shop, false);
   }
   const role = doc.ledgerRole ?? "supplier",

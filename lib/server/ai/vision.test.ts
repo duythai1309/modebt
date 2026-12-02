@@ -77,9 +77,8 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
       output_text: JSON.stringify(
         params.text.format.name === "classification"
           ? { type: "vat_invoice" }
-          : params.text.format.name === "document"
+          : params.text.format.name === "money_regions"
             ? {
-                ...wrong,
                 bbox: [
                   {
                     field: "total",
@@ -87,7 +86,17 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
                   },
                 ],
               }
-            : { value: String(truth.total) },
+            : params.text.format.name === "document"
+              ? {
+                  ...wrong,
+                  bbox: [
+                    {
+                      field: "total",
+                      box: { x: 0.5, y: 0.5, width: 0.4, height: 0.1 },
+                    },
+                  ],
+                }
+              : { value: String(truth.total) },
       ),
     }),
   );
@@ -101,7 +110,7 @@ it("reads a handwritten amount from an isolated enlarged crop and retains disagr
     [],
     ai,
   );
-  expect(result.modelCalls).toBe(3);
+  expect(result.modelCalls).toBe(5);
   expect(result.doc?.total.value).toBe(truth.total);
   expect(result.doc?.total.confidence).toBeLessThanOrEqual(0.4);
   expect(result.warnings.join(" ")).toContain("516.936.789");
@@ -205,15 +214,59 @@ it("recognises the shop as buyer despite accent placement and punctuation", () =
   expect(checkDoc(r, { name: "Tạp hóa Phú Lộc" }).ledgerRole).toBe("supplier");
 });
 
-it("independently reads handwritten book money and keeps warnings",async()=>{
- const sharp=(await import("sharp")).default;
- const image=await sharp({create:{width:100,height:100,channels:3,background:"#eee"}}).png().toBuffer();
- const create=vi.fn(async(p:{text:{format:{name:string}}})=>({output_text:JSON.stringify(
- p.text.format.name==="classification"?{type:"book"}:
- p.text.format.name==="book"?{lines:[{partyName:"Tiệm",kind:"credit",amount:50000,date:null,confidence:.9}],bbox:[{field:"lines.0.amount",box:{x:.5,y:.5,width:.3,height:.1}}]}:
- p.text.format.name==="isolated_cell"?{value:"60.000"}:{...raw(),bbox:null})}));
- const ai={model:"fake",client:{responses:{create}}} as unknown as ReturnType<typeof import("./vision").visionClient>;
- const output=await scanVision(new File([new Uint8Array(image)],"x.png",{type:"image/png"}),{name:"Tiệm"},[],ai);
- expect(output.lines[0]).toMatchObject({amount:60000,confidence:.4});
- expect(output.warnings.join(" ")).toContain("50000 hoặc 60000");
+it("independently reads handwritten book money and keeps warnings", async () => {
+  const sharp = (await import("sharp")).default;
+  const image = await sharp({
+    create: { width: 100, height: 100, channels: 3, background: "#eee" },
+  })
+    .png()
+    .toBuffer();
+  const create = vi.fn(async (p: { text: { format: { name: string } } }) => ({
+    output_text: JSON.stringify(
+      p.text.format.name === "classification"
+        ? { type: "book" }
+        : p.text.format.name === "money_regions"
+          ? {
+              bbox: [
+                {
+                  field: "lines.0.amount",
+                  box: { x: 0.5, y: 0.5, width: 0.3, height: 0.1 },
+                },
+              ],
+            }
+          : p.text.format.name === "book"
+            ? {
+                lines: [
+                  {
+                    partyName: "Tiệm",
+                    kind: "credit",
+                    amount: 50000,
+                    date: null,
+                    confidence: 0.9,
+                  },
+                ],
+                bbox: [
+                  {
+                    field: "lines.0.amount",
+                    box: { x: 0.5, y: 0.5, width: 0.3, height: 0.1 },
+                  },
+                ],
+              }
+            : p.text.format.name === "isolated_cell"
+              ? { value: "60.000" }
+              : { ...raw(), bbox: null },
+    ),
+  }));
+  const ai = {
+    model: "fake",
+    client: { responses: { create } },
+  } as unknown as ReturnType<typeof import("./vision").visionClient>;
+  const output = await scanVision(
+    new File([new Uint8Array(image)], "x.png", { type: "image/png" }),
+    { name: "Tiệm" },
+    [],
+    ai,
+  );
+  expect(output.lines[0]).toMatchObject({ amount: 60000, confidence: 0.4 });
+  expect(output.warnings.join(" ")).toContain("50000 hoặc 60000");
 });
