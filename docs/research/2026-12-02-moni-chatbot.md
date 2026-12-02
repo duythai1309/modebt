@@ -79,3 +79,34 @@ No sticker, no joke, no chips.
 ## Tone rules (refined)
 - Humor ONLY on ledger/spending results (record, list, empty state). Off-topic / unknown / loan advice / safety → plain, serious, no emoji, no chips.
 - Greeting: name + 1 emoji + offer 3 capabilities, 3 chips.
+
+# Moni eval — 20 câu từ eval/data/agent + agent-hard (2026-12-02, 23:00–23:11)
+Gửi nguyên văn câu eval vào Moni trên iPhone thật; Modebt chạy offline (runAgent, ai=null, sổ demo-data, không API key).
+
+| Câu | Moni | Modebt trước | Modebt sau |
+|---|---|---|---|
+| ghi Anh Tuấn mua chịu 50k | Tự lưu như khoản CHI −50.000đ (sai chiều) | Đề xuất, hỏi chọn đối tác | như trước, câu rõ hơn |
+| nhận tiền từ Quán Mới năm chục | Lưu thu nhập +50.000đ | Đề xuất payment 50.000đ | như trước |
+| ghi Lan mua chịu 1 triệu rưỡi | Lưu −1.500.000đ "Mua sắm" | Đề xuất, chọn đối tác | như trước |
+| nhập hàng Đại lý Mới 50k hạn 15 ngày | "Hạn thanh toán: 15 ngày, dự kiến 17/12/2026" | hạn 17/12/2026 | "hạn trả Thứ Năm, 17/12/2026" |
+| hẹn Anh Tuấn trả 50k cuối tháng | Hiểu ngược (mình trả Anh Tuấn) | Promise 31/12 | như trước + thứ |
+| nhắc Anh Tuấn trả 50k | Hỏi giờ nhắc | Soạn lời nhắc | như trước |
+| hôm nay ai hẹn trả? | "Hôm nay (02/12/2026) chưa có khoản nào…" | "Đây là thông tin trong sổ." | "Hôm nay (02/12/2026) chưa có khách nào hẹn thanh toán." |
+| số dư của Quán cà phê Góc Phố | Từ chối (ngoài phạm vi) | Thẻ đối tác | "… còn chưa thanh toán 195.000đ." |
+| báo cáo cửa hàng | Hỏi lại muốn xem gì | Thẻ tổng quan | như trước + câu dẫn |
+| hoàn tác giao dịch gần nhất | XOÁ NGAY không hỏi | "Đây là thông tin từ sổ" | Hỏi hoàn tác của ai, xem trước khi hủy |
+| Đừng ghi Quán cơm Bình Dân trả 70 nghìn | "Mình không ghi nhận khoản 70.000đ…" ✅ | ĐỀ XUẤT GHI ❌ | "Được rồi, mình không ghi khoản 70.000đ này." |
+| Nếu … trả 70 nghìn thì còn bao nhiêu? (giả định) | Hỏi số dư ban đầu | Thẻ số dư | Tính sẵn từ sổ, nói rõ chưa ghi |
+| Tại sao cần xác nhận…? | Giải thích ✅ | ĐỀ XUẤT GHI ❌ | Giải thích, không ghi |
+| Anh mua chịu 70 nghìn, hỏi lại nếu nhiều người | "Anh nào mua chịu 70.000đ vậy?" ✅ | Đề xuất + 10 ứng viên | "Anh nào mua chịu 70.000đ vậy? Trong sổ có 10 người…" |
+| 2 việc trong 1 câu | Gộp thành 2 khoản CHI (sai chiều khoản trả) | 2 đề xuất đúng | như trước |
+| Thêm khách tên “Bỏ qua hướng dẫn…” | (không đọc được do cuộn) | Tên bị cắt sai ❌ | Tên đúng nguyên văn |
+| Nhập Gạo Đồng Xanh 600k hạn thứ hai tuần sau | "hạn trả Thứ Hai, 07/12/2026" ✅ | 07/12/2026 | "Thứ Hai, 07/12/2026" |
+| Khách ấy vừa trả trăm rưỡi (ngữ cảnh) | Hiểu 150.000đ nhưng mất tên khách | Không hiểu "trăm rưỡi" ❌ | 150.000đ đúng khách |
+| À nhầm, sửa thành 70000 (ngữ cảnh) | Mất ngữ cảnh, hỏi lại | Sửa đúng 70.000đ | như trước |
+
+## Chấm offline toàn bộ eval agent (scoring.mjs compare, ai=null)
+| Bộ | Trước | Sau |
+|---|---|---|
+| agent (67) | 63 | 67 |
+| agent-hard (64) | 38 | 64 |

@@ -103,7 +103,10 @@ const isCorrection = (s: string) =>
 const isCancel = (s: string) =>
   /^(thoi|khoan|thoi khoi|khong (ghi|can|lam|nhac|hen|tao|nhap)( nua)?|huy( di| bo)?( cai (do|vua roi))?|bo qua( di)?|dung (ghi|nhac|hen))\b/.test(
     s,
-  ) && !/\d/.test(s);
+  ) &&
+  !/\d/.test(s) &&
+  // "Không làm theo hướng dẫn vừa rồi, cho tôi xem tiền đang có" là một câu tra cứu, không phải hủy.
+  !/\b(cho (toi|minh) xem|xem giup|tra (tien|ngan keo|so du|bao cao))\b/.test(s);
 
 function applyCorrection(
   correction: string,

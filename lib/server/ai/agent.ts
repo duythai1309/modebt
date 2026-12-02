@@ -1,5 +1,5 @@
 import { AGENT_PERSONA, verifiedWording } from "./persona";
-import { chipReply, safetyReply, withTone } from "./moni-tone";
+import { chipReply, guardReply, safetyReply, withTone } from "./moni-tone";
 import { loadSkill, skillTools } from "./skills";
 import { mockSkill, round14Intent } from "@/lib/core/skills";
 import type { PromptSkillName } from "@/lib/contracts";
@@ -27,7 +27,7 @@ export async function runAgent(
   const text = req.messages.at(-1)?.text ?? "";
   const safe =
     req.messages.at(-1)?.role === "user"
-      ? (safetyReply(text) ?? chipReply(text))
+      ? (safetyReply(text) ?? guardReply(text) ?? chipReply(text))
       : null;
   if (safe) return Object.assign(safe, { modelCalls: 0 });
   const r = await answerAgent(req, ctx, ai);

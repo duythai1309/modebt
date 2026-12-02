@@ -10,6 +10,10 @@ export function spokenAmount(text: string): number | null {
       (Number(mixed[1].replace(",", ".")) + 0.5) *
       (mixed[2] === "trieu" || mixed[2] === "tr" ? 1000000 : 1000)
     );
+  // Chợ nói "trăm rưỡi" (không có số đứng trước) nghĩa là 150.000đ.
+  if (/(?:^|[^a-z0-9 ]|\s)(?:mot\s+)?tram ruoi\b/.test(normalized) &&
+      !/\b(?:hai|ba|bon|tu|nam|sau|bay|tam|chin|\d+)\s+tram ruoi\b/.test(normalized))
+    return 150000;
   const tokens =
     normalized.match(
       /\b(?:khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|chuc|tram|nghin|ngan|trieu|ty|ti|chan|linh|le|ruoi)\b(?:[ ,]+(?:khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|chuc|tram|nghin|ngan|trieu|ty|ti|chan|linh|le|ruoi)\b)*/g,

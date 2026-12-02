@@ -16,7 +16,7 @@ const emojis = (s: string) => s.match(/\p{Extended_Pictographic}/gu) ?? [];
 
 it("proposes in the Moni voice: fact, confirm, one closing quip with one emoji — never 'đã ghi'", () => {
   const r = withTone(ask("ghi Cô Lan mua chịu 50k hẹn thứ 6"));
-  expect(r.reply).toMatch(/^Mình chuẩn bị sẵn: Cô Lan mua chịu 50\.000đ, hẹn thanh toán 04\/12\/2026\. Bạn kiểm tra rồi bấm Xác nhận là vào sổ ngay\. /);
+  expect(r.reply).toMatch(/^Mình chuẩn bị sẵn: Cô Lan mua chịu 50\.000đ, hẹn thanh toán Thứ Sáu, 04\/12\/2026\. Bạn kiểm tra rồi bấm Xác nhận là vào sổ ngay\. /);
   expect(emojis(r.reply)).toHaveLength(1);
   expect(r.reply).not.toMatch(/đã ghi/i);
   expect(noNo(r.reply)).toBe(true);
@@ -28,7 +28,7 @@ it("words each entry kind and asks to pick a party when the name is not in the l
   expect(withTone(ask("nhận tiền từ cô Lan 100k")).reply).toContain("nhận 100.000đ từ Cô Lan");
   expect(withTone(ask("trả NCC Đại lý Thành Công 90k")).reply).toContain("trả Đại lý Thành Công 90.000đ tiền hàng");
   const unknown = withTone(ask("ghi anh Tuấn mua chịu 50k"));
-  expect(unknown.reply).toContain("chưa chắc là ai trong sổ");
+  expect(unknown.reply).toContain("mình chưa chắc “anh Tuấn” là ai trong sổ");
   expect(unknown.suggestions).not.toContain("Số dư của anh Tuấn");
 });
 
@@ -80,4 +80,28 @@ it("every follow-up chip routes to a read or a guided prompt, never a half-fille
     if (chip === MORE) expect(chipReply(chip)?.reply).toContain("mua chịu");
     else expect(agentIntent(chip), chip).not.toBe("record_entry");
   }
+});
+
+it("Moni-eval fixes: negation, why-confirm, hypothetical maths, honorific-only names, void prompt", async () => {
+  const { guardReply } = await import("./moni-tone");
+  for (const t of ["Đừng ghi Quán cơm Bình Dân trả 70 nghìn, tôi chưa nhận tiền.", "Tôi nói nhầm, đừng nhập Gạo Đồng Xanh 600 nghìn.", "Chưa ghi đã trả cho Thành Công 100 nghìn, chỉ đang kiểm tra."]) {
+    const r = guardReply(t)!;
+    expect(r.actions).toEqual([]);
+    expect(r.reply).toMatch(/^Được rồi, mình không ghi khoản [\d.]+đ này\./);
+  }
+  expect(guardReply("Tại sao cần xác nhận trước khi ghi Cô Lan mua chịu 20 nghìn?")?.reply).toContain("Mình chưa ghi gì cả.");
+  expect(guardReply("ghi Cô Lan mua chịu 50k")).toBeNull();
+
+  const balance: AgentResponse = { ...agentReply("Đây là thông tin trong sổ.", "get_party"), cards: [{ type: "party", party: party("Cô Lan", 270000) }] };
+  const what = withTone(balance, "Nếu Cô Lan trả 70 nghìn thì còn bao nhiêu? Đây là câu hỏi giả định.");
+  expect(what.reply).toBe("Hiện Cô Lan còn chưa thanh toán 270.000đ. Nếu trả 70.000đ thì còn 200.000đ. Đây chỉ là giả định nên mình chưa ghi gì.");
+  expect(withTone(ask("ghi Cô Lan mua chịu 50k"), "Giả sử ghi Cô Lan mua chịu 50k thì sao").actions).toEqual([]);
+
+  const chi = withTone(ask("Chị mua chịu 70 nghìn"), "Chị mua chịu 70 nghìn");
+  expect(chi.actions).toEqual([]);
+  expect(chi.reply).toBe("Chị nào mua chịu 70.000đ vậy? Bạn nói rõ tên giúp mình để ghi đúng người nhé.");
+
+  const undo = withTone(agentReply("Đây là thông tin từ sổ của bạn."), "hoàn tác giao dịch gần nhất");
+  expect(undo.reply).toMatch(/^Bạn muốn hoàn tác giao dịch của ai\?/);
+  expect(undo.actions).toEqual([]);
 });

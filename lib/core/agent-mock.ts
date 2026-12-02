@@ -48,6 +48,19 @@ export function agentDate(text: string, today: string): string | null {
       local[1].padStart(2, "0");
     return agentDate(iso, today);
   }
+  const nextMonthDay = s.match(/\bmung (\d{1,2}) thang sau\b/);
+  if (nextMonthDay) {
+    const day = Number(nextMonthDay[1]);
+    const d = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), day));
+    return d.getUTCDate() === day ? d.toISOString().slice(0, 10) : null;
+  }
+  if (s.includes("cuoi thang sau"))
+    return new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) + 1, 0))
+      .toISOString()
+      .slice(0, 10);
+  // "cuối tuần (này)" = Chủ nhật của tuần hiện tại.
+  if (/\bcuoi tuan\b/.test(s) && !/tuan sau/.test(s))
+    return shiftDay(today, (7 - new Date(today + "T00:00:00Z").getUTCDay()) % 7);
   const dayOfMonth = s.match(/\bmung (\d{1,2})\b/);
   if (dayOfMonth) {
     const day = Number(dayOfMonth[1]);
@@ -169,7 +182,11 @@ export function mockAgent(
   ctx: AgentContext,
   hints: AgentHints = {},
 ): AgentResponse {
-  const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? ""),
+  // "ghi tôi trả <NCC> 100k" = trả tiền hàng cho nhà cung cấp.
+  const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? "").replace(
+      /^(?:ghi\s+)?tôi\s+(?:đã\s+)?(?:trả|thanh toán)\s+(?:cho\s+)?/iu,
+      "trả NCC ",
+    ),
     s = normalizeVi(text);
   const extra = !hints.tool && mockSkill(text, ctx);
   if (extra) return extra;
@@ -439,6 +456,9 @@ export function mockAgent(
       a.lines.push({ label: "Nội dung", value: message });
     } else if (tool === "create_party") {
       const phone = text.match(/\b0\d{9}\b/)?.[0] ?? null;
+      // "Thêm khách có tên (nguyên văn) là “…”": the quoted text is the name, verbatim.
+      const quoted = text.match(/(?:tên|là)\s*[“"]([^”"]{1,60})[”"]/u)?.[1]?.trim();
+      if (quoted) name = quoted;
       a.kind = "party";
       a.title = "Thêm đối tác";
       a.party = {
