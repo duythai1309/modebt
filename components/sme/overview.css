@@ -1879,3 +1879,18 @@
     display: none;
   }
 }
+
+/* Ô ngày có khoản: bấm mở popover chi tiết (như Google Calendar) */
+.ov .ov-day.has-ev {
+  cursor: pointer;
+}
+.ov .ov-day.has-ev:hover {
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+.ov .ov-day.has-ev .ov-chip {
+  cursor: pointer;
+}
+.ov .ov-day.has-ev .ov-chip:hover {
+  filter: brightness(0.95);
+  text-decoration: underline;
+}

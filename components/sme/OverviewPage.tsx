@@ -21,6 +21,7 @@ import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
 import { CapitalTile } from "./CapitalPanel";
 import { BalancedColumns } from "./ui/Balanced";
+import { DayEventsPopover } from "./DayEvents";
 import "./money.css";
 import "./overview.css";
 
@@ -752,6 +753,12 @@ function CalendarBoard({
     shiftDay(gridStart, i),
   );
   const { data } = useRange(days[0], days.at(-1)!);
+  // Bấm ô ngày có khoản → popover các khoản; bấm chip tên → chỉ khoản đó.
+  const [pop, setPop] = useState<{
+    date: string;
+    anchor: HTMLElement;
+    eventId?: string;
+  } | null>(null);
 
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEvent[]>();
@@ -966,6 +973,7 @@ function CalendarBoard({
                   d === today && "today",
                   d < today && "past",
                   d === selected && "selected",
+                  list.length > 0 && "has-ev",
                   dow(d) % 6 === 0 && "weekend",
                   overdue ? "ev-od" : soon ? flow : "",
                   !overdue && soon && level,
@@ -973,7 +981,18 @@ function CalendarBoard({
                 ]
                   .filter(Boolean)
                   .join(" ")}
-                onClick={() => onSelect(d)}
+                onClick={(ev) => {
+                  onSelect(d);
+                  if (!list.length) return;
+                  const chip = (ev.target as HTMLElement).closest<HTMLElement>(
+                    "[data-event]",
+                  );
+                  setPop({
+                    date: d,
+                    anchor: ev.currentTarget,
+                    eventId: chip?.dataset.event,
+                  });
+                }}
               >
                 <span className="ov-day-top">
                   <span className="ov-day-num">{Number(d.slice(8))}</span>
@@ -993,6 +1012,7 @@ function CalendarBoard({
                     <span
                       key={e.id}
                       data-kind={e.kind}
+                      data-event={e.id}
                       className={
                         "ov-chip " +
                         e.kind +
@@ -1053,6 +1073,30 @@ function CalendarBoard({
           })}
         </div>
       </div>
+      {pop &&
+        (() => {
+          const all = byDay.get(pop.date) ?? [];
+          const one = pop.eventId
+            ? all.find((e) => e.id === pop.eventId)
+            : undefined;
+          const events = one ? [one] : all;
+          if (!events.length) return null;
+          return (
+            <DayEventsPopover
+              title={
+                (pop.date === today ? "Hôm nay, " : "") + longDay(pop.date)
+              }
+              label={
+                one
+                  ? `Chi tiết khoản ${one.partyName}, ${longDay(pop.date)}`
+                  : undefined
+              }
+              events={events}
+              anchor={pop.anchor}
+              onClose={() => setPop(null)}
+            />
+          );
+        })()}
     </section>
   );
 }

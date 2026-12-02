@@ -6,6 +6,8 @@ import type { CalendarEvent, CalendarResponse } from "@/lib/contracts";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { partyPath } from "@/lib/client/display";
 import { formatVnd } from "@/lib/core/format";
+import "./money.css";
+import "./daypop.css";
 
 /** Các khoản của một ngày, khớp cách tính của biểu đồ dòng tiền:
  *  khoản trả quá hạn được dồn vào hôm nay. */
@@ -38,12 +40,15 @@ function status(e: CalendarEvent): [string, string] {
  */
 export function DayEventsPopover({
   title,
+  label,
   events,
   anchor,
   focusBack,
   onClose,
 }: {
   title: string;
+  /** Nhãn hộp thoại; mặc định "Các khoản ngày <title>". */
+  label?: string;
   events: CalendarEvent[];
   anchor: HTMLElement | null;
   /** Phần tử nhận lại focus khi đóng (mặc định: anchor). */
@@ -101,7 +106,7 @@ export function DayEventsPopover({
     <dialog
       ref={ref}
       className="rp-daypop"
-      aria-label={"Các khoản ngày " + title}
+      aria-label={label ?? "Các khoản ngày " + title}
       data-testid="day-popover"
       style={
         pos
