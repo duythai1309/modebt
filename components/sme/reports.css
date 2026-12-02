@@ -49,6 +49,9 @@
   border-bottom: 1px solid var(--line);
 }
 .rp .rp-subnav > a {
+  /* Sidebar thu gọn có rule chung `nav > a { width: 48px }` — không áp cho tab ở đây. */
+  width: auto;
+  white-space: nowrap;
   flex: none;
   gap: 0;
   border: 0;
