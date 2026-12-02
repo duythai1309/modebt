@@ -7,7 +7,13 @@ import {
 } from "../shared/contracts";
 import { validDate } from "./calendar";
 export type AgentTurn =
-  | { id: string; role: "user"; text: string; source: "text" | "voice" | "image"; image?: string }
+  | {
+      id: string;
+      role: "user";
+      text: string;
+      source: "text" | "voice" | "image";
+      image?: string;
+    }
   | { id: string; role: "assistant"; response: AgentResponse };
 export type ActionState = {
   status: "pending" | "confirming" | "done" | "cancelled" | "error";
@@ -33,6 +39,7 @@ type Dependencies = {
   share(result: NonNullable<ConfirmResult["reminder"]>): Promise<unknown>;
   agent(req: AgentRequest, signal?: AbortSignal): Promise<AgentResponse>;
   agentImage?(form: FormData, signal?: AbortSignal): Promise<AgentResponse>;
+  pickImage?(source: "camera" | "library"): Promise<string | null>;
   prepareImage?(uri: string): Promise<{ form: FormData; dispose(): void }>;
   confirmAction(id: string, body: ConfirmAction): Promise<ConfirmResult>;
   cancelAction(id: string): Promise<unknown>;
@@ -248,7 +255,11 @@ export class AgentSession {
   }
   private persist() {
     const raw = JSON.stringify({
-      turns: this.snapshot.turns,
+      // Picker data URLs may exceed localStorage quotas; blob/cache URIs are not
+      // durable across reloads. Keep the preview in memory, persist the conversation.
+      turns: this.snapshot.turns.map((t) =>
+        t.role === "user" && t.image ? { ...t, image: undefined } : t,
+      ),
       actions: this.snapshot.actions,
     });
     const gen = this.generation;
@@ -269,10 +280,32 @@ export class AgentSession {
         storedWrites.delete(this.deps.key);
     });
   }
-  send = (input: string, source: "text" | "voice" = "text"): Promise<void> => this.sendRequest(input, source);
-  sendImage = (uri: string, text = "Đọc chứng từ trong ảnh và chuẩn bị thao tác để tôi kiểm tra."): Promise<void> => {
-    if (!uri.trim()) { this.publish({ error: "Bạn chọn ảnh trước nhé." }); return Promise.resolve(); }
-    return this.sendRequest(text.trim() || "Đọc chứng từ trong ảnh.", "image", uri);
+  send = (input: string, source: "text" | "voice" = "text"): Promise<void> =>
+    this.sendRequest(input, source);
+  pickImage = async (source: "camera" | "library"): Promise<string | null> => {
+    const gen = this.generation;
+    try {
+      if (!this.deps.pickImage) throw new Error("Chưa mở được thư viện ảnh.");
+      const uri = await this.deps.pickImage(source);
+      return gen === this.generation ? uri : null;
+    } catch (error) {
+      if (gen === this.generation) this.publish({ error: message(error) });
+      return null;
+    }
+  };
+  sendImage = (
+    uri: string,
+    text = "Đọc chứng từ trong ảnh và chuẩn bị thao tác để tôi kiểm tra.",
+  ): Promise<void> => {
+    if (!uri.trim()) {
+      this.publish({ error: "Bạn chọn ảnh trước nhé." });
+      return Promise.resolve();
+    }
+    return this.sendRequest(
+      text.trim() || "Đọc chứng từ trong ảnh.",
+      "image",
+      uri,
+    );
   };
   private sendRequest = async (
     input: string,
@@ -310,21 +343,23 @@ export class AgentSession {
     let upload: { form: FormData; dispose(): void } | undefined;
     try {
       const messages = turns.map((t) => ({
-            role: t.role,
-            text: (t.role === "user" ? t.text : t.response.reply).slice(
-              0,
-              1000,
-            ),
-          }));
+        role: t.role,
+        text: (t.role === "user" ? t.text : t.response.reply).slice(0, 1000),
+      }));
       let response: AgentResponse;
       if (image) {
-        if (!this.deps.prepareImage || !this.deps.agentImage) throw new Error("Chưa hỗ trợ gửi ảnh trong phiên này.");
+        if (!this.deps.prepareImage || !this.deps.agentImage)
+          throw new Error("Chưa hỗ trợ gửi ảnh trong phiên này.");
         upload = await this.deps.prepareImage(image);
         if (gen !== this.generation || abort.signal.aborted) return;
         upload.form.set("text", text);
         upload.form.set("messages", JSON.stringify(messages));
         response = await this.deps.agentImage(upload.form, abort.signal);
-      } else response = await this.deps.agent({ messages, source: source === "voice" ? "voice" : "text" }, abort.signal);
+      } else
+        response = await this.deps.agent(
+          { messages, source: source === "voice" ? "voice" : "text" },
+          abort.signal,
+        );
       if (gen !== this.generation) return;
       if (
         !response.reply?.trim() ||

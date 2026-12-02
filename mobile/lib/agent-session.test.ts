@@ -271,3 +271,84 @@ it("an entry without a known party or candidates defaults to explicit createPart
     expect.objectContaining({ createParty: true, partyId: null }),
   );
 });
+it("image turns keep previews in memory, send multipart history, and clean upload without writing before confirm", async () => {
+  const f = fixture(),
+    form = new FormData(),
+    dispose = vi.fn();
+  const extra = Object.assign(f.deps, {
+    prepareImage: vi.fn().mockResolvedValue({ form, dispose }),
+    agentImage: vi.fn().mockResolvedValue(f.response),
+  });
+  await f.session.sendImage("blob:preview", "Ghi hoá đơn này hạn 15 ngày");
+  expect(extra.agentImage).toHaveBeenCalledWith(form, expect.any(AbortSignal));
+  expect(extra.agent).not.toHaveBeenCalled();
+  expect(extra.confirmAction).not.toHaveBeenCalled();
+  expect(form.get("text")).toBe("Ghi hoá đơn này hạn 15 ngày");
+  expect(JSON.parse(String(form.get("messages")))[0].text).toContain("hoá đơn");
+  expect(f.session.getSnapshot().turns[0]).toMatchObject({
+    source: "image",
+    image: "blob:preview",
+  });
+  expect(dispose).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(extra.storage.setItem).toHaveBeenCalled());
+  expect([...f.memory.values()].join("")).not.toContain("blob:preview");
+  const reloaded = new AgentSession(extra);
+  await reloaded.load();
+  expect(reloaded.getSnapshot().turns[0]).toMatchObject({ source: "image" });
+});
+it("reset while image preparation is in flight discards stale image without sending", async () => {
+  const f = fixture();
+  let resolve!: (v: { form: FormData; dispose: () => void }) => void;
+  const extra = Object.assign(f.deps, {
+    prepareImage: vi.fn(
+      () =>
+        new Promise((r) => {
+          resolve = r;
+        }),
+    ),
+    agentImage: vi.fn(),
+  });
+  const flight = f.session.sendImage("file://invoice.jpg");
+  await vi.waitFor(() => expect(extra.prepareImage).toHaveBeenCalled());
+  f.session.reset();
+  const dispose = vi.fn();
+  resolve({ form: new FormData(), dispose });
+  await flight;
+  expect(extra.agentImage).not.toHaveBeenCalled();
+  expect(dispose).toHaveBeenCalledOnce();
+  expect(f.session.getSnapshot().turns).toEqual([]);
+});
+it("image upload failure is recoverable, releases the prepared file and never confirms", async () => {
+  const f = fixture(),
+    dispose = vi.fn();
+  const extra = Object.assign(f.deps, {
+    prepareImage: vi.fn().mockResolvedValue({ form: new FormData(), dispose }),
+    agentImage: vi.fn().mockRejectedValue(new Error("Chưa đọc được ảnh")),
+  });
+  await f.session.sendImage("file://invoice.jpg");
+  expect(f.session.getSnapshot()).toMatchObject({
+    busy: false,
+    error: "Chưa đọc được ảnh",
+  });
+  expect(dispose).toHaveBeenCalledOnce();
+  expect(extra.confirmAction).not.toHaveBeenCalled();
+});
+it("picker rejection becomes a visible hook error without unhandled rejection; reset ignores stale picker", async () => {
+  const f = fixture();
+  const extra = Object.assign(f.deps, {
+    pickImage: vi.fn().mockRejectedValue(new Error("Cần quyền máy ảnh")),
+  });
+  expect(await f.session.pickImage("camera")).toBeNull();
+  expect(f.session.getSnapshot().error).toBe("Cần quyền máy ảnh");
+  let finish!: (uri: string) => void;
+  extra.pickImage.mockImplementation(
+    () =>
+      new Promise((r) => {
+        finish = r;
+      }),
+  );
+  const pending = f.session.pickImage("library");
+  f.session.reset();
+  finish("blob:stale");
+  expect(await pending).toBeNull();
+});

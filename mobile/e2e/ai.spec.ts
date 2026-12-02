@@ -95,3 +95,45 @@ test("AI records and undoes payment, selects purchase date, creates unknown cust
   await checkTouchTargets(page);
   expect(errors).toEqual([]);
 });
+
+test("AI photo picker uploads an image, previews the document and confirms the supplier purchase", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Gửi ảnh hoá đơn hoặc trang sổ", exact: true })
+    .click();
+  const chooser = page.waitForEvent("filechooser");
+  await page
+    .getByRole("button", { name: "Chọn ảnh có sẵn", exact: true })
+    .click();
+  await (await chooser).setFiles("../eval/data/ocr/synthetic-001.jpg");
+  await expect(
+    page.getByLabel("Ảnh bạn đã gửi", { exact: true }),
+  ).toBeVisible();
+  const document = page.getByTestId("document-card");
+  await expect(document).toContainText("Hoá đơn GTGT");
+  await expect(document).toContainText("0000123");
+  await expect(document).toContainText("600.000đ");
+  await expect(page.getByTestId("document-checks")).toContainText(
+    "Số tiền bằng chữ",
+  );
+  const action = page.locator('[data-testid^="action-"]').last();
+  await expect(action).toContainText("Đại lý nước giải khát Thành Công");
+  await expect(
+    action.getByRole("button", { name: "Xác nhận", exact: true }),
+  ).toBeEnabled();
+  await expect(action).not.toContainText("Đã ghi");
+  await action.getByRole("button", { name: "Xác nhận", exact: true }).click();
+  await expect(action).toContainText("Đã ghi 600.000đ");
+  await expect(
+    action.getByRole("button", { name: "Hoàn tác", exact: true }),
+  ).toBeVisible();
+  await checkTouchTargets(page);
+  expect(errors).toEqual([]);
+});
