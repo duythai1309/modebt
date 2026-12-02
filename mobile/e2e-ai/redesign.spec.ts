@@ -38,7 +38,7 @@ test("Modebt AI: màn trống gọn, ngăn kéo, menu +, ô soạn đổi mic �
   ).toBeVisible();
   await expect(page.getByTestId("feature-voice")).toBeVisible();
   await expect(page.getByTestId("feature-ocr")).toBeVisible();
-  for (const q of ["Bấm để nói", "Chụp hoá đơn", "Chọn ảnh có sẵn"])
+  for (const q of ["Nói để ghi sổ", "Chụp hoá đơn"])
     await expect(
       page.getByRole("button", { name: q, exact: true }),
     ).toBeVisible();
@@ -125,13 +125,13 @@ test("feature cards open voice and read a fixture image (mock)", async ({ page }
   await basics(page);
   const screenshot = process.env.MODEBT_AI_QA_SCREENSHOT;
   if (screenshot) await page.screenshot({ path: screenshot });
-  await page.getByRole("button", { name: "Bấm để nói", exact: true }).click();
+  await page.getByTestId("feature-voice").click();
   await expect(page.getByTestId("voice-sheet")).toBeVisible();
   await expect(page.getByText("Đang nghe…", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Huỷ ghi âm", exact: true }).click();
   await expect(page.getByTestId("voice-sheet")).toBeHidden();
   const chooser = page.waitForEvent("filechooser");
-  await page.getByTestId("feature-ocr").getByRole("button", { name: "Chọn ảnh có sẵn", exact: true }).click();
+  await page.getByTestId("feature-ocr").click();
   await (await chooser).setFiles("../eval/data/ocr/synthetic-001.jpg");
   await expect(page.getByTestId("ai-reply")).toContainText("Bạn kiểm tra đề xuất rồi xác nhận");
   await expect(page.getByTestId("document-card")).toContainText("600.000đ");

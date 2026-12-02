@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
-import { Download, Share, SquarePlus, X } from "lucide-react-native";
+import { Download, Menu, Share, SquarePlus, X } from "lucide-react-native";
 import { T } from "../components/ui";
 import { A } from "./theme";
 
@@ -102,10 +102,13 @@ export function InstallHint() {
       {env.ios ? (
         <View style={{ gap: 6 }}>
           <Step n={1}>
-            Bấm nút Chia sẻ <Share size={15} color={A.brand} /> ở thanh dưới
-            Safari
+            Bấm nút <Menu size={15} color={A.brand} /> bên trái ô địa chỉ ở
+            dưới cùng (máy cũ: nút Chia sẻ <Share size={15} color={A.brand} />)
           </Step>
-          <Step n={2}>Chọn “Thêm vào MH chính”, rồi bấm Thêm</Step>
+          <Step n={2}>
+            Chọn Chia sẻ → “Thêm vào MH chính” (kéo xuống nếu chưa thấy)
+          </Step>
+          <Step n={3}>Bấm Thêm, rồi mở Modebt AI từ màn hình chính</Step>
         </View>
       ) : (
         <Pressable

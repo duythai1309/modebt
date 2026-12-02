@@ -19,7 +19,6 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  Image as ImageIcon,
   MessageSquare,
   Menu,
   Mic,
@@ -436,26 +435,20 @@ function Welcome({
         </T>
       </View>
 
-      <View testID="ai-features" style={{ gap: 12 }}>
-        <FeatureCard
+      <View testID="ai-features" style={{ flexDirection: "row", gap: 10 }}>
+        <FeatureTile
           testID="feature-voice"
           icon={Mic}
-          title="Ghi sổ bằng giọng nói"
-          body="Bấm và nói như bình thường, ví dụ “chị Lan mua chịu 200 nghìn”. Trợ lý hiểu tên, số tiền, ngày hẹn."
-          cta="Bấm để nói"
+          title="Nói để ghi sổ"
+          hint="“chị Lan mua chịu 200k”"
           onPress={onVoice}
         />
-        <FeatureCard
+        <FeatureTile
           testID="feature-ocr"
           icon={ScanText}
-          title="Đọc hoá đơn bằng ảnh"
-          body="Chụp hoá đơn, phiếu nhập hay trang sổ tay. Trợ lý đọc từng dòng và chuẩn bị sẵn để bạn xác nhận."
-          cta="Chụp hoá đơn"
-          onPress={() => onImage("camera")}
-          secondary={{
-            label: "Chọn ảnh có sẵn",
-            onPress: () => onImage("library"),
-          }}
+          title="Chụp hoá đơn"
+          hint="Đọc từng dòng giúp bạn"
+          onPress={() => onImage("library")}
         />
       </View>
 
@@ -519,112 +512,51 @@ function Welcome({
   );
 }
 
-function FeatureCard({
+/** Ô nhỏ, viền mảnh: gợi ý 2 tính năng AI mà không lấn át màn hình. */
+function FeatureTile({
   testID,
   icon: Icon,
   title,
-  body,
-  cta,
+  hint,
   onPress,
-  secondary,
 }: {
   testID: string;
   icon: typeof Mic;
   title: string;
-  body: string;
-  cta: string;
+  hint: string;
   onPress: () => void;
-  secondary?: { label: string; onPress: () => void };
 }) {
   return (
-    <View
+    <Pressable
       testID={testID}
-      style={{
-        borderRadius: 22,
-        backgroundColor: A.surface,
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 56,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: A.line,
-        padding: 18,
-        gap: 14,
-      }}
+        backgroundColor: pressed ? A.pressed : A.surface,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+      })}
     >
-      <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
-        <View
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 26,
-            backgroundColor: A.tint,
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          <Icon size={26} color={A.brand} />
-        </View>
-        <View style={{ flex: 1, gap: 4 }}>
-          <T
-            weight="semi"
-            accessibilityRole="header"
-            style={{ fontSize: 18, lineHeight: 24, color: A.ink }}
-          >
-            {title}
-          </T>
-          <T style={{ fontSize: 14, lineHeight: 21, color: A.muted }}>
-            {body}
-          </T>
-        </View>
+      <Icon size={20} color={A.brand} />
+      <View style={{ flex: 1 }}>
+        <T weight="medium" style={{ fontSize: 15, lineHeight: 20 }}>
+          {title}
+        </T>
+        <T numberOfLines={1} style={{ fontSize: 12, color: A.muted }}>
+          {hint}
+        </T>
       </View>
-      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={cta}
-          onPress={onPress}
-          style={({ pressed }) => ({
-            minHeight: 48,
-            flexGrow: 1,
-            paddingHorizontal: 18,
-            borderRadius: 24,
-            backgroundColor: A.brand,
-            flexDirection: "row",
-            gap: 8,
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: pressed ? 0.85 : 1,
-          })}
-        >
-          <Icon size={18} color="white" />
-          <T weight="semi" style={{ color: "white", fontSize: 16 }}>
-            {cta}
-          </T>
-        </Pressable>
-        {secondary && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={secondary.label}
-            onPress={secondary.onPress}
-            style={({ pressed }) => ({
-              minHeight: 48,
-              flexGrow: 1,
-              paddingHorizontal: 18,
-              borderRadius: 24,
-              borderWidth: 1,
-              borderColor: A.line,
-              backgroundColor: pressed ? A.pressed : A.surface,
-              flexDirection: "row",
-              gap: 8,
-              alignItems: "center",
-              justifyContent: "center",
-            })}
-          >
-            <ImageIcon size={18} color={A.ink} />
-            <T weight="medium" style={{ color: A.ink, fontSize: 16 }}>
-              {secondary.label}
-            </T>
-          </Pressable>
-        )}
-      </View>
-    </View>
+    </Pressable>
   );
 }
 
