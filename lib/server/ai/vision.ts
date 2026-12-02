@@ -65,6 +65,41 @@ const bookSchema = z.object({
     )
     .max(100),
 });
+const BLANK = /^[\s\-—–.…_/]*$/;
+/** "02/12/2026", "2-12-2026", "02.12" → ISO (VN year when missing); anything else unchanged. */
+export function isoDate(v: string | null, today = new Date()): string | null {
+  if (v === null || BLANK.test(v)) return null;
+  const t = v.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const m = t.match(/^(\d{1,2})[/.\-](\d{1,2})(?:[/.\-](\d{2,4}))?$/);
+  if (!m) return t;
+  const year = m[3]
+    ? m[3].length === 2
+      ? "20" + m[3]
+      : m[3]
+    : new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        year: "numeric",
+      }).format(today);
+  return `${year}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+}
+/** Placeholder dashes become null; dates become ISO. Mutates the parsed model output. */
+function normalizeDoc(doc: z.infer<typeof DocSchema>) {
+  const visit = (o: Record<string, unknown>) => {
+    for (const v of Object.values(o))
+      if (v && typeof v === "object" && "value" in v && "confidence" in v) {
+        const f = v as { value: unknown };
+        if (typeof f.value === "string" && BLANK.test(f.value)) f.value = null;
+      }
+  };
+  visit(doc as unknown as Record<string, unknown>);
+  visit(doc.seller as unknown as Record<string, unknown>);
+  visit(doc.buyer as unknown as Record<string, unknown>);
+  doc.issueDate.value = isoDate(doc.issueDate.value);
+  for (const i of doc.items)
+    if (i.unit !== null && BLANK.test(i.unit)) i.unit = null;
+}
+
 /**
  * Uses the redundancy printed on every invoice (amount in words, subtotal + tax = total,
  * rate × base = tax) to repair a single misread number. Only applies a fix when the
@@ -158,6 +193,7 @@ export function checkDoc(
   raw: z.infer<typeof DocSchema>,
   shop: Pick<Shop, "name">,
 ): ScanDoc {
+  normalizeDoc(raw);
   const fixes = reconcileDoc(raw);
   const doc: ScanDoc = { ...raw, checks: [], ledgerRole: null };
   const check = (rule: DocCheck["rule"], ok: boolean, detail: string) =>
@@ -242,6 +278,17 @@ export function checkDoc(
     if (c.rule === "date_valid") lower(doc.issueDate);
     if (c.rule === "tax_code_valid") tax.forEach(lower);
   }
+  // Handwritten digits can be misread consistently (every check still passes), so money
+  // on handwritten documents is always shown as "cần kiểm tra" for the person to compare.
+  if (doc.handwritten)
+    for (const f of [
+      doc.subtotal,
+      doc.nonTaxable,
+      doc.vatAmount,
+      doc.total,
+      ...doc.items,
+    ])
+      f.confidence = Math.min(f.confidence, 0.55);
   const same = (name: string | null) =>
     !!name && normalizeVi(name) === normalizeVi(shop.name);
   const seller = same(doc.seller.name.value),
@@ -254,7 +301,7 @@ export function visionClient() {
   if (!key) throw new HttpError(503, "Chưa cấu hình dịch vụ đọc ảnh");
   return {
     client: new OpenAI({ apiKey: key, timeout: 90000, maxRetries: 0 }),
-    model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-5.5-pro",
+    model: process.env.OPENAI_VISION_MODEL?.trim() || "gpt-5.5",
   };
 }
 export function imageFile(value: FormDataEntryValue | null): File {
@@ -362,6 +409,7 @@ export async function scanVision(
     );
     const lines: ScanLine[] = output.lines.map((l) => ({
       ...l,
+      date: isoDate(l.date),
       partyId: null,
       role: "customer",
       dueDate: null,

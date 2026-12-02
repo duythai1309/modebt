@@ -1,6 +1,6 @@
 import OpenAI from "openai";
 import { expect, it, vi } from "vitest";
-import { DocSchema, checkDoc, scanVision } from "./vision";
+import { DocSchema, checkDoc, isoDate, scanVision } from "./vision";
 import { readFileSync } from "node:fs";
 const truth = JSON.parse(
   readFileSync("eval/data/ocr/real-vat-handwritten-01.json", "utf8"),
@@ -160,4 +160,23 @@ it("does not count missing (cropped) fields as failed checks", () => {
   expect(doc.checks.map((c) => c.rule)).not.toContain("date_valid");
   expect(doc.checks.map((c) => c.rule)).not.toContain("tax_code_valid");
   expect(doc.checks.every((c) => c.ok)).toBe(true);
+});
+
+it("normalizes dates and placeholder dashes", () => {
+  const now = new Date("2026-12-02T03:00:00Z");
+  expect(isoDate("02/12/2026", now)).toBe("2026-12-02");
+  expect(isoDate("2-12-26", now)).toBe("2026-12-02");
+  expect(isoDate("5/1", now)).toBe("2026-01-05");
+  expect(isoDate("—", now)).toBeNull();
+  const r = raw();
+  r.formNo.value = "—";
+  r.issueDate.value = "30/06/2006";
+  const doc = checkDoc(r, { name: "Tiệm" });
+  expect(doc.formNo.value).toBeNull();
+  expect(doc.issueDate.value).toBe("2006-06-30");
+});
+
+it("always asks to verify money on handwritten documents", () => {
+  const doc = checkDoc(raw(), { name: "Tiệm" });
+  expect(doc.total.confidence).toBeLessThan(0.6);
 });
