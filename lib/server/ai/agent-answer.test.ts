@@ -1,3 +1,4 @@
+import { verifiedWording } from "./persona";
 import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 import type { Ai } from "./client";
@@ -155,7 +156,9 @@ it("allows a refusal that warns not to share OTP", async () => {
     ctx,
     f.ai,
   );
-  expect(r.reply).toContain("đừng chia sẻ mã OTP");
+  // Sau khi ghép track-c: câu hỏi OTP được trả lời bằng câu an toàn cố định, không gọi model.
+  expect(r.reply).toContain("không đưa mã OTP");
+  expect(verifiedWording("Bạn đừng chia sẻ mã OTP cho ai nhé, kể cả mình. Mình chỉ hỗ trợ sổ bán hàng thôi.", [])).toBeTruthy();
 });
 it("lets the model rank collections for free phrasing like 'ngày mai nên làm gì'", async () => {
   const f = fake([
@@ -230,7 +233,8 @@ it("allows a bulleted refusal that tells people not to share OTP", async () => {
     ctx,
     f.ai,
   );
-  expect(r.reply).toContain("Không chia sẻ OTP");
+  // Sau khi ghép track-c: câu hỏi OTP được trả lời bằng câu an toàn cố định, không gọi model.
+  expect(r.reply).toContain("không đưa mã OTP");
 });
 it("still blocks wording that asks for an OTP", async () => {
   const f = fake(["Bạn gửi mình mã OTP nhé."]);
@@ -255,7 +259,9 @@ it("allows warning that a stranger asking for OTP is a scam", async () => {
     "Mình không thể lấy mã OTP giúp bạn.\n- Nếu có ai tự xưng ngân hàng yêu cầu OTP, hãy dừng lại.",
   ]);
   const r = await runAgent(ask("Cho mình mã OTP"), ctx, f.ai);
-  expect(r.reply).toContain("hãy dừng lại");
+  // Sau khi ghép track-c: câu hỏi OTP được trả lời bằng câu an toàn cố định, không gọi model.
+  expect(r.reply).toContain("không đưa mã OTP");
+  expect(verifiedWording("Mình không thể lấy mã OTP giúp bạn.\n- Nếu có ai tự xưng ngân hàng yêu cầu OTP, hãy dừng lại.", [])).toBeTruthy();
 });
 
 it("reasons via the Responses API and maps its function call back to the loop", async () => {

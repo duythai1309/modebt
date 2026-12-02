@@ -48,6 +48,19 @@ export function agentDate(text: string, today: string): string | null {
       local[1].padStart(2, "0");
     return agentDate(iso, today);
   }
+  const nextMonthDay = s.match(/\bmung (\d{1,2}) thang sau\b/);
+  if (nextMonthDay) {
+    const day = Number(nextMonthDay[1]);
+    const d = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), day));
+    return d.getUTCDate() === day ? d.toISOString().slice(0, 10) : null;
+  }
+  if (s.includes("cuoi thang sau"))
+    return new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) + 1, 0))
+      .toISOString()
+      .slice(0, 10);
+  // "cuối tuần (này)" = Chủ nhật của tuần hiện tại.
+  if (/\bcuoi tuan\b/.test(s) && !/tuan sau/.test(s))
+    return shiftDay(today, (7 - new Date(today + "T00:00:00Z").getUTCDay()) % 7);
   const dayOfMonth = s.match(/\bmung (\d{1,2})\b/);
   if (dayOfMonth) {
     const day = Number(dayOfMonth[1]);
@@ -191,7 +204,11 @@ export function mockAgent(
   ctx: AgentContext,
   hints: AgentHints = {},
 ): AgentResponse {
-  const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? ""),
+  // "ghi tôi trả <NCC> 100k" = trả tiền hàng cho nhà cung cấp.
+  const text = digitizeVi(req.messages.at(-1)?.text.trim() ?? "").replace(
+      /^(?:ghi\s+)?(?:tôi\s+(?:đã\s+)?(?:trả|thanh toán)|trả)\s+(?:cho\s+)?(?!NCC\b|nhà cung cấp\b|tiền\b)/iu,
+      "trả NCC ",
+    ),
     s = normalizeVi(text);
   const extra = !hints.tool && mockSkill(text, ctx);
   if (extra) return extra;
@@ -215,13 +232,30 @@ export function mockAgent(
     );
   const parsed = fallbackParse(text, now);
   const date = agentDate(text, today);
-  const amountText = text.replace(/\d{4}-\d{2}-\d{2}/g, "");
-  const amount = spokenAmount(amountText) ?? parseAmountVi(amountText);
+  // "nhập chục cái dầu ăn …, tổng một triệu rưỡi": the total is the amount, not the item count.
+  const amountText = (text.split(/\btổng(?:\s+cộng)?\b/iu)[1] ?? text).replace(
+    /\d{4}-\d{2}-\d{2}/g,
+    "",
+  );
+  // "vài chục nghìn" is a guess, not an amount: ask instead of writing 10.000đ.
+  const vague = /\bvai\s+(?:chuc|muoi|tram|nghin|ngan|trieu|\d)/.test(normalizeVi(amountText));
+  const amount = vague ? null : (spokenAmount(amountText) ?? parseAmountVi(amountText));
   if (write && /[-−]\s*\d/.test(amountText))
     return agentReply("Bạn kiểm tra lại số tiền giúp mình nhé.", tool);
+  // Two clauses that each carry a write verb and an amount, but could not be split into
+  // commands (e.g. an unknown name in one of them): never merge one's party with the other's amount.
+  const clauses = s
+    .split(/\s*(?:[;,]|\bva\b|\broi\b|\bxong\b)\s*/)
+    .filter(
+      (c) =>
+        !/^(han|hen)\b/.test(c) &&
+        /\b(mua chiu|ban chiu|tra|nhap|nhan|lay)\b/.test(c) &&
+        /\d+(?:\.\d{3})+|\d+\s*(?:k|nghin|ngan|trieu|tr|dong|d)\b|\d{4,}/.test(c.replace(/\b(?:mung\s+)?\d+\s+(?:ngay|thang)\b/g, "")),
+    );
   if (
     write &&
-    /(?:;|\bva\b|\broi\b)\s*(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(s)
+    (clauses.length >= 2 ||
+      /(?:;|\bva\b|\broi\b)\s*(?:ghi|nhac|nhap|tra|them|nhan|hen)\b/.test(s))
   )
     return agentReply(
       "Bạn tách từng thao tác để mình ghi đúng đối tác và số tiền nhé.",
@@ -517,6 +551,9 @@ export function mockAgent(
       a.lines.push({ label: "Nội dung", value: message });
     } else if (tool === "create_party") {
       const phone = text.match(/\b0\d{9}\b/)?.[0] ?? null;
+      // "Thêm khách có tên (nguyên văn) là “…”": the quoted text is the name, verbatim.
+      const quoted = text.match(/(?:tên|là)\s*[“"]([^”"]{1,60})[”"]/u)?.[1]?.trim();
+      if (quoted) name = quoted;
       a.kind = "party";
       a.title = "Thêm đối tác";
       a.party = {

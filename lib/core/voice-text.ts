@@ -10,6 +10,10 @@ export function spokenAmount(text: string): number | null {
       (Number(mixed[1].replace(",", ".")) + 0.5) *
       (mixed[2] === "trieu" || mixed[2] === "tr" ? 1000000 : 1000)
     );
+  // Chợ nói "trăm rưỡi" (không có số đứng trước) nghĩa là 150.000đ.
+  if (/(?:^|[^a-z0-9 ]|\s)(?:mot\s+)?tram ruoi\b/.test(normalized) &&
+      !/\b(?:hai|ba|bon|tu|nam|sau|bay|tam|chin|\d+)\s+tram ruoi\b/.test(normalized))
+    return 150000;
   const tokens =
     normalized.match(
       /\b(?:khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|chuc|tram|nghin|ngan|trieu|ty|ti|chan|linh|le|ruoi)\b(?:[ ,]+(?:khong|mot|hai|ba|bon|tu|nam|lam|sau|bay|tam|chin|muoi|chuc|tram|nghin|ngan|trieu|ty|ti|chan|linh|le|ruoi)\b)*/g,
@@ -78,7 +82,23 @@ export function correctVoiceNames(text: string, names: string[]): string {
       if (words.length < 2 || i + words.length > tokens.length) return false;
       const original = normalizeVi(tokens.slice(i, i + words.length).join(" "));
       const target = normalizeVi(name);
-      return original !== target && near(original, target);
+      if (original === target) return false;
+      if (near(original, target)) return true;
+      // STT slips one sound per word ("nồng xanh" for "Đồng Xanh"); long distinctive names may
+      // lose one word entirely ("lốp" for "nước" in a 7-word name). At least two words must match.
+      const heard = original.split(" "),
+        want = target.split(" ");
+      let exact = 0,
+        far = 0;
+      for (let k = 0; k < want.length; k++)
+        if (heard[k] === want[k]) exact++;
+        else if (!near(heard[k], want[k])) far++;
+      // 3+ word names: one exact word is enough when every other word is a one-sound slip
+      // ("vào nồng xanh" → "Gạo Đồng Xanh").
+      return (
+        (exact >= 2 && (far === 0 || (far === 1 && want.length >= 5))) ||
+        (exact >= 1 && far === 0 && want.length >= 3)
+      );
     });
     if (matches.length === 1) {
       const count = matches[0].split(/\s+/).length;
@@ -129,6 +149,7 @@ function runValue(words: string[], money = false): number | null {
  * Trailing sentence punctuation is dropped so it never sticks to a name.
  */
 export function digitizeVi(text: string): string {
+  text = sttNumbers(text);
   const parts = text.split(/(\s+)/);
   const words = parts.filter((_, i) => i % 2 === 0);
   const norm = words.map((w) => normalizeVi(w).replace(/[.,!?…]+$/, ""));
@@ -176,4 +197,17 @@ export function digitizeVi(text: string): string {
     .replace(/\s+([.,!?])/g, "$1")
     .trim();
   return joined.replace(/[.!?…]+$/, "").trim();
+}
+
+/**
+ * Number slips seen in real gpt-transcribe output (eval voice-hard):
+ * "06 trăm nghìn" / "0600 nghìn" (stray leading zero), "6 trăm nghìn" (digit + spoken scale),
+ * "bài chục nghìn" ("bảy" misheard). Only touches numbers followed by a money unit, so phone
+ * numbers and names stay as they are.
+ */
+export function sttNumbers(text: string): string {
+  return text
+    .replace(/(?<![\d.,])0+(?=[1-9]\d{0,3}\s*(?:trăm|nghìn|ngàn|triệu|k)(?![\p{L}\d]))/giu, "")
+    .replace(/(?<![\d.,])([1-9])\s+trăm(?=\s+(?:nghìn|ngàn)(?![\p{L}]))/giu, "$100")
+    .replace(/(?<![\p{L}])bài(?=\s+(?:chục|mươi)\s+(?:nghìn|ngàn)(?![\p{L}]))/giu, "bảy");
 }

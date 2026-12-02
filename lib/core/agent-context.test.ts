@@ -91,3 +91,30 @@ it("corrects the amount of a spoken command the AI turned into a proposal", () =
   expect((r as { text: string }).text).toContain("250 nghìn");
   expect((r as { text: string }).text).toContain("Thanh Thu");
 });
+
+it("voice-hard: 'chị ấy' finds 'Tạp hóa Chị Lan' and a trailing due date survives the comma", async () => {
+  const { resolveTurn } = await import("./agent-context");
+  const parties = [
+    { id: "1", name: "Tạp hóa Chị Lan", role: "customer", balance: 0 },
+    { id: "2", name: "Đại lý nước giải khát Thành Công", role: "supplier", balance: 0 },
+  ] as never;
+  const history = [
+    { role: "user" as const, text: "Tôi muốn xem thông tin khách Tạp hóa Chị Lan." },
+    { role: "assistant" as const, text: "Đang xem sổ của Tạp hóa Chị Lan." },
+  ];
+  expect(resolveTurn([...history, { role: "user", text: "Chị ấy mua chịu thêm hai chục nghìn giúp tôi." }], parties)).toMatchObject({ type: "command", text: expect.stringContaining("Tạp hóa Chị Lan") });
+  const t = resolveTurn([{ role: "user", text: "Nhập của Đại lý nước giải khát Thành Công một triệu không trăm linh năm nghìn, hạn thứ hai tuần sau." }], parties);
+  expect(t).toMatchObject({ type: "command", text: expect.stringMatching(/thứ 2 tuần sau$/) });
+});
+
+it("a spoken correction 'bảy mươi nghìn' replaces '50 nghìn' with 70.000, not 70.000 nghìn", async () => {
+  const { resolveTurn } = await import("./agent-context");
+  const parties = [{ id: "1", name: "Quán cơm Bình Dân", role: "customer", balance: 0 }] as never;
+  const t = resolveTurn([
+    { role: "user", text: "Ghi Quán cơm Bình Dân mua chịu 50 nghìn." },
+    { role: "assistant", text: "Đang đề xuất cho Quán cơm Bình Dân, chưa xác nhận." },
+    { role: "user", text: "À nhầm, bảy mươi nghìn, không phải năm mươi." },
+  ], parties);
+  expect(t).toMatchObject({ type: "command" });
+  expect((t as { text: string }).text).toMatch(/70\.000(?! nghìn)/);
+});

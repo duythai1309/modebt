@@ -1,4 +1,5 @@
 import { AGENT_PERSONA, verifiedWording } from "./persona";
+import { chipReply, guardReply, safetyReply, withTone } from "./moni-tone";
 import { loadSkill, skillTools } from "./skills";
 import { mockSkill, round14Intent } from "@/lib/core/skills";
 import type { PromptSkillName } from "@/lib/contracts";
@@ -19,10 +20,36 @@ import {
 import type { ShopContext } from "../store";
 import { HttpError } from "../http";
 
+// "Quán cơm Bình Dân trả vài 10.000" → "Phần “Quán cơm Bình Dân trả …” mình chưa ghi: bạn cho biết số tiền…"
+function leftover(commands: string[], parts: AgentResponse[]): string {
+  const i = parts.findIndex((p) => !p.actions.length);
+  const label = commands[i].split(/\s+(?:vài\s+)?\d/u)[0].trim();
+  const reply = parts[i].reply;
+  return label && label !== commands[i]
+    ? "Phần “" + label + " …” mình chưa ghi: " + reply.charAt(0).toLowerCase() + reply.slice(1)
+    : reply;
+}
 export async function runAgent(
   req: AgentRequest,
   ctx: ShopContext,
   ai: Ai | null = getAi(),
+): Promise<AgentResponse> {
+  const text = req.messages.at(-1)?.text ?? "";
+  const safe =
+    req.messages.at(-1)?.role === "user"
+      ? (safetyReply(text) ?? guardReply(text) ?? chipReply(text))
+      : null;
+  if (safe) return Object.assign(safe, { modelCalls: 0 });
+  const r = await answerAgent(req, ctx, ai);
+  return Object.assign(withTone(r, text), {
+    modelCalls: (r as { modelCalls?: number }).modelCalls,
+  });
+}
+
+async function answerAgent(
+  req: AgentRequest,
+  ctx: ShopContext,
+  ai: Ai | null,
 ): Promise<AgentResponse> {
   // Voice transcripts spell numbers out; digitize once so the model, tools and parsers agree.
   req = {
@@ -65,7 +92,7 @@ export async function runAgent(
         merged.actions.length +
         " thao tác rồi xác nhận nhé." +
         (merged.actions.length < turn.commands.length
-          ? " " + parts.find((p) => !p.actions.length)!.reply
+          ? " " + leftover(turn.commands, parts)
           : "");
     return Object.assign(merged, { modelCalls });
   }

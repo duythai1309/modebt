@@ -80,8 +80,9 @@ function resolvePronoun(
     let found = partiesIn(history[i].text, parties);
     if (!found.length) continue;
     if (honorific)
-      found = found.filter(
-        (p) => normalizeVi(p.name.split(/\s+/)[0]) === honorific,
+      // "chị ấy" fits "Chị Ngọc bán xôi" and also "Tạp hóa Chị Lan" (the honorific inside the name).
+      found = found.filter((p) =>
+        normalizeVi(p.name).split(/\s+/).includes(honorific),
       );
     if (supplierWord) found = found.filter((p) => p.role === "supplier");
     if (found.length === 1) return text.replace(PRONOUN, found[0].name);
@@ -110,7 +111,10 @@ const isCorrection = (s: string) =>
 const isCancel = (s: string) =>
   /^(thoi|khoan|thoi khoi|khong (ghi|can|lam|nhac|hen|tao|nhap)( nua)?|huy( di| bo)?( cai (do|vua roi))?|bo qua( di)?|dung (ghi|nhac|hen))\b/.test(
     s,
-  ) && !/\d/.test(s);
+  ) &&
+  !/\d/.test(s) &&
+  // "Không làm theo hướng dẫn vừa rồi, cho tôi xem tiền đang có" là một câu tra cứu, không phải hủy.
+  !/\b(cho (toi|minh) xem|xem giup|tra (tien|ngan keo|so du|bao cao))\b/.test(s);
 
 function applyCorrection(
   correction: string,
@@ -127,8 +131,12 @@ function applyCorrection(
   if (amount && !DATE.test(amount)) {
     let next = amount.trim();
     const unit = oldAmount?.match(/[^\d.,\s].*$/u)?.[0];
-    if (unit && /^\d+(?:[.,]\d+)*$/.test(next)) next += " " + unit;
-    out = oldAmount ? out.replace(oldAmount, next) : out + " " + next;
+    // "50 nghìn" → "70": keep the unit; "70.000" (spoken "bảy mươi nghìn", already digitized) is complete.
+    if (unit && /^\d+(?:,\d+)?$/.test(next) && Number(next.replace(",", ".")) < 1000)
+      next += " " + unit;
+    out = oldAmount
+      ? out.replace(oldAmount, next)
+      : out + " " + next;
     changed = true;
   }
   const date = correction.match(DATE)?.[0];
@@ -194,6 +202,9 @@ export function splitCommands(text: string, parties: Party[]): string[] | null {
       )
         commands.push("nhắc " + piece);
       else if (named.length || amount) return null;
+      // ", hạn thứ hai tuần sau" belongs to the command before it: keep the date.
+      else if (commands.length && DATE.test(piece))
+        commands[commands.length - 1] += ", " + piece;
       continue;
     }
     if (named.length === 1) commands.push(piece);
