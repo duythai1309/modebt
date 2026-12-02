@@ -19,7 +19,7 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
-import { CapitalPanel, CapitalTile } from "./CapitalPanel";
+import { CapitalTile } from "./CapitalPanel";
 import { BalancedColumns } from "./ui/Balanced";
 import "./money.css";
 import "./overview.css";
@@ -658,7 +658,6 @@ function Kpis({
   onJump: (f: StatusFilter) => void;
 }) {
   const { canWrite } = useLedgerActions();
-  const [open, setOpen] = useState(false);
   const [capital, setCapital] = useState<CapitalSummary | null>(data.capital);
   const [seen, setSeen] = useState(data.capital);
   if (seen !== data.capital) {
@@ -772,19 +771,10 @@ function Kpis({
         </button>
         <CapitalTile
           summary={capital}
-          open={open}
-          controls="ov-capital-panel"
-          onToggle={() => setOpen((v) => !v)}
+          canWrite={canWrite}
+          onSummary={setCapital}
         />
       </div>
-      <CapitalPanel
-        id="ov-capital-panel"
-        open={open}
-        summary={capital}
-        canWrite={canWrite}
-        onSummary={setCapital}
-        onClose={() => setOpen(false)}
-      />
     </>
   );
 }
