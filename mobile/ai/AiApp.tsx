@@ -25,6 +25,7 @@ import { useVoiceCommand } from "../lib/useVoiceCommand";
 import type { TodoResponse } from "../shared/contracts";
 import { ActionCard } from "./ActionCard";
 import { ResultCard } from "./ResultCards";
+import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
 import { A, EXAMPLES, vnd } from "./theme";
 
@@ -406,6 +407,8 @@ function Welcome({ onPick }: { onPick: (q: string) => void }) {
           anh/chị chỉ cần xác nhận.
         </T>
       </LinearGradient>
+
+      <InstallHint />
 
       {empty && (
         <View
