@@ -1412,3 +1412,33 @@
 .pb-pay .pb-amt.down {
   color: var(--money-out);
 }
+
+/* ===== Nhà cung cấp: mọi số tiền phải trả màu đỏ; "Đã trả" giữ xanh dương ===== */
+.pb.pb-pay {
+  --pb-out: var(--money-payable);
+  --payable: var(--money-payable);
+  --pb-out-soft: var(--money-payable-soft);
+}
+.pb-pay .pb-avatar.pay {
+  background: var(--money-payable-soft);
+  color: var(--money-payable-strong);
+}
+.pb-pay .pb-sched td.num b,
+.pb-pay .pb-sched .pb-group-head b,
+.pb-pay .pb-dues .due-box strong,
+.pb-pay .pb-mini > div.alert dd,
+.pb-pay .pb-mini > div:nth-child(2) dd {
+  color: var(--money-payable);
+}
+.pb-pay .pb-mini dd small {
+  color: var(--pb-muted);
+}
+/* "Cần thêm tiền" là cảnh báo → sọc cam, khác hẳn cột phải trả đỏ */
+.pb-pay .pb-legend i.short,
+.pb-pay .pb-week-track i.short {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--money-warn-bar) 0 4px,
+    #fde3b8 4px 8px
+  );
+}
