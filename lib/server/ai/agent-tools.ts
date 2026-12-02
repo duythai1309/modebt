@@ -20,12 +20,12 @@ import { loadDashboard } from "../dashboard";
 import { dbResult } from "../http";
 
 const tools = {
-  find_party: "Tìm đối tác trong sổ",
-  get_party: "Xem số dư đối tác",
-  list_due: "Xem lời hẹn hoặc hạn trả",
+  find_party: "Tìm đối tác theo một phần tên khi chưa rõ là ai (vd 'tìm khách tên Lan'). Muốn biết số dư/còn bao nhiêu của một người cụ thể thì dùng get_party.",
+  get_party: "Xem số dư, phải thu/phải trả và rủi ro của MỘT đối tác cụ thể (vd 'số dư của X', 'X còn bao nhiêu').",
+  list_due: "Danh sách khoản SẮP ĐẾN HẠN hoặc quá hạn: khách hẹn trả và tiền phải trả nhà cung cấp (vd 'hôm nay ai hẹn trả', 'tuần này cần trả bao nhiêu', 'sắp tới phải trả ai').",
   get_reports: "Tổng chưa thu và cần trả",
   get_cash: "Xem tiền mặt và tài khoản",
-  get_weekly: "Tóm tắt tuần",
+  get_weekly: "Tóm tắt những gì ĐÃ diễn ra trong tuần (đã bán chịu, đã thu, đã trả). Không dùng cho câu hỏi về khoản sắp phải trả/sắp thu.",
   record_entry: "Đề xuất ghi giao dịch",
   create_promise: "Đề xuất hẹn thanh toán",
   draft_reminder: "Đề xuất nhắc khách",
