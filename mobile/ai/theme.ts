@@ -46,26 +46,6 @@ export function dateChoices(): { label: string; value: string }[] {
 export const shortDate = (iso: string) =>
   `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-/** Gợi ý trên màn trống: ngắn, thứ người bán hay hỏi / nói nhất. */
-export const STARTERS: {
-  label: string;
-  hint: string;
-  kind: "ask" | "write" | "photo";
-}[] = [
-  { label: "Hôm nay cần thu ai?", hint: "Xem khách hẹn trả", kind: "ask" },
-  {
-    label: "Ghi: chị Lan mua chịu 200k",
-    hint: "Ghi sổ bằng một câu",
-    kind: "write",
-  },
-  {
-    label: "Chụp hoá đơn nhập hàng",
-    hint: "Đọc hoá đơn, ghi giúp",
-    kind: "photo",
-  },
-  { label: "Tuần này lời bao nhiêu?", hint: "Hỏi về sổ", kind: "ask" },
-];
-
 /** "Chào buổi chiều" theo giờ Việt Nam. */
 export function greeting(now = new Date()) {
   const hour = Number(

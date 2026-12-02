@@ -32,19 +32,18 @@ test("Modebt AI: màn trống gọn, ngăn kéo, menu +, ô soạn đổi mic �
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  // Màn trống: lời chào theo giờ + gợi ý, không có "Nhắc …"
+  // Màn trống: lời chào theo giờ + 2 tính năng AI (giọng nói, đọc ảnh), không còn gợi ý câu hỏi
   await expect(
     page.getByText(/^Chào buổi (sáng|trưa|chiều|tối)/),
   ).toBeVisible();
-  for (const q of [
-    "Hôm nay cần thu ai?",
-    "Ghi: chị Lan mua chịu 200k",
-    "Chụp hoá đơn nhập hàng",
-    "Tuần này lời bao nhiêu?",
-  ])
+  await expect(page.getByTestId("feature-voice")).toBeVisible();
+  await expect(page.getByTestId("feature-ocr")).toBeVisible();
+  for (const q of ["Bấm để nói", "Chụp hoá đơn", "Chọn ảnh có sẵn"])
     await expect(
       page.getByRole("button", { name: q, exact: true }),
     ).toBeVisible();
+  for (const q of ["Hôm nay cần thu ai?", "Tuần này lời bao nhiêu?"])
+    await expect(page.getByRole("button", { name: q })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Nhắc/ })).toHaveCount(0);
   await basics(page);
 

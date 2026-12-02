@@ -19,11 +19,11 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  Camera,
-  ChevronRight,
+  Image as ImageIcon,
   MessageSquare,
   Menu,
   Mic,
+  ScanText,
   SquarePen,
   Store,
   X,
@@ -33,12 +33,11 @@ import { useLedger } from "../lib/state";
 import { api } from "../lib/client";
 import { useAgent, type AgentTurn } from "../lib/agent-state";
 import { useVoiceCommand } from "../lib/useVoiceCommand";
-import type { TodoResponse } from "../shared/contracts";
 import { ActionCard } from "./ActionCard";
 import { ResultCard } from "./ResultCards";
 import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
-import { A, STARTERS, greeting, vnd } from "./theme";
+import { A, greeting, vnd } from "./theme";
 
 /** Cột nội dung giữa màn hình khi mở trên máy tính. */
 const COLUMN = 720;
@@ -135,7 +134,10 @@ export function AiApp() {
             }}
           >
             {agent.turns.length === 0 ? (
-              <Welcome onPick={say} onImage={pickAndSend} />
+              <Welcome
+                onVoice={() => void startVoice()}
+                onImage={(source) => void pickAndSend(source)}
+              />
             ) : (
               agent.turns.map((t) => (
                 <View
@@ -144,7 +146,7 @@ export function AiApp() {
                     turnY.current.set(t.id, e.nativeEvent.layout.y)
                   }
                 >
-                  <Turn turn={t} onPick={say} />
+                  <Turn turn={t} />
                 </View>
               ))
             )}
@@ -329,13 +331,7 @@ function Thinking() {
   );
 }
 
-function Turn({
-  turn,
-  onPick,
-}: {
-  turn: AgentTurn;
-  onPick: (q: string) => void;
-}) {
+function Turn({ turn }: { turn: AgentTurn }) {
   const agent = useAgent();
   if (turn.role === "user")
     return (
@@ -389,62 +385,28 @@ function Turn({
           onUndo={() => void agent.undo(a.id)}
         />
       ))}
-      {r.suggestions.length > 0 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 8 }}
-        >
-          {r.suggestions.map((s) => (
-            <Pressable
-              key={s}
-              accessibilityRole="button"
-              accessibilityLabel={s}
-              onPress={() => onPick(s)}
-              style={({ pressed }) => [
-                chip,
-                pressed && { backgroundColor: A.pressed },
-              ]}
-            >
-              <T style={{ fontSize: 14, color: A.ink }}>{s}</T>
-            </Pressable>
-          ))}
-        </ScrollView>
-      )}
     </View>
   );
 }
 
+/** Màn trống: không gợi ý câu hỏi — chỉ làm nổi 2 tính năng AI chính: Giọng nói và Đọc ảnh (OCR). */
 function Welcome({
-  onPick,
+  onVoice,
   onImage,
 }: {
-  onPick: (q: string) => void;
+  onVoice: () => void;
   onImage: (source: "camera" | "library") => void;
 }) {
   const { data, refresh } = useLedger();
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState("");
   const empty = !!data && !data.customers.length && !data.suppliers.length;
-  const [todos, setTodos] = useState<TodoResponse | null>(null);
-  useEffect(() => {
-    let live = true;
-    api
-      .getTodos()
-      .then((t) => live && setTodos(t))
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [data]);
-  // Bỏ việc kiểu "Nhắc …" (web không còn tính năng nhắc khách).
-  const todo = todos?.items.find((t) => !/^nhắc/iu.test(t.title));
   return (
     <View
       style={{
         flex: 1,
         justifyContent: "center",
-        gap: 28,
+        gap: 24,
         paddingVertical: 24,
       }}
     >
@@ -470,8 +432,31 @@ function Welcome({
             color: A.muted,
           }}
         >
-          Hỏi về sổ, hoặc nói một câu để ghi sổ.
+          Nói một câu hoặc chụp hoá đơn, trợ lý ghi sổ giúp bạn.
         </T>
+      </View>
+
+      <View testID="ai-features" style={{ gap: 12 }}>
+        <FeatureCard
+          testID="feature-voice"
+          icon={Mic}
+          title="Ghi sổ bằng giọng nói"
+          body="Bấm và nói như bình thường, ví dụ “chị Lan mua chịu 200 nghìn”. Trợ lý hiểu tên, số tiền, ngày hẹn."
+          cta="Bấm để nói"
+          onPress={onVoice}
+        />
+        <FeatureCard
+          testID="feature-ocr"
+          icon={ScanText}
+          title="Đọc hoá đơn bằng ảnh"
+          body="Chụp hoá đơn, phiếu nhập hay trang sổ tay. Trợ lý đọc từng dòng và chuẩn bị sẵn để bạn xác nhận."
+          cta="Chụp hoá đơn"
+          onPress={() => onImage("camera")}
+          secondary={{
+            label: "Chọn ảnh có sẵn",
+            onPress: () => onImage("library"),
+          }}
+        />
       </View>
 
       {empty ? (
@@ -484,7 +469,7 @@ function Welcome({
               textAlign: "center",
             }}
           >
-            Sổ đang trống. Cứ nói như bình thường, hoặc mở sổ mẫu để thử.
+            Sổ đang trống. Có thể mở sổ mẫu để thử.
           </T>
           <Pressable
             accessibilityRole="button"
@@ -530,59 +515,114 @@ function Welcome({
           ) : null}
         </View>
       ) : null}
+    </View>
+  );
+}
 
-      <View style={{ gap: 8 }}>
-        {todo && (
+function FeatureCard({
+  testID,
+  icon: Icon,
+  title,
+  body,
+  cta,
+  onPress,
+  secondary,
+}: {
+  testID: string;
+  icon: typeof Mic;
+  title: string;
+  body: string;
+  cta: string;
+  onPress: () => void;
+  secondary?: { label: string; onPress: () => void };
+}) {
+  return (
+    <View
+      testID={testID}
+      style={{
+        borderRadius: 22,
+        backgroundColor: A.surface,
+        borderWidth: 1,
+        borderColor: A.line,
+        padding: 18,
+        gap: 14,
+      }}
+    >
+      <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
+        <View
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 26,
+            backgroundColor: A.tint,
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <Icon size={26} color={A.brand} />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <T
+            weight="semi"
+            accessibilityRole="header"
+            style={{ fontSize: 18, lineHeight: 24, color: A.ink }}
+          >
+            {title}
+          </T>
+          <T style={{ fontSize: 14, lineHeight: 21, color: A.muted }}>
+            {body}
+          </T>
+        </View>
+      </View>
+      <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={cta}
+          onPress={onPress}
+          style={({ pressed }) => ({
+            minHeight: 48,
+            flexGrow: 1,
+            paddingHorizontal: 18,
+            borderRadius: 24,
+            backgroundColor: A.brand,
+            flexDirection: "row",
+            gap: 8,
+            alignItems: "center",
+            justifyContent: "center",
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <Icon size={18} color="white" />
+          <T weight="semi" style={{ color: "white", fontSize: 16 }}>
+            {cta}
+          </T>
+        </Pressable>
+        {secondary && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Việc hôm nay: ${todo.title}`}
-            onPress={() => onPick(todo.title)}
-            style={({ pressed }) => [
-              row,
-              {
-                backgroundColor: pressed ? A.pressed : A.tint,
-                borderColor: "transparent",
-              },
-            ]}
+            accessibilityLabel={secondary.label}
+            onPress={secondary.onPress}
+            style={({ pressed }) => ({
+              minHeight: 48,
+              flexGrow: 1,
+              paddingHorizontal: 18,
+              borderRadius: 24,
+              borderWidth: 1,
+              borderColor: A.line,
+              backgroundColor: pressed ? A.pressed : A.surface,
+              flexDirection: "row",
+              gap: 8,
+              alignItems: "center",
+              justifyContent: "center",
+            })}
           >
-            <View style={{ flex: 1 }}>
-              <T style={{ fontSize: 13, color: A.brand }}>Việc hôm nay</T>
-              <T numberOfLines={1} weight="medium" style={{ fontSize: 15 }}>
-                {todo.title}
-              </T>
-            </View>
-            <ChevronRight size={18} color={A.brand} />
+            <ImageIcon size={18} color={A.ink} />
+            <T weight="medium" style={{ color: A.ink, fontSize: 16 }}>
+              {secondary.label}
+            </T>
           </Pressable>
         )}
-        {STARTERS.map((s) => (
-          <Pressable
-            key={s.label}
-            accessibilityRole="button"
-            accessibilityLabel={s.label}
-            accessibilityHint={s.hint}
-            onPress={() =>
-              s.kind === "photo"
-                ? onImage("camera")
-                : onPick(
-                    s.kind === "write"
-                      ? s.label.replace(/^Ghi:\s*/u, "")
-                      : s.label,
-                  )
-            }
-            style={({ pressed }) => [
-              row,
-              { backgroundColor: pressed ? A.pressed : A.surface },
-            ]}
-          >
-            {s.kind === "photo" && <Camera size={18} color={A.muted} />}
-            <View style={{ flex: 1 }}>
-              <T weight="medium" style={{ fontSize: 15, lineHeight: 21 }}>
-                {s.label}
-              </T>
-              <T style={{ fontSize: 13, color: A.muted }}>{s.hint}</T>
-            </View>
-          </Pressable>
-        ))}
       </View>
     </View>
   );
@@ -787,25 +827,3 @@ function DrawerRow({
     </Pressable>
   );
 }
-
-const row = {
-  minHeight: 56,
-  borderRadius: 16,
-  borderWidth: 1,
-  borderColor: A.line,
-  paddingHorizontal: 16,
-  paddingVertical: 10,
-  flexDirection: "row" as const,
-  alignItems: "center" as const,
-  gap: 12,
-};
-
-const chip = {
-  minHeight: 44,
-  paddingHorizontal: 14,
-  borderRadius: 22,
-  borderWidth: 1,
-  borderColor: A.line,
-  backgroundColor: A.surface,
-  justifyContent: "center" as const,
-};
