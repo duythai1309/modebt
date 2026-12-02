@@ -28,63 +28,68 @@ async function go(page: Page, path: string) {
   await page.waitForURL("**" + path);
 }
 
-/** Khoảng trống dưới cột bảng (trái) so với cột chi tiết (phải), px. */
+/** Chênh đáy hai cột trong block Danh sách: max bottom các .card trái − phải (px). */
 function columnGap(page: Page) {
   return page.evaluate(() => {
-    const visible = (e: Element) => (e as HTMLElement).offsetHeight > 0;
     const layout = [...document.querySelectorAll(".pb-layout")].find((e) =>
       e.checkVisibility(),
     );
     if (!layout) return Infinity;
     const bottom = (col: Element) =>
       Math.max(
+        0,
         ...[...col.querySelectorAll(".card")]
-          .filter(visible)
+          .filter((e) => (e as HTMLElement).offsetHeight > 0)
           .map((e) => e.getBoundingClientRect().bottom),
       );
-    const left = bottom(layout.querySelector(".pb-col-left")!);
-    const right = bottom(layout.querySelector(".pb-col-right")!);
-    return right - left;
+    return Math.abs(
+      bottom(layout.querySelector(".pb-col-left")!) -
+        bottom(layout.querySelector(".pb-col-right")!),
+    );
   });
 }
 
-test("Danh sách khách / NCC: không còn khoảng trống lớn dưới bảng (1440)", async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== "SME Desktop", "chỉ màn rộng");
-  for (const path of ["/customers", "/suppliers"]) {
-    await go(page, path);
-    await expect(
-      page
+for (const width of [1440, 1280]) {
+  test(`Danh sách khách / NCC: hai cột cân (|chênh| < 60px) ở ${width}`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "SME Desktop", "chỉ màn rộng");
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/customers", "/suppliers"]) {
+      await go(page, path);
+      await expect(
+        page
+          .locator(".pb-layout")
+          .filter({ visible: true })
+          .locator("[data-fill]"),
+      ).not.toHaveCount(0);
+      await expect
+        .poll(() => columnGap(page), { message: path })
+        .toBeLessThan(60);
+      // Chọn đối tác khác và đổi lọc: vẫn cân
+      const rows = page
         .locator(".pb-layout")
         .filter({ visible: true })
-        .locator("[data-fill]"),
-    ).not.toHaveCount(0);
-    await expect
-      .poll(() => columnGap(page), { message: path })
-      .toBeLessThan(80);
-    // Chọn đối tác khác và đổi lọc: vẫn cân
-    const rows = page
-      .locator(".pb-layout")
-      .filter({ visible: true })
-      .locator('[data-testid^="party-row-"] a');
-    await rows.nth(1).click();
-    await page.waitForURL(new RegExp(path + "/[^/]+$"));
-    await page.waitForLoadState("networkidle");
-    await expect
-      .poll(() => columnGap(page), { message: path + " chọn dòng 2" })
-      .toBeLessThan(80);
-    await page
-      .locator(".pb-master")
-      .filter({ visible: true })
-      .getByRole("tab")
-      .nth(1)
-      .click();
-    await expect
-      .poll(() => columnGap(page), { message: path + " đổi lọc" })
-      .toBeLessThan(80);
-  }
-});
+        .locator('[data-testid^="party-row-"] a');
+      await rows.nth(1).click();
+      await page.waitForURL(new RegExp(path + "/[^/]+$"));
+      await page.waitForLoadState("networkidle");
+      await expect
+        .poll(() => columnGap(page), { message: path + " chọn dòng 2" })
+        .toBeLessThan(60);
+      const tabs = page
+        .locator(".pb-master")
+        .filter({ visible: true })
+        .getByRole("tab");
+      for (let t = 1; t < (await tabs.count()); t++) {
+        await tabs.nth(t).click();
+        await expect
+          .poll(() => columnGap(page), { message: `${path} lọc ${t}` })
+          .toBeLessThan(60);
+      }
+    }
+  });
+}
 
 test("Khách trả dư hiện 'Trả dư …', không có thanh tiến độ", async ({
   page,

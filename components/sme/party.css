@@ -1477,15 +1477,23 @@
 }
 .pb-upcoming {
   display: grid;
-  gap: 10px;
-  padding: 16px 18px;
+  gap: 6px;
+  padding: 14px 18px 8px;
+}
+/* Tiêu đề + chú thích trên một dòng để card 1–2 dòng vẫn gọn */
+.pb-upcoming header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
 }
 .pb-upcoming h3 {
   margin: 0;
   font-size: 17px;
 }
 .pb-upcoming header p {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 13px;
 }
 .pb-upcoming ul {
@@ -1499,7 +1507,7 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 4px 12px;
-  padding: 8px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--pb-line);
 }
 .pb-upcoming li:first-child {
@@ -1549,4 +1557,8 @@
   .pb-col {
     display: contents;
   }
+}
+/* Card co giãn đang ẩn (0 dòng): không chiếm khoảng cách lưới */
+.pb-fill:has(> [hidden]:only-child) {
+  display: none;
 }

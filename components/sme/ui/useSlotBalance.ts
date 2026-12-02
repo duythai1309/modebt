@@ -3,12 +3,40 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 export type Side = "L" | "R";
 
+type Layout = { sides: Record<string, Side>; counts: Record<string, number> };
+type Metric = {
+  /** Chiều cao từng dòng đang hiện (đo thật); dòng chưa hiện ước bằng trung bình. */
+  rows: number[];
+  /** Phần cố định của card (tiêu đề, lọc…), không gồm nút "xem tất cả". */
+  header: number;
+  /** Chiều cao nút "xem tất cả" (hiện khi chưa đủ dòng). */
+  more: number;
+  total: number;
+  min: number;
+  /** Được ẩn hẳn card (0 dòng) không. */
+  hide: boolean;
+};
+const cardHeight = (m: Metric, n: number) => {
+  const avg = m.rows.reduce((s, v) => s + v, 0) / Math.max(1, m.rows.length);
+  let h = m.header + (n < m.total ? m.more : 0);
+  for (let i = 0; i < n; i++) h += m.rows[i] ?? avg;
+  return h;
+};
+
+const same = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+  Object.keys(a).length === Object.keys(b).length &&
+  Object.keys(a).every((k) => a[k] === b[k]);
+
 /**
  * Hai cột (trái: bảng danh sách, phải: chi tiết). Các card "filler" có ích
- * (`data-fill="<key>"`) được đặt vào cột đang ngắn hơn: bên trái thì render qua
- * portal vào ô chờ `data-slot="<key>"`, bên phải thì để nguyên chỗ. Không kéo
- * giãn card nào. Chiều cao đo trên phần tử tự nhiên và đo lại khi DOM đổi
- * (đổi lọc, chọn khách, xem thêm) hoặc khi đổi kích thước.
+ * (`data-fill="<key>"`) được đặt vào cột sao cho hai đáy cột lệch ít nhất:
+ * bên trái thì render qua portal vào ô chờ `data-slot="<key>"`, bên phải thì để
+ * nguyên chỗ. Không kéo giãn card nào.
+ *
+ * Card danh sách co giãn được đánh dấu `data-fill-total` (+ `data-fill-min`)
+ * trên phần tử card: hook chọn luôn số dòng (0 = ẩn, hoặc min…total) trong cùng
+ * phép tính với việc chọn cột, nên không có vòng phản hồi và không bao giờ
+ * dài quá đáy cột bên kia một cách vô ích.
  *
  * Gốc đo: `[data-balance-base="left"]` và `[data-balance-base="right"]` trong `box`.
  */
@@ -16,20 +44,24 @@ export function useSlotBalance({
   keys,
   wideQuery = "(min-width: 1101px)",
   gap = 16,
-  movePenalty = 8,
-  switchPenalty = 48,
+  movePenalty = 4,
+  switchPenalty = 20,
+  hidePenalty = 24,
 }: {
   keys: string[];
   wideQuery?: string;
   gap?: number;
   /** Ưu tiên để card ở cột phải khi hai cách chia gần bằng nhau. */
   movePenalty?: number;
-  /** Chống lật qua lại: đổi cột chỉ khi lợi hơn hẳn (hai cột rộng khác nhau). */
+  /** Chống lật qua lại khi hai cách chia gần bằng nhau. */
   switchPenalty?: number;
+  /** Ưu tiên hiện card co giãn hơn là ẩn hẳn. */
+  hidePenalty?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [sides, setSides] = useState<Record<string, Side>>({});
+  const [layout, setLayout] = useState<Layout>({ sides: {}, counts: {} });
   const [slots, setSlots] = useState<Record<string, HTMLElement>>({});
+  const metrics = useRef<Record<string, Metric>>({});
   const sig = keys.join("|");
 
   useLayoutEffect(() => {
@@ -41,53 +73,117 @@ export function useSlotBalance({
       root
         .querySelectorAll<HTMLElement>("[data-slot]")
         .forEach((el) => (next[el.dataset.slot!] = el));
-      setSlots((prev) =>
-        Object.keys(next).length === Object.keys(prev).length &&
-        Object.keys(next).every((k) => prev[k] === next[k])
-          ? prev
-          : next,
-      );
+      setSlots((prev) => (same(prev, next) ? prev : next));
     };
     const decide = () => {
-      const h = (el: Element | null) =>
+      const h = (el: Element | null | undefined) =>
         el ? (el as HTMLElement).offsetHeight : 0;
-      const fill = (k: string) => root.querySelector(`[data-fill="${k}"]`);
       const wide = window.matchMedia(wideQuery).matches;
       const baseL = h(root.querySelector('[data-balance-base="left"]'));
       const baseR = h(root.querySelector('[data-balance-base="right"]'));
-      // Card rỗng (không có nội dung) không tính.
-      const present = list.filter((k) => h(fill(k)) > 0);
-      const hs = present.map((k) => h(fill(k)) + gap);
-      setSides((prev) => {
-        const next: Record<string, Side> = {};
-        list.forEach((k) => (next[k] = "R"));
-        if (wide) {
-          let best = 0;
-          let bestCost = Infinity;
-          for (let mask = 0; mask < 1 << present.length; mask++) {
-            let l = baseL;
-            let r = baseR;
-            let penalty = 0;
-            hs.forEach((v, i) => {
-              const side: Side = mask & (1 << i) ? "L" : "R";
-              if (side === "L") {
-                l += v;
-                penalty += movePenalty;
-              } else r += v;
-              if ((prev[present[i]] ?? "R") !== side) penalty += switchPenalty;
-            });
-            const cost = Math.abs(l - r) + penalty;
-            if (cost < bestCost - 0.5) {
-              bestCost = cost;
-              best = mask;
+      const fixed: { k: string; h: number }[] = [];
+      const vars: ({ k: string } & Metric)[] = [];
+      for (const k of list) {
+        const wrap = root.querySelector(`[data-fill="${k}"]`);
+        const card = wrap?.querySelector<HTMLElement>("[data-fill-total]");
+        if (card) {
+          const total = Number(card.dataset.fillTotal) || 0;
+          const min = Number(card.dataset.fillMin) || 1;
+          const hide = card.dataset.fillHide !== "no";
+          const rows = [
+            ...card.querySelectorAll<HTMLElement>("[data-fill-row]"),
+          ].map(h);
+          const moreEl = card.querySelector("[data-fill-more]");
+          const old = metrics.current[k];
+          if (rows.length && card.offsetHeight) {
+            const sum = rows.reduce((s, v) => s + v, 0);
+            const moreH = moreEl ? h(moreEl) : 0;
+            metrics.current[k] = {
+              // giữ số đo các dòng đang ẩn từ lần trước
+              rows: [...rows, ...(old?.rows.slice(rows.length) ?? [])],
+              header: card.offsetHeight - sum - moreH,
+              // Card có nút "xem tất cả" khi cắt bớt (data-fill-pager); chưa đo thì ước 52px.
+              more:
+                card.dataset.fillPager === undefined
+                  ? 0
+                  : moreEl
+                    ? moreH
+                    : old?.more || 52,
+              total,
+              min,
+              hide,
+            };
+          } else if (old) metrics.current[k] = { ...old, total, min, hide };
+          const m = metrics.current[k];
+          if (m && total > 0) vars.push({ k, ...m });
+        } else if (h(wrap) > 0) fixed.push({ k, h: h(wrap) + gap });
+      }
+      setLayout((prev) => {
+        const sides: Record<string, Side> = {};
+        const counts: Record<string, number> = {};
+        list.forEach((k) => (sides[k] = "R"));
+        if (!wide)
+          return same(prev.sides, sides) && same(prev.counts, counts)
+            ? prev
+            : { sides, counts };
+        const was = (k: string) => prev.sides[k] ?? "R";
+        const items = [...fixed.map((f) => f.k), ...vars.map((v) => v.k)];
+        let best = {
+          cost: Infinity,
+          mask: 0,
+          counts: {} as Record<string, number>,
+        };
+        for (let mask = 0; mask < 1 << items.length; mask++) {
+          let l = baseL;
+          let r = baseR;
+          let penalty = 0;
+          const side = (i: number): Side => (mask & (1 << i) ? "L" : "R");
+          fixed.forEach((f, i) => {
+            if (side(i) === "L") {
+              l += f.h;
+              penalty += movePenalty;
+            } else r += f.h;
+            if (was(f.k) !== side(i)) penalty += switchPenalty;
+          });
+          // Card co giãn: thử mọi số dòng (0 = ẩn) cho cách chia này.
+          const tryVars = (
+            j: number,
+            l: number,
+            r: number,
+            p: number,
+            cs: Record<string, number>,
+          ) => {
+            if (j === vars.length) {
+              const cost = Math.abs(l - r) + p;
+              if (cost < best.cost - 0.5)
+                best = { cost, mask, counts: { ...cs } };
+              return;
             }
-          }
-          present.forEach((k, i) => (next[k] = best & (1 << i) ? "L" : "R"));
+            const v = vars[j];
+            const s = side(fixed.length + j);
+            if (v.hide)
+              tryVars(j + 1, l, r, p + hidePenalty, { ...cs, [v.k]: 0 });
+            for (let n = Math.min(v.min, v.total); n <= v.total; n++) {
+              const add = cardHeight(v, n) + gap;
+              const q =
+                p +
+                (s === "L" ? movePenalty : 0) +
+                (was(v.k) !== s ? switchPenalty : 0);
+              if (s === "L") tryVars(j + 1, l + add, r, q, { ...cs, [v.k]: n });
+              else tryVars(j + 1, l, r + add, q, { ...cs, [v.k]: n });
+            }
+          };
+          tryVars(0, l, r, penalty, {});
         }
-        return Object.keys(next).length === Object.keys(prev).length &&
-          Object.keys(next).every((k) => prev[k] === next[k])
+        items.forEach((k, i) => (sides[k] = best.mask & (1 << i) ? "L" : "R"));
+        // Card ẩn giữ nguyên cột cũ để không tính là "đổi cột" lần sau.
+        vars.forEach((v) => {
+          if (best.counts[v.k] === 0) sides[v.k] = was(v.k);
+        });
+        Object.assign(counts, best.counts);
+        return same(prev.sides, sides) && same(prev.counts, counts)
           ? prev
-          : next;
+          : { sides, counts };
       });
     };
     let frame = 0;
@@ -110,7 +206,12 @@ export function useSlotBalance({
       watch();
       schedule();
     });
-    mo.observe(root, { childList: true, subtree: true });
+    mo.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-fill-total"],
+    });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
@@ -118,63 +219,14 @@ export function useSlotBalance({
       mo.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [sig, wideQuery, gap, movePenalty, switchPenalty]);
+  }, [sig, wideQuery, gap, movePenalty, switchPenalty, hidePenalty]);
 
   /** Ô chờ bên trái cho `key` nếu card đó nên sang trái, ngược lại null. */
   const target = (key: string): HTMLElement | null =>
-    sides[key] === "L" ? (slots[key] ?? null) : null;
-  return { box, target };
-}
-
-/**
- * Số dòng cho một card danh sách nằm trong `.pb-col`: thêm/bớt từng dòng để
- * đáy cột của card gần đáy cột bên kia (lấp khoảng trống bằng nội dung thật).
- * Màn hẹp (cột xếp chồng) dùng `base`.
- */
-export function useFitCount(total: number, base = 5, min = 3) {
-  const ref = useRef<HTMLElement>(null);
-  const [n, setN] = useState(base);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    const layout = el?.closest<HTMLElement>(".pb-layout");
-    if (!el || !layout) return;
-    let frame = 0;
-    const step = () => {
-      const col = el.closest<HTMLElement>(".pb-col");
-      const other = col
-        ? [...layout.querySelectorAll<HTMLElement>(":scope > .pb-col")].find(
-            (c) => c !== col,
-          )
-        : undefined;
-      if (!col || !other || getComputedStyle(col).display === "contents") {
-        setN(base);
-        return;
-      }
-      const row = el.querySelector("li")?.getBoundingClientRect().height ?? 60;
-      const delta =
-        other.getBoundingClientRect().bottom -
-        col.getBoundingClientRect().bottom;
-      setN((cur) => {
-        const c = Math.min(Math.max(cur, min), Math.max(min, total));
-        if (delta > row * 0.6 && c < total) return c + 1;
-        if (delta < -row * 0.6 && c > min) return c - 1;
-        return c;
-      });
-    };
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(step);
-    };
-    const ro = new ResizeObserver(schedule);
-    layout.querySelectorAll(":scope > .pb-col").forEach((c) => ro.observe(c));
-    const mo = new MutationObserver(schedule);
-    mo.observe(layout, { childList: true, subtree: true });
-    schedule();
-    return () => {
-      cancelAnimationFrame(frame);
-      ro.disconnect();
-      mo.disconnect();
-    };
-  }, [total, base, min]);
-  return [ref, Math.min(n, total)] as const;
+    layout.sides[key] === "L" && layout.counts[key] !== 0
+      ? (slots[key] ?? null)
+      : null;
+  /** Số dòng cho card co giãn `key` (undefined = mặc định của card). */
+  const count = (key: string): number | undefined => layout.counts[key];
+  return { box, target, count };
 }

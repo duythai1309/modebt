@@ -33,7 +33,7 @@ import { ShareLinkButton } from "@/components/customer/ShareLinkButton";
 import { VoidSheet } from "@/components/customer/VoidSheet";
 import { AddCustomerSheet } from "@/components/home/AddCustomerSheet";
 import { Block } from "./ui/Block";
-import { useFitCount, useSlotBalance } from "./ui/useSlotBalance";
+import { useSlotBalance } from "./ui/useSlotBalance";
 import "./money.css";
 import "./party.css";
 
@@ -238,7 +238,11 @@ export function PartyBook({
   const fillKeys = supplier
     ? ["upcoming", "ledger"]
     : ["upcoming", "promises", "ledger"];
-  const { box: balanceBox, target: fillTarget } = useSlotBalance({
+  const {
+    box: balanceBox,
+    target: fillTarget,
+    count: fillCount,
+  } = useSlotBalance({
     keys: fillKeys,
   });
 
@@ -445,6 +449,7 @@ export function PartyBook({
                 role={role}
                 scrollOnLoad={!!initialId}
                 slot={fillTarget}
+                count={fillCount}
               />
             ) : (
               <section className="card empty" data-balance-base="right">
@@ -454,9 +459,12 @@ export function PartyBook({
             )}
             <Filler fill="upcoming" target={fillTarget("upcoming")}>
               {supplier ? (
-                <PayUpcoming schedule={summary.data?.reports.payableSchedule} />
+                <PayUpcoming
+                  schedule={summary.data?.reports.payableSchedule}
+                  limit={fillCount("upcoming")}
+                />
               ) : (
-                <CollectUpcoming />
+                <CollectUpcoming limit={fillCount("upcoming")} />
               )}
             </Filler>
           </div>
@@ -1063,10 +1071,13 @@ function PartyDetail({
   role,
   scrollOnLoad,
   slot,
+  count,
 }: {
   id: string;
   role: PartyRole;
   scrollOnLoad: boolean;
+  /** Số dòng bố cục chọn cho card co giãn (undefined = đủ). */
+  count: (key: string) => number | undefined;
   /** Ô chờ ở cột trái cho card "promises" / "ledger" khi cột trái ngắn hơn. */
   slot: (key: string) => HTMLElement | null;
 }) {
@@ -1076,6 +1087,8 @@ function PartyDetail({
   const [promise, setPromise] = useState(false);
   const [share, setShare] = useState(false);
   const [ledgerFilter, setLedgerFilter] = useState<LedgerFilter>("all");
+  // Bấm "Xem tất cả" thì giữ đủ dòng, không để bố cục cắt bớt nữa.
+  const [ledgerAll, setLedgerAll] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const scrolled = useRef(false);
   const load = useLedgerLoad(
@@ -1142,6 +1155,12 @@ function PartyDetail({
       ledgerFilter === "all" ||
       (ledgerFilter === "up" ? increase(e.kind) : !increase(e.kind)),
   );
+  const ledgerLimit = ledgerAll ? undefined : count("ledger");
+  const ledgerFit = !ledgerAll && ledger.length > 2;
+  const ledgerShown =
+    ledgerFit && ledgerLimit !== undefined
+      ? ledger.slice(0, Math.max(2, ledgerLimit))
+      : ledger;
 
   const stats = supplier
     ? [
@@ -1283,7 +1302,13 @@ function PartyDetail({
       )}
 
       <Filler fill="ledger" target={slot("ledger")}>
-        <section className="card pb-ledger">
+        <section
+          className="card pb-ledger"
+          data-fill-total={ledgerFit ? ledger.length : undefined}
+          data-fill-min={2}
+          data-fill-hide="no"
+          data-fill-pager=""
+        >
           <header className="pb-ledger-head">
             <div>
               <h3>
@@ -1336,13 +1361,14 @@ function PartyDetail({
                   Số dư sau
                 </span>
               </div>
-              {ledger.map((e) => {
+              {ledgerShown.map((e) => {
                 const up = increase(e.kind);
                 return (
                   <button
                     key={e.id}
                     type="button"
                     role="row"
+                    data-fill-row
                     className={
                       "pb-lrow entry-line" + (e.voidedAt ? " voided" : "")
                     }
@@ -1397,6 +1423,16 @@ function PartyDetail({
                 );
               })}
             </div>
+          )}
+          {ledgerShown.length < ledger.length && (
+            <button
+              type="button"
+              className="pb-more"
+              data-fill-more
+              onClick={() => setLedgerAll(true)}
+            >
+              Xem tất cả {ledger.length} dòng
+            </button>
           )}
         </section>
       </Filler>
@@ -1540,7 +1576,7 @@ function Filler({
 }
 
 /** Khách: các lời hẹn trả sắp tới (quá hẹn trước), từ lịch thu – trả. */
-function CollectUpcoming() {
+function CollectUpcoming({ limit }: { limit?: number }) {
   const { openEntry, canWrite } = useLedgerActions();
   const today = calendarToday();
   const cal = useLedgerLoad(
@@ -1551,23 +1587,27 @@ function CollectUpcoming() {
         .filter((e) => e.kind === "collect" && e.amount > 0)
         .slice(0, 10)
     : [];
-  const [fitRef, fitN] = useFitCount(items.length);
   if (!items.length) return null;
+  // Số dòng do bố cục chọn (0 = ẩn để hai cột cân); mặc định 5.
+  const fitN = Math.min(limit ?? 5, items.length);
+  if (fitN === 0)
+    return <span hidden data-fill-total={items.length} data-fill-min={1} />;
   return (
     <section
       className="card pb-upcoming"
       aria-labelledby="pb-up-c"
-      ref={fitRef}
+      data-fill-total={items.length}
+      data-fill-min={1}
     >
       <header>
         <h3 id="pb-up-c">Hẹn thu sắp tới</h3>
         <p className="pb-muted">
-          Khách đã hẹn trả trong 2 tuần, quá hẹn lên trước.
+          Hẹn trong 2 tuần · quá hẹn trước
         </p>
       </header>
       <ul>
         {items.slice(0, fitN).map((e) => (
-          <li key={e.id}>
+          <li key={e.id} data-fill-row>
             <Link
               href={partyPath("customer", e.partyId)}
               className="pb-up-name"
@@ -1612,28 +1652,38 @@ function CollectUpcoming() {
 }
 
 /** Nhà cung cấp: các kỳ trả gần nhất của mọi NCC. */
-function PayUpcoming({ schedule }: { schedule: PayableDue[] | undefined }) {
+function PayUpcoming({
+  schedule,
+  limit,
+}: {
+  schedule: PayableDue[] | undefined;
+  limit?: number;
+}) {
   const { openEntry, canWrite } = useLedgerActions();
   const items = (schedule ?? []).filter((d) => d.amount > 0).slice(0, 10);
-  const [fitRef, fitN] = useFitCount(items.length);
   if (!items.length) return null;
+  // Số dòng do bố cục chọn (0 = ẩn để hai cột cân); mặc định 5.
+  const fitN = Math.min(limit ?? 5, items.length);
+  if (fitN === 0)
+    return <span hidden data-fill-total={items.length} data-fill-min={1} />;
   return (
     <section
       className="card pb-upcoming"
       aria-labelledby="pb-up-s"
-      ref={fitRef}
+      data-fill-total={items.length}
+      data-fill-min={1}
     >
       <header>
         <h3 id="pb-up-s">Các kỳ trả sắp tới</h3>
         <p className="pb-muted">
-          Kỳ gần nhất của mọi nhà cung cấp, quá hạn lên trước.
+          Mọi nhà cung cấp · quá hạn trước
         </p>
       </header>
       <ul>
         {items.slice(0, fitN).map((d) => {
           const days = dueDays(d.dueDate);
           return (
-            <li key={d.supplierId + d.dueDate}>
+            <li key={d.supplierId + d.dueDate} data-fill-row>
               <Link
                 href={partyPath("supplier", d.supplierId)}
                 className="pb-up-name"
