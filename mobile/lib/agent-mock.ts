@@ -1,8 +1,12 @@
+import { mockSkill } from "../shared/skills";
 // Temporary typed adapter until Track A's shared agent-mock is merged.
 import { randomUUID } from "expo-crypto";
 import {
   AgentRequest,
   ConfirmAction,
+  ConfirmPlan,
+  type AgentPlan,
+  type PlanResult,
   type AgentResponse,
   type ProposedAction,
   type ConfirmResult,
@@ -71,6 +75,7 @@ export function createAgentMock(
     flight?: Promise<ConfirmResult>;
   };
   const pending = new Map<string, Pending>();
+  const plans = new Map<string, { plan: AgentPlan; scope: string }>();
   const scope = async () =>
     `${(await store.getShop()).id}:${(await finance.getMembers()).me.userId}`;
   const reply = (
@@ -81,11 +86,7 @@ export function createAgentMock(
     actions: [],
     cards: [],
     toolsUsed: [],
-    suggestions: [
-      "Hôm nay ai hẹn trả?",
-      "Tuần này cần trả bao nhiêu?",
-      "Tiền đang có bao nhiêu?",
-    ],
+    suggestions: [],
     usedAi: false,
     ...extra,
   });
@@ -131,6 +132,56 @@ export function createAgentMock(
       const report = await store.getReports();
       const customers = await store.listCustomers();
       const suppliers = await store.listCustomers({ role: "supplier" });
+      const parties = [...customers, ...suppliers];
+      const details = await Promise.all(
+        parties.map((p) => store.getCustomer(p.id)),
+      );
+      const cal = buildMockCalendar({
+        customers: parties,
+        promises: details.flatMap((d) => d.promises),
+        payableSchedule: report.payableSchedule,
+        from: today(now()),
+        to: addDays(30, now()),
+        now: today(now()),
+      });
+      const cash = await finance.getCash(),
+        figures = await finance.getProfit();
+      const extra = mockSkill(text.text, {
+        now: now().toISOString(),
+        parties,
+        entries: details.flatMap((d) => d.entries),
+        promises: details.flatMap((d) => d.promises),
+        events: [...cal.overdue, ...cal.events],
+        cash,
+        viewer: (await finance.getMembers()).me.role === "viewer",
+        figures:
+          figures.revenue === null
+            ? []
+            : [
+                {
+                  month: figures.month,
+                  revenue: figures.revenue,
+                  cogs: figures.cogs ?? 0,
+                  expenses: figures.expenses ?? 0,
+                },
+              ],
+      });
+      if (extra) {
+        for (const c of extra.cards)
+          if (c.type === "plan") {
+            c.plan = {
+              ...c.plan,
+              id: randomUUID(),
+              items: c.plan.items.map((a) => ({ ...a, id: randomUUID() })),
+            };
+            const owner = await scope();
+            plans.set(c.plan.id, { plan: c.plan, scope: owner });
+            for (const a of c.plan.items)
+              pending.set(a.id, { action: a, scope: owner });
+          }
+        return extra;
+      }
+
       if (/ai hen|hen tra hom nay|lich hom nay/.test(q)) {
         const details = await Promise.all(
           customers.map((c) => store.getCustomer(c.id)),
@@ -387,6 +438,72 @@ export function createAgentMock(
         },
       );
     },
+    async confirmPlan(id: string, raw: ConfirmPlan): Promise<PlanResult> {
+      finance.writable();
+      const p = plans.get(id);
+      if (!p || p.scope !== (await scope()))
+        throw new Error("Không tìm thấy kế hoạch.");
+      const input = ConfirmPlan.parse(raw),
+        ids = p.plan.items.map((a) => a.id);
+      if (
+        input.itemIds.some((id) => !ids.includes(id)) ||
+        Object.keys(input.edits ?? {}).some((id) => !input.itemIds.includes(id))
+      )
+        throw new Error("Mục không thuộc kế hoạch.");
+      const results: ConfirmResult[] = [],
+        failed: PlanResult["failed"] = [];
+      for (const itemId of input.itemIds) {
+        try {
+          results.push(
+            await this.confirmAction(itemId, input.edits?.[itemId] ?? {}),
+          );
+        } catch (e) {
+          failed.push({
+            itemId,
+            error: e instanceof Error ? e.message : "Chưa xác nhận được.",
+          });
+        }
+      }
+      return {
+        results,
+        failed,
+        undo: {
+          entryIds: p.plan.items.flatMap((a) => {
+            const r = pending.get(a.id)?.result;
+            return r?.undo ? [r.undo.entryId] : [];
+          }),
+        },
+      };
+    },
+    async undoPlan(id: string) {
+      finance.writable();
+      const p = plans.get(id);
+      if (!p || p.scope !== (await scope()))
+        throw new Error("Không tìm thấy kế hoạch.");
+      const entryIds: string[] = [],
+        failed: { entryId: string; error: string }[] = [];
+      for (const a of p.plan.items) {
+        const r = pending.get(a.id)?.result;
+        if (r?.undo) {
+          try {
+            const e = (
+              await store.getCustomer(r.entry!.customerId)
+            ).entries.find((e) => e.id === r.undo!.entryId);
+            if (!e?.voidedAt)
+              await store.voidEntry(r.undo.entryId, {
+                reason: "Hoàn tác kế hoạch",
+              });
+            entryIds.push(r.undo.entryId);
+          } catch {
+            failed.push({
+              entryId: r.undo.entryId,
+              error: "Chưa hoàn tác được.",
+            });
+          }
+        }
+      }
+      return { entryIds, failed };
+    },
     async confirmAction(
       id: string,
       body: ConfirmAction,
@@ -484,7 +601,16 @@ export function createAgentMock(
             summary: "Đã thêm đối tác.",
             party: await store.createCustomer(a.party),
           };
-        else throw new Error("Thao tác mock này chưa sẵn sàng.");
+        else if (a.cash)
+          result = {
+            ...result,
+            cash: await finance.updateCash(a.cash),
+            summary: "Đã cập nhật tiền mặt.",
+          };
+        else if (a.void) {
+          await store.voidEntry(a.void.entryId, { reason: a.void.reason });
+          result.summary = "Đã hủy giao dịch.";
+        } else throw new Error("Thao tác mock này chưa sẵn sàng.");
         p.result = result;
         return result;
       })();

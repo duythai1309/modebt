@@ -65,7 +65,7 @@ it("viewer gets read cards and cannot propose or confirm writes; reminder confir
   const a = (await m.agent(request("Nhắc Quán cơm Bình Dân"))).actions[0];
   const before = (await m.getReports()).totalOutstanding;
   const r = await m.confirmAction(a.id, {
-    message: "Anh/chị kiểm tra khoản 70.000đ giúp em nhé.",
+    message: "Bạn kiểm tra khoản 70.000đ giúp em nhé.",
   });
   expect(r.reminder?.message).toContain("70.000đ");
   expect(r.entry).toBeUndefined();
@@ -154,3 +154,60 @@ it("image mock returns a typed document and pending supplier purchase; confirmat
   expect((await m.getReports()).totalPayable).toBe(before + 600000);
   expect((await m.confirmAction(a.id, {})).entry?.id).toBe(result.entry?.id);
 });
+
+it("plan selection, retries, scoped IDs and batch undo are safe in the demo ledger", async () => {
+  const m = createMobileMock(() => new Date(instant));
+  await m.seedDemo();
+  const before = (await m.getReports()).totalPayable;
+  const r = await m.agent(request("Lập kế hoạch trả nhà cung cấp"));
+  const c = r.cards.find((c) => c.type === "plan");
+  expect(c?.type).toBe("plan");
+  if (c?.type !== "plan") return;
+  expect(c.plan.items.length).toBeGreaterThan(1);
+  const ids = [c.plan.items[0].id];
+  await expect(
+    m.confirmPlan(c.plan.id, {
+      itemIds: ["00000000-0000-4000-8000-000000000099"],
+    }),
+  ).rejects.toThrow();
+  const result = await m.confirmPlan(c.plan.id, { itemIds: ids });
+  expect(result.results).toHaveLength(1);
+  expect(result.failed).toEqual([]);
+  const again = await m.confirmPlan(c.plan.id, { itemIds: ids });
+  expect(again.results[0].entry?.id).toBe(result.results[0].entry?.id);
+  expect((await m.getReports()).totalPayable).toBe(
+    before - result.results[0].entry!.amount,
+  );
+  await m.undoPlan(c.plan.id);
+  await m.undoPlan(c.plan.id);
+  expect((await m.getReports()).totalPayable).toBe(before);
+  const other = createMobileMock(() => new Date(instant));
+  await expect(
+    other.confirmPlan(c.plan.id, { itemIds: ids }),
+  ).rejects.toThrow();
+});
+it.each([
+  "Hôm nay nên thu ai trước?",
+  "Chốt sổ cuối ngày",
+  "Đối chiếu với Quán cơm Bình Dân",
+  "Tuần tới có đủ tiền không",
+  "Dọn sổ giúp mình",
+  "Xếp hạng khách",
+  "Dự báo dòng tiền",
+  "Tuổi khoản chưa thu",
+  "Lời lỗ tháng này",
+  "So sánh tuần",
+  "Tìm giao dịch",
+])(
+  "new skill/read mock %s has no suggestion chips or premature write",
+  async (text) => {
+    const m = createMobileMock(() => new Date(instant));
+    await m.seedDemo();
+    const before = await m.getReports();
+    const r = await m.agent(request(text));
+    expect(r.cards.length).toBeGreaterThan(0);
+    expect(r.suggestions).toEqual([]);
+    expect(r.reply).not.toMatch(/Anh\/chị|(?<![\p{L}])nợ(?![\p{L}])|Đã ghi/iu);
+    expect((await m.getReports()).totalPayable).toBe(before.totalPayable);
+  },
+);

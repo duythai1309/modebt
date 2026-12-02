@@ -145,6 +145,9 @@ export async function runAgent(
         ctx,
         ledger,
       );
+      if (loaded && call.function.name === "propose_plan")
+        for (const card of response.cards)
+          if (card.type === "plan") card.plan.skill = loaded;
       outputs.push(response);
       if (!answer) answer = { ...response, usedAi: true };
       else {

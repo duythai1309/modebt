@@ -405,7 +405,7 @@ export function createMock(now: () => Date = () => new Date()) {
         events: [...calendar.overdue, ...calendar.events], customers: parties,
         openCustomerIds: promises.filter(p => p.status === "open").map(p => p.customerId),
         cash: { total: 0, updatedAt: null }, pendingCount: 0, weekly: todoWeek(entries, today),
-      }, today);
+      }, today, { remind: false }); // web: không còn tính năng nhắc khách
       return { ...plan, usedAi: false, generatedAt: new Date().toISOString() };
     },
     async getCalendar(from: string, to: string): Promise<CalendarResponse> {
