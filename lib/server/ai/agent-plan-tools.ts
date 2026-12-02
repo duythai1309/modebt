@@ -96,15 +96,16 @@ export const extraDescriptions = {
     "Tra giao dịch có bộ lọc ngày/tên/loại/số tiền; tối đa 30, không tự suy ra số dư toàn sổ từ danh sách này.",
   get_profit: "Doanh thu/giá vốn/lời đúng kỳ, nói rõ nếu chỉ có tổng tháng.",
   get_aging: "Phân bổ phần chưa thanh toán FIFO theo 4 nhóm tuổi.",
-  rank_parties: "Xếp hạng theo số dư, trễ hạn, rủi ro hoặc lỡ hẹn.",
+  rank_parties:
+    "Danh sách AI CÒN chưa thanh toán (khách, role customer) hoặc mình còn phải trả ai (nhà cung cấp, role supplier) và bao nhiêu, xếp theo số dư, trễ hạn, rủi ro hoặc lỡ hẹn (vd 'những ai còn nợ tôi và bao nhiêu', 'khách nào chưa thu nhiều nhất').",
   compare_periods: "So sánh kỳ này với kỳ trước, code tính chênh lệch.",
   cashflow_forecast:
     "Dự báo tiền theo ngày từ hẹn thu và hạn trả, dự thu có điều kiện.",
   run_skill:
-    "Chạy kỹ năng code: ưu tiên thu, kế hoạch trả NCC, chốt sổ. Mọi tiền/thứ tự do code tính.",
+    "Chạy kỹ năng code. collect_priority: hôm nay/ngày mai nên làm gì, nên thu ai trước; supplier_payment_plan: lập kế hoạch trả nhà cung cấp theo tiền đang có; end_of_day_close: chốt sổ cuối ngày. Mọi tiền/thứ tự do code tính.",
   load_skill: `Đọc hướng dẫn kỹ năng rồi dùng các tool được cho phép: ${JSON.stringify(promptSkills)}`,
   propose_plan:
-    "Đề xuất tối đa 10 thao tác đã được người dùng yêu cầu, không ghi sổ. params phải theo schema tool ghi, hoặc commandText nguyên văn người dùng.",
+    "CHỈ khi người dùng yêu cầu từ 2 thao tác trở lên: đề xuất tối đa 10 thao tác, không ghi sổ. Một giao dịch đơn (kể cả khách mới) thì dùng record_entry. params phải theo schema tool ghi, hoặc commandText nguyên văn người dùng.",
 };
 export async function executeExtra(
   tool: keyof typeof extraSchemas,
@@ -129,6 +130,9 @@ export async function executeExtra(
   }
   if (tool === "run_skill") {
     const { name, args } = extraSchemas.run_skill.parse(raw);
+    // Models fill optional money slots with 0 meaning "not given"; treat them as absent.
+    if (args.reserve === 0) delete args.reserve;
+    if (args.countedCash === 0) delete args.countedCash;
     const text = req.messages.at(-1)!.text;
     const asksForDate = /ngày nào|bao nhiêu/.test(
       req.messages.at(-2)?.text ?? "",
@@ -142,7 +146,14 @@ export async function executeExtra(
           .find((r) => r && "name" in r)
       : null;
     const requested = round14Intent(text) ?? previous;
-    if (!requested || !("name" in requested) || requested.name !== name)
+    // Ranking who to collect from only reads the ledger, so the model may choose it for free
+    // phrasing ("ngày mai nên làm gì"); skills that prepare changes still need the request.
+    const readOnly = name === "collect_priority" && !args.createPromises;
+    if (readOnly) delete args.dueDate;
+    if (
+      !readOnly &&
+      (!requested || !("name" in requested) || requested.name !== name)
+    )
       throw new Error(
         "Bạn cần yêu cầu đúng kỹ năng trước khi chuẩn bị kế hoạch.",
       );

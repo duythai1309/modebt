@@ -70,3 +70,12 @@ it("answers capital questions from the code-computed summary (vòng 11)", async 
   expect(week.cards[0]).toMatchObject({ title: "7 ngày tới", rows: [{}, {}, {}, { label: "Còn thiếu", amount: 500_000 }] });
   expect(week.actions).toEqual([]);
 });
+
+it("takes only the name from a spoken 'X đang mua lợ 200 nghìn'", () => {
+  const r = mockAgent(
+    { source: "voice", messages: [{ role: "user", text: "Thanh Thu đang mua lợ 200 nghìn tiền nước ngọt." }] },
+    { now: "2026-12-02T03:00:00Z", parties: [], entries: [], promises: [], figures: [] } as never,
+    { tool: "record_entry" },
+  );
+  expect(r.actions[0]?.entry).toMatchObject({ partyName: "Thanh Thu", amount: 200000 });
+});

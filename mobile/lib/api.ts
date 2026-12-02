@@ -74,9 +74,10 @@ export function createApi(
     onEvent?: (event: AgentImageEvent) => void,
   ): Promise<T> {
     const accessToken = await token();
-    const headers: Record<string, string> = {
-      Authorization: `Bearer ${accessToken}`,
-    };
+    // Chuỗi rỗng = dùng chung phiên cookie của sổ web (cùng tên miền), không gửi Bearer.
+    const headers: Record<string, string> = accessToken
+      ? { Authorization: `Bearer ${accessToken}` }
+      : {};
     if (onEvent && typeof window !== "undefined")
       headers.Accept = "application/x-ndjson";
     if (!multipart) headers["Content-Type"] = "application/json";

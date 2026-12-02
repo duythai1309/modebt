@@ -19,8 +19,8 @@ import type {
   ScanResponse,
   AskBuyResponse,
 } from "../shared/contracts";
-import { api, MOCK } from "./client";
-import { ensureSession, supabase } from "./session";
+import { api, apiToken, MOCK } from "./client";
+import { supabase } from "./session";
 import { today } from "./format";
 import { draftFromParsed, emptyDraft, type Draft, roleForKind } from "./draft";
 export { emptyDraft, type Draft } from "./draft";
@@ -68,7 +68,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     setError("");
     try {
-      if (!MOCK) await ensureSession();
+      if (!MOCK) await apiToken();
       const [shop, customers, suppliers, reports, membership] =
         await Promise.all([
           api.getShop(),

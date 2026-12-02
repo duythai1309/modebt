@@ -77,3 +77,17 @@ describe("agentIntent (round 12)", () => {
     expect(agentIntent("Cô Lan hẹn bao giờ trả?")).toBe("get_party");
   });
 });
+
+it("corrects the amount of a spoken command the AI turned into a proposal", () => {
+  const r = resolveTurn(
+    [
+      { role: "user", text: "Thanh Thu đang mua lợ 200 nghìn tiền nước ngọt." },
+      { role: "assistant", text: "Mình đã chuẩn bị ghi Thanh Thu mua chịu 200.000đ.\n[Đề xuất chờ xác nhận: Ghi Thanh Thu mua chịu 200.000đ]" },
+      { role: "user", text: "Sửa thành 250 nghìn giúp mình" },
+    ],
+    [],
+  );
+  expect(r).toMatchObject({ type: "command", changed: true });
+  expect((r as { text: string }).text).toContain("250 nghìn");
+  expect((r as { text: string }).text).toContain("Thanh Thu");
+});

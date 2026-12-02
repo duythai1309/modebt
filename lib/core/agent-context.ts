@@ -39,7 +39,13 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function lastUserCommand(history: AgentMessage[]): string | null {
   for (let i = history.length - 1; i >= 0; i--) {
     const m = history[i];
-    if (m.role === "user" && agentIntent(digitizeVi(m.text))) return digitizeVi(m.text);
+    // A command is either recognised by keywords or was turned into a proposal by the AI
+    // (the client marks those turns with "[Đề xuất chờ xác nhận: …]", e.g. "X đang mua lợ 200k").
+    const proposed =
+      history[i + 1]?.role === "assistant" &&
+      history[i + 1].text.includes("[Đề xuất chờ xác nhận");
+    if (m.role === "user" && (proposed || agentIntent(digitizeVi(m.text))))
+      return digitizeVi(m.text);
   }
   return null;
 }
@@ -55,7 +61,9 @@ function insertName(command: string, name: string): string {
   const m = command.match(
     /^(\s*(?:ghi(?:\s+cho)?|nhắc|hẹn|nhận tiền(?:\s+từ)?|thu tiền(?:\s+của)?|trả(?:\s+tiền(?:\s+cho)?)?|bán chịu(?:\s+cho)?)\s+)/iu,
   );
-  return m ? m[1] + name + " " + command.slice(m[1].length) : name + " " + command;
+  return m
+    ? m[1] + name + " " + command.slice(m[1].length)
+    : name + " " + command;
 }
 
 /** Resolve pronouns against the most recent turn that names parties. */
@@ -76,8 +84,7 @@ function resolvePronoun(
         (p) => normalizeVi(p.name.split(/\s+/)[0]) === honorific,
       );
     if (supplierWord) found = found.filter((p) => p.role === "supplier");
-    if (found.length === 1)
-      return text.replace(PRONOUN, found[0].name);
+    if (found.length === 1) return text.replace(PRONOUN, found[0].name);
     if (found.length > 1)
       return {
         type: "ask",
@@ -113,16 +120,15 @@ function applyCorrection(
   let out = previous;
   let changed = false;
   // New amount: what follows "mà (là)", otherwise the first amount said.
-  const afterMa = correction.match(/(?<![\p{L}])mà\s+(?:là\s+)?(.+)$/iu)?.[1] ?? correction;
+  const afterMa =
+    correction.match(/(?<![\p{L}])mà\s+(?:là\s+)?(.+)$/iu)?.[1] ?? correction;
   const amount = afterMa.replace(DATE, " ").match(AMOUNT)?.[0];
   const oldAmount = previous.replace(DATE, " ").match(AMOUNT)?.[0];
   if (amount && !DATE.test(amount)) {
     let next = amount.trim();
     const unit = oldAmount?.match(/[^\d.,\s].*$/u)?.[0];
     if (unit && /^\d+(?:[.,]\d+)*$/.test(next)) next += " " + unit;
-    out = oldAmount
-      ? out.replace(oldAmount, next)
-      : out + " " + next;
+    out = oldAmount ? out.replace(oldAmount, next) : out + " " + next;
     changed = true;
   }
   const date = correction.match(DATE)?.[0];
@@ -133,13 +139,19 @@ function applyCorrection(
   }
   // New name: a ledger party not negated with "không phải".
   const negated = new Set(
-    [...correction.matchAll(/không phải\s+([^,.;]+?)(?:\s+mà\b|[,.;]|$)/giu)].flatMap(
-      (x) => partiesIn(x[1], parties).map((p) => p.id),
-    ),
+    [
+      ...correction.matchAll(/không phải\s+([^,.;]+?)(?:\s+mà\b|[,.;]|$)/giu),
+    ].flatMap((x) => partiesIn(x[1], parties).map((p) => p.id)),
   );
-  const named = partiesIn(correction, parties).filter((p) => !negated.has(p.id));
+  const named = partiesIn(correction, parties).filter(
+    (p) => !negated.has(p.id),
+  );
   const before = partiesIn(previous, parties);
-  if (named.length === 1 && before.length === 1 && named[0].id !== before[0].id) {
+  if (
+    named.length === 1 &&
+    before.length === 1 &&
+    named[0].id !== before[0].id
+  ) {
     out = replaceName(out, before[0].name, named[0].name);
     changed = true;
   }
@@ -149,7 +161,9 @@ function applyCorrection(
 /** Split "ghi Cô Lan mua chịu 50k và Chị Hoa trả 100k" into separate commands (max 2). */
 export function splitCommands(text: string, parties: Party[]): string[] | null {
   const pieces = text
-    .split(/\s*[,;]\s*(?:(?:và|rồi|xong|với lại)\s+)?|\s+(?:và|rồi|xong|với lại)\s+/iu)
+    .split(
+      /\s*[,;]\s*(?:(?:và|rồi|xong|với lại)\s+)?|\s+(?:và|rồi|xong|với lại)\s+/iu,
+    )
     .map((p) => p?.trim())
     .filter((p): p is string => !!p);
   if (pieces.length < 2) return null;
@@ -165,15 +179,26 @@ export function splitCommands(text: string, parties: Party[]): string[] | null {
     if (!intent || !WRITE.has(intent)) {
       // "Chị Hoa trả 100k" has no leading verb but reads as a payment;
       // "nhắc Cô Lan và Chị Hoa" repeats the previous verb.
-      if (named.length === 1 && amount && /\b(tra|mua chiu|lay|thanh toan)\b/.test(said))
+      if (
+        named.length === 1 &&
+        amount &&
+        /\b(tra|mua chiu|lay|thanh toan)\b/.test(said)
+      )
         commands.push(piece);
-      else if (named.length === 1 && !amount && commands.length && /^nhac\b/.test(normalizeVi(commands.at(-1)!)) && said.length <= normalizeVi(named[0].name).length + 6)
+      else if (
+        named.length === 1 &&
+        !amount &&
+        commands.length &&
+        /^nhac\b/.test(normalizeVi(commands.at(-1)!)) &&
+        said.length <= normalizeVi(named[0].name).length + 6
+      )
         commands.push("nhắc " + piece);
       else if (named.length || amount) return null;
       continue;
     }
     if (named.length === 1) commands.push(piece);
-    else if (lastParty && amount) commands.push(insertName(piece, lastParty.name));
+    else if (lastParty && amount)
+      commands.push(insertName(piece, lastParty.name));
     else return null; // e.g. ", hẹn thứ 6 trả" belongs to the first command
   }
   return commands.length ? commands.slice(0, MAX_ACTIONS) : null;
@@ -207,18 +232,40 @@ export function resolveTurn(
     const before = partiesIn(previous, parties);
     const prevIntent = agentIntent(previous);
     const askedName = /doi tac nao|khach nao|ten (khach|doi tac)|cho ai/.test(
-      normalizeVi(history.at(-1)?.role === "assistant" ? history.at(-1)!.text : ""),
+      normalizeVi(
+        history.at(-1)?.role === "assistant" ? history.at(-1)!.text : "",
+      ),
     );
     const onlyName =
       named.length === 1 &&
-      normalizeVi(command).replace(/[^\p{L}\d ]/gu, "").trim().length <=
+      normalizeVi(command)
+        .replace(/[^\p{L}\d ]/gu, "")
+        .trim().length <=
         normalizeVi(named[0].name).length + 12;
-    if (named.length === 1 && prevIntent && WRITE.has(prevIntent) && !before.length && (askedName || onlyName))
+    if (
+      named.length === 1 &&
+      prevIntent &&
+      WRITE.has(prevIntent) &&
+      !before.length &&
+      (askedName || onlyName)
+    )
       command = insertName(previous, named[0].name);
-    else if (named.length === 1 && before.length === 1 && prevIntent && !WRITE.has(prevIntent))
+    else if (
+      named.length === 1 &&
+      before.length === 1 &&
+      prevIntent &&
+      !WRITE.has(prevIntent)
+    )
       // "thế còn Chị Hoa?" after "Cô Lan còn bao nhiêu?"
       command = replaceName(previous, before[0].name, named[0].name);
-    else if (!named.length && before.length === 1 && prevIntent && WRITE.has(prevIntent) && /^\d/.test(s) && !AMOUNT.test(previous.replace(DATE, " ")))
+    else if (
+      !named.length &&
+      before.length === 1 &&
+      prevIntent &&
+      WRITE.has(prevIntent) &&
+      /^\d/.test(s) &&
+      !AMOUNT.test(previous.replace(DATE, " "))
+    )
       command = previous + " " + text;
   }
   const split = splitCommands(command, parties);

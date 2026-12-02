@@ -34,7 +34,8 @@ const tools = {
     "Xem số dư, phải thu/phải trả và rủi ro của MỘT đối tác cụ thể (vd 'số dư của X', 'X còn bao nhiêu').",
   list_due:
     "Danh sách khoản SẮP ĐẾN HẠN hoặc quá hạn: khách hẹn trả và tiền phải trả nhà cung cấp (vd 'hôm nay ai hẹn trả', 'tuần này cần trả bao nhiêu', 'sắp tới phải trả ai').",
-  get_reports: "Tổng chưa thu và cần trả",
+  get_reports:
+    "CHỈ hai con số tổng của cả sổ: tổng chưa thu và tổng cần trả. Hỏi ai còn chưa thanh toán/bao nhiêu thì dùng rank_parties; hỏi nên làm gì/thu ai trước thì dùng run_skill collect_priority.",
   get_cash: "Xem tiền mặt và tài khoản",
   get_weekly:
     "Tóm tắt những gì ĐÃ diễn ra trong tuần (đã bán chịu, đã thu, đã trả). Không dùng cho câu hỏi về khoản sắp phải trả/sắp thu.",
@@ -237,7 +238,8 @@ async function executeSingle(
   }
   return mockAgent(single, ledger, {
     tool,
-    partyName: writeNames.has(tool) ? undefined : partyName,
+    // Safe for writes too: partyName was checked above to appear verbatim in the person's words.
+    partyName,
     entryKind,
   });
 }

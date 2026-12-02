@@ -162,7 +162,7 @@ it("excludes propose_plan for viewers and bundles all three prompt skills", () =
     );
     expect(skillTools(name).length).toBeGreaterThan(1);
   }
-  expect(AGENT_PERSONA).toContain("Xưng mình, gọi bạn");
+  expect(AGENT_PERSONA).toContain('Xưng "mình", gọi người dùng là "bạn"');
 });
 
 it("builds a validated plan from the user's own command without executing a write", async () => {

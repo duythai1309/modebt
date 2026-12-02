@@ -373,7 +373,10 @@ export class AgentSession {
     try {
       const messages = turns.map((t) => ({
         role: t.role,
-        text: (t.role === "user" ? t.text : t.response.reply).slice(0, 1000),
+        text: (t.role === "user" ? t.text : historyText(t.response)).slice(
+          0,
+          1000,
+        ),
       }));
       let response: AgentResponse;
       if (image) {
@@ -599,4 +602,24 @@ export class AgentSession {
     this.loading = undefined;
     if (this.snapshot.busy) this.publish({ busy: false });
   }
+}
+
+/** What an earlier AI turn showed, as text for the next request: the reply plus the proposals
+ * and any document read by OCR, so "ghi luôn hoá đơn đó" after a photo or voice turn has context. */
+export function historyText(r: AgentResponse): string {
+  const parts = [r.reply];
+  for (const c of r.cards)
+    if (c.type === "document") {
+      const d = c.doc;
+      parts.push(
+        `[Hoá đơn đã đọc: người bán ${d.seller.name.value ?? "?"}, tổng ${d.total.value ?? "?"}đ` +
+          (d.issueDate.value ? `, ngày ${d.issueDate.value}` : "") +
+          `, ${d.items.length} dòng hàng]`,
+      );
+    }
+  if (r.actions.length)
+    parts.push(
+      `[Đề xuất chờ xác nhận: ${r.actions.map((a) => a.title).join("; ")}]`,
+    );
+  return parts.join("\n");
 }

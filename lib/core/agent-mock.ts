@@ -223,7 +223,7 @@ export function mockAgent(
         "",
       )
       .split(
-        /\s+(?:mua chịu|đã trả|trả|thanh toán|hẹn|vào thứ|thứ\s+\d|cuối tháng|\d)/iu,
+        /\s+(?:đang\s|mua\s|lấy\s|mua chịu|đã trả|trả|thanh toán|hẹn|vào thứ|thứ\s+\d|cuối tháng|\d)/iu,
       )[0]
       .trim();
   if (!hints.partyName && kind === "purchase")

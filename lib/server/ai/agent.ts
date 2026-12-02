@@ -103,6 +103,7 @@ export async function runAgent(
   let answer: AgentResponse | undefined;
   const seen = new Set<string>();
   let loaded: PromptSkillName | undefined;
+  let retried = false;
   const outputs: unknown[] = [];
   try {
     for (let step = 0; step < (loaded ? 6 : 4); step++) {
@@ -118,10 +119,37 @@ export async function runAgent(
       });
       const message = completion.choices[0]?.message;
       const call = message?.tool_calls?.[0];
-      if (message?.content && !message.tool_calls?.length && loaded && answer) {
-        const text = verifiedWording(message.content, outputs);
-        // Only verified tool facts may reach a final skill explanation.
-        if (text) answer.reply = text;
+      if (message?.content && !message.tool_calls?.length) {
+        // The model writes the final answer (or small talk) itself; only wording whose numbers
+        // and dates come from tool outputs may reach the person, otherwise the template stays.
+        // Numbers from this conversation (what the person said, or an earlier proposal / OCR
+        // read shown to them) may be repeated back; anything else must come from a tool.
+        const said = req.messages.map((m) => m.text);
+        const text = verifiedWording(message.content, [...outputs, ...said]);
+        // Saying "đã chuẩn bị / bấm Xác nhận" without any proposal would be a false claim.
+        const falseClaim =
+          !!text &&
+          /chuẩn bị|bấm Xác nhận/iu.test(text) &&
+          !answer?.actions.length &&
+          !answer?.cards.some((c) => c.type === "plan");
+        if (text && !falseClaim) {
+          if (answer) answer.reply = text;
+          else answer = { ...agentReply(text), usedAi: true };
+        } else if (!retried) {
+          // One retry: tell the model why, so it calls a tool instead of the template winning.
+          retried = true;
+          console.warn("agent: model wording rejected", { falseClaim });
+          messages.push(
+            { role: "assistant", content: message.content },
+            {
+              role: "system",
+              content: falseClaim
+                ? "Chưa có đề xuất nào vì bạn chưa gọi công cụ. Hãy gọi công cụ ghi phù hợp (vd record_entry với commandText là lệnh đầy đủ của người dùng) rồi mới nói đã chuẩn bị."
+                : "Câu trả lời vừa rồi có số tiền/ngày không có trong kết quả công cụ hoặc lời người dùng. Hãy gọi công cụ phù hợp rồi trả lời lại, chỉ dùng số liệu từ đó.",
+            },
+          );
+          continue;
+        } else console.warn("agent: model wording rejected");
       }
       if (
         !message ||
@@ -145,13 +173,30 @@ export async function runAgent(
       const key = call.function.name + call.function.arguments;
       if (seen.has(key)) break;
       seen.add(key);
-      const response = await executeAgentTool(
-        call.function.name,
-        JSON.parse(call.function.arguments),
-        req,
-        ctx,
-        ledger,
-      );
+      let response: AgentResponse;
+      try {
+        response = await executeAgentTool(
+          call.function.name,
+          JSON.parse(call.function.arguments),
+          req,
+          ctx,
+          ledger,
+        );
+      } catch (error) {
+        // A rejected tool call goes back to the model as a tool error so it can pick another
+        // tool or ask the person, instead of discarding the whole turn.
+        messages.push(message, {
+          role: "tool",
+          tool_call_id: call.id,
+          content: JSON.stringify({
+            error:
+              error instanceof Error
+                ? error.message
+                : "Không chạy được công cụ.",
+          }),
+        });
+        continue;
+      }
       if (loaded && call.function.name === "propose_plan")
         for (const card of response.cards)
           if (card.type === "plan") card.plan.skill = loaded;
@@ -192,17 +237,25 @@ export async function runAgent(
         }),
       });
       if (
-        call.function.name === "run_skill" ||
+        // run_skill continues so the model can explain the computed result in its own words.
         call.function.name === "propose_plan" ||
         answer.actions.length >= MAX_ACTIONS
       )
         break;
     }
-  } catch {
-    /* Keep completed tools, otherwise use the deterministic interpreter. */
+  } catch (error) {
+    // Keep completed tools, otherwise use the deterministic interpreter; log so production
+    // failures are visible instead of silently turning every answer into a template.
+    console.error("agent: model loop failed", error);
   }
-  if (!r14 && intent && writeNames.has(intent) && !answer?.actions.length)
-    return Object.assign(await fallback(), { modelCalls });
+  // The keyword interpreter only replaces the model's answer when the model proposed no write
+  // and the interpreter produces a real proposal ("ghi X mua chịu 150k"); otherwise a keyword
+  // false positive ("chưa trả bao nhiêu") would override a correct ledger answer.
+  if (!r14 && intent && writeNames.has(intent) && !answer?.actions.length) {
+    const deterministic = await fallback();
+    if (deterministic.actions.length || !answer)
+      return Object.assign(deterministic, { modelCalls });
+  }
   if (answer) {
     answer.actions = answer.actions.slice(0, MAX_ACTIONS);
     return Object.assign(answer, { modelCalls });
