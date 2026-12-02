@@ -27,3 +27,9 @@ Theo phản hồi chủ sản phẩm: bỏ khối tròn/mặt trắng, chuyển 
 - `/illustrations/mascot-preview.html` hiện hiển thị bản đô la này. Ở kích thước nhỏ có thể dùng ảnh động 112×64 hoặc 84×48; avatar tĩnh 48×48.
 
 Đã kiểm tra chuyển động xoay và chế độ giảm chuyển động trong Chrome. Các phương án trước vẫn được giữ riêng để đối chiếu.
+
+## Bản đô la hoạt hình (cartoon)
+
+- `/illustrations/dollar-mascot-cartoon.png`: PNG RGBA 1254×1254, nền trong suốt; dấu `$` magenta có mắt to, biểu cảm tinh nghịch, găng tay trắng và giày tím. Minh họa 2D cartoon tạo bằng imagegen, giữ nguyên pixel/alpha bản gốc.
+- `/illustrations/dollar-mascot-cartoon-thinking.svg`: bọc PNG gốc bằng SVG tự chứa (data URI) để xoay như đồng xu, nhún và chạy ba chấm. Không cần tải tài nguyên ngoài; hỗ trợ giảm chuyển động. 224×128 viewBox, gợi ý hiển thị 112×64 hoặc 84×48.
+- Demo `/illustrations/mascot-preview.html` đang hiển thị lựa chọn cartoon mới nhất. Các bản trước giữ nguyên file riêng.
