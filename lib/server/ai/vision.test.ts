@@ -126,7 +126,9 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
         output_text: JSON.stringify(
           params.text.format.name === "classification"
             ? { type: "vat_invoice", handwritten: false }
-            : { ...raw(), handwritten: false, bbox: null },
+            : params.text.format.name === "money_regions"
+              ? { bbox: [] }
+              : { ...raw(), handwritten: false, bbox: null },
         ),
       };
     },
@@ -143,7 +145,7 @@ it("falls back after a pro transport timeout and keeps subsequent reads on the f
   );
   expect(result.doc?.total.value).toBe(truth.total);
   const models = create.mock.calls.map(([params]) => params.model);
-  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(3); // classify + summary + details
+  expect(models.filter((m) => m === "gpt-5.5")).toHaveLength(4); // classify + summary + details + early locate (vòng 16, huỷ khi không cần)
   expect(models.at(-1)).toBe("gpt-5.5");
 });
 
@@ -156,7 +158,9 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
     output_text: JSON.stringify(
       p.text.format.name === "classification"
         ? { type: "vat_invoice", handwritten: false }
-        : { ...misread, bbox: null },
+        : p.text.format.name === "money_regions"
+          ? { bbox: [] }
+          : { ...misread, bbox: null },
     ),
   }));
   const ai = {
@@ -169,7 +173,7 @@ it("repairs one misread number from the redundancy printed on the invoice, witho
     [],
     ai,
   );
-  expect(r.modelCalls).toBe(3); // classify + summary + details
+  expect(r.modelCalls).toBe(4); // classify + summary + details + early locate (vòng 16, huỷ khi không cần)
   expect(r.doc?.total.value).toBe(truth.total);
   expect(r.doc?.vatAmount.value).toBe(truth.vatAmount);
   expect(r.doc?.total.confidence).toBeLessThanOrEqual(0.75);
@@ -279,7 +283,9 @@ it("recovers malformed classification output without treating it as bad user inp
           : JSON.stringify(
               p.text.format.name === "classification"
                 ? { type: "vat_invoice", handwritten: false }
-                : { ...raw(), handwritten: false },
+                : p.text.format.name === "money_regions"
+                  ? { bbox: [] }
+                  : { ...raw(), handwritten: false },
             ),
     }),
   );
@@ -294,7 +300,7 @@ it("recovers malformed classification output without treating it as bad user inp
     ai,
   );
   expect(output.doc?.total.value).toBe(truth.total);
-  expect(output.modelCalls).toBe(4); // classify, classify retry, summary, items
+  expect(output.modelCalls).toBe(5); // classify, classify retry, summary, items, early locate
   expect(
     create.mock.calls.some(
       ([p]) => p.model === "gpt-5.5" && p.text.format.name === "classification",

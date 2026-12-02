@@ -406,7 +406,8 @@ const RULE_CELLS: Record<string, (key: string) => boolean> = {
   items_sum: (k) =>
     k.startsWith("items.") || ["subtotal", "nonTaxable", "total"].includes(k),
   vat_math: (k) => k === "subtotal" || k === "vatAmount",
-  total_math: (k) => ["subtotal", "nonTaxable", "vatAmount", "total"].includes(k),
+  total_math: (k) =>
+    ["subtotal", "nonTaxable", "vatAmount", "total"].includes(k),
   words_match: (k) => k === "total" || k === "totalInWords",
 };
 /** Below this raw model confidence a cell is always read twice and voted. */
@@ -511,7 +512,9 @@ export async function scanVision(
             reasoning: {
               effort: (name === "classification"
                 ? "none"
-                : name === "document" || name.startsWith("document_") || name === "book"
+                : name === "document" ||
+                    name.startsWith("document_") ||
+                    name === "book"
                   ? "medium"
                   : "low") as "none" | "low" | "medium",
             },
@@ -568,7 +571,10 @@ export async function scanVision(
         );
     }
     if (!r.output_text)
-      throw new HttpError(502, "Model chưa đọc được chứng từ. Bạn thử lại nhé.");
+      throw new HttpError(
+        502,
+        "Model chưa đọc được chứng từ. Bạn thử lại nhé.",
+      );
     const decode = (text: string) => {
       const first = text.indexOf("{"),
         last = text.lastIndexOf("}");
@@ -607,7 +613,7 @@ export async function scanVision(
       }
     }
   };
-  const locate = async (fields: string[]) =>
+  const locate = async (fields: string[], signal?: AbortSignal) =>
     (
       await read(
         z.object({ bbox: z.array(RegionSchema).max(105) }),
@@ -615,6 +621,9 @@ export async function scanVision(
         "Xác định vị trí các ô: " +
           fields.join("; ") +
           ". Chỉ trả bbox, field chỉ giữ mã ở trước dấu ngoặc, không kèm mô tả. Không đọc số hoặc tính toán. x,y là GÓC TRÊN TRÁI, KHÔNG phải tâm. width,height là kích thước. Tất cả tọa độ chuẩn hóa 0..1 trên ảnh xoay đúng chiều. Bao đủ chữ số đầu và cuối, sát MỘT ô. Không bao các ô lân cận. Dòng bằng chữ bao đủ mọi dòng. subtotal là ô Cộng tiền hàng, không lấy thành tiền dòng hàng. nonTaxable là phần không chịu thuế (giá chuyển quyền sử dụng đất).",
+        url,
+        "high",
+        signal,
       )
     ).bbox;
   let prepared: ReturnType<typeof prepareCropImage> | undefined;
@@ -713,9 +722,16 @@ export async function scanVision(
       ),
       new Promise<boolean>((r) => setTimeout(() => r(false), ms)),
     ]);
+  // Vòng 16: định vị ô tiền ngay từ đầu, song song với các lần đọc. Bước phân loại ảnh nhỏ có thể
+  // bỏ sót chữ viết tay; khi đó trước đây phải chờ lần đọc chính rồi mới định vị (~10 s nối tiếp).
+  // Không cần đọc lại (in máy, mọi phép tính khớp) thì huỷ lần gọi này.
+  const abortLocate = new AbortController();
+  const locating = locate(INVOICE_CELLS, abortLocate.signal);
+  locating.catch(() => undefined);
   const classified = await classifying.catch(() => null);
   if (classified?.type === "book") {
     abortExtract.abort();
+    abortLocate.abort();
     const earlyRegions = locate([
       "lines.0.amount, lines.1.amount, ... cho từng dòng giao dịch còn hiệu lực",
     ]).catch(() => []);
@@ -777,7 +793,7 @@ export async function scanVision(
   const speculative = new Map<string, Promise<string | null>>();
   const done = new Map<string, string | null>(); // speculative reads already finished
   const earlyRegions = classified?.handwritten
-    ? locate(INVOICE_CELLS)
+    ? locating
         .then((regions) => {
           const keys = new Set([
             ...Array.from({ length: 24 }, (_, i) => `items.${i}.amount`),
@@ -868,7 +884,9 @@ export async function scanVision(
     };
   let doc = checkDoc(structuredClone(original), shop, !original.handwritten);
   const warnings: string[] = [];
-  if (doc.handwritten || doc.checks.some((c) => !c.ok)) {
+  const needsRereads = doc.handwritten || doc.checks.some((c) => !c.ok);
+  if (!needsRereads) abortLocate.abort();
+  if (needsRereads) {
     const plan = planRereads(original, shop).filter((c) => c.reads > 0);
     const planned = new Map(plan.map((c) => [c.key, c.reads]));
     const originalValue = (key: string) =>
@@ -900,21 +918,10 @@ export async function scanVision(
       regions = earlyRegions
         ? await earlyRegions
         : plan.length
-          ? await locate(
-              plan.map(
-                (c) =>
-                  c.key +
-                  (c.key.startsWith("items.")
-                    ? " (" + original.items[Number(c.key.split(".")[1])].name + ")"
-                    : c.key === "totalInWords"
-                      ? ""
-                      : " (" +
-                        moneyCells(original).find((m) => m.key === c.key)!
-                          .label +
-                        ")"),
-              ),
-            )
+          ? await locating.catch(() => [])
           : [];
+      // Cells the early pass missed are lowered to "kiểm tra ảnh" below (same as the old
+      // handwritten path) instead of a second, serial locate.
     } catch {
       warnings.push("Chưa xác định được ô cần đọc lại — kiểm tra ảnh.");
     }
