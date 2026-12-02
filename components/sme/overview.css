@@ -1602,48 +1602,6 @@
 .ov-calendar-block .ov-viewbar button {
   padding-inline: 10px;
 }
-.ov-aging {
-  display: grid;
-  gap: 18px;
-}
-.ov-aging-body {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-}
-.ov-aging-donut {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-.ov-aging-donut > span {
-  width: 82px;
-  height: 82px;
-  border-radius: 50%;
-  background: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-.ov-aging-donut b {
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-}
-.ov-aging-donut small {
-  color: var(--ov-muted);
-  font-size: 13px;
-}
-.ov-aging .ov-legend-list {
-  font-size: 13px;
-}
-.ov .ov-aging .ov-link {
-  display: inline-flex;
-  align-items: center;
-}
 .ov-partner-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1864,4 +1822,60 @@
 .ov .ov-badge-count {
   background: var(--money-in);
   color: white;
+}
+
+/* Lịch là card cuối cột trái: khi cột phải dài hơn, các hàng của lưới giãn ra
+   lấp đầy card (như Google Calendar) thay vì để khoảng trắng dưới lưới. */
+@media (min-width: 1181px) {
+  .ov .ov-reference-main > .bc-col-stretch .ov-calendar-block {
+    display: flex;
+    flex-direction: column;
+  }
+  .ov .ov-reference-main > .bc-col-stretch .ov-calendar-block > .ov-cal {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .ov .ov-reference-main > .bc-col-stretch .ov-cal > .ov-grid {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .ov .ov-reference-main > .bc-col-stretch .ov-grid > .ov-grid-body {
+    flex: 1 1 auto;
+    grid-auto-rows: 1fr;
+  }
+  .ov .ov-reference-main.bc-measuring .ov-calendar-block,
+  .ov .ov-reference-main.bc-measuring .ov-calendar-block > .ov-cal,
+  .ov .ov-reference-main.bc-measuring .ov-cal > .ov-grid,
+  .ov .ov-reference-main.bc-measuring .ov-grid > .ov-grid-body {
+    flex-grow: 0;
+  }
+}
+
+/* Danh sách khoản trong cột lịch: tên đối tác không bị bóp còn một chữ mỗi
+   dòng. Card hẹp thì bớt cột "Tổng số dư" (số dư vẫn có ở trang đối tác). */
+.ov-calendar-block {
+  container-type: inline-size;
+}
+@container (min-width: 560px) {
+  .ov-calendar-block .ov-table td:first-child {
+    min-width: 168px;
+  }
+  .ov-calendar-block .ov-table td,
+  .ov-calendar-block .ov-table th {
+    padding-inline: 6px;
+  }
+  .ov-calendar-block .ov-table .ov-badge {
+    white-space: normal;
+  }
+}
+@container (min-width: 560px) and (max-width: 799px) {
+  .ov-calendar-block .ov-table td:first-child {
+    min-width: 140px;
+  }
+  .ov-calendar-block .ov-table th:nth-child(5),
+  .ov-calendar-block .ov-table td[data-label="Tổng số dư"] {
+    display: none;
+  }
 }

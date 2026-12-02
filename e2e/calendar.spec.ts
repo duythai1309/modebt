@@ -173,6 +173,10 @@ test("Lịch → Danh sách → Lịch: card lịch co lại, không còn khoả
       .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
       .click();
     await expect(page.locator(".ov-grid")).toBeVisible();
+    // Card "Tiền chưa thu nằm bao lâu" đã bỏ khỏi Tổng quan
+    await expect(
+      page.getByRole("heading", { name: "Tiền chưa thu nằm bao lâu" }),
+    ).toHaveCount(0);
     await expect
       .poll(gapUnderGrid, { message: `${width} ${sidebar} lúc đầu` })
       .toBeLessThan(40);

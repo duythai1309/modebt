@@ -326,10 +326,8 @@ export function OverviewPage() {
         className="ov-main ov-reference-main"
         leftClassName="ov-left"
         rightClassName="ov-side"
+        fillers={[]}
         wideQuery="(min-width: 1181px)"
-        fillers={[
-          { key: "aging", node: <AgingBlock reports={data.reports} /> },
-        ]}
         left={
           <section
             className="card ov-primary ov-calendar-block"
@@ -445,61 +443,6 @@ function BlockTitle({
       <h2 id={id}>{title}</h2>
       <p>{description}</p>
     </div>
-  );
-}
-
-function AgingBlock({ reports }: { reports: Reports }) {
-  const total =
-    reports.aging.d0_7 + reports.aging.d8_30 + reports.aging.d31plus;
-  const denominator = Math.max(1, total);
-  const first = (reports.aging.d0_7 / denominator) * 100;
-  const second = first + (reports.aging.d8_30 / denominator) * 100;
-  return (
-    <section className="card ov-aging" aria-labelledby="ov-aging-title">
-      <BlockTitle
-        id="ov-aging-title"
-        title="Tiền chưa thu nằm bao lâu"
-        description="Tính từ lần mua chịu cũ nhất."
-      />
-      <div className="ov-aging-body">
-        <div
-          className="ov-aging-donut"
-          style={{
-            background: total
-              ? `conic-gradient(var(--ov-a0) 0 ${first}%, var(--ov-a1) ${first}% ${second}%, var(--ov-a2) ${second}% 100%)`
-              : "#eee8ec",
-          }}
-          aria-label={`Tổng chưa thu ${formatVnd(total)}`}
-        >
-          <span>
-            <b>{compact(total)}</b>
-            <small>chưa thu</small>
-          </span>
-        </div>
-        <ul className="ov-legend-list">
-          {[
-            ["a0", "0–7 ngày", reports.aging.d0_7],
-            ["a1", "8–30 ngày", reports.aging.d8_30],
-            ["a2", "Trên 30 ngày", reports.aging.d31plus],
-          ].map(([key, label, value]) => (
-            <li key={key}>
-              <span>
-                <i className={`ov-sw ${key}`} aria-hidden="true" />
-                {label}
-              </span>
-              <b>{Math.round((Number(value) / denominator) * 100)}%</b>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="ov-small ov-muted">
-        {Math.round((reports.aging.d31plus / denominator) * 100)}% đã nằm ở
-        khách trên 30 ngày.{" "}
-        <Link className="ov-link" href="/customers">
-          Xem phải thu →
-        </Link>
-      </p>
-    </section>
   );
 }
 
