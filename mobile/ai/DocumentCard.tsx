@@ -58,6 +58,15 @@ export function DocumentCard({ doc }: { doc: ScanDoc }) {
   ].filter(Boolean) as string[];
   return (
     <View testID="document-card" style={box}>
+      {!!doc.pending?.length && (
+        <T
+          testID="document-pending"
+          accessibilityLiveRegion="polite"
+          style={{ fontSize: 12, color: A.warn }}
+        >
+          Đang kiểm tra lại…
+        </T>
+      )}
       <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
         <View style={iconBox}>
           <FileText size={20} color={A.brand} />
@@ -134,6 +143,11 @@ export function DocumentCard({ doc }: { doc: ScanDoc }) {
                   {it.amount !== null ? vnd(it.amount) : "—"}
                 </T>
               </View>
+              {doc.pending?.includes(`items.${i}.amount`) && (
+                <T style={{ fontSize: 11, color: A.warn }}>
+                  Đang kiểm tra lại…
+                </T>
+              )}
               {(it.qty !== null || it.unit || it.unitPrice !== null) && (
                 <T style={{ fontSize: 12, color: A.muted }}>
                   {[
@@ -162,17 +176,34 @@ export function DocumentCard({ doc }: { doc: ScanDoc }) {
       )}
 
       <View style={{ gap: 2 }}>
-        <Money label="Cộng tiền hàng" f={doc.subtotal} />
+        <Money
+          label="Cộng tiền hàng"
+          f={doc.subtotal}
+          pending={doc.pending?.includes("subtotal")}
+        />
         {doc.nonTaxable.value ? (
-          <Money label="Không chịu thuế GTGT" f={doc.nonTaxable} />
+          <Money
+            label="Không chịu thuế GTGT"
+            f={doc.nonTaxable}
+            pending={doc.pending?.includes("nonTaxable")}
+          />
         ) : null}
         {doc.vatAmount.value !== null || doc.vatRate.value !== null ? (
           <Money
             label={`Thuế GTGT${doc.vatRate.value !== null ? " " + pct(doc.vatRate.value) : ""}`}
             f={doc.vatAmount}
+            pending={
+              doc.pending?.includes("vatAmount") ||
+              doc.pending?.includes("vatRate")
+            }
           />
         ) : null}
-        <Money label="Tổng thanh toán" f={doc.total} strong />
+        <Money
+          label="Tổng thanh toán"
+          f={doc.total}
+          pending={doc.pending?.includes("total")}
+          strong
+        />
       </View>
       {doc.totalInWords.value ? (
         <T
@@ -185,6 +216,7 @@ export function DocumentCard({ doc }: { doc: ScanDoc }) {
           }}
         >
           Bằng chữ: {doc.totalInWords.value}
+          {doc.pending?.includes("totalInWords") ? " · Đang kiểm tra lại…" : ""}
         </T>
       ) : null}
 
@@ -261,10 +293,12 @@ function Money({
   label,
   f,
   strong,
+  pending,
 }: {
   label: string;
   f: DocField<number>;
   strong?: boolean;
+  pending?: boolean;
 }) {
   return (
     <View
@@ -281,12 +315,20 @@ function Money({
         marginTop: strong ? 4 : 0,
       }}
     >
-      <T
-        weight={strong ? "bold" : "regular"}
-        style={{ fontSize: strong ? 15 : 14, color: strong ? A.ink : A.muted }}
-      >
-        {label}
-      </T>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T
+          weight={strong ? "bold" : "regular"}
+          style={{
+            fontSize: strong ? 15 : 14,
+            color: strong ? A.ink : A.muted,
+          }}
+        >
+          {label}
+        </T>
+        {pending && (
+          <T style={{ fontSize: 11, color: A.warn }}>Đang kiểm tra lại…</T>
+        )}
+      </View>
       <T weight="bold" style={{ fontSize: strong ? 20 : 14 }}>
         {f.value !== null ? vnd(f.value) : "—"}
       </T>

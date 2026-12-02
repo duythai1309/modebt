@@ -42,10 +42,7 @@ export async function agentImageForm(uri: string) {
     }
     output = (await image.saveAsync({ format: SaveFormat.JPEG, compress: IMAGE_JPEG_QUALITY }))
       .uri;
-    const value =
-      Platform.OS === "web"
-        ? await (await fetch(output)).blob()
-        : new File(output);
+    const value = new File(output);
     if (!value.size || value.size > 8 * 1024 * 1024)
       throw new Error("Ảnh trống hoặc vượt 8 MB. Bạn chụp gần từng phần nhé.");
     const form = new FormData();

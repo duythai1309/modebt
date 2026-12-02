@@ -1,3 +1,4 @@
+import { readImageStream, ImageStreamError } from "./image-stream";
 import type {
   Customer,
   CustomerSummary,
@@ -40,6 +41,7 @@ import type {
   TodoResponse,
   AgentRequest,
   AgentResponse,
+  AgentImageEvent,
   ConfirmAction,
   ConfirmPlan,
   PlanResult,
@@ -69,11 +71,14 @@ export function createApi(
     multipart = false,
     externalSignal?: AbortSignal,
     timeoutMs = 45000,
+    onEvent?: (event: AgentImageEvent) => void,
   ): Promise<T> {
     const accessToken = await token();
     const headers: Record<string, string> = {
       Authorization: `Bearer ${accessToken}`,
     };
+    if (onEvent && typeof window !== "undefined")
+      headers.Accept = "application/x-ndjson";
     if (!multipart) headers["Content-Type"] = "application/json";
     const abort = new AbortController();
     const cancel = () => abort.abort();
@@ -92,6 +97,12 @@ export function createApi(
               : JSON.stringify(body),
         signal: abort.signal,
       });
+      if (
+        response.ok &&
+        onEvent &&
+        response.headers.get("Content-Type")?.includes("application/x-ndjson")
+      )
+        return (await readImageStream(response, onEvent, abort.signal)) as T;
       const data: unknown = await response.json().catch(() => null);
       if (!response.ok)
         throw new ApiError(
@@ -103,9 +114,10 @@ export function createApi(
             ? data.error
             : "Chưa xử lý được. Bạn thử lại nhé.",
         );
+      if (onEvent) onEvent({ stage: "final", response: data as AgentResponse });
       return data as T;
     } catch (e) {
-      if (e instanceof ApiError) throw e;
+      if (e instanceof ApiError || e instanceof ImageStreamError) throw e;
       if (typeof __DEV__ !== "undefined" && __DEV__)
         console.warn(
           "Lỗi kết nối Modebt:",
@@ -131,7 +143,11 @@ export function createApi(
         entryIds: string[];
         failed: { entryId: string; error: string }[];
       }>(`ai/agent/plans/${encodeURIComponent(id)}/undo`, "POST", {}),
-    agentImage: (form: FormData, signal?: AbortSignal) =>
+    agentImage: (
+      form: FormData,
+      signal?: AbortSignal,
+      onEvent?: (event: AgentImageEvent) => void,
+    ) =>
       request<AgentResponse>(
         "ai/agent/image",
         "POST",
@@ -139,6 +155,7 @@ export function createApi(
         true,
         signal,
         120000,
+        onEvent,
       ),
     agent: (body: AgentRequest, signal?: AbortSignal) =>
       request<AgentResponse>("ai/agent", "POST", body, false, signal),
