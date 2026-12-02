@@ -512,6 +512,7 @@ export type ProposedAction = {
   candidates: ActionCandidate[]; // > 0 khi tên mơ hồ / chưa có: client bắt chọn (hoặc "Tạo mới") trước khi xác nhận
   warnings: string[];            // "Số tiền lớn hơn số dư hiện tại 120.000đ", "Ngày hẹn đã qua"…
   expiresAt: string;
+  draft?: boolean;               // vòng 15: true = bản đọc nháp (NDJSON stage "draft"), KHÔNG được xác nhận
 };
 export type AgentCard =
   | Round14Card
@@ -595,6 +596,7 @@ export type ScanDoc = {
   handwritten: boolean;
   checks: DocCheck[];
   ledgerRole: PartyRole | null;    // supplier nếu cửa hàng là người mua, customer nếu cửa hàng là người bán, null nếu không rõ
+  pending?: string[];              // vòng 15: ô đang đọc lại ("total", "items.0.amount"); [] hoặc thiếu = xong
 };
 
 // POST /api/ai/agent/image  multipart: image (jpeg/png/webp/heic ≤ 8 MB), text? (lời kèm ảnh), messages? (JSON AgentMessage[])
@@ -680,3 +682,19 @@ export const ConfirmPlan = z.strictObject({
 });
 export type ConfirmPlan = z.infer<typeof ConfirmPlan>;
 export type PlanResult = { results: ConfirmResult[]; failed: { itemId: string; error: string }[]; undo: { entryIds: string[] } };
+
+
+// ===================== Round 15 — OCR + voice latency (progressive image endpoint) =====================
+// Brief: docs/briefs/2026-12-02-ocr-voice-latency.md
+// POST /api/ai/agent/image — mặc định KHÔNG đổi (1 JSON AgentResponse).
+// Header `Accept: application/x-ndjson` -> `Content-Type: application/x-ndjson`, mỗi dòng 1 AgentImageEvent:
+//   {"stage":"draft","response":AgentResponse}  bản đọc đầu (sau extraction + checkDoc). Card document có doc.pending
+//       (ô còn đang đọc lại, vd "total", "items.0.amount"); mọi ProposedAction có draft:true, KHÔNG được xác nhận
+//       (POST /api/ai/agent/actions/:id/confirm trả 409 với action nháp).
+//   {"stage":"final","response":AgentResponse}  sau khi kiểm tra lại; cùng dạng, pending: [], action xác nhận được (id mới).
+//   {"stage":"error","error":string}            lỗi sau khi đã gửi draft.
+//   Fast path (in máy + mọi check đạt, không cần đọc lại): chỉ gửi "final".
+// Giọng nói: POST /api/ai/transcribe nhận audio/webm;codecs=opus và audio/mp4 (m4a iOS); không đổi contract.
+export type AgentImageEvent =
+  | { stage: "draft" | "final"; response: AgentResponse }
+  | { stage: "error"; error: string };
