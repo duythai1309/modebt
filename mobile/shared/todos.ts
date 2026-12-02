@@ -27,6 +27,8 @@ export type TodoInput = {
 /** Khách quá hẹn tổng ≥ mức này mới gợi ý "Thu X để giảm vay". */
 export const HIGH_RATE = 2;
 export const BIG_OVERDUE = 500_000;
+/** Khách rủi ro vừa còn từ mức này trở lên cũng được gợi ý xin lời hẹn. */
+export const PROMISE_ASK_MIN = 1_000_000;
 export function todoWeek(entries: Entry[], today: string): TodoInput["weekly"] {
   const monday = shiftDay(today, -((new Date(today).getUTCDay() + 6) % 7));
   const week = { newCredit: 0, collected: 0 };
@@ -151,7 +153,14 @@ export function buildTodoPlan(input: TodoInput, today: string) {
   }
   const open = new Set(input.openCustomerIds);
   for (const p of input.customers
-    .filter((p) => p.risk.level === "high" && p.balance > 0 && !open.has(p.id))
+    .filter(
+      (p) =>
+        (p.risk.level === "high" ||
+          // Vòng 12: khách rủi ro vừa nhưng còn nhiều tiền (≥ 1 triệu) cũng cần xin lời hẹn.
+          (p.risk.level === "medium" && p.balance >= PROMISE_ASK_MIN)) &&
+        p.balance > 0 &&
+        !open.has(p.id),
+    )
     .sort((a, b) => b.balance - a.balance || a.id.localeCompare(b.id))
     .slice(0, 2)) {
     add(

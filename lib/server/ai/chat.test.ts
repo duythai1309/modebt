@@ -79,6 +79,7 @@ it("falls back for the four questions using sample shop figures", async () => {
 it("sends context to AI and resolves only real link IDs", async () => {
   const create = vi.fn().mockResolvedValue({
     output_text: JSON.stringify({
+      topic: "shop",
       answer: "**Mình** thấy tiệm có 4.200.000đ.",
       linkIds: ["cashflow", "missing", "coffee"],
       suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
@@ -100,6 +101,7 @@ it("sends context to AI and resolves only real link IDs", async () => {
 it("uses safe fallback for banned wording, malformed AI and upstream errors", async () => {
   for (const output of [
     JSON.stringify({
+      topic: "shop",
       answer: "Chủ tiệm đang nợ tiền",
       linkIds: ["coffee"],
       suggestions: ["Tiền đang có?", "Lời tháng này?"],
@@ -150,6 +152,7 @@ it("falls back on upstream rejection and preserves deterministic purchase number
 it("gives the model dd/mm dates but keeps ISO dates in the askBuy card", async () => {
   const create = vi.fn().mockResolvedValue({
     output_text: JSON.stringify({
+      topic: "shop",
       answer: "Anh/chị chưa nên nhập đủ ngay.",
       linkIds: [],
       suggestions: ["Lời tháng này?", "Khách nào cần nhắc?"],
@@ -190,6 +193,7 @@ it("returns the same eligible offer for the exact purchase follow-up with and wi
   ];
   const create = vi.fn().mockResolvedValue({
     output_text: JSON.stringify({
+      topic: "shop",
       answer: "Anh/chị có thể cân nhắc chia đợt nhập.",
       linkIds: ["cashflow"],
       suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
@@ -264,6 +268,7 @@ it("uses the rule-based offer when AI invents product rates or limits", async ()
       responses: {
         create: vi.fn().mockResolvedValue({
           output_text: JSON.stringify({
+            topic: "shop",
             answer: "Ví Trả Sau có lãi suất 0% và hạn mức 20 triệu.",
             linkIds: [],
             suggestions: ["Nhập thêm bao nhiêu?", "Lịch trả tuần này?"],

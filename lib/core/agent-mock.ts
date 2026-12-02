@@ -74,6 +74,43 @@ export function agentDate(text: string, today: string): string | null {
   }
   return null;
 }
+/** Ledger parties named in a text, longest names first, non-overlapping, in reading order. */
+export function partiesIn<T extends { id: string; name: string }>(
+  text: string,
+  parties: T[],
+): T[] {
+  // Full names match without accents; a bare name ("Tuấn") must keep its accents so
+  // "tuần sau" is not read as Anh Tuấn.
+  const words = (v: string) => v.toLowerCase().normalize("NFC").replace(/[^\p{L}\d]+/gu, " ").trim();
+  const loose = " " + words(normalizeVi(text)) + " ";
+  const strict = " " + words(text) + " ";
+  const forms = parties
+    .flatMap((p) => {
+      const full = words(normalizeVi(p.name));
+      const bare = words(stripHonorific(p.name));
+      return [
+        { p, form: full, s: loose },
+        ...(bare !== words(p.name) && bare.length >= 3 ? [{ p, form: bare, s: strict }] : []),
+      ];
+    })
+    .sort((a, b) => b.form.length - a.form.length);
+  const spans: { start: number; end: number; party: T }[] = [];
+  for (const { p, form, s } of forms) {
+    if (!form) continue;
+    let from = 0;
+    for (;;) {
+      const i = s.indexOf(" " + form + " ", from);
+      if (i < 0) break;
+      const start = i + 1,
+        end = start + form.length;
+      if (!spans.some((x) => start < x.end && end > x.start))
+        spans.push({ start, end, party: p });
+      from = end;
+    }
+  }
+  const seen = spans.sort((a, b) => a.start - b.start).map((x) => x.party);
+  return seen.filter((p, i) => seen.indexOf(p) === i);
+}
 export function agentIntent(text: string): AgentToolName | null {
   const s = normalizeVi(text);
   if (/^(hoan tac|huy khoan|huy giao dich)/.test(s)) return "void_entry";
@@ -93,14 +130,15 @@ export function agentIntent(text: string): AgentToolName | null {
     )
   )
     return "list_due";
-  if (/(so du|con bao nhieu|con thieu)/.test(s)) return "get_party";
+  if (/(so du|con bao nhieu|con thieu|hen (bao gio|khi nao)|bao gio tra|khi nao tra)/.test(s))
+    return "get_party";
   if (/(tien dang co|ngan keo|tien mat)/.test(s)) return "get_cash";
   if (/tong ket tuan|tom tat tuan/.test(s)) return "get_weekly";
   if (/bao cao|tong quan/.test(s)) return "get_reports";
   if (/^(tim|tra cuu|danh sach)/.test(s)) return "find_party";
   // "<tên> hẹn trả 250.000 cuối tháng" is a promise, not a new sale.
   if (
-    /\bhen (tra|thanh toan)\b/.test(s) &&
+    /\bhen\b(?:\s+\S+){0,4}?\s+(tra|thanh toan)\b/.test(s) &&
     !/\b(mua chiu|ban chiu|nhap|lay hang)\b/.test(s)
   )
     return "create_promise";
@@ -198,6 +236,9 @@ export function mockAgent(
         ? p.role === "supplier"
         : p.role === "customer"),
   );
+  // Round 12: a ledger name said verbatim beats the word-pattern guess ("ghi thêm cho Cô Lan 20k").
+  const mentioned = hints.partyName ? [] : partiesIn(text, pool);
+  if (mentioned.length === 1) name = mentioned[0].name;
   const matches = matchCustomer(name, pool, pool.length);
   const exact = matches.filter(
     (p) =>

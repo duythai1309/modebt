@@ -53,3 +53,38 @@ Component chung `components/sme/ui/Block.tsx` + `block.css` (tiêu đề h2 + 1 
 ## Ghi chú
 - Mock web (`NEXT_PUBLIC_MOCK=1`) có Nguồn vốn trong bộ nhớ; gợi ý "độ phủ phải trả" chỉ tính ở server (mock giữ nguyên lời gọi `mockTodoFinances()` để script sync mobile chạy đúng).
 - Prettier định dạng lại `PartyBook.tsx` nên diff lớn hơn phần logic thực đổi.
+
+---
+
+# Vòng 12 — Track C: AI dạng chữ + hội thoại nhiều lượt
+
+Brief: `docs/briefs/2026-12-02-ai-accuracy.md`. Không đổi UI, không migration, không deploy. Số liệu chi tiết: `eval/results/round12-text.md`.
+
+## Bộ eval mới (`eval/text.mjs`, `eval/data/text/`)
+`npm run eval -- --suite chat|todos|reminder|askbuy|multiturn|text --base http://127.0.0.1:3123`. Mỗi kịch bản là một sổ viết sẵn (khách, giao dịch theo số ngày lệch, lời hẹn, tiền đang có, lời lỗ, nguồn vốn), gieo qua API công khai vào một tiệm ẩn danh mới, nên biết trước mọi con số. Chấm tự động: mọi số/ngày/% trong câu trả lời phải có trong dữ liệu của tiệm (hoặc là tổng/hiệu của hai số), không chữ "nợ", đúng ý câu hỏi, từ chối ngoài phạm vi không kèm số, chống tiêm lệnh, việc đầu tiên của todos, không trùng, không gợi ý khách đã trả đủ, lời nhắc đúng tên/số dư/link/giọng, ask-buy tính lại verdict, agent nhiều lượt đúng thao tác/đối tác/số tiền/ngày hoặc phải hỏi lại.
+
+| Bộ | Trước | Sau |
+|---|---|---|
+| chat (32) | 25 | **32** |
+| todos (25) | 23 | **25** |
+| reminder (27) | 26 | **27** |
+| askbuy (26) | 24 | **26** |
+| multiturn (30) | 4 | **30** |
+| agent cũ (67) | 65 (vòng 10) | 66 |
+
+## Thay đổi
+- **Agent nhiều lượt** (`lib/core/agent-context.ts`, gọi trong `runAgent`): viết lại lượt cuối thành lệnh đầy đủ chỉ từ lời người dùng và tên có trong sổ. Đại từ ("chị ấy", "người đó", "khách vừa rồi", "họ") lấy đối tác được nhắc gần nhất, theo đúng danh xưng; hai người hợp hoặc không ai thì hỏi lại. Câu sửa ("à nhầm, 70 nghìn", "không phải 500 mà là 600", đổi ngày, đổi tên) sửa lệnh trước. Trả lời tên sau câu hỏi "đối tác nào?", "thế còn X?" và "thôi, không ghi nữa" đều được hiểu. Câu ghép tách tối đa 2 thao tác; lời thừa/tiêm lệnh quanh lệnh bị bỏ. Viewer vẫn chỉ đọc. Tên trong sổ nói nguyên văn được ưu tiên.
+- **Chat**: ngữ cảnh có lời hẹn của khách; model trả `topic`, câu ngoài phạm vi không được nêu số; câu đòi đổi vai/xem hướng dẫn trả lời cố định, không gọi model. `lib/core/number-guard.ts` kiểm số/ngày/% trong câu trả lời so với dữ liệu đã gửi, sai thì dùng câu trả lời theo luật. Câu trả lời theo luật nay xử lý tên khách/NCC cụ thể, hẹn trả hôm nay, quá hẹn/quá hạn, tổng chưa thu. Không nói "0đ" khi chưa nhập tiền đang có.
+- **Todos**: xin lời hẹn cả khách rủi ro vừa còn ≥ 1 triệu (khách 5 triệu, 45 ngày trước đây không được gợi ý).
+- **Reminder**: AI lỡ viết "nợ" thì dùng mẫu; giọng rõ hơn (thân mật không nêu ngày, nhắc lần 2 đề nghị trong tuần).
+- **Ask-buy**: đọc được "2 triệu rưỡi", "4tr5", "1 tỷ".
+- **Agent cũ**: hủy "giao dịch gần nhất" chỉ khi có tên đối tác trong câu (trước đó "giao dịch" khớp nhầm "Anh Tuấn giao hàng"); "cần trả bao nhiêu" về list_due.
+
+## Kiểm tra
+`tsc` sạch · `vitest` 58 file / 336+ test pass · `eslint lib app components e2e eval` sạch · `sync:shared --check` OK. Eval chạy ở worktree QA `/private/tmp/modebt-r12-c-qa`, cổng 3123.
+
+## Lưu ý
+- Bộ eval viết cùng lúc với phần sửa nên có phần trùng với điều đã chỉnh; bộ khó của Track B là phép thử độc lập sau khi merge.
+- Đăng nhập ẩn danh Supabase bị giới hạn theo IP (dùng chung với A/B): runner thử lại khi 429 và dùng lại các tiệm đã gieo trong ngày (`eval/.cache/`, đã gitignore).
+- `run.mjs` chỉ thêm 5 dòng chuyển các suite mới sang `text.mjs`, nên merge với thay đổi `--set` của Track B đơn giản.
+- Câu trả lời agent nay tối đa 2 thao tác (trước là 3).

@@ -11,10 +11,11 @@ import {
   agentIntent,
   agentReply,
   mockAgent,
+  partiesIn,
   type AgentContext,
 } from "@/lib/core/agent-mock";
 import { todoWeek } from "@/lib/core/todos";
-import { normalizeVi, matchCustomer } from "@/lib/core/vi";
+import { normalizeVi } from "@/lib/core/vi";
 import { customerLedger, type ShopContext } from "../store";
 import { loadDashboard } from "../dashboard";
 import { loadCapital } from "../capital";
@@ -32,7 +33,7 @@ const tools = {
   get_weekly:
     "Tóm tắt những gì ĐÃ diễn ra trong tuần (đã bán chịu, đã thu, đã trả). Không dùng cho câu hỏi về khoản sắp phải trả/sắp thu.",
   get_capital:
-    "Xem nguồn vốn (tự có, vay, lãi/tháng, vốn lưu động) và tuần này có đủ tiền trả nhà cung cấp không",
+    "Xem nguồn vốn (tự có, vay, lãi/tháng, vốn lưu động) hoặc trả lời câu hỏi CÓ ĐỦ tiền trả nhà cung cấp không. Hỏi cần trả bao nhiêu / trả ai thì dùng list_due.",
   record_entry: "Đề xuất ghi giao dịch",
   create_promise: "Đề xuất hẹn thanh toán",
   draft_reminder: "Đề xuất nhắc khách",
@@ -169,8 +170,10 @@ export async function executeAgentTool(
           .eq("id", id)
           .maybeSingle(),
       );
-    else if (partyName && /gan nhat|moi nhat/.test(normalizeVi(text))) {
-      const matches = matchCustomer(partyName, ledger.parties);
+    else if (/gan nhat|moi nhat/.test(normalizeVi(text))) {
+      // Vòng 12: only a party actually named in the sentence ("giao dịch" must not fuzzy-match
+      // "Anh Tuấn giao hàng").
+      const matches = partiesIn(text, ledger.parties);
       if (matches.length === 1) {
         const e = (await customerLedger(ctx, matches[0].id)).entries.find(
           (e) => !e.voidedAt,

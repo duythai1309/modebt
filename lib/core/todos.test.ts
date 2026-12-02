@@ -273,3 +273,15 @@ describe("gợi ý nguồn vốn (vòng 11)", () => {
     expect(ids({ events: [event("collect", -3, 100_000)], customers, capital: capital({ sources: [loan({ monthlyRate: 3 })] }) })).not.toContain("cash:interest:" + today);
   });
 });
+
+describe("vòng 12: xin lời hẹn", () => {
+  it("asks medium-risk customers with a large balance, not small ones", () => {
+    const items = build({
+      customers: [
+        { id: "big", name: "Chị Hằng", balance: 5_000_000, risk: { level: "medium" } },
+        { id: "small", name: "Cô Mai", balance: 300_000, risk: { level: "medium" } },
+      ],
+    });
+    expect(items.filter((t) => t.kind === "promise").map((t) => t.partyName)).toEqual(["Chị Hằng"]);
+  });
+});

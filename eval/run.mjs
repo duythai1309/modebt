@@ -14,6 +14,12 @@ const args = process.argv.slice(2),
 const suite = option("--suite", "all"),
   base = option("--base", "http://127.0.0.1:3109"),
   set = option("--set", null);
+// Round 12 Track C: text AI + multi-turn suites live in eval/text.mjs.
+const text = await import("./text.mjs");
+if (suite === "text" || text.TEXT_SUITES.includes(suite)) {
+  await text.main(args);
+  process.exit(0);
+}
 for (const s of suite === "all" ? ["ocr","voice","agent"] : [suite]) datasetDirectory(root,s,set);
 if (!["all", "ocr", "voice", "agent"].includes(suite))
   throw Error("suite must be ocr, voice, agent or all");

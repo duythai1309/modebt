@@ -1,0 +1,11 @@
+[
+  { "scenario": "s1", "party": "lan", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s1", "party": "hoa", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s1", "party": "tuan", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s1", "party": "tuanbao", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s1", "party": "binhdan", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s1", "party": "chutu", "tones": ["gentle", "clear", "firm"], "none": ["99"] },
+  { "scenario": "s3", "party": "nam", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s3", "party": "mai", "tones": ["gentle", "clear", "firm"] },
+  { "scenario": "s5", "party": "thu", "tones": ["gentle", "clear", "firm"] }
+]

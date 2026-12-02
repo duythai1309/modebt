@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 !.env.example
 design/canvas/preview/
+
+# eval: cached anonymous sessions for seeded shops
+eval/.cache/
