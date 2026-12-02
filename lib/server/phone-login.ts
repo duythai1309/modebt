@@ -16,7 +16,8 @@ export type PhoneAdmin = {
     email: string;
     email_confirm: boolean;
     user_metadata: Record<string, unknown>;
-  }): Promise<{ error: AuthError }>;
+  }): Promise<{ data?: { user?: { id: string } | null } | null; error: AuthError }>;
+  deleteUser(id: string): Promise<{ error: AuthError }>;
   updateUserById(
     id: string,
     value: { email: string; email_confirm: boolean; user_metadata: Record<string, unknown> },
@@ -59,8 +60,16 @@ export async function phoneLogin(
       user_metadata: { ...(user.user_metadata ?? {}), phone },
     });
     if (!upgraded.error) mode = "upgrade";
-    else if (exists(upgraded.error)) mode = "existing";
-    else throw new HttpError(503, "Chưa gắn được số điện thoại. Sổ hiện tại vẫn giữ nguyên.");
+    else {
+      // Supabase answers a taken email on update with a generic 500, not email_exists.
+      // Probe with createUser: email_exists means the number has an account → open it.
+      const probe = await admin.createUser({ email, email_confirm: true, user_metadata: { phone } });
+      if (exists(probe.error)) mode = "existing";
+      else {
+        if (!probe.error && probe.data?.user?.id) await admin.deleteUser(probe.data.user.id);
+        throw new HttpError(503, "Chưa gắn được số điện thoại. Sổ hiện tại vẫn giữ nguyên.");
+      }
+    }
   } else {
     const created = await admin.createUser({
       email,

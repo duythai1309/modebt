@@ -4,7 +4,8 @@ const EMAIL = "sdt0912345678@phone.modebt.test";
 function setup(user: Record<string, unknown> | null, error: unknown = null) {
   const auth = { getUser: vi.fn().mockResolvedValue({ data: { user }, error }) };
   const admin = {
-    createUser: vi.fn().mockResolvedValue({ error: null }),
+    createUser: vi.fn().mockResolvedValue({ data: { user: { id: "created" } }, error: null }),
+    deleteUser: vi.fn().mockResolvedValue({ error: null }),
     updateUserById: vi.fn().mockResolvedValue({ error: null }),
     generateLink: vi.fn().mockResolvedValue({ data: { properties: { hashed_token: "h" } }, error: null }),
   } satisfies PhoneAdmin;
@@ -22,7 +23,9 @@ it("keeps an anonymous ledger: its UID takes the number", async () => {
 });
 it("opens the existing account when the number is already used (second device)", async () => {
   const { auth, admin } = setup({ id: "anon2", is_anonymous: true });
-  admin.updateUserById.mockResolvedValue({ error: { code: "email_exists" } });
+  // Real Supabase: a taken email on update is a generic 500, so existence is probed with createUser.
+  admin.updateUserById.mockResolvedValue({ error: { status: 500, name: "AuthRetryableFetchError" } });
+  admin.createUser.mockResolvedValue({ data: null, error: { code: "email_exists" } });
   expect((await phoneLogin(auth, admin, "0912345678")).mode).toBe("existing");
   expect(admin.generateLink).toHaveBeenCalledWith({ type: "magiclink", email: EMAIL });
 });
@@ -43,5 +46,6 @@ it("never switches account on a network error", async () => {
   const up = setup({ id: "anon", is_anonymous: true });
   up.admin.updateUserById.mockResolvedValue({ error: { code: "unexpected_failure" } });
   await expect(phoneLogin(up.auth, up.admin, "0912345678")).rejects.toMatchObject({ status: 503 });
+  expect(up.admin.deleteUser).toHaveBeenCalledWith("created");
   expect(up.admin.generateLink).not.toHaveBeenCalled();
 });
