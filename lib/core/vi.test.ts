@@ -44,6 +44,10 @@ describe("parseAmountVi", () => {
     ["50.000", 50_000],
     ["50000đ", 50_000],
     ["trả 120k rồi", 120_000],
+    ["2 triệu rưỡi", 2_500_000],
+    ["4tr5 bánh kẹo", 4_500_000],
+    ["1 tỷ hàng", 1_000_000_000],
+    ["trăm rưỡi 150k", 150_000],
   ])("%s -> %d", (text, v) => expect(parseAmountVi(text)).toBe(v));
   it("returns null without an amount", () =>
     expect(parseAmountVi("chị Lan lấy mì")).toBeNull());
