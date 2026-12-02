@@ -286,8 +286,16 @@ export async function executeExtra(
     }
     items.push(proposal);
   }
-  const keys = items.map(({ id: _id, expiresAt: _expiry, ...a }) =>
-    JSON.stringify(a),
+  const keys = items.map((a) =>
+    JSON.stringify({
+      kind: a.kind,
+      entry: a.entry,
+      promise: a.promise,
+      reminder: a.reminder,
+      party: a.party,
+      cash: a.cash,
+      void: a.void,
+    }),
   );
   if (new Set(keys).size !== keys.length)
     throw new Error("Kế hoạch có mục bị lặp.");

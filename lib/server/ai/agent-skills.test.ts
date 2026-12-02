@@ -35,7 +35,8 @@ const req = {
   messages: [{ role: "user" as const, text: "Đối chiếu với Cô Lan" }],
 };
 function fake(calls: ([string, object] | string)[]) {
-  const create = vi.fn(async (_input: unknown) => {
+  const create = vi.fn(async (input: unknown) => {
+    void input;
     const next = calls.shift();
     return {
       choices: [

@@ -8,7 +8,6 @@ import type {
   Promise_,
   CalendarEvent,
   ProposedAction,
-  PartyRole,
 } from "../../contracts";
 import { EntryKind } from "../../contracts";
 import { calendarToday, shiftDay } from "../calendar";
@@ -199,9 +198,12 @@ export function readTool(
             ? (ctx.promises ?? []).filter(
                 (x) => x.customerId === p.id && x.status === "missed",
               ).length
-            : p.oldestUnpaidAt
-              ? age(day(p.oldestUnpaidAt), today)
-              : 0;
+            : Math.max(
+                0,
+                ...(ctx.events ?? [])
+                  .filter((e) => e.partyId === p.id && e.date < today)
+                  .map((e) => age(e.date, today)),
+              );
     r.cards = [
       {
         type: "ranking",
@@ -215,7 +217,14 @@ export function readTool(
             partyId: p.id,
             name: p.name,
             amount: p.balance,
-            reason: `${a.by}: ${score(p)}`,
+            reason:
+              a.by === "balance"
+                ? `Chưa thanh toán ${formatVnd(p.balance)}`
+                : a.by === "risk"
+                  ? `Điểm rủi ro ${score(p)}`
+                  : a.by === "broken_promises"
+                    ? `Lỡ hẹn ${score(p)} lần`
+                    : `Quá hẹn ${score(p)} ngày`,
           })),
       },
     ];
@@ -288,6 +297,16 @@ export function readTool(
         previousFrom.slice(0, 8) +
         String(Math.min(last, +today.slice(8))).padStart(2, "0");
     }
+    if (a.metric === "profit" && a.period === "month") {
+      current.to = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0))
+        .toISOString()
+        .slice(0, 10);
+      previousTo = new Date(
+        Date.UTC(+previousFrom.slice(0, 4), +previousFrom.slice(5, 7), 0),
+      )
+        .toISOString()
+        .slice(0, 10);
+    }
     const measure = (from: string, to: string) =>
       a.metric === "profit"
         ? profitFor(ctx, from, to).profit
@@ -303,7 +322,7 @@ export function readTool(
                       collected: "payment",
                       paid: "payout",
                     } as const
-                  )[a.metric as "paid"],
+                  )[a.metric as "credit_sales" | "collected" | "paid"],
             )
             .reduce((s, e) => s + e.amount, 0);
     const value = measure(current.from, current.to),
@@ -311,7 +330,10 @@ export function readTool(
     r.cards = [
       {
         type: "compare",
-        title: `So sánh ${a.period === "week" ? "tuần" : "tháng"} đến cùng ngày`,
+        title:
+          a.metric === "profit" && a.period === "month"
+            ? "Lời lỗ theo tổng tháng đã nhập"
+            : `So sánh ${a.period === "week" ? "tuần" : "tháng"} đến cùng ngày`,
         current: value,
         previous,
         delta: value === null || previous === null ? null : value - previous,
@@ -630,14 +652,14 @@ export function mockSkill(
     const r = response(
       "Đây là các dòng nghi trùng hoặc bất thường; bạn chỉ rõ dòng muốn hủy, mình chưa hủy gì.",
     );
+    const issues = entryIssues(active(ctx)),
+      flagged = new Set(issues.map((i) => i.entryId));
     r.cards = [
       {
         type: "entries",
         title: "Cần đối chiếu",
-        items: active(ctx).filter((e) =>
-          entryIssues(active(ctx)).some((x) => x.entryId === e.id),
-        ),
-        issues: entryIssues(active(ctx)),
+        items: active(ctx).filter((e) => flagged.has(e.id)),
+        issues,
         parties: ctx.parties,
       },
     ];
