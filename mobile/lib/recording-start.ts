@@ -1,5 +1,7 @@
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { AudioModule, setAudioModeAsync } from "expo-audio";
+
+import { webMicError } from "./web-voice";
 
 type Recorder = {
   prepareToRecordAsync(): Promise<void>;
@@ -28,10 +30,21 @@ export function waitForForeground(signal: AbortSignal): Promise<boolean> {
 }
 
 export async function beginRecording(recorder: Recorder, signal: AbortSignal) {
-  const grant = await AudioModule.requestRecordingPermissionsAsync();
+  let grant;
+  try {
+    grant = await AudioModule.requestRecordingPermissionsAsync();
+  } catch (error) {
+    if (Platform.OS === "web")
+      throw new Error(webMicError(navigator.userAgent));
+    throw error;
+  }
   if (signal.aborted) return false;
   if (!grant.granted)
-    throw new Error("Chưa có quyền micrô. Cho phép Modebt trong Cài đặt hoặc nhập bằng tay.");
+    throw new Error(
+      Platform.OS === "web"
+        ? webMicError(navigator.userAgent)
+        : "Chưa có quyền micrô. Cho phép Modebt trong Cài đặt hoặc nhập bằng tay.",
+    );
   if (!(await waitForForeground(signal))) return false;
   await setAudioModeAsync({
     allowsRecording: true,

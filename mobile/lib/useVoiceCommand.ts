@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import {
   RecordingPresets,
   useAudioRecorder,
@@ -13,6 +13,7 @@ import {
   voiceLevel,
   type VoiceCommandState,
 } from "./voice-command";
+import { webVoiceLevel } from "./web-voice";
 import { api, MOCK } from "./client";
 export type VoiceCommandValue = {
   state: VoiceCommandState;
@@ -71,10 +72,28 @@ export function useVoiceCommand(): VoiceCommandValue {
       voice.close();
     };
   }, [voice]);
+  const [tick, setTick] = useState(0);
+  const needsWave =
+    state === "listening" &&
+    Platform.OS === "web" &&
+    (MOCK ||
+      typeof status.metering !== "number" ||
+      !Number.isFinite(status.metering));
+  useEffect(() => {
+    if (!needsWave) return;
+    const timer = setInterval(() => setTick((t) => t + 1), 120);
+    return () => clearInterval(timer);
+  }, [needsWave]);
   return {
     state,
     level:
-      state === "listening" ? (MOCK ? 0.45 : voiceLevel(status.metering)) : 0,
+      state === "listening"
+        ? needsWave
+          ? webVoiceLevel(tick)
+          : MOCK
+            ? 0.45
+            : voiceLevel(status.metering)
+        : 0,
     start: voice.start,
     stop: voice.stop,
   };
