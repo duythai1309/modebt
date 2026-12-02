@@ -337,3 +337,39 @@ Code chốt `12e7f89`; các bước chính `bf938cc`, `3bd7853`, `fe94a2b`, `c8c
 Eval thật QA riêng 3121: bộ cũ 34→36/41, field 99,31→99,24%, p95 14.355→28.504 ms; bộ khó 19→37/40, field 93,58→99,67%, p95 18.668→17.341 ms. Baseline hard là JSON Track B trên main/3122, sau dùng đúng dataset đã commit 7a7c4aa. Trung bình model calls cũ 2,10→10,43 (sau chỉ 40 response có bộ đếm), khó 2,23→14,40. Bộ cũ sau có 1 timeout502 tính trượt nhưng không có field checks; không coi field accuracy là cải thiện. Ảnh thật 5/5 ô tiền đúng, vẫn trượt hai trường chuỗi. Bộ khó còn hai invoiceNo và một amount sai.
 
 Chi tiết cách đo, giới hạn, commit và bốn JSON gốc: [eval/results/round12-a.md](../eval/results/round12-a.md). Lead merge Track B trước A để có runner --set/dataset. Cần tiếp tục xử lý timeout, lỗi số ít còn lại và chi phí nhiều crop; chưa bỏ bước đối chiếu ảnh của người dùng.
+
+## Vòng 14 — Agent tools, skills và kế hoạch hàng loạt
+
+Làm trên track-a sau fast-forward main `f0ca00b`. Chỉ test giả lập: không dùng API key thật, không next dev, OpenAI/eval/Supabase/tomorrow.io.vn thật; không deploy, không apply hoặc tạo migration, không sửa public/ai hay màn trống. Không merge vào main.
+
+Các commit theo phần:
+
+- `bf79eb3`: contract Round 14, sáu phép tra cứu typed và ba skill code thuần.
+- `8f36cd3`: persona mình/bạn, giữ 13 tool cũ + sáu read tool + run_skill/load_skill/propose_plan; ba file prompt, vòng lặp và kiểm tra nguồn số.
+- `c6f065d`: lưu Plan bằng plan_id trong proposal JSONB của từng agent_actions; API confirm/undo theo shop + user, lỗi từng mục độc lập, dùng lại confirmAction/RPC và void_entry hiện có.
+- `64d6f2a`: kiểm tra nguồn tham số, chặn mục lặp, xếp hạng theo hạn thực tế và so sánh tổng lời lỗ tháng.
+- `1287cb7`: không đoán ngày hẹn thiếu; hỏi lại và nhận ngày theo ngữ cảnh skill. Kế hoạch trả xét hạn quá hạn và 30 ngày tới.
+- `c87e486`: prebuild nhúng ba Markdown vào module TS tĩnh; loader không cần filesystem trên Vercel. Unit test kiểm tra nội dung nhúng khớp Markdown. Chỉ chạy generator/check, không chạy next build.
+- `1b22773`: PlanCard có checkbox, tổng chọn, xác nhận phần chọn, kết quả/lỗi từng dòng, bỏ qua và hoàn tác khoản ghi của lô; read cards entries/aging/ranking/compare/forecast; mock dùng chung code tính toán, API mobile và E2E. Shared được sinh lại từ source main hiện tại, gồm mock/todos trước đó chưa đồng bộ.
+
+Logic đáng chú ý: trả NCC theo hạn sớm nhất, giữ reserve, không cộng trùng vốn lưu động/tiền dự thu thành tiền có thể chi; trần 10 mục và kẹp phần trả theo số dư từng NCC. Đơn thường vẫn tối đa hai action. FIFO aging bốn nhóm; tìm giao dịch giới hạn 30; ranking giới hạn 10. Code phát hiện nghi trùng (cùng đối tác/loại/tiền trong 10 phút), khoản bất thường (hơn 5 lần trung vị, ít nhất ba mẫu). Viewer chỉ đọc, không đề xuất/confirm/undo ghi. Khi load prompt skill, model chỉ nhận và được thực thi các tool trong allowlist, tối đa sáu lượt; code skill dừng sau run_skill. Free text cuối của prompt skill qua number-guard và tập số nguồn chính xác; số tự cộng, số gần đúng lệch nguồn, câu nói đã ghi trước xác nhận, OTP/PIN bị bỏ để giữ lời trả lời an toàn. suggestions luôn rỗng.
+
+Kiểm tra tuần tự cuối:
+
+- Web `npx tsc --noEmit`: sạch; `npx vitest run`: **378/378, 62 file**; `npm run lint`: không lỗi/cảnh báo.
+- Mobile `npx tsc --noEmit`: sạch; `npx vitest run`: **152/152, 27 file**; `EXPO_NO_DOTENV=1 npm run lint`: sạch; `npm run check:shared`: đạt.
+- `EXPO_NO_DOTENV=1 npx playwright test -c playwright.ai.config.ts`: **7/7**, mock export cổng 8086, không chạy PWA config. Ca mới: hỏi kế hoạch trả NCC → bỏ tích một dòng → xác nhận N−1 mục → kết quả → hoàn tác cả lô; kiểm tra không tràn ngang và button/checkbox ≥44 px. Request ngoài localhost bị chặn trong ca Plan.
+- `node scripts/sync-agent-skills.mjs --check` và `git diff --check`: đạt.
+- Fake AI test gồm load_skill → get_party → search_entries → diễn giải, chặn số bịa/thông báo ghi trước xác nhận/tool trái allowlist, trần sáu lượt, schema/nguồn/duplicate propose_plan. Plan service test: bỏ chọn, lỗi riêng lẻ, replay/retry/undo idempotent, foreign IDs/edits và viewer bị chặn. Không xác nhận chất lượng model thật hoặc RLS/RPC trên Supabase thật trong vòng này.
+
+Ảnh 390×844:
+
+- `/private/tmp/claude-501/s/179737213771/scratchpad/r14/plan-review-390.png`
+- `/private/tmp/claude-501/s/179737213771/scratchpad/r14/plan-confirmed-390.png`
+
+Giới hạn/còn lại để lead biết:
+
+1. Schema hiện có chỉ lưu doanh thu/giá vốn/chi phí theo tháng. get_profit today/week/custom không trùng tháng đầy đủ và so sánh lợi nhuận tuần trả thiếu dữ liệu; không chia đều tổng tháng thành doanh thu/giá vốn ngày. Compare tháng dùng tổng đã nhập, không giả số theo ngày. Muốn lời lỗ ngày/tuần thật cần nguồn doanh thu/giá vốn/chi phí chi tiết, ngoài phạm vi không migration.
+2. Chốt sổ đối chiếu tiền mặt đã đếm với snapshot gần nhất, ghi rõ chưa phân loại kênh thu/chi; không tự coi mọi giao dịch là tiền mặt.
+3. Theo contract brief, undo lô chỉ void entryIds được tạo. Lời hẹn độc lập, cập nhật tiền mặt, thêm đối tác và thao tác hủy không có đảo ngược hàng loạt; UI nêu rõ khi lô có các loại này. Kế hoạch trả NCC thuần entry được hoàn tác cả lô. Mỗi mục confirm có transaction/idempotency riêng, cả lô không phải một transaction; lỗi không hủy các mục đã thành công.
+4. Mock/fake tests đã đạt; chưa chạy dịch vụ/model thật, chưa thử deploy/build Vercel theo giới hạn nhiệm vụ. Không env mới, không migration cần apply.
