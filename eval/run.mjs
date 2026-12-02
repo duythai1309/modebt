@@ -89,7 +89,10 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
             })),
         );
   let completed = 0;
-  for (const c of cases) {
+  const only = option("--only", null),
+    conc = Math.max(1, Number(option("--concurrency", "1")));
+  const todo = only ? cases.filter((c) => new RegExp(only).test(c.id)) : cases;
+  const runCase = async (c) => {
     if (completed > 0 && completed % 20 === 0) {
       owner = await auth();
       viewer = undefined;
@@ -213,13 +216,11 @@ for (const name of suite === "all" ? ["ocr", "voice", "agent"] : [suite]) {
         checks: [],
       });
     }
-    console.log(
-      name,
-      c.id,
-      rows.at(-1).pass ? "PASS" : "FAIL",
-      Math.round(rows.at(-1).ms) + "ms",
-    );
-  }
+    const row = rows.findLast((r) => r.suite === name && r.id === c.id);
+    console.log(name, c.id, row.pass ? "PASS" : "FAIL", Math.round(row.ms) + "ms");
+  };
+  for (let i = 0; i < todo.length; i += conc)
+    await Promise.all(todo.slice(i, i + conc).map(runCase));
 }
 await fs.mkdir(path.join(root, "results"), { recursive: true });
 const timestamp = new Date().toISOString().replaceAll(":", "-");
