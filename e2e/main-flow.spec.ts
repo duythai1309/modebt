@@ -278,6 +278,12 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   await expect(
     page.getByTestId("party-balance").filter({ visible: true }),
   ).toHaveText("1.800.000đ");
+  // Đối chiếu có thể được rút gọn để hai cột cân: mở đủ dòng.
+  const allRows = page
+    .locator(".pb-ledger")
+    .filter({ visible: true })
+    .getByRole("button", { name: /^Xem tất cả \d+ dòng$/ });
+  if (await allRows.isVisible()) await allRows.click();
   await expect(page.getByText("Đã hủy: Hoàn tác")).toBeVisible();
   await navigate(page, "Khách hàng");
   await selectParty(page, ids.rice);
