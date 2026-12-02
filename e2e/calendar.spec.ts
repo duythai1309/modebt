@@ -173,6 +173,10 @@ test("Lịch → Danh sách → Lịch: card lịch co lại, không còn khoả
       .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
       .click();
     await expect(page.locator(".ov-grid")).toBeVisible();
+    // Card "Tiền chưa thu nằm bao lâu" đã bỏ khỏi Tổng quan
+    await expect(
+      page.getByRole("heading", { name: "Tiền chưa thu nằm bao lâu" }),
+    ).toHaveCount(0);
     await expect
       .poll(gapUnderGrid, { message: `${width} ${sidebar} lúc đầu` })
       .toBeLessThan(40);
@@ -185,5 +189,93 @@ test("Lịch → Danh sách → Lịch: card lịch co lại, không còn khoả
       .poll(gapUnderGrid, { message: `${width} ${sidebar} sau khi đổi tab` })
       .toBeLessThan(40);
     await ctx.close();
+  }
+});
+
+test("Lịch Tổng quan: bấm ô ngày có khoản mở popover, Esc / bấm ngoài đóng, chip mở 1 khoản", async ({
+  page,
+}, info) => {
+  const mobile = info.project.name === "SME Mobile";
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = "nextjs-portal{display:none!important}";
+      document.head.appendChild(style);
+    }),
+  );
+  await page.goto("/so");
+  await page
+    .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
+    .click();
+  const calendar = page.getByRole("region", { name: "Lịch thu trả" });
+  const cells = calendar.locator(".ov-day.has-ev");
+  await expect(cells.first()).toBeVisible();
+  // Ô không có khoản: không có class has-ev, bấm không mở popover
+  const empty = calendar.locator(".ov-day:not(.has-ev):not(.outside)").first();
+  await empty.click();
+  await expect(page.getByTestId("day-popover")).toHaveCount(0);
+  expect(await cells.first().evaluate((e) => getComputedStyle(e).cursor)).toBe(
+    "pointer",
+  );
+
+  const cell = cells.nth(1);
+  const date = (await cell.getAttribute("data-date"))!;
+  await cell.click();
+  const dialog = page.getByRole("dialog", { name: /^Các khoản ngày/ });
+  await expect(dialog).toBeVisible();
+  // Panel ngày bên phải theo ngày chọn
+  await expect(cell).toHaveAttribute("aria-selected", "true");
+  const item = dialog.locator("li").first();
+  await expect(item.getByRole("link")).toHaveAttribute(
+    "href",
+    /^\/(customers|suppliers)\//,
+  );
+  await expect(item).toContainText(/Hẹn trả|Đến hạn|Quá hạn|Quá hẹn/);
+  await expect(
+    item.getByRole("button", { name: /^(Nhận tiền từ|Đã trả) / }),
+  ).toBeVisible();
+  const small = await dialog
+    .locator("button, a")
+    .evaluateAll(
+      (es) => es.filter((e) => e.getBoundingClientRect().height < 44).length,
+    );
+  expect(small).toBe(0);
+  if (mobile) {
+    const box = (await dialog.boundingBox())!;
+    expect(Math.round(box.y + box.height)).toBe(page.viewportSize()!.height);
+  } else {
+    // neo cạnh ô ngày
+    const c = (await cell.boundingBox())!;
+    const d = (await dialog.boundingBox())!;
+    expect(
+      Math.min(Math.abs(d.x - (c.x + c.width)), Math.abs(d.x + d.width - c.x)),
+    ).toBeLessThan(20);
+  }
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Tab");
+  expect(
+    await page.evaluate(
+      () => !!document.activeElement?.closest("[data-testid=day-popover]"),
+    ),
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(calendar.locator(`[data-date="${date}"]`)).toBeFocused();
+
+  await cell.click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeHidden();
+
+  if (!mobile) {
+    // Bấm chip tên một khoản → popover chỉ khoản đó
+    const chip = cell.locator(".ov-chip").first();
+    const name = (await chip.innerText()).replace(/…$/, "").trim();
+    await chip.click();
+    const one = page.getByRole("dialog", { name: /^Chi tiết khoản/ });
+    await expect(one).toBeVisible();
+    await expect(one.locator("li")).toHaveCount(1);
+    await expect(one.locator("li")).toContainText(name.slice(0, 8));
+    await page.keyboard.press("Escape");
+    await expect(one).toBeHidden();
   }
 });

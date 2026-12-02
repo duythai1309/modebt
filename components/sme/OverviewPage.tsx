@@ -21,6 +21,7 @@ import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
 import { CapitalTile } from "./CapitalPanel";
 import { BalancedColumns } from "./ui/Balanced";
+import { DayEventsPopover } from "./DayEvents";
 import "./money.css";
 import "./overview.css";
 
@@ -326,10 +327,8 @@ export function OverviewPage() {
         className="ov-main ov-reference-main"
         leftClassName="ov-left"
         rightClassName="ov-side"
+        fillers={[]}
         wideQuery="(min-width: 1181px)"
-        fillers={[
-          { key: "aging", node: <AgingBlock reports={data.reports} /> },
-        ]}
         left={
           <section
             className="card ov-primary ov-calendar-block"
@@ -445,61 +444,6 @@ function BlockTitle({
       <h2 id={id}>{title}</h2>
       <p>{description}</p>
     </div>
-  );
-}
-
-function AgingBlock({ reports }: { reports: Reports }) {
-  const total =
-    reports.aging.d0_7 + reports.aging.d8_30 + reports.aging.d31plus;
-  const denominator = Math.max(1, total);
-  const first = (reports.aging.d0_7 / denominator) * 100;
-  const second = first + (reports.aging.d8_30 / denominator) * 100;
-  return (
-    <section className="card ov-aging" aria-labelledby="ov-aging-title">
-      <BlockTitle
-        id="ov-aging-title"
-        title="Tiền chưa thu nằm bao lâu"
-        description="Tính từ lần mua chịu cũ nhất."
-      />
-      <div className="ov-aging-body">
-        <div
-          className="ov-aging-donut"
-          style={{
-            background: total
-              ? `conic-gradient(var(--ov-a0) 0 ${first}%, var(--ov-a1) ${first}% ${second}%, var(--ov-a2) ${second}% 100%)`
-              : "#eee8ec",
-          }}
-          aria-label={`Tổng chưa thu ${formatVnd(total)}`}
-        >
-          <span>
-            <b>{compact(total)}</b>
-            <small>chưa thu</small>
-          </span>
-        </div>
-        <ul className="ov-legend-list">
-          {[
-            ["a0", "0–7 ngày", reports.aging.d0_7],
-            ["a1", "8–30 ngày", reports.aging.d8_30],
-            ["a2", "Trên 30 ngày", reports.aging.d31plus],
-          ].map(([key, label, value]) => (
-            <li key={key}>
-              <span>
-                <i className={`ov-sw ${key}`} aria-hidden="true" />
-                {label}
-              </span>
-              <b>{Math.round((Number(value) / denominator) * 100)}%</b>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="ov-small ov-muted">
-        {Math.round((reports.aging.d31plus / denominator) * 100)}% đã nằm ở
-        khách trên 30 ngày.{" "}
-        <Link className="ov-link" href="/customers">
-          Xem phải thu →
-        </Link>
-      </p>
-    </section>
   );
 }
 
@@ -809,6 +753,12 @@ function CalendarBoard({
     shiftDay(gridStart, i),
   );
   const { data } = useRange(days[0], days.at(-1)!);
+  // Bấm ô ngày có khoản → popover các khoản; bấm chip tên → chỉ khoản đó.
+  const [pop, setPop] = useState<{
+    date: string;
+    anchor: HTMLElement;
+    eventId?: string;
+  } | null>(null);
 
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEvent[]>();
@@ -1023,6 +973,7 @@ function CalendarBoard({
                   d === today && "today",
                   d < today && "past",
                   d === selected && "selected",
+                  list.length > 0 && "has-ev",
                   dow(d) % 6 === 0 && "weekend",
                   overdue ? "ev-od" : soon ? flow : "",
                   !overdue && soon && level,
@@ -1030,7 +981,18 @@ function CalendarBoard({
                 ]
                   .filter(Boolean)
                   .join(" ")}
-                onClick={() => onSelect(d)}
+                onClick={(ev) => {
+                  onSelect(d);
+                  if (!list.length) return;
+                  const chip = (ev.target as HTMLElement).closest<HTMLElement>(
+                    "[data-event]",
+                  );
+                  setPop({
+                    date: d,
+                    anchor: ev.currentTarget,
+                    eventId: chip?.dataset.event,
+                  });
+                }}
               >
                 <span className="ov-day-top">
                   <span className="ov-day-num">{Number(d.slice(8))}</span>
@@ -1050,6 +1012,7 @@ function CalendarBoard({
                     <span
                       key={e.id}
                       data-kind={e.kind}
+                      data-event={e.id}
                       className={
                         "ov-chip " +
                         e.kind +
@@ -1110,6 +1073,30 @@ function CalendarBoard({
           })}
         </div>
       </div>
+      {pop &&
+        (() => {
+          const all = byDay.get(pop.date) ?? [];
+          const one = pop.eventId
+            ? all.find((e) => e.id === pop.eventId)
+            : undefined;
+          const events = one ? [one] : all;
+          if (!events.length) return null;
+          return (
+            <DayEventsPopover
+              title={
+                (pop.date === today ? "Hôm nay, " : "") + longDay(pop.date)
+              }
+              label={
+                one
+                  ? `Chi tiết khoản ${one.partyName}, ${longDay(pop.date)}`
+                  : undefined
+              }
+              events={events}
+              anchor={pop.anchor}
+              onClose={() => setPop(null)}
+            />
+          );
+        })()}
     </section>
   );
 }
