@@ -6,9 +6,11 @@ import {
   type ComponentRef,
 } from "react";
 import {
-  ActivityIndicator,
+  Animated,
+  Easing,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -16,13 +18,15 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import {
   Camera,
   ChevronRight,
+  MessageSquare,
+  Menu,
   Mic,
-  RotateCcw,
-  Sparkles,
+  SquarePen,
+  Store,
+  X,
 } from "lucide-react-native";
 import { T } from "../components/ui";
 import { useLedger } from "../lib/state";
@@ -34,9 +38,12 @@ import { ActionCard } from "./ActionCard";
 import { ResultCard } from "./ResultCards";
 import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
-import { A, EXAMPLES, vnd } from "./theme";
+import { A, STARTERS, greeting, vnd } from "./theme";
 
-/** Modebt AI: one conversation screen where the assistant reads the ledger and proposes writes. */
+/** Cột nội dung giữa màn hình khi mở trên máy tính. */
+const COLUMN = 720;
+
+/** Modebt AI: một màn hội thoại; trợ lý đọc sổ và chuẩn bị thao tác để xác nhận. */
 export function AiApp() {
   const insets = useSafeAreaInsets();
   const { data } = useLedger();
@@ -44,7 +51,9 @@ export function AiApp() {
   const voice = useVoiceCommand();
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState(false);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
+  const turnY = useRef(new Map<string, number>());
 
   const say = useCallback(
     (text: string, source: "text" | "voice" = "text") =>
@@ -83,146 +92,113 @@ export function AiApp() {
     void voice.stop().catch(() => undefined);
     setVoiceOpen(false);
   };
+  const newChat = () => {
+    setDrawer(false);
+    agent.reset();
+  };
 
   return (
-    <View
-      style={{
-        flex: 1,
-        backgroundColor: A.bg,
-        maxWidth: 520,
-        width: "100%",
-        alignSelf: "center",
-      }}
-    >
+    <View style={{ flex: 1, backgroundColor: A.bg }}>
       <StatusBar style="dark" />
       <View
         style={{
-          paddingTop: insets.top + 8,
-          paddingHorizontal: 16,
-          paddingBottom: 10,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          backgroundColor: "white",
-          borderBottomWidth: 1,
-          borderColor: A.line,
+          flex: 1,
+          width: "100%",
+          maxWidth: COLUMN,
+          alignSelf: "center",
         }}
       >
-        <View
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 12,
-            backgroundColor: A.brand,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+        <TopBar
+          top={insets.top}
+          onMenu={() => setDrawer(true)}
+          onNew={newChat}
+          canReset={agent.turns.length > 0}
+        />
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <Sparkles size={20} color="white" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <T weight="bold" style={{ fontSize: 17, lineHeight: 22 }}>
-            Modebt AI
-          </T>
-          <T
-            numberOfLines={1}
-            style={{ fontSize: 13, lineHeight: 17, color: A.muted }}
-          >
-            {data?.shop.name ?? "Sổ của bạn"}
-            {data
-              ? ` · chưa thu ${vnd(data.reports.totalOutstanding)} · cần trả ${vnd(data.reports.totalPayable)}`
-              : ""}
-          </T>
-        </View>
-        {agent.turns.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Cuộc trò chuyện mới"
-            onPress={agent.reset}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 12,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: A.tint,
+          <ScrollView
+            ref={list}
+            testID="ai-conversation"
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{
+              paddingHorizontal: 18,
+              paddingTop: 8,
+              paddingBottom: 16,
+              gap: 22,
+              flexGrow: 1,
+            }}
+            onContentSizeChange={() => {
+              if (agent.turns.length)
+                list.current?.scrollToEnd({ animated: true });
             }}
           >
-            <RotateCcw size={20} color={A.brand} />
-          </Pressable>
-        )}
-      </View>
-
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          ref={list}
-          testID="ai-conversation"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ padding: 16, gap: 14, flexGrow: 1 }}
-          onContentSizeChange={() => {
-            if (agent.turns.length)
-              list.current?.scrollToEnd({ animated: true });
-          }}
-        >
-          {agent.turns.length === 0 ? (
-            <Welcome onPick={say} onImage={pickAndSend} />
-          ) : (
-            agent.turns.map((t) => <Turn key={t.id} turn={t} onPick={say} />)
-          )}
-          {agent.busy && (
-            <View
-              style={{
-                flexDirection: "row",
-                gap: 8,
-                alignItems: "center",
-                alignSelf: "flex-start",
-              }}
-            >
-              <Avatar />
-              <View
+            {agent.turns.length === 0 ? (
+              <Welcome onPick={say} onImage={pickAndSend} />
+            ) : (
+              agent.turns.map((t) => (
+                <View
+                  key={t.id}
+                  onLayout={(e) =>
+                    turnY.current.set(t.id, e.nativeEvent.layout.y)
+                  }
+                >
+                  <Turn turn={t} onPick={say} />
+                </View>
+              ))
+            )}
+            {agent.busy && agent.turns.length > 0 && <Thinking />}
+            {agent.error && (
+              <T
+                accessibilityRole="alert"
                 style={{
-                  backgroundColor: "white",
-                  borderRadius: 16,
+                  color: A.danger,
+                  backgroundColor: A.dangerSoft,
+                  borderRadius: 14,
                   paddingHorizontal: 14,
                   paddingVertical: 10,
-                  flexDirection: "row",
-                  gap: 8,
-                  alignItems: "center",
+                  fontSize: 15,
+                  lineHeight: 22,
                 }}
               >
-                <ActivityIndicator color={A.brand} />
-                <T style={{ color: A.muted }}>Đang xem sổ…</T>
-              </View>
-            </View>
-          )}
-          {agent.error && (
-            <T
-              style={{
-                color: A.danger,
-                backgroundColor: A.dangerSoft,
-                borderRadius: 12,
-                padding: 10,
-              }}
-            >
-              {agent.error}
-            </T>
-          )}
-        </ScrollView>
-        <View
-          style={{ paddingBottom: insets.bottom, backgroundColor: "white" }}
-        >
+                {agent.error}
+              </T>
+            )}
+          </ScrollView>
           <Composer
             busy={agent.busy}
             onSend={(t) => say(t)}
             onMic={() => void startVoice()}
             onImage={(source) => void pickAndSend(source)}
           />
-        </View>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </View>
 
+      <Drawer
+        open={drawer}
+        onClose={() => setDrawer(false)}
+        onNew={newChat}
+        shop={data?.shop.name ?? "Sổ của bạn"}
+        totals={
+          data
+            ? {
+                collect: data.reports.totalOutstanding,
+                pay: data.reports.totalPayable,
+              }
+            : null
+        }
+        asked={agent.turns.filter(
+          (t): t is Extract<AgentTurn, { role: "user" }> =>
+            t.role === "user" && !!t.text,
+        )}
+        onJump={(id) => {
+          setDrawer(false);
+          const y = turnY.current.get(id);
+          if (y !== undefined)
+            list.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+        }}
+      />
       <VoiceOverlay
         visible={voiceOpen}
         state={voiceError ? "error" : voice.state}
@@ -235,19 +211,120 @@ export function AiApp() {
   );
 }
 
-function Avatar() {
+function TopBar({
+  top,
+  onMenu,
+  onNew,
+  canReset,
+}: {
+  top: number;
+  onMenu: () => void;
+  onNew: () => void;
+  canReset: boolean;
+}) {
   return (
     <View
       style={{
-        width: 32,
-        height: 32,
-        borderRadius: 10,
-        backgroundColor: A.brand,
+        paddingTop: top + 4,
+        paddingHorizontal: 8,
+        paddingBottom: 4,
+        flexDirection: "row",
         alignItems: "center",
-        justifyContent: "center",
       }}
     >
-      <Sparkles size={16} color="white" />
+      <IconButton label="Mở menu" onPress={onMenu}>
+        <Menu size={22} color={A.ink} />
+      </IconButton>
+      <T
+        weight="semi"
+        accessibilityRole="header"
+        style={{ flex: 1, textAlign: "center", fontSize: 16, color: A.ink }}
+      >
+        Modebt AI
+      </T>
+      <IconButton
+        label="Cuộc trò chuyện mới"
+        onPress={onNew}
+        disabled={!canReset}
+      >
+        <SquarePen size={21} color={canReset ? A.ink : A.faint} />
+      </IconButton>
+    </View>
+  );
+}
+
+function IconButton({
+  label,
+  onPress,
+  disabled,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 48,
+        height: 48,
+        minWidth: 48,
+        minHeight: 48,
+        flexShrink: 0,
+        borderRadius: 24,
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: pressed ? A.pressed : "transparent",
+      })}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/** Ba chấm nhấp nháy nhẹ khi trợ lý đang xem sổ. */
+function Thinking() {
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.timing(t, {
+        toValue: 1,
+        duration: 1100,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [t]);
+  return (
+    <View
+      testID="ai-thinking"
+      accessibilityRole="progressbar"
+      accessibilityLabel="Trợ lý đang xem sổ"
+      style={{ flexDirection: "row", gap: 6, paddingVertical: 6 }}
+    >
+      {[0, 1, 2].map((i) => (
+        <Animated.View
+          key={i}
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: A.brand,
+            opacity: t.interpolate({
+              inputRange: [0, (i + 0.5) / 4, (i + 1.5) / 4, 1],
+              outputRange: [0.25, 1, 0.25, 0.25],
+            }),
+          }}
+        />
+      ))}
     </View>
   );
 }
@@ -265,12 +342,12 @@ function Turn({
       <View
         style={{
           alignSelf: "flex-end",
-          maxWidth: "86%",
-          backgroundColor: A.brand,
-          borderRadius: 18,
-          borderBottomRightRadius: 6,
+          maxWidth: "85%",
+          backgroundColor: A.userBubble,
+          borderRadius: 20,
           paddingHorizontal: 14,
           paddingVertical: 10,
+          gap: 6,
         }}
       >
         {turn.image ? (
@@ -278,61 +355,26 @@ function Turn({
             source={{ uri: turn.image }}
             accessibilityLabel="Ảnh bạn đã gửi"
             resizeMode="cover"
-            style={{
-              width: 200,
-              height: 240,
-              borderRadius: 12,
-              marginBottom: turn.text ? 6 : 0,
-            }}
+            style={{ width: 200, height: 240, borderRadius: 14 }}
           />
         ) : null}
         {turn.text ? (
-          <T style={{ color: "white", fontSize: 16, lineHeight: 23 }}>
+          <T style={{ fontSize: 16, lineHeight: 24, color: A.ink }}>
             {turn.text}
           </T>
         ) : null}
         {turn.source === "voice" && (
-          <View
-            style={{
-              flexDirection: "row",
-              gap: 4,
-              alignItems: "center",
-              marginTop: 2,
-            }}
-          >
-            <Mic size={12} color="#FBD3E8" />
-            <T style={{ color: "#FBD3E8", fontSize: 12 }}>bằng giọng nói</T>
+          <View style={{ flexDirection: "row", gap: 4, alignItems: "center" }}>
+            <Mic size={12} color={A.muted} />
+            <T style={{ color: A.muted, fontSize: 12 }}>bằng giọng nói</T>
           </View>
         )}
       </View>
     );
   const r = turn.response;
   return (
-    <View style={{ gap: 10 }} testID="ai-reply">
-      <View
-        style={{
-          flexDirection: "row",
-          gap: 8,
-          alignItems: "flex-start",
-          maxWidth: "92%",
-        }}
-      >
-        <Avatar />
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "white",
-            borderRadius: 18,
-            borderTopLeftRadius: 6,
-            borderWidth: 1,
-            borderColor: A.line,
-            paddingHorizontal: 14,
-            paddingVertical: 10,
-          }}
-        >
-          <T style={{ fontSize: 16, lineHeight: 23 }}>{r.reply}</T>
-        </View>
-      </View>
+    <View style={{ gap: 12 }} testID="ai-reply">
+      <T style={{ fontSize: 17, lineHeight: 27, color: A.ink }}>{r.reply}</T>
       {r.cards.map((c, i) => (
         <ResultCard key={i} card={c} />
       ))}
@@ -361,12 +403,10 @@ function Turn({
               onPress={() => onPick(s)}
               style={({ pressed }) => [
                 chip,
-                pressed && { backgroundColor: A.tint },
+                pressed && { backgroundColor: A.pressed },
               ]}
             >
-              <T weight="semi" style={{ color: A.brand, fontSize: 14 }}>
-                {s}
-              </T>
+              <T style={{ fontSize: 14, color: A.ink }}>{s}</T>
             </Pressable>
           ))}
         </ScrollView>
@@ -397,113 +437,54 @@ function Welcome({
       live = false;
     };
   }, [data]);
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "numeric",
-      hour12: false,
-      timeZone: "Asia/Ho_Chi_Minh",
-    }).format(new Date()),
-  );
-  const hello =
-    hour < 11
-      ? "Chào buổi sáng"
-      : hour < 14
-        ? "Chào buổi trưa"
-        : hour < 18
-          ? "Chào buổi chiều"
-          : "Chào buổi tối";
+  // Bỏ việc kiểu "Nhắc …" (web không còn tính năng nhắc khách).
+  const todo = todos?.items.find((t) => !/^nhắc/iu.test(t.title));
   return (
-    <View style={{ gap: 16 }}>
-      <LinearGradient
-        colors={[A.brandDeep, A.brand]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 24, padding: 18, gap: 8 }}
-      >
-        <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-          <Sparkles size={18} color="#FFD6EB" />
-          <T
-            weight="bold"
-            style={{ color: "#FFD6EB", fontSize: 13, letterSpacing: 0.6 }}
-          >
-            TRỢ LÝ SỔ BÁN HÀNG
-          </T>
-        </View>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        gap: 28,
+        paddingVertical: 24,
+      }}
+    >
+      <View style={{ alignItems: "center", gap: 8, paddingHorizontal: 8 }}>
         <T
-          weight="bold"
-          style={{ color: "white", fontSize: 24, lineHeight: 31 }}
-        >
-          {hello}! Hôm nay em giúp gì?
-        </T>
-        <T style={{ color: "#FBE5F0", fontSize: 15, lineHeight: 22 }}>
-          Bấm mic và nói như khi bán hàng. Em tra sổ, chuẩn bị sẵn thao tác —
-          anh/chị chỉ cần xác nhận.
-        </T>
-      </LinearGradient>
-
-      <InstallHint />
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Chụp hoá đơn hoặc trang sổ"
-        onPress={() => onImage("camera")}
-        style={({ pressed }) => [
-          {
-            minHeight: 72,
-            borderRadius: 18,
-            borderWidth: 1.5,
-            borderStyle: "dashed",
-            borderColor: "#E2A9C9",
-            backgroundColor: pressed ? A.tint : "white",
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 12,
-            paddingHorizontal: 14,
-            paddingVertical: 12,
-          },
-        ]}
-      >
-        <View
+          weight="semi"
+          accessibilityRole="header"
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
-            backgroundColor: A.tint,
-            alignItems: "center",
-            justifyContent: "center",
+            fontSize: 28,
+            lineHeight: 36,
+            textAlign: "center",
+            color: A.ink,
           }}
         >
-          <Camera size={22} color={A.brand} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <T weight="bold" style={{ fontSize: 16 }}>
-            Chụp hoá đơn / trang sổ
-          </T>
-          <T style={{ fontSize: 13, lineHeight: 18, color: A.muted }}>
-            Em đọc số hoá đơn, bên bán, dòng hàng, thuế, tổng tiền và đối chiếu
-            giúp.
-          </T>
-        </View>
-        <ChevronRight size={18} color={A.brand} />
-      </Pressable>
-
-      {empty && (
-        <View
+          {greeting()}
+          {data?.shop.name ? `, ${data.shop.name}` : ""}
+        </T>
+        <T
           style={{
-            backgroundColor: "white",
-            borderRadius: 18,
-            borderWidth: 1,
-            borderColor: A.line,
-            padding: 16,
-            gap: 10,
+            fontSize: 16,
+            lineHeight: 24,
+            textAlign: "center",
+            color: A.muted,
           }}
         >
-          <T weight="bold" style={{ fontSize: 17 }}>
-            Sổ đang trống
-          </T>
-          <T style={{ fontSize: 15, lineHeight: 22, color: A.muted }}>
-            Cứ nói như bình thường, trợ lý sẽ hỏi để thêm khách mới. Hoặc mở sổ
-            mẫu để thử ngay.
+          Hỏi về sổ, hoặc nói một câu để ghi sổ.
+        </T>
+      </View>
+
+      {empty ? (
+        <View style={{ alignItems: "center", gap: 10 }}>
+          <T
+            style={{
+              fontSize: 15,
+              lineHeight: 22,
+              color: A.muted,
+              textAlign: "center",
+            }}
+          >
+            Sổ đang trống. Cứ nói như bình thường, hoặc mở sổ mẫu để thử.
           </T>
           <Pressable
             accessibilityRole="button"
@@ -526,118 +507,305 @@ function Welcome({
             style={({ pressed }) => [
               {
                 minHeight: 48,
-                borderRadius: 14,
-                backgroundColor: A.brand,
+                paddingHorizontal: 20,
+                borderRadius: 24,
+                backgroundColor: A.ink,
                 alignItems: "center",
                 justifyContent: "center",
               },
               (pressed || seeding) && { opacity: 0.8 },
             ]}
           >
-            <T weight="bold" style={{ color: "white" }}>
+            <T weight="semi" style={{ color: "white", fontSize: 16 }}>
               {seeding ? "Đang mở sổ mẫu…" : "Xem thử với dữ liệu mẫu"}
             </T>
           </Pressable>
           {seedError ? (
-            <T style={{ color: A.danger, fontSize: 14 }}>{seedError}</T>
+            <T
+              accessibilityRole="alert"
+              style={{ color: A.danger, fontSize: 14 }}
+            >
+              {seedError}
+            </T>
           ) : null}
         </View>
-      )}
+      ) : null}
 
-      {todos && todos.items.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <T weight="bold" style={{ fontSize: 17 }}>
-            Việc nên làm hôm nay
-          </T>
-          {todos.items.slice(0, 3).map((t) => (
-            <Pressable
-              key={t.id}
-              accessibilityRole="button"
-              accessibilityLabel={t.title}
-              onPress={() => onPick(t.title)}
-              style={({ pressed }) => [
-                {
-                  minHeight: 60,
-                  borderRadius: 16,
-                  backgroundColor: "white",
-                  borderWidth: 1,
-                  borderColor: A.line,
-                  borderLeftWidth: 4,
-                  borderLeftColor:
-                    t.priority === "high"
-                      ? A.danger
-                      : t.priority === "medium"
-                        ? A.warn
-                        : A.line,
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 10,
-                },
-                pressed && { backgroundColor: A.tint },
-              ]}
-            >
-              <View style={{ flex: 1 }}>
-                <T weight="bold" style={{ fontSize: 15, lineHeight: 21 }}>
-                  {t.title}
-                </T>
-                <T numberOfLines={1} style={{ fontSize: 13, color: A.muted }}>
-                  {t.reason}
-                </T>
-              </View>
-              <T weight="bold" style={{ color: A.brand, fontSize: 13 }}>
-                Làm giúp
-              </T>
-              <ChevronRight size={16} color={A.brand} />
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {EXAMPLES.map((g) => (
-        <View key={g.group} style={{ gap: 8 }}>
-          <T
-            weight="bold"
-            style={{ fontSize: 14, color: A.muted, letterSpacing: 0.4 }}
+      <View style={{ gap: 8 }}>
+        {todo && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Việc hôm nay: ${todo.title}`}
+            onPress={() => onPick(todo.title)}
+            style={({ pressed }) => [
+              row,
+              {
+                backgroundColor: pressed ? A.pressed : A.tint,
+                borderColor: "transparent",
+              },
+            ]}
           >
-            {g.group.toUpperCase()}
-          </T>
-          {g.items.map((q) => (
-            <Pressable
-              key={q}
-              accessibilityRole="button"
-              accessibilityLabel={q}
-              onPress={() => onPick(q)}
-              style={({ pressed }) => [
-                {
-                  minHeight: 48,
-                  borderRadius: 14,
-                  borderWidth: 1,
-                  borderColor: "#EBCFE0",
-                  backgroundColor: "white",
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
-                  justifyContent: "center",
-                },
-                pressed && { backgroundColor: A.tint },
-              ]}
-            >
-              <T style={{ fontSize: 15, lineHeight: 21 }}>“{q}”</T>
-            </Pressable>
-          ))}
-        </View>
-      ))}
+            <View style={{ flex: 1 }}>
+              <T style={{ fontSize: 13, color: A.brand }}>Việc hôm nay</T>
+              <T numberOfLines={1} weight="medium" style={{ fontSize: 15 }}>
+                {todo.title}
+              </T>
+            </View>
+            <ChevronRight size={18} color={A.brand} />
+          </Pressable>
+        )}
+        {STARTERS.map((s) => (
+          <Pressable
+            key={s.label}
+            accessibilityRole="button"
+            accessibilityLabel={s.label}
+            accessibilityHint={s.hint}
+            onPress={() =>
+              s.kind === "photo"
+                ? onImage("camera")
+                : onPick(
+                    s.kind === "write"
+                      ? s.label.replace(/^Ghi:\s*/u, "")
+                      : s.label,
+                  )
+            }
+            style={({ pressed }) => [
+              row,
+              { backgroundColor: pressed ? A.pressed : A.surface },
+            ]}
+          >
+            {s.kind === "photo" && <Camera size={18} color={A.muted} />}
+            <View style={{ flex: 1 }}>
+              <T weight="medium" style={{ fontSize: 15, lineHeight: 21 }}>
+                {s.label}
+              </T>
+              <T style={{ fontSize: 13, color: A.muted }}>{s.hint}</T>
+            </View>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
+/** Ngăn kéo bên trái: tiệm, cuộc trò chuyện mới, câu đã hỏi, cài app. */
+function Drawer({
+  open,
+  onClose,
+  onNew,
+  shop,
+  totals,
+  asked,
+  onJump,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onNew: () => void;
+  shop: string;
+  totals: { collect: number; pay: number } | null;
+  asked: { id: string; text?: string }[];
+  onJump: (id: string) => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const [x] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (open)
+      Animated.timing(x, {
+        toValue: 1,
+        duration: 180,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+    else x.setValue(0);
+  }, [open, x]);
+  return (
+    <Modal
+      visible={open}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <View style={{ flex: 1, flexDirection: "row" }}>
+        <Animated.View
+          testID="ai-drawer"
+          accessibilityViewIsModal
+          accessibilityLabel="Menu Modebt AI"
+          style={{
+            width: "84%",
+            maxWidth: 340,
+            backgroundColor: A.bg,
+            paddingTop: insets.top + 8,
+            paddingBottom: insets.bottom + 12,
+            paddingHorizontal: 12,
+            gap: 6,
+            shadowColor: "#000",
+            shadowOpacity: 0.15,
+            shadowRadius: 24,
+            transform: [
+              {
+                translateX: x.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-40, 0],
+                }),
+              },
+            ],
+            opacity: x,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingLeft: 6,
+            }}
+          >
+            <T weight="semi" style={{ flex: 1, fontSize: 18 }}>
+              Modebt AI
+            </T>
+            <IconButton label="Đóng menu" onPress={onClose}>
+              <X size={22} color={A.ink} />
+            </IconButton>
+          </View>
+
+          <DrawerRow
+            icon={SquarePen}
+            label="Cuộc trò chuyện mới"
+            onPress={onNew}
+          />
+
+          <View
+            style={{
+              marginTop: 6,
+              padding: 14,
+              borderRadius: 16,
+              backgroundColor: A.surface,
+              gap: 6,
+            }}
+          >
+            <View
+              style={{ flexDirection: "row", gap: 8, alignItems: "center" }}
+            >
+              <Store size={18} color={A.muted} />
+              <T
+                weight="semi"
+                numberOfLines={1}
+                style={{ flex: 1, fontSize: 15 }}
+              >
+                {shop}
+              </T>
+            </View>
+            {totals && (
+              <T style={{ fontSize: 14, lineHeight: 21, color: A.muted }}>
+                Chưa thu{" "}
+                <T weight="semi" style={{ color: A.in, fontSize: 14 }}>
+                  {vnd(totals.collect)}
+                </T>
+                {"  ·  "}Cần trả{" "}
+                <T weight="semi" style={{ color: A.out, fontSize: 14 }}>
+                  {vnd(totals.pay)}
+                </T>
+              </T>
+            )}
+          </View>
+
+          {asked.length > 0 && (
+            <View style={{ marginTop: 10, gap: 2, flexShrink: 1 }}>
+              <T
+                weight="semi"
+                style={{ fontSize: 13, color: A.muted, paddingHorizontal: 10 }}
+              >
+                Đã hỏi trong cuộc này
+              </T>
+              <ScrollView style={{ flexGrow: 0 }}>
+                {asked
+                  .slice()
+                  .reverse()
+                  .slice(0, 8)
+                  .map((t) => (
+                    <DrawerRow
+                      key={t.id}
+                      icon={MessageSquare}
+                      label={t.text ?? ""}
+                      onPress={() => onJump(t.id)}
+                    />
+                  ))}
+              </ScrollView>
+            </View>
+          )}
+
+          <View style={{ flex: 1 }} />
+          <InstallHint />
+          <T
+            style={{
+              fontSize: 12,
+              lineHeight: 18,
+              color: A.faint,
+              paddingHorizontal: 10,
+            }}
+          >
+            Trợ lý chỉ ghi sổ khi bạn bấm Xác nhận.
+          </T>
+        </Animated.View>
+        <Pressable
+          accessibilityLabel="Đóng menu"
+          onPress={onClose}
+          style={{ flex: 1, backgroundColor: "rgba(31,26,29,0.3)" }}
+        />
+      </View>
+    </Modal>
+  );
+}
+
+function DrawerRow({
+  icon: Icon,
+  label,
+  onPress,
+}: {
+  icon: typeof SquarePen;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 48,
+        borderRadius: 14,
+        paddingHorizontal: 10,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        backgroundColor: pressed ? A.pressed : "transparent",
+      })}
+    >
+      <Icon size={19} color={A.ink} />
+      <T numberOfLines={1} style={{ flex: 1, fontSize: 15 }}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
+const row = {
+  minHeight: 56,
+  borderRadius: 16,
+  borderWidth: 1,
+  borderColor: A.line,
+  paddingHorizontal: 16,
+  paddingVertical: 10,
+  flexDirection: "row" as const,
+  alignItems: "center" as const,
+  gap: 12,
+};
+
 const chip = {
   minHeight: 44,
   paddingHorizontal: 14,
-  borderRadius: 999,
+  borderRadius: 22,
   borderWidth: 1,
-  borderColor: "#EBCFE0",
-  backgroundColor: "white",
+  borderColor: A.line,
+  backgroundColor: A.surface,
   justifyContent: "center" as const,
 };

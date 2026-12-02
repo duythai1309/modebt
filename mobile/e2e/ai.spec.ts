@@ -105,9 +105,7 @@ test("AI photo picker uploads an image, previews the document and confirms the s
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Gửi ảnh hoá đơn hoặc trang sổ", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Thêm ảnh", exact: true }).click();
   const chooser = page.waitForEvent("filechooser");
   await page
     .getByRole("button", { name: "Chọn ảnh có sẵn", exact: true })

@@ -119,7 +119,7 @@ export function DocumentCard({ doc }: { doc: ScanDoc }) {
                 padding: 10,
                 gap: 2,
                 borderTopWidth: i ? 1 : 0,
-                borderColor: "#F1E9EE",
+                borderColor: A.line,
                 backgroundColor: it.confidence < LOW ? A.warnSoft : "white",
               }}
             >
@@ -329,7 +329,7 @@ export function BookLinesCard({ lines }: { lines: ScanLine[] }) {
               paddingHorizontal: warn ? 6 : 0,
               borderRadius: 6,
               borderTopWidth: 1,
-              borderColor: "#F1E9EE",
+              borderColor: A.line,
               backgroundColor: warn ? A.warnSoft : "transparent",
             }}
           >

@@ -4,26 +4,29 @@ import {
   Animated,
   Easing,
   Modal,
+  Platform,
   Pressable,
   TextInput,
   View,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import {
+  ArrowUp,
   Camera,
   Image as ImageIcon,
   Mic,
-  SendHorizontal,
+  Plus,
   Square,
-  X,
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T, font } from "../components/ui";
 import { A } from "./theme";
 
-const BARS = 28;
+const BARS = 32;
 
-/** Full-screen listening mode: pulsing mic + waveform that follows the voice level. */
+/**
+ * Ghi âm: một tấm nổi ở đáy màn hình, hội thoại phía trên vẫn nhìn thấy (chỉ
+ * tối nhẹ). Sóng âm theo âm lượng + Huỷ / Nói xong.
+ */
 export function VoiceOverlay({
   visible,
   state,
@@ -40,208 +43,165 @@ export function VoiceOverlay({
   onCancel: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  // Waveform: each new level pushes one bar (state adjusted during render, no effect).
+  // Sóng âm: mỗi mức âm lượng mới đẩy một cột (điều chỉnh state trong render, không cần effect).
   const [wave, setWave] = useState(() => ({
     last: level,
-    bars: Array<number>(BARS).fill(0.05),
+    bars: Array<number>(BARS).fill(0.06),
   }));
   if (state === "listening" && wave.last !== level)
     setWave({
       last: level,
-      bars: [...wave.bars.slice(1), Math.max(0.05, Math.min(1, level))],
+      bars: [...wave.bars.slice(1), Math.max(0.06, Math.min(1, level))],
     });
-  const history = wave.bars;
-  const [pulse] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (!visible) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 900,
-          easing: Easing.out(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulse, {
-          toValue: 0,
-          duration: 0,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [visible, pulse]);
-  const ring = {
-    transform: [
-      {
-        scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }),
-      },
-    ],
-    opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),
-  };
+  const title =
+    state === "transcribing"
+      ? "Đang chuyển thành chữ…"
+      : state === "error"
+        ? "Chưa nghe rõ"
+        : "Đang nghe…";
   return (
     <Modal
       visible={visible}
+      transparent
       animationType="fade"
-      transparent={false}
       onRequestClose={onCancel}
     >
-      <LinearGradient
-        colors={[A.brandDeep, A.brand]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
+      <View
         style={{
           flex: 1,
-          paddingTop: insets.top + 24,
-          paddingBottom: insets.bottom + 24,
-          paddingHorizontal: 24,
+          justifyContent: "flex-end",
+          backgroundColor: "rgba(31,26,29,0.28)",
         }}
       >
-        <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Huỷ ghi âm"
-            onPress={onCancel}
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 24,
-              backgroundColor: "rgba(255,255,255,0.15)",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <X size={22} color="white" />
-          </Pressable>
-        </View>
         <View
+          testID="voice-sheet"
+          accessibilityViewIsModal
           style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 28,
+            width: "100%",
+            maxWidth: 720,
+            alignSelf: "center",
+            backgroundColor: A.surface,
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            paddingTop: 20,
+            paddingHorizontal: 20,
+            paddingBottom: insets.bottom + 16,
+            gap: 16,
+            shadowColor: "#000",
+            shadowOpacity: 0.12,
+            shadowRadius: 24,
+            shadowOffset: { width: 0, height: -4 },
           }}
         >
-          <T
-            weight="bold"
-            style={{
-              color: "white",
-              fontSize: 26,
-              lineHeight: 34,
-              textAlign: "center",
-            }}
-          >
-            {state === "transcribing"
-              ? "Đang nhận diện…"
-              : state === "error"
-                ? "Chưa nghe rõ"
-                : "Đang nghe…"}
-          </T>
-          <T
-            style={{
-              color: "#FBE5F0",
-              fontSize: 16,
-              lineHeight: 24,
-              textAlign: "center",
-            }}
-          >
-            {state === "error"
-              ? (error ?? "Thử nói lại gần máy hơn nhé.")
-              : "Nói tự nhiên như khi bán hàng, ví dụ: “Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả”."}
-          </T>
-          <View
-            style={{
-              width: 168,
-              height: 168,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {state === "listening" && (
-              <Animated.View
-                style={[
-                  {
-                    position: "absolute",
-                    width: 168,
-                    height: 168,
-                    borderRadius: 84,
-                    backgroundColor: "white",
-                  },
-                  ring,
-                ]}
-              />
-            )}
-            <View
+          <View style={{ alignItems: "center", gap: 4 }}>
+            <T
+              weight="semi"
+              accessibilityRole="header"
+              accessibilityLiveRegion="polite"
+              style={{ fontSize: 18, lineHeight: 24 }}
+            >
+              {title}
+            </T>
+            <T
               style={{
-                width: 128,
-                height: 128,
-                borderRadius: 64,
-                backgroundColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                transform: [{ scale: 1 + Math.min(0.12, level * 0.12) }],
+                fontSize: 14,
+                lineHeight: 20,
+                color: A.muted,
+                textAlign: "center",
               }}
             >
-              {state === "transcribing" ? (
-                <ActivityIndicator size="large" color={A.brand} />
-              ) : (
-                <Mic size={52} color={A.brand} />
-              )}
-            </View>
+              {state === "error"
+                ? (error ?? "Thử nói lại gần máy hơn nhé.")
+                : "Nói tự nhiên, ví dụ “chị Lan mua chịu 200 nghìn”."}
+            </T>
           </View>
           <View
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
             style={{
+              height: 56,
               flexDirection: "row",
-              alignItems: "center",
-              gap: 4,
-              height: 64,
-            }}
-          >
-            {history.map((v, i) => (
-              <View
-                key={i}
-                style={{
-                  width: 5,
-                  borderRadius: 3,
-                  height: 6 + v * 58,
-                  backgroundColor: "rgba(255,255,255,0.85)",
-                }}
-              />
-            ))}
-          </View>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Nói xong"
-          disabled={state === "transcribing"}
-          onPress={onDone}
-          style={({ pressed }) => [
-            {
-              minHeight: 60,
-              borderRadius: 20,
-              backgroundColor: "white",
-              flexDirection: "row",
-              gap: 10,
               alignItems: "center",
               justifyContent: "center",
-            },
-            (pressed || state === "transcribing") && { opacity: 0.8 },
-          ]}
-        >
-          <Square size={18} color={A.brand} fill={A.brand} />
-          <T weight="bold" style={{ color: A.brand, fontSize: 18 }}>
-            {state === "error" ? "Đóng" : "Nói xong"}
-          </T>
-        </Pressable>
-      </LinearGradient>
+              gap: 3,
+            }}
+          >
+            {state === "transcribing" ? (
+              <ActivityIndicator color={A.brand} />
+            ) : (
+              wave.bars.map((v, i) => (
+                <View
+                  key={i}
+                  style={{
+                    width: 4,
+                    borderRadius: 2,
+                    height: 4 + v * 48,
+                    backgroundColor:
+                      state === "error"
+                        ? A.line
+                        : i > BARS - 6
+                          ? A.brand
+                          : "#D9A5C3",
+                  }}
+                />
+              ))
+            )}
+          </View>
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Huỷ ghi âm"
+              onPress={onCancel}
+              style={({ pressed }) => [
+                sheetBtn,
+                {
+                  backgroundColor: pressed ? A.pressed : A.surface,
+                  borderWidth: 1,
+                  borderColor: A.line,
+                },
+              ]}
+            >
+              <T weight="semi" style={{ fontSize: 16 }}>
+                Huỷ
+              </T>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Nói xong"
+              disabled={state === "transcribing"}
+              onPress={onDone}
+              style={({ pressed }) => [
+                sheetBtn,
+                { backgroundColor: A.ink, flexDirection: "row", gap: 8 },
+                (pressed || state === "transcribing") && { opacity: 0.8 },
+              ]}
+            >
+              {state !== "error" && (
+                <Square size={14} color="white" fill="white" />
+              )}
+              <T weight="semi" style={{ fontSize: 16, color: "white" }}>
+                {state === "error" ? "Đóng" : "Nói xong"}
+              </T>
+            </Pressable>
+          </View>
+        </View>
+      </View>
     </Modal>
   );
 }
 
-/** Bottom composer: a big mic is the main way in; typing is one tap away. */
+const sheetBtn = {
+  flex: 1,
+  minHeight: 52,
+  borderRadius: 26,
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
+};
+
+/**
+ * Ô soạn ở đáy: một khung bo tròn nổi nhẹ. Trái "+" (chụp / chọn ảnh), phải
+ * micro; có chữ thì micro đổi thành nút gửi. Ô chữ tự giãn tới ~6 dòng.
+ */
 export function Composer({
   busy,
   onSend,
@@ -253,7 +213,9 @@ export function Composer({
   onMic: () => void;
   onImage: (source: "camera" | "library") => void;
 }) {
+  const insets = useSafeAreaInsets();
   const [text, setText] = useState("");
+  const [height, setHeight] = useState(24);
   const [menu, setMenu] = useState(false);
   const pick = (source: "camera" | "library") => {
     setMenu(false);
@@ -264,167 +226,280 @@ export function Composer({
     if (!t || busy) return;
     onSend(t);
     setText("");
+    setHeight(24);
   };
+  const hasText = !!text.trim();
   return (
-    <View>
-      {menu && (
-        <View
-          testID="image-menu"
-          style={{
-            flexDirection: "row",
-            gap: 8,
-            paddingHorizontal: 12,
-            paddingTop: 10,
-            backgroundColor: "white",
-            borderTopWidth: 1,
-            borderColor: A.line,
-          }}
-        >
-          <MenuBtn
-            icon={Camera}
-            label="Chụp hoá đơn / sổ"
-            onPress={() => pick("camera")}
-          />
-          <MenuBtn
-            icon={ImageIcon}
-            label="Chọn ảnh có sẵn"
-            onPress={() => pick("library")}
-          />
-        </View>
-      )}
+    <View
+      style={{
+        paddingHorizontal: 12,
+        paddingTop: 6,
+        paddingBottom: insets.bottom + 10,
+      }}
+    >
       <View
+        testID="composer"
         style={{
-          flexDirection: "row",
-          alignItems: "flex-end",
-          gap: 8,
-          paddingHorizontal: 12,
-          paddingTop: 10,
-          paddingBottom: 10,
-          backgroundColor: "white",
-          borderTopWidth: 1,
+          backgroundColor: A.surface,
+          borderRadius: 26,
+          borderWidth: 1,
           borderColor: A.line,
+          paddingHorizontal: 8,
+          paddingTop: 10,
+          paddingBottom: 8,
+          gap: 4,
+          shadowColor: "#2B1B24",
+          shadowOpacity: 0.07,
+          shadowRadius: 16,
+          shadowOffset: { width: 0, height: 4 },
+          elevation: 3,
         }}
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Gửi ảnh hoá đơn hoặc trang sổ"
-          accessibilityState={{ expanded: menu }}
-          disabled={busy}
-          onPress={() => setMenu((m) => !m)}
-          style={({ pressed }) => [
-            roundBtn,
-            { backgroundColor: menu ? A.brand : A.tint },
-            (pressed || busy) && { opacity: 0.75 },
-          ]}
-        >
-          <Camera size={22} color={menu ? "white" : A.brand} />
-        </Pressable>
         <TextInput
           accessibilityLabel="Nhập yêu cầu cho trợ lý"
-          placeholder="Nhập, chụp hoặc nói…"
-          placeholderTextColor="#8B7E87"
+          placeholder="Hỏi hoặc ghi sổ bằng lời…"
+          placeholderTextColor={A.faint}
           value={text}
           onChangeText={setText}
-          onSubmitEditing={send}
-          returnKeyType="send"
-          multiline
-          style={{
-            flex: 1,
-            minHeight: 52,
-            maxHeight: 120,
-            borderRadius: 18,
-            backgroundColor: "#F4EEF2",
-            paddingHorizontal: 16,
-            paddingTop: 15,
-            paddingBottom: 13,
-            fontFamily: font.regular,
-            fontSize: 16,
-            color: A.ink,
+          onContentSizeChange={(e) =>
+            setHeight(
+              Math.min(144, Math.max(24, e.nativeEvent.contentSize.height)),
+            )
+          }
+          onKeyPress={(e) => {
+            // Web: Enter gửi, Shift+Enter xuống dòng.
+            const ev = e.nativeEvent as unknown as {
+              key: string;
+              shiftKey?: boolean;
+            };
+            if (Platform.OS === "web" && ev.key === "Enter" && !ev.shiftKey) {
+              (e as unknown as { preventDefault(): void }).preventDefault();
+              send();
+            }
           }}
+          multiline
+          style={[
+            {
+              height,
+              minHeight: 24,
+              maxHeight: 144,
+              paddingHorizontal: 10,
+              paddingVertical: 0,
+              fontFamily: font.regular,
+              fontSize: 16,
+              lineHeight: 24,
+              color: A.ink,
+            },
+            Platform.OS === "web" &&
+              ({ outlineStyle: "none" } as unknown as object),
+          ]}
         />
-        {text.trim() ? (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Gửi"
+            accessibilityLabel="Thêm ảnh"
+            accessibilityHint="Chụp ảnh hoặc chọn ảnh hoá đơn, trang sổ"
+            accessibilityState={{ expanded: menu }}
             disabled={busy}
-            onPress={send}
+            onPress={() => setMenu(true)}
             style={({ pressed }) => [
-              roundBtn,
-              { backgroundColor: A.brand },
-              (pressed || busy) && { opacity: 0.7 },
-            ]}
-          >
-            <SendHorizontal size={22} color="white" />
-          </Pressable>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Nói với trợ lý"
-            disabled={busy}
-            onPress={onMic}
-            style={({ pressed }) => [
-              roundBtn,
+              iconBtn,
               {
-                width: 60,
-                height: 60,
-                borderRadius: 30,
-                backgroundColor: A.brand,
-                shadowColor: A.brand,
-                shadowOpacity: 0.35,
-                shadowRadius: 10,
-                shadowOffset: { width: 0, height: 4 },
+                borderWidth: 1,
+                borderColor: A.line,
+                backgroundColor: pressed || menu ? A.pressed : A.surface,
               },
-              (pressed || busy) && { opacity: 0.8 },
+              busy && { opacity: 0.5 },
             ]}
           >
-            <Mic size={28} color="white" />
+            <Plus size={22} color={A.ink} />
           </Pressable>
-        )}
+          {hasText ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Gửi"
+              disabled={busy}
+              onPress={send}
+              style={({ pressed }) => [
+                iconBtn,
+                { backgroundColor: A.brand },
+                (pressed || busy) && { opacity: 0.7 },
+              ]}
+            >
+              <ArrowUp size={22} color="white" strokeWidth={2.5} />
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Nói với trợ lý"
+              disabled={busy}
+              onPress={onMic}
+              style={({ pressed }) => [
+                iconBtn,
+                { backgroundColor: pressed ? A.pressed : A.tint },
+                busy && { opacity: 0.5 },
+              ]}
+            >
+              <Mic size={22} color={A.brand} />
+            </Pressable>
+          )}
+        </View>
       </View>
+      <PlusMenu
+        open={menu}
+        onClose={() => setMenu(false)}
+        onPick={pick}
+        bottom={insets.bottom + 10 + 64 + 8}
+      />
     </View>
   );
 }
 
-function MenuBtn({
+/** Menu của nút "+": nổi ngay trên ô soạn, bấm ra ngoài để đóng. */
+function PlusMenu({
+  open,
+  onClose,
+  onPick,
+  bottom,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPick: (source: "camera" | "library") => void;
+  bottom: number;
+}) {
+  const [fade] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (open)
+      Animated.timing(fade, {
+        toValue: 1,
+        duration: 140,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start();
+    else fade.setValue(0);
+  }, [open, fade]);
+  return (
+    <Modal
+      visible={open}
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <Pressable
+        accessibilityLabel="Đóng menu"
+        onPress={onClose}
+        style={{ flex: 1 }}
+      >
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom,
+            alignItems: "center",
+          }}
+        >
+          <View
+            style={{
+              width: "100%",
+              maxWidth: 720,
+              paddingHorizontal: 12,
+            }}
+          >
+            <Animated.View
+              testID="image-menu"
+              accessibilityRole="menu"
+              style={{
+                opacity: fade,
+                transform: [
+                  {
+                    translateY: fade.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [8, 0],
+                    }),
+                  },
+                ],
+                alignSelf: "flex-start",
+                minWidth: 220,
+                backgroundColor: A.surface,
+                borderRadius: 18,
+                borderWidth: 1,
+                borderColor: A.line,
+                paddingVertical: 6,
+                shadowColor: "#2B1B24",
+                shadowOpacity: 0.12,
+                shadowRadius: 20,
+                shadowOffset: { width: 0, height: 6 },
+                elevation: 6,
+              }}
+            >
+              <MenuItem
+                icon={Camera}
+                label="Chụp ảnh"
+                hint="Hoá đơn hoặc trang sổ"
+                onPress={() => onPick("camera")}
+              />
+              <MenuItem
+                icon={ImageIcon}
+                label="Chọn ảnh có sẵn"
+                hint="Từ thư viện ảnh"
+                onPress={() => onPick("library")}
+              />
+            </Animated.View>
+          </View>
+        </View>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function MenuItem({
   icon: Icon,
   label,
+  hint,
   onPress,
 }: {
   icon: typeof Camera;
   label: string;
+  hint: string;
   onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       onPress={onPress}
       style={({ pressed }) => ({
-        flex: 1,
         minHeight: 52,
-        borderRadius: 14,
-        borderWidth: 1,
-        borderColor: "#EBCFE0",
-        backgroundColor: pressed ? A.tint : "white",
+        paddingHorizontal: 14,
         flexDirection: "row",
-        gap: 8,
         alignItems: "center",
-        justifyContent: "center",
-        paddingHorizontal: 10,
+        gap: 12,
+        backgroundColor: pressed ? A.pressed : "transparent",
       })}
     >
-      <Icon size={20} color={A.brand} />
-      <T weight="bold" style={{ fontSize: 14, color: A.brand }}>
-        {label}
-      </T>
+      <Icon size={20} color={A.ink} />
+      <View>
+        <T weight="medium" style={{ fontSize: 16 }}>
+          {label}
+        </T>
+        <T style={{ fontSize: 13, color: A.muted }}>{hint}</T>
+      </View>
     </Pressable>
   );
 }
 
-const roundBtn = {
-  width: 52,
-  height: 52,
-  borderRadius: 26,
+const iconBtn = {
+  width: 44,
+  height: 44,
+  borderRadius: 22,
   alignItems: "center" as const,
   justifyContent: "center" as const,
 };

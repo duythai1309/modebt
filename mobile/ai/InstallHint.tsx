@@ -56,12 +56,10 @@ export function InstallHint() {
     <View
       testID="install-hint"
       style={{
-        backgroundColor: "white",
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: "#EBCFE0",
-        padding: 14,
-        gap: 10,
+        backgroundColor: A.surface,
+        borderRadius: 16,
+        padding: 12,
+        gap: 8,
       }}
     >
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 10 }}>
@@ -78,11 +76,11 @@ export function InstallHint() {
           <SquarePlus size={20} color={A.brand} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <T weight="bold" style={{ fontSize: 16 }}>
-            Cài Modebt AI ra màn hình chính
+          <T weight="semi" style={{ fontSize: 15 }}>
+            Cài ra màn hình chính
           </T>
-          <T style={{ fontSize: 14, lineHeight: 20, color: A.muted }}>
-            Mở toàn màn hình như app, không cần App Store.
+          <T style={{ fontSize: 13, lineHeight: 18, color: A.muted }}>
+            Mở toàn màn hình như app.
           </T>
         </View>
         <Pressable
@@ -119,9 +117,9 @@ export function InstallHint() {
           }}
           style={({ pressed }) => [
             {
-              minHeight: 48,
-              borderRadius: 14,
-              backgroundColor: A.brand,
+              minHeight: 44,
+              borderRadius: 22,
+              backgroundColor: A.ink,
               flexDirection: "row",
               gap: 8,
               alignItems: "center",
@@ -131,7 +129,7 @@ export function InstallHint() {
           ]}
         >
           <Download size={18} color="white" />
-          <T weight="bold" style={{ color: "white" }}>
+          <T weight="semi" style={{ color: "white" }}>
             Cài app
           </T>
         </Pressable>

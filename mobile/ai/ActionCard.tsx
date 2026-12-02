@@ -67,6 +67,10 @@ export function ActionCard({
     action.candidates.length > 0 && !e.partyId && !e.createParty;
   const [editingAmount, setEditingAmount] = useState(false);
   const locked = state.status !== "pending" && state.status !== "error";
+  // Màu theo ý nghĩa: tiền vào (khách trả) xanh lá, tiền ra (trả NCC) xanh dương.
+  const kind = action.entry?.kind;
+  const amountColor =
+    kind === "payment" ? A.in : kind === "payout" ? A.out : A.ink;
 
   if (state.status === "done" || state.status === "cancelled") {
     const done = state.status === "done";
@@ -76,8 +80,8 @@ export function ActionCard({
         style={{
           borderRadius: 18,
           borderWidth: 1,
-          borderColor: done ? "#BFE5CC" : A.line,
-          backgroundColor: done ? "#F3FBF6" : "white",
+          borderColor: done ? "#CDE9D6" : A.line,
+          backgroundColor: done ? "#F4FAF6" : A.surface,
           padding: 14,
           gap: 8,
         }}
@@ -134,34 +138,30 @@ export function ActionCard({
       testID={`action-${action.id}`}
       style={{
         borderRadius: 20,
-        borderWidth: 1.5,
-        borderColor: "#E9B8D3",
-        backgroundColor: "white",
+        borderWidth: 1,
+        borderColor: A.line,
+        backgroundColor: A.surface,
         overflow: "hidden",
       }}
     >
       <View
         style={{
-          backgroundColor: A.tint,
-          paddingHorizontal: 14,
-          paddingVertical: 10,
+          paddingHorizontal: 16,
+          paddingTop: 14,
           gap: 4,
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Icon size={18} color={A.brand} />
-          <T
-            weight="bold"
-            style={{ color: A.brand, fontSize: 12, letterSpacing: 0.6 }}
-          >
-            CHỜ BẠN XÁC NHẬN
+          <Icon size={16} color={A.muted} />
+          <T weight="semi" style={{ color: A.muted, fontSize: 13 }}>
+            Chờ bạn xác nhận
           </T>
         </View>
         <T weight="bold" style={{ fontSize: 17, lineHeight: 24 }}>
           {title}
         </T>
       </View>
-      <View style={{ padding: 14, gap: 12 }}>
+      <View style={{ padding: 16, paddingTop: 12, gap: 12 }}>
         {(action.candidates.length > 0 ||
           (action.entry && !action.entry.partyId)) && (
           <View style={{ gap: 6 }}>
@@ -296,14 +296,17 @@ export function ActionCard({
                 style={{
                   minHeight: 52,
                   borderRadius: 14,
-                  backgroundColor: "#FAF6F8",
+                  backgroundColor: A.bg,
                   paddingHorizontal: 14,
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
                 }}
               >
-                <T weight="bold" style={{ fontSize: 24, lineHeight: 32 }}>
+                <T
+                  weight="bold"
+                  style={{ fontSize: 24, lineHeight: 32, color: amountColor }}
+                >
                   {vnd(amount)}
                 </T>
                 {!locked && (
@@ -417,8 +420,8 @@ export function ActionCard({
             style={({ pressed }) => [
               {
                 minHeight: 50,
-                paddingHorizontal: 18,
-                borderRadius: 14,
+                paddingHorizontal: 20,
+                borderRadius: 25,
                 borderWidth: 1,
                 borderColor: A.line,
                 alignItems: "center",
@@ -427,7 +430,7 @@ export function ActionCard({
               pressed && { opacity: 0.8 },
             ]}
           >
-            <T weight="bold" style={{ color: A.muted }}>
+            <T weight="semi" style={{ color: A.ink, fontSize: 16 }}>
               Huỷ
             </T>
           </Pressable>
@@ -444,7 +447,7 @@ export function ActionCard({
               {
                 flex: 1,
                 minHeight: 50,
-                borderRadius: 14,
+                borderRadius: 25,
                 backgroundColor: needsParty ? "#D9C6D1" : A.brand,
                 flexDirection: "row",
                 gap: 8,
@@ -540,10 +543,10 @@ function DateChip({
 const smallBtn = {
   minHeight: 44,
   paddingHorizontal: 14,
-  borderRadius: 12,
+  borderRadius: 22,
   borderWidth: 1,
   borderColor: A.line,
-  backgroundColor: "white",
+  backgroundColor: A.surface,
   flexDirection: "row" as const,
   alignItems: "center" as const,
   gap: 6,

@@ -43,7 +43,7 @@ export function ResultCard({ card }: { card: AgentCard }) {
             </T>
             <T
               weight="bold"
-              style={{ fontSize: 18, color: supplier ? A.out : A.brand }}
+              style={{ fontSize: 18, color: supplier ? A.out : A.in }}
             >
               {vnd(p.balance)}
             </T>
@@ -93,7 +93,7 @@ export function ResultCard({ card }: { card: AgentCard }) {
               gap: 10,
               paddingVertical: 6,
               borderTopWidth: 1,
-              borderColor: "#F1E9EE",
+              borderColor: A.line,
             }}
           >
             <View
@@ -157,7 +157,7 @@ export function ResultCard({ card }: { card: AgentCard }) {
             justifyContent: "space-between",
             paddingVertical: 6,
             borderTopWidth: 1,
-            borderColor: "#F1E9EE",
+            borderColor: A.line,
           }}
         >
           <T style={{ fontSize: 15, color: A.muted, flex: 1 }}>{r.label}</T>
