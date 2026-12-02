@@ -55,3 +55,14 @@ Khung `dollar-mascot-thoughtful-fidget.png` do imagegen chỉnh từ bản gốc
 ## Kích thước điện thoại
 
 `/illustrations/dollar-mascot-thinking-mobile.gif`: 144×144 (Retina cho khung hiển thị 72×72 CSS px), nhỏ hơn bản demo trước 25%. Giữ 60 frame, vòng 3 giây, chớp mắt/cử động tay chân/ba chấm và nền trong suốt. Preview tự chọn file này và hiển thị 72px khi viewport ≤600px; desktop giữ 96px. Chế độ giảm chuyển động tiếp tục dùng PNG tĩnh.
+
+## Mascot biểu tượng ngôi sao theo ảnh tham chiếu
+
+Thêm một phương án riêng, giữ ô vuông magenta bo góc, ngôi sao trắng lớn và hai dấu sao nhỏ như biểu tượng Modebt AI người dùng gửi. Không lấy nền ảnh chụp hoặc dòng chữ bên dưới, không thêm mặt/tay/chân.
+
+- `/illustrations/modebt-ai-sparkle.gif`: GIF nền trong suốt 144×144, 48 frame/2,4 giây, lặp vô hạn; nền phồng rất nhẹ, sao chính sáng lên và hai sao nhỏ lấp lánh lệch nhịp. Không xoay/lật. Các chu kỳ khớp nhau để vòng lặp mượt.
+- `/illustrations/modebt-ai-sparkle.svg`: bản vector có animation CSS, hỗ trợ giảm chuyển động.
+- `/illustrations/modebt-ai-sparkle.png`: hình tĩnh sao trắng đầy đủ dùng khi giảm chuyển động.
+- `/illustrations/sparkle-mascot-preview.html`: demo riêng, hiển thị 72px trên điện thoại; phương án mascot đô la vẫn giữ nguyên.
+
+Dựng lại bằng `node scripts/qa/mascot-sparkle-gif.mjs`, dùng SVG gốc + browser render và sharp encode. Đã kiểm tra GIF nhiều frame/alpha/tổng thời lượng, giảm chuyển động, ảnh tải được và preview không tràn ở 390px.
