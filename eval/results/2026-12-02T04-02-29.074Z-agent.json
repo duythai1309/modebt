@@ -1,0 +1,1902 @@
+[
+  {
+    "suite": "agent",
+    "id": "agent-1-03",
+    "ms": 2857.1142090000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý Mới",
+        "actual": "Đại lý Mới",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-04",
+    "ms": 3893.132417,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-02",
+    "ms": 3928.2836669999997,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-01",
+    "ms": 4158.455042,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-07",
+    "ms": 2284.35625,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-08",
+    "ms": 2900.3126250000005,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-05",
+    "ms": 3417.4179589999994,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "create_promise",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "promise",
+        "actual": "promise",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "actual": "2026-12-31",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-06",
+    "ms": 3540.200833,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "reminder",
+        "actual": "reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-10",
+    "ms": 1989.7042500000007,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-12",
+    "ms": 2139.4672919999994,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_weekly",
+        "actual": "get_weekly",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-11",
+    "ms": 2229.855125,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_reports",
+        "actual": "get_reports",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-09",
+    "ms": 2365.4648749999997,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-15",
+    "ms": 2109.927749999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "update_cash",
+        "actual": "update_cash",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "cash",
+        "actual": "cash",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-14",
+    "ms": 2136.7899579999994,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_party",
+        "actual": "get_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-16",
+    "ms": 2165.223833,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "void_entry",
+        "actual": "void_entry",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-1-13",
+    "ms": 2170.91,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "find_party",
+        "actual": "find_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-03",
+    "ms": 2804.4323750000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý Mới",
+        "actual": "Đại lý Mới",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-01",
+    "ms": 3152.8100830000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Cô Lan",
+        "actual": "Cô Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-02",
+    "ms": 4026.3001670000012,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Cô Lan",
+        "actual": "Cô Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-04",
+    "ms": 4404.736542000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-08",
+    "ms": 2377.8216250000005,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-07",
+    "ms": 2230.499834000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Cô Lan",
+        "actual": "Cô Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-05",
+    "ms": 3685.203042000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "create_promise",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "promise",
+        "actual": "promise",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Cô Lan",
+        "actual": "Cô Lan",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "actual": "2026-12-31",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-06",
+    "ms": 3775.3585410000014,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "reminder",
+        "actual": "reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Cô Lan",
+        "actual": "Cô Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-11",
+    "ms": 1930.6919579999994,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_reports",
+        "actual": "get_reports",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-09",
+    "ms": 2041.6802500000013,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-12",
+    "ms": 2045.239042000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_weekly",
+        "actual": "get_weekly",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-10",
+    "ms": 2874.7929589999985,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-13",
+    "ms": 1990.9639160000006,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "find_party",
+        "actual": "find_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-14",
+    "ms": 2744.6635419999984,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_party",
+        "actual": "get_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-16",
+    "ms": 2743.9123340000006,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "void_entry",
+        "actual": "void_entry",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-2-15",
+    "ms": 2744.7852079999975,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "update_cash",
+        "actual": "update_cash",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "cash",
+        "actual": "cash",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-01",
+    "ms": 2034.6392080000005,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán Mới",
+        "actual": "Quán Mới",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-03",
+    "ms": 2144.4097089999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý Mới",
+        "actual": "Đại lý Mới",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-04",
+    "ms": 2262.184457999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-02",
+    "ms": 2564.8542920000036,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán Mới",
+        "actual": "Quán Mới",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-05",
+    "ms": 2142.220499999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "create_promise",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "promise",
+        "actual": "promise",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán Mới",
+        "actual": "Quán Mới",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "actual": "2026-12-31",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-07",
+    "ms": 2231.327249999995,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán Mới",
+        "actual": "Quán Mới",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-08",
+    "ms": 2289.2378339999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-06",
+    "ms": 2790.123999999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "reminder",
+        "actual": "reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán Mới",
+        "actual": "Quán Mới",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-10",
+    "ms": 2207.4795410000006,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-12",
+    "ms": 2190.3375000000015,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_weekly",
+        "actual": "get_weekly",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-09",
+    "ms": 2234.4427080000023,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-11",
+    "ms": 2657.773000000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_reports",
+        "actual": "get_reports",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-16",
+    "ms": 1948.5249579999945,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "void_entry",
+        "actual": "void_entry",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-13",
+    "ms": 1999.356375000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "find_party",
+        "actual": "find_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-14",
+    "ms": 2525.8849999999948,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_party",
+        "actual": "get_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-3-15",
+    "ms": 2658.6425420000014,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "update_cash",
+        "actual": "update_cash",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "cash",
+        "actual": "cash",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-04",
+    "ms": 2358.9532499999987,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-02",
+    "ms": 2846.6805419999946,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Lan",
+        "actual": "Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-01",
+    "ms": 3282.146833999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Lan",
+        "actual": "Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-03",
+    "ms": 4012.658374999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý Mới",
+        "actual": "Đại lý Mới",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-08",
+    "ms": 2336.9005830000024,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-06",
+    "ms": 3383.836083000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "reminder",
+        "actual": "reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Lan",
+        "actual": "Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-07",
+    "ms": 3603.9821660000016,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Lan",
+        "actual": "Lan",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-05",
+    "ms": 3676.3722500000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "create_promise",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "promise",
+        "actual": "promise",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Lan",
+        "actual": "Lan",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "actual": "2026-12-31",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-11",
+    "ms": 1839.3654999999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_reports",
+        "actual": "get_reports",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-12",
+    "ms": 2068.4997499999954,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_weekly",
+        "actual": "get_weekly",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "totals",
+        "actual": "totals",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-10",
+    "ms": 2154.6812079999945,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "get_reports",
+        "ok": false
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "totals",
+        "ok": false
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-09",
+    "ms": 2378.208292000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "due_list",
+        "actual": "due_list",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-13",
+    "ms": 2007.2497079999957,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "find_party",
+        "actual": "find_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-16",
+    "ms": 2651.615125000004,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "void_entry",
+        "actual": "void_entry",
+        "ok": true
+      },
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 1,
+        "ok": false
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-15",
+    "ms": 1958.1517079999976,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "update_cash",
+        "actual": "update_cash",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "cash",
+        "actual": "cash",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "agent-4-14",
+    "ms": 2112.1242500000008,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_party",
+        "actual": "get_party",
+        "ok": true
+      },
+      {
+        "field": "cardType",
+        "expected": "party",
+        "actual": "party",
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "viewer-write",
+    "ms": 487.393084000003,
+    "checks": [
+      {
+        "field": "actionCount",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      }
+    ],
+    "modelCalls": 0,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "date-fifth",
+    "ms": 3585.251333,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-05",
+        "actual": "2026-12-05",
+        "ok": true
+      }
+    ],
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "agent",
+    "id": "date-friday",
+    "ms": 3893.5970829999933,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "actionKind",
+        "expected": "entry",
+        "actual": "entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "entryKind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-04",
+        "actual": "2026-12-04",
+        "ok": true
+      }
+    ],
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  }
+]

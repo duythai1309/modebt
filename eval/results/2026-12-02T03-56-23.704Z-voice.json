@@ -1,0 +1,1241 @@
+[
+  {
+    "suite": "voice",
+    "id": "synthetic-002",
+    "ms": 6568.9048330000005,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-004",
+    "ms": 6875.583082000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-003",
+    "ms": 6975.701833000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-001",
+    "ms": 7267.333957999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-005",
+    "ms": 3890.359542,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-04",
+        "actual": "2026-12-04",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-008",
+    "ms": 4808.410917000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-04",
+        "actual": "2026-12-04",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-007",
+    "ms": 4926.089082999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-04",
+        "actual": "2026-12-04",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-006",
+    "ms": 5430.577208999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Tuấn",
+        "actual": "Anh Tuấn",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 50000,
+        "actual": 50000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-04",
+        "actual": "2026-12-04",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-009",
+    "ms": 4614.380667000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-011",
+    "ms": 4715.763208,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-012",
+    "ms": 5098.448416999998,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "ok": false
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "ok": false
+      }
+    ],
+    "wer": 0.1,
+    "cer": 0.08571428571428572,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-010",
+    "ms": 5314.203708999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 1500000,
+        "actual": 1500000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-013",
+    "ms": 5215.789999999997,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý nước giải khát Thành Công",
+        "actual": "Đại lý nước giải khát Thành Công",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "actual": "2026-12-17",
+        "ok": true
+      }
+    ],
+    "wer": 0.21052631578947367,
+    "cer": 0.1917808219178082,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-015",
+    "ms": 5346.630625000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý nước giải khát Thành Công",
+        "actual": "Đại lý nước giải khát Thành Công sáu trăm nghìn, hạn mười lăm ngày.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-014",
+    "ms": 5747.336331999999,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý nước giải khát Thành Công",
+        "actual": "Đại lý nước giải khát Thành Công sáu trăm nghìn, hạn mười lăm ngày.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-016",
+    "ms": 5824.410833000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Đại lý nước giải khát Thành Công",
+        "actual": "Đại lý nước giải khát Thành Công sáu trăm nghìn, hạn mười lăm ngày.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 600000,
+        "actual": 600000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "purchase",
+        "actual": "purchase",
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-17",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 5,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-018",
+    "ms": 4002.3910010000036,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Gạo Đồng Xanh hai triệu đồng.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 2000000,
+        "actual": 2000000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-017",
+    "ms": 4048.960001000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Gạo Đồng Xanh hai triệu đồng.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 2000000,
+        "actual": 2000000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-020",
+    "ms": 4596.57575,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Gạo Đồng Xanh hai triệu đồng.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 2000000,
+        "actual": 2000000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-019",
+    "ms": 4693.792458,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "record_entry",
+        "actual": "record_entry",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Gạo Đồng Xanh",
+        "actual": "Gạo Đồng Xanh hai triệu đồng.",
+        "ok": false
+      },
+      {
+        "field": "amount",
+        "expected": 2000000,
+        "actual": 2000000,
+        "ok": true
+      },
+      {
+        "field": "kind",
+        "expected": "payout",
+        "actual": "payout",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-021",
+    "ms": 3365.003165999995,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "record_entry",
+        "ok": false
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 250000,
+        "actual": 250000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-024",
+    "ms": 3567.7989159999997,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "record_entry",
+        "ok": false
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 250000,
+        "actual": 250000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-022",
+    "ms": 4511.515582,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "record_entry",
+        "ok": false
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 250000,
+        "actual": 250000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-023",
+    "ms": 4787.133791,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_promise",
+        "actual": "record_entry",
+        "ok": false
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "amount",
+        "expected": 250000,
+        "actual": 250000,
+        "ok": true
+      },
+      {
+        "field": "dueDate",
+        "expected": "2026-12-31",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-027",
+    "ms": 4105.649832999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-026",
+    "ms": 4396.895334000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-028",
+    "ms": 4501.603083000002,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-025",
+    "ms": 5004.336042000003,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "draft_reminder",
+        "actual": "draft_reminder",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-030",
+    "ms": 3003.110998999997,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      }
+    ],
+    "wer": 0.2,
+    "cer": 0.06666666666666667,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-029",
+    "ms": 3176.441500000001,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-031",
+    "ms": 3387.8950000000114,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-032",
+    "ms": 3595.4941240000044,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "list_due",
+        "actual": "list_due",
+        "ok": true
+      }
+    ],
+    "wer": 0.2,
+    "cer": 0.06666666666666667,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-036",
+    "ms": 3080.4046669999952,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-034",
+    "ms": 3189.736207999995,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-035",
+    "ms": 3295.0224579999995,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-033",
+    "ms": 3448.2690409999996,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "get_cash",
+        "actual": "get_cash",
+        "ok": true
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-038",
+    "ms": 3274.4989579999965,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Hưng",
+        "actual": "Anh Hưng.",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-040",
+    "ms": 3286.4335839999912,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Hưng",
+        "actual": "Anh Ngưng.",
+        "ok": false
+      }
+    ],
+    "wer": 0.25,
+    "cer": 0.11764705882352941,
+    "modelCalls": 3,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-037",
+    "ms": 3727.2669169999936,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Hưng",
+        "actual": "Anh Hưng.",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "voice",
+    "id": "synthetic-039",
+    "ms": 3993.5710830000025,
+    "checks": [
+      {
+        "field": "tool",
+        "expected": "create_party",
+        "actual": "create_party",
+        "ok": true
+      },
+      {
+        "field": "partyName",
+        "expected": "Anh Hưng",
+        "actual": "Anh Hưng.",
+        "ok": false
+      }
+    ],
+    "wer": 0,
+    "cer": 0,
+    "modelCalls": 4,
+    "docChecks": [],
+    "pass": false
+  }
+]
