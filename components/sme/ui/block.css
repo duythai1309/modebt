@@ -1,0 +1,63 @@
+/* ===== Block có tiêu đề (vòng 11) ===== */
+.blk {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+.blk > * {
+  min-width: 0;
+}
+.blk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.blk-head h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text, #1d1220);
+}
+.blk-head p {
+  margin: 3px 0 0;
+  font-size: 14px;
+  color: #6b5f68;
+}
+.blk-action {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.blk-action :is(a, button) {
+  min-height: 44px;
+}
+/* Lưới 2 cột cân nhau trong một block; xuống 1 cột ở tablet/mobile */
+.blk-2 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.blk-2 > * {
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .blk-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .blk {
+    gap: 10px;
+  }
+  .blk-head h2 {
+    font-size: 17px;
+  }
+  .blk-head p {
+    font-size: 13px;
+  }
+}

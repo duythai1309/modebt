@@ -17,15 +17,22 @@ import { todoWeek } from "@/lib/core/todos";
 import { normalizeVi, matchCustomer } from "@/lib/core/vi";
 import { customerLedger, type ShopContext } from "../store";
 import { loadDashboard } from "../dashboard";
+import { loadCapital } from "../capital";
 import { dbResult } from "../http";
 
 const tools = {
-  find_party: "Tìm đối tác theo một phần tên khi chưa rõ là ai (vd 'tìm khách tên Lan'). Muốn biết số dư/còn bao nhiêu của một người cụ thể thì dùng get_party.",
-  get_party: "Xem số dư, phải thu/phải trả và rủi ro của MỘT đối tác cụ thể (vd 'số dư của X', 'X còn bao nhiêu').",
-  list_due: "Danh sách khoản SẮP ĐẾN HẠN hoặc quá hạn: khách hẹn trả và tiền phải trả nhà cung cấp (vd 'hôm nay ai hẹn trả', 'tuần này cần trả bao nhiêu', 'sắp tới phải trả ai').",
+  find_party:
+    "Tìm đối tác theo một phần tên khi chưa rõ là ai (vd 'tìm khách tên Lan'). Muốn biết số dư/còn bao nhiêu của một người cụ thể thì dùng get_party.",
+  get_party:
+    "Xem số dư, phải thu/phải trả và rủi ro của MỘT đối tác cụ thể (vd 'số dư của X', 'X còn bao nhiêu').",
+  list_due:
+    "Danh sách khoản SẮP ĐẾN HẠN hoặc quá hạn: khách hẹn trả và tiền phải trả nhà cung cấp (vd 'hôm nay ai hẹn trả', 'tuần này cần trả bao nhiêu', 'sắp tới phải trả ai').",
   get_reports: "Tổng chưa thu và cần trả",
   get_cash: "Xem tiền mặt và tài khoản",
-  get_weekly: "Tóm tắt những gì ĐÃ diễn ra trong tuần (đã bán chịu, đã thu, đã trả). Không dùng cho câu hỏi về khoản sắp phải trả/sắp thu.",
+  get_weekly:
+    "Tóm tắt những gì ĐÃ diễn ra trong tuần (đã bán chịu, đã thu, đã trả). Không dùng cho câu hỏi về khoản sắp phải trả/sắp thu.",
+  get_capital:
+    "Xem nguồn vốn (tự có, vay, lãi/tháng, vốn lưu động) và tuần này có đủ tiền trả nhà cung cấp không",
   record_entry: "Đề xuất ghi giao dịch",
   create_promise: "Đề xuất hẹn thanh toán",
   draft_reminder: "Đề xuất nhắc khách",
@@ -77,13 +84,14 @@ export function isAgentTool(name: string): name is AgentToolName {
   return Object.hasOwn(tools, name);
 }
 export async function loadAgentLedger(ctx: ShopContext, now: Date) {
-  const [dashboard, snapshot] = await Promise.all([
-    loadDashboard(ctx),
+  const dashboard = await loadDashboard(ctx);
+  const [snapshot, capital] = await Promise.all([
     ctx.supabase
       .from("cash_snapshots")
       .select("cash,bank")
       .eq("shop_id", ctx.shop.id)
       .maybeSingle(),
+    loadCapital(ctx, dashboard.reports, now),
   ]);
   const cash = dbResult(snapshot);
   const today = calendarToday(now);
@@ -100,6 +108,7 @@ export async function loadAgentLedger(ctx: ShopContext, now: Date) {
     events: [...calendar.overdue, ...calendar.events],
     weekly: todoWeek(dashboard.entries, today),
     cash: { cash: Number(cash?.cash ?? 0), bank: Number(cash?.bank ?? 0) },
+    capital,
     now: now.toISOString(),
     viewer: ctx.role === "viewer",
   } satisfies AgentContext;

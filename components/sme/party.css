@@ -2,8 +2,9 @@
 .pb {
   --pb-in: #15803d;
   --pb-in-soft: #e7f5ec;
-  --pb-out: #c2410c;
-  --pb-out-soft: #fdeee6;
+  --pb-out: #1d4ed8;
+  --payable: #1d4ed8;
+  --pb-out-soft: #e8effd;
   --pb-od: #b42318;
   --pb-od-soft: #fdecea;
   --pb-line: #ece4e9;
@@ -1325,4 +1326,43 @@
   .pb-table[data-testid="customer-table"] .pb-act-col {
     display: none;
   }
+}
+
+/* ===== Vòng 11: block có tiêu đề ===== */
+.pb-duo,
+.pb-trio {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.pb-trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pb-duo > *,
+.pb-trio > * {
+  min-width: 0;
+}
+@media (max-width: 1280px) {
+  .pb-trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pb-trio > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 960px) {
+  .pb-duo,
+  .pb-trio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.v2.pb > .blk + .blk {
+  margin-top: 6px;
+}
+.pb-col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
 }

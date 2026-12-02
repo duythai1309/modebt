@@ -12,6 +12,7 @@ import {
 } from "@/lib/server/summaries";
 import { GET as weekly } from "@/app/api/weekly/route";
 import type { Weekly } from "@/lib/contracts";
+import { loadCapital } from "@/lib/server/capital";
 const limit = createRateLimit(30, 3600000);
 
 export const POST = route(async (request: Request) => {
@@ -20,11 +21,12 @@ export const POST = route(async (request: Request) => {
   const { messages } = ChatRequest.parse(await request.json());
   if (messages.at(-1)?.role !== "user")
     throw new HttpError(400, "Vui lòng gửi câu hỏi cuối cùng");
-  const [cs, es, ps, w] = await Promise.all([
+  const [cs, es, ps, w, capital] = await Promise.all([
     rowsFor(f.ctx.supabase, "customers", f.ctx.shop.id),
     rowsFor(f.ctx.supabase, "entries", f.ctx.shop.id),
     rowsFor(f.ctx.supabase, "promises", f.ctx.shop.id),
     weekly(),
+    loadCapital(f.ctx, f.report),
   ]);
   if (!w.ok) throw new HttpError(503, "Chưa tải được số liệu tuần");
   const week: Weekly = await w.json();
@@ -52,6 +54,7 @@ export const POST = route(async (request: Request) => {
     totalPayable: f.report.totalPayable,
     dueWithin7Days: f.report.dueWithin7Days,
     cash: f.cash,
+    capital,
     profit: f.monthly,
     cashflow: f.days,
     parties,

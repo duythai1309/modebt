@@ -34,3 +34,39 @@ it("keeps an unknown name and suggests only similar parties, without choosing th
     entry: { partyId: null, partyName: "Anh Tuấn", kind: "credit", amount: 50000, dueDate: "2026-12-04" },
   });
 });
+
+it("answers capital questions from the code-computed summary (vòng 11)", async () => {
+  const { capitalSummary } = await import("./capital");
+  const capital = capitalSummary(
+    [
+      { id: "o", kind: "owner", label: "Vốn tự có", amount: 60_000_000, monthlyRate: null, dueDate: null, note: null, updatedAt: "2026-12-01T00:00:00Z" },
+      { id: "v", kind: "bank_loan", label: "Vay VCB", amount: 40_000_000, monthlyRate: 1.2, dueDate: "2026-12-10", note: null, updatedAt: "2026-12-01T00:00:00Z" },
+    ],
+    { cash: 1_000_000, bank: 2_000_000, totalPayable: 6_000_000, totalOutstanding: 1_000_000, dueWithin7Days: 4_000_000, collectWithin7Days: 500_000 },
+    "2026-12-03",
+  );
+  const ask = (text: string) =>
+    mockAgent({ source: "text", messages: [{ role: "user", text }] }, { ...ctx, capital });
+  const vốn = ask("Vốn của tôi đang bao nhiêu?");
+  expect(vốn.toolsUsed).toEqual(["get_capital"]);
+  expect(vốn.reply).toBe(
+    "Tổng vốn 100.000.000đ, 60% tự có, lãi ước tính 480.000đ/tháng. Sắp đáo hạn: Vay VCB 40.000.000đ sau 7 ngày.",
+  );
+  expect(vốn.cards).toEqual([
+    {
+      type: "totals",
+      title: "Nguồn vốn",
+      rows: [
+        { label: "Tổng vốn", amount: 100_000_000, tone: "neutral" },
+        { label: "Vay", amount: 40_000_000, tone: "out" },
+        { label: "Lãi/tháng", amount: 480_000, tone: "out" },
+        { label: "Vốn lưu động", amount: -2_000_000, tone: "out" },
+      ],
+    },
+  ]);
+  const week = ask("Tuần này có đủ tiền trả nhà cung cấp không?");
+  expect(week.toolsUsed).toEqual(["get_capital"]);
+  expect(week.reply).toMatch(/còn thiếu 500\.000đ\.$/);
+  expect(week.cards[0]).toMatchObject({ title: "7 ngày tới", rows: [{}, {}, {}, { label: "Còn thiếu", amount: 500_000 }] });
+  expect(week.actions).toEqual([]);
+});

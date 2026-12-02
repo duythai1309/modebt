@@ -488,6 +488,7 @@ export type AgentRequest = z.infer<typeof AgentRequest>;
 export type AgentToolName =
   // đọc (chạy ngay)
   | "find_party" | "get_party" | "list_due" | "get_reports" | "get_cash" | "get_weekly"
+  | "get_capital"                                                       // vòng 11
   // ghi (chỉ đề xuất)
   | "record_entry" | "create_promise" | "draft_reminder" | "create_party" | "update_cash" | "void_entry";
 
@@ -607,3 +608,48 @@ export type ScanDoc = {
 //   eval/data/agent/cases.json                    [{ id, text, expect: { tool, actionKind?, partyName?, amount?, entryKind?, dueDate?, cardType? }, tags }]
 //   npm run eval -- --suite ocr|voice|agent|all [--base http://127.0.0.1:3109]
 //   -> eval/results/<ISO>-<suite>.json + eval/results/latest.md (field accuracy, pass rate, latency p50/p95)
+
+
+// ===================== Round 11 — Nguồn vốn (có thể điều chỉnh) =====================
+// Brief: docs/briefs/2026-12-02-capital-pages-redesign.md
+// GET /api/capital -> CapitalSummary ; PUT /api/capital UpdateCapital -> CapitalSummary (owner/editor; viewer 403)
+// PUT thay cả danh sách (tối đa 20 dòng). Mọi tổng/tỉ lệ do code tính (lib/core/capital.ts); AI chỉ diễn giải.
+export const CapitalKind = z.enum(["owner", "bank_loan", "credit_line", "family", "supplier_credit", "other"]);
+export type CapitalKind = z.infer<typeof CapitalKind>;
+export const CapitalSourceInput = z.object({
+  id: z.string().uuid().optional(),                  // giữ id cũ khi sửa; bỏ trống = dòng mới
+  kind: CapitalKind,
+  label: z.string().trim().min(1).max(60),
+  amount: Vnd,
+  monthlyRate: z.number().min(0).max(10).nullable(),  // lãi %/tháng, vd 1.2 = 1,2%/tháng
+  dueDate: IsoDate.nullable(),                         // ngày đáo hạn
+  note: z.string().trim().max(200).nullable(),
+});
+export const UpdateCapital = z.object({ sources: z.array(CapitalSourceInput).max(20) });
+export type UpdateCapital = z.infer<typeof UpdateCapital>;
+export type CapitalSource = {
+  id: string;
+  kind: CapitalKind;
+  label: string;
+  amount: number;
+  monthlyRate: number | null;
+  dueDate: string | null;
+  note: string | null;
+  updatedAt: string;
+};
+export type CapitalSummary = {
+  sources: CapitalSource[];          // theo thứ tự người dùng nhập
+  totalCapital: number;              // Σ amount
+  borrowed: number;                  // Σ amount của mọi kind ≠ owner
+  ownerShare: number | null;         // % vốn tự có (0..100, làm tròn 1 số lẻ); null khi tổng = 0
+  monthlyInterest: number;           // Σ round(amount × rate / 100)
+  nextDue: { id: string; label: string; dueDate: string; amount: number; days: number } | null; // khoản vay đáo hạn sớm nhất (≥ hôm nay)
+  cashOnHand: number;                // cash + bank (ngăn kéo)
+  totalPayable: number;
+  totalOutstanding: number;
+  payableCoverage: number | null;    // (cash+bank) / totalPayable, 2 số lẻ; null khi không có phải trả
+  workingCapital: number;            // cash + bank + totalOutstanding − totalPayable (có thể âm)
+  week: { cashOnHand: number; collect: number; pay: number; gap: number }; // 7 ngày tới: gap = cash+collect−pay
+  updatedAt: string | null;          // lần sửa gần nhất; null = chưa nhập
+  sentence: string;                  // "Tổng vốn 150 triệu, 40% tự có, lãi ước tính 1.200.000đ/tháng."
+};

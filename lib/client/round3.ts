@@ -16,6 +16,8 @@ import type {
   Weekly,
 } from "@/lib/contracts";
 import { financeOffers } from "@/lib/core/offers";
+import { capitalSummary } from "@/lib/core/capital";
+import { UpdateCapital, type CapitalSource, type CapitalSummary } from "@/lib/contracts";
 import { fallbackChat } from "@/lib/core/shop-chat";
 import { mock } from "./mock";
 import {
@@ -27,8 +29,21 @@ import {
 } from "@/lib/core/finance";
 let cashValue = { cash: 1800000, bank: 2400000 };
 let cashUpdatedAt = new Date().toISOString();
+let capitalSources: CapitalSource[] = [];
 export function mockTodoFinances() {
-  return { cash: { total: cashValue.cash + cashValue.bank, updatedAt: cashUpdatedAt }, pendingCount: payments.filter(p => p.status === "pending").length };
+  // Mock: gợi ý vốn theo đáo hạn / lãi cao; độ phủ phải trả chỉ tính ở server.
+  const cashOnHand = cashValue.cash + cashValue.bank;
+  const totalPayable = 0;
+  return {
+    cash: { total: cashOnHand, updatedAt: cashUpdatedAt },
+    pendingCount: payments.filter(p => p.status === "pending").length,
+    capital: {
+      sources: capitalSources,
+      cashOnHand,
+      totalPayable,
+      payableCoverage: totalPayable ? Math.round((cashOnHand / totalPayable) * 100) / 100 : null,
+    },
+  };
 }
 let figures = { revenue: 62400000, cogs: 53000000, expenses: 3100000 };
 const payments: IncomingPayment[] = [];
@@ -81,6 +96,23 @@ async function mocked(
       r.dueWithin7Days,
       Math.max(0, figures.revenue - figures.cogs - figures.expenses),
       cashUpdatedAt,
+    );
+  }
+  if (path === "capital") {
+    if (method === "PUT") {
+      const stamp = new Date().toISOString();
+      const old = new Map(capitalSources.map((c) => [c.id, c]));
+      capitalSources = UpdateCapital.parse(body).sources.map((s) => {
+        const prev = s.id ? old.get(s.id) : undefined;
+        const next = { ...s, id: s.id ?? crypto.randomUUID() };
+        const same = prev && JSON.stringify({ ...prev, updatedAt: 0 }) === JSON.stringify({ ...next, updatedAt: 0 });
+        return { ...next, updatedAt: same ? prev.updatedAt : stamp };
+      });
+    }
+    return capitalSummary(
+      capitalSources,
+      { ...cashValue, totalPayable: r.totalPayable, totalOutstanding: r.totalOutstanding, dueWithin7Days: r.dueWithin7Days, collectWithin7Days: r.collectWithin7Days },
+      new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()),
     );
   }
   if (path === "profit") {
@@ -262,6 +294,8 @@ export const round3 = {
   chat: (messages: ChatMessage[]) =>
     request<ChatResponse>("ai/chat", "POST", { messages: messages.slice(-20) }),
   cash: () => request<CashDrawer>("cash"),
+  capital: () => request<CapitalSummary>("capital"),
+  saveCapital: (b: UpdateCapital) => request<CapitalSummary>("capital", "PUT", b),
   saveCash: (b: { cash: number; bank: number }) =>
     request<CashDrawer>("cash", "PUT", b),
   profit: () => request<Profit>("profit"),

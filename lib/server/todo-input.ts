@@ -2,6 +2,7 @@ import { buildCalendar, shiftDay } from "@/lib/core/calendar";
 import { todoWeek, type TodoInput } from "@/lib/core/todos";
 import { loadDashboard } from "./dashboard";
 import { dbResult } from "./http";
+import { loadCapital } from "./capital";
 import type { ShopContext } from "./store";
 
 export async function loadTodoInput(
@@ -23,6 +24,7 @@ export async function loadTodoInput(
   ]);
   const cash = dbResult(snapshot);
   dbResult(incoming);
+  const capital = await loadCapital(ctx, data.reports);
   const customers = data.customers.filter((c) => c.role === "customer");
   const calendar = buildCalendar({
     from: today,
@@ -49,5 +51,11 @@ export async function loadTodoInput(
     },
     pendingCount: incoming.count ?? 0,
     weekly: todoWeek(data.entries, today),
+    capital: {
+      sources: capital.sources,
+      payableCoverage: capital.payableCoverage,
+      cashOnHand: capital.cashOnHand,
+      totalPayable: capital.totalPayable,
+    },
   };
 }

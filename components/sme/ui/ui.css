@@ -3,7 +3,7 @@
   --v2-accent: #a50064;
   --v2-accent-soft: #fbeaf3;
   --v2-in: #15803d;
-  --v2-out: #c2410c;
+  --v2-out: #1d4ed8;
   --v2-danger: #b42318;
   --v2-ink: #0f172a;
   --v2-text: #334155;
@@ -704,7 +704,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.v2.pb .bc-filler .card > h2 {
+.v2.pb .pb-duo .card > h2 {
   font-size: 15px;
   font-weight: 700;
 }

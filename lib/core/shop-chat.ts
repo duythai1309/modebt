@@ -1,4 +1,5 @@
 import type {
+  CapitalSummary,
   CashDrawer,
   Profit,
   CashflowDay,
@@ -11,6 +12,7 @@ import { normalizeVi, parseAmountVi } from "./vi";
 import { askBuy } from "./finance";
 import { financeOffers } from "./offers";
 import { formatVnd } from "./format";
+import { weekCoverSentence } from "./capital";
 
 export const CHAT_QUESTIONS = [
   "Hôm nay nên nhắc khách nào?",
@@ -25,6 +27,7 @@ export type ShopChatContext = {
   totalPayable: number;
   dueWithin7Days: number;
   cash: CashDrawer;
+  capital?: CapitalSummary; // vòng 11
   profit: Profit;
   cashflow: CashflowDay[];
   parties: {
@@ -54,6 +57,7 @@ export function chatLinks(ctx: ShopChatContext) {
     ),
     ["cashflow", { label: "Xem dòng tiền", href: "/reports#dong-tien" }],
     ["reports", { label: "Xem báo cáo", href: "/reports" }],
+    ["overview", { label: "Xem nguồn vốn", href: "/so#nguon-von" }],
     ["import", { label: "Nhập từ ảnh", href: "/import" }],
   ]);
 }
@@ -119,6 +123,22 @@ export function fallbackChat(
         " Anh/chị có thể cân nhắc Ví Trả Sau của MoMo cho phần còn thiếu.";
     result.links = [registry.get("cashflow")!];
     result.suggestions = [CHAT_QUESTIONS[0], CHAT_QUESTIONS[1]];
+  } else if (
+    ctx.capital &&
+    /\b(von|tien vay|lai vay|du tien tra|du tien de tra)\b/.test(text)
+  ) {
+    result.answer = /\b(du tien|tuan nay|nha cung cap)\b/.test(text)
+      ? weekCoverSentence(ctx.capital)
+      : ctx.capital.sentence;
+    if (ctx.capital.sources.length && ctx.capital.payableCoverage !== null)
+      result.answer +=
+        " Tiền đang có đủ " +
+        Math.round(ctx.capital.payableCoverage * 100) +
+        "% số phải trả, vốn lưu động " +
+        formatVnd(ctx.capital.workingCapital) +
+        ".";
+    result.links = [registry.get("overview")!];
+    result.suggestions = [CHAT_QUESTIONS[1], CHAT_QUESTIONS[0]];
   } else if (/\b(loi|lai|lo)\b/.test(text)) {
     result.answer =
       ctx.profit.profit === null
