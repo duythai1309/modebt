@@ -19,8 +19,6 @@ import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
 import { Incoming } from "./Round3";
 import { TodoPanel } from "./TodoPanel";
-import { BalancedColumns } from "./ui/Balanced";
-import { HoldersCard } from "./OverviewInsights";
 import { CapitalPanel, CapitalTile } from "./CapitalPanel";
 import "./overview.css";
 
@@ -301,9 +299,11 @@ export function OverviewPage() {
       <header className="ov-head">
         <div>
           <span className="ov-eyebrow">
-            {data.shopName} · {longDay(data.today)}
+            Cập nhật trực tiếp · {longDay(data.today)}
           </span>
-          <h1>{greeting()}</h1>
+          <h1>
+            {greeting()}, {data.shopName}
+          </h1>
           <TodaySentence data={data} />
         </div>
         <Link className="button" href="/reports">
@@ -311,15 +311,26 @@ export function OverviewPage() {
         </Link>
       </header>
 
-      <Kpis data={data} onJump={jumpToList} />
+      <section className="ov-block" aria-labelledby="ov-summary-title">
+        <BlockTitle
+          id="ov-summary-title"
+          title="Tổng quan dòng tiền"
+          description="Phải thu, phải trả và nguồn vốn của cửa hàng."
+        />
+        <Kpis data={data} onJump={jumpToList} />
+      </section>
 
-      <BalancedColumns
-        className="ov-main"
-        leftClassName="ov-primary"
-        rightClassName="ov-side"
-        wideQuery="(min-width: 1181px)"
-        left={
-          <>
+      <div className="ov-main ov-reference-main">
+        <section
+          className="card ov-primary ov-calendar-block"
+          aria-labelledby="ov-calendar-title"
+        >
+          <header className="ov-block-head">
+            <BlockTitle
+              id="ov-calendar-title"
+              title="Lịch thu – trả"
+              description="7 ngày tới được tô màu theo thu/trả · bấm một ngày để xem chi tiết."
+            />
             <div className="ov-viewbar" role="tablist" aria-label="Kiểu xem">
               {(
                 [
@@ -331,60 +342,56 @@ export function OverviewPage() {
                   key={k}
                   type="button"
                   role="tab"
+                  aria-label={label}
                   aria-selected={mainView === k}
                   onClick={() => setMainView(k)}
                 >
-                  {label}
+                  {k === "calendar" ? "Lịch" : "Danh sách"}
                   {k === "list" && (
                     <span className="ov-count">{listCount}</span>
                   )}
                 </button>
               ))}
             </div>
-            {mainView === "calendar" ? (
-              <CalendarBoard
-                today={data.today}
-                selected={selected}
-                onSelect={setSelected}
-              />
-            ) : (
-              <div
-                ref={listRef}
-                className="ov-list-section"
-                aria-labelledby="ov-list-title"
-              >
-                <ItemsTable
-                  data={data}
-                  filter={listFilter}
-                  onFilter={setListFilter}
-                  onPickDate={(d) => {
-                    setSelected(d);
-                    setMainView("calendar");
-                  }}
-                />
-              </div>
-            )}
-          </>
-        }
-        right={
-          <>
-            <TodoPanel
-              shopId={data.shopId}
-              customers={data.customers}
-              compact
+          </header>
+          {mainView === "calendar" ? (
+            <CalendarBoard
+              today={data.today}
+              selected={selected}
+              onSelect={setSelected}
             />
-            <DayPanel day={selected} today={data.today} />
-          </>
-        }
-        fillers={[
-          {
-            key: "holders",
-            node: (
-              <HoldersCard customers={data.customers} reports={data.reports} />
-            ),
-          },
-        ]}
-      />
+          ) : (
+            <div
+              ref={listRef}
+              className="ov-list-section"
+              aria-labelledby="ov-list-title"
+            >
+              <ItemsTable
+                data={data}
+                filter={listFilter}
+                onFilter={setListFilter}
+                onPickDate={(d) => {
+                  setSelected(d);
+                  setMainView("calendar");
+                }}
+              />
+            </div>
+          )}
+        </section>
+        <aside className="ov-side" aria-label="Việc hôm nay và tuổi tiền">
+          <TodoPanel shopId={data.shopId} customers={data.customers} compact />
+          <DayPanel day={selected} today={data.today} />
+          <AgingBlock reports={data.reports} />
+        </aside>
+      </div>
+      <section className="ov-block" aria-labelledby="ov-partners-title">
+        <BlockTitle
+          id="ov-partners-title"
+          title="Đối tác cần theo dõi"
+          description="Những khoản phải thu lớn và nhà cung cấp cần ưu tiên thanh toán."
+        />
+        <PartnerBlocks data={data} />
+      </section>
 
       <details className="card ov-incoming" id="incoming">
         <summary>
@@ -404,6 +411,192 @@ export function OverviewPage() {
           <Incoming />
         </div>
       </details>
+    </div>
+  );
+}
+
+function BlockTitle({
+  id,
+  title,
+  description,
+}: {
+  id: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="ov-block-title">
+      <h2 id={id}>{title}</h2>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+function AgingBlock({ reports }: { reports: Reports }) {
+  const total =
+    reports.aging.d0_7 + reports.aging.d8_30 + reports.aging.d31plus;
+  const denominator = Math.max(1, total);
+  const first = (reports.aging.d0_7 / denominator) * 100;
+  const second = first + (reports.aging.d8_30 / denominator) * 100;
+  return (
+    <section className="card ov-aging" aria-labelledby="ov-aging-title">
+      <BlockTitle
+        id="ov-aging-title"
+        title="Tiền chưa thu nằm bao lâu"
+        description="Tính từ lần mua chịu cũ nhất."
+      />
+      <div className="ov-aging-body">
+        <div
+          className="ov-aging-donut"
+          style={{
+            background: total
+              ? `conic-gradient(var(--ov-a0) 0 ${first}%, var(--ov-a1) ${first}% ${second}%, var(--ov-a2) ${second}% 100%)`
+              : "#eee8ec",
+          }}
+          aria-label={`Tổng chưa thu ${formatVnd(total)}`}
+        >
+          <span>
+            <b>{compact(total)}</b>
+            <small>chưa thu</small>
+          </span>
+        </div>
+        <ul className="ov-legend-list">
+          {[
+            ["a0", "0–7 ngày", reports.aging.d0_7],
+            ["a1", "8–30 ngày", reports.aging.d8_30],
+            ["a2", "Trên 30 ngày", reports.aging.d31plus],
+          ].map(([key, label, value]) => (
+            <li key={key}>
+              <span>
+                <i className={`ov-sw ${key}`} aria-hidden="true" />
+                {label}
+              </span>
+              <b>{Math.round((Number(value) / denominator) * 100)}%</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="ov-small ov-muted">
+        {Math.round((reports.aging.d31plus / denominator) * 100)}% đã nằm ở
+        khách trên 30 ngày.{" "}
+        <Link className="ov-link" href="/customers">
+          Xem phải thu →
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function PartnerBlocks({ data }: { data: Base }) {
+  const top = [...data.customers]
+    .filter((p) => p.balance > 0)
+    .sort((a, b) => b.balance - a.balance)
+    .slice(0, 6);
+  const share = Math.round(
+    (top.reduce((sum, p) => sum + p.balance, 0) /
+      Math.max(1, data.reports.totalOutstanding)) *
+      100,
+  );
+  const suppliers = [...data.suppliers]
+    .filter((p) => p.nextDue)
+    .sort((a, b) => a.nextDue!.dueDate.localeCompare(b.nextDue!.dueDate))
+    .slice(0, 6);
+  return (
+    <div className="ov-partner-grid">
+      <section className="card ov-partner-card" aria-labelledby="ov-top-title">
+        <header className="ov-block-head">
+          <BlockTitle
+            id="ov-top-title"
+            title="Khách giữ nhiều tiền nhất"
+            description={`${top.length} khách đầu chiếm ${share}% tổng chưa thu · đỏ: rủi ro cao.`}
+          />
+          <Link className="ov-link" href="/customers">
+            Tất cả khách
+          </Link>
+        </header>
+        <ol className="ov-top-parties">
+          {top.map((p) => (
+            <li key={p.id}>
+              <Link href={`/customers/${p.id}`}>
+                <span>
+                  <b>{p.name}</b>
+                  <small>
+                    {Math.round(
+                      (p.balance / Math.max(1, data.reports.totalOutstanding)) *
+                        100,
+                    )}
+                    % tổng chưa thu
+                  </small>
+                </span>
+                <i className="ov-holder-track" aria-hidden="true">
+                  <i
+                    className={p.risk.level === "high" ? "high" : ""}
+                    style={{
+                      width: `${(p.balance / Math.max(1, top[0]?.balance ?? 1)) * 100}%`,
+                    }}
+                  />
+                </i>
+                <strong>{formatVnd(p.balance)}</strong>
+              </Link>
+            </li>
+          ))}
+        </ol>
+        {!top.length && <p className="ov-muted">Chưa có khoản phải thu.</p>}
+      </section>
+      <section
+        className="card ov-partner-card"
+        aria-labelledby="ov-pay-soon-title"
+      >
+        <header className="ov-block-head">
+          <BlockTitle
+            id="ov-pay-soon-title"
+            title="Nhà cung cấp cần trả sớm"
+            description={`Kỳ trả gần nhất của từng nhà cung cấp · hôm nay ${ddmm(data.today)}.`}
+          />
+          <Link className="ov-link" href="/suppliers">
+            Tất cả NCC
+          </Link>
+        </header>
+        <table className="ov-soon-table">
+          <thead>
+            <tr>
+              <th>Nhà cung cấp</th>
+              <th>Hạn</th>
+              <th className="num">Kỳ này</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            {suppliers.map((p) => {
+              const due = p.nextDue!,
+                days = daysBetween(data.today, due.dueDate);
+              return (
+                <tr key={p.id}>
+                  <td>
+                    <Link href={`/suppliers/${p.id}`}>{p.name}</Link>
+                  </td>
+                  <td>{ddmm(due.dueDate)}</td>
+                  <td className="num ov-out">{formatVnd(due.amount)}</td>
+                  <td>
+                    <span
+                      className={`ov-badge ${days < 0 ? "overdue" : days === 0 ? "today" : "week"}`}
+                    >
+                      {days < 0
+                        ? `Quá hạn ${-days} ngày`
+                        : days === 0
+                          ? "Đến hạn hôm nay"
+                          : `Còn ${days} ngày`}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {!suppliers.length && (
+          <p className="ov-muted">Chưa có kỳ thanh toán sắp tới.</p>
+        )}
+      </section>
     </div>
   );
 }
@@ -467,6 +660,37 @@ function Kpis({
   return (
     <>
       <div className="ov-kpis">
+        <Link href="/customers" className="card ov-kpi">
+          <span className="ov-kpi-label">Phải thu</span>
+          <strong className="ov-kpi-value" data-testid="total-receivable">
+            {formatVnd(r.totalOutstanding)}
+          </strong>
+          <span className="ov-kpi-sub">
+            {data.customers.filter((c) => c.balance > 0).length} khách còn số dư
+          </span>
+          <span className="ov-meter">
+            <i
+              className="in"
+              style={{ width: (r.totalOutstanding / bookMax) * 100 + "%" }}
+            />
+          </span>
+        </Link>
+        <Link href="/suppliers" className="card ov-kpi">
+          <span className="ov-kpi-label">Phải trả</span>
+          <strong className="ov-kpi-value" data-testid="total-payable">
+            {formatVnd(r.totalPayable)}
+          </strong>
+          <span className="ov-kpi-sub">
+            {data.suppliers.filter((c) => c.balance > 0).length} nhà cung cấp
+          </span>
+          <span className="ov-meter">
+            <i
+              className="out"
+              style={{ width: (r.totalPayable / bookMax) * 100 + "%" }}
+            />
+          </span>
+        </Link>
+
         <button
           type="button"
           className="card ov-kpi"
@@ -530,36 +754,6 @@ function Kpis({
           </span>
           {od.length > 0 && <span className="ov-kpi-cta">Xem danh sách →</span>}
         </button>
-        <Link href="/customers" className="card ov-kpi">
-          <span className="ov-kpi-label">Chưa thu</span>
-          <strong className="ov-kpi-value" data-testid="total-receivable">
-            {formatVnd(r.totalOutstanding)}
-          </strong>
-          <span className="ov-kpi-sub">
-            {data.customers.filter((c) => c.balance > 0).length} khách còn số dư
-          </span>
-          <span className="ov-meter">
-            <i
-              className="in"
-              style={{ width: (r.totalOutstanding / bookMax) * 100 + "%" }}
-            />
-          </span>
-        </Link>
-        <Link href="/suppliers" className="card ov-kpi">
-          <span className="ov-kpi-label">Cần trả</span>
-          <strong className="ov-kpi-value" data-testid="total-payable">
-            {formatVnd(r.totalPayable)}
-          </strong>
-          <span className="ov-kpi-sub">
-            {data.suppliers.filter((c) => c.balance > 0).length} nhà cung cấp
-          </span>
-          <span className="ov-meter">
-            <i
-              className="out"
-              style={{ width: (r.totalPayable / bookMax) * 100 + "%" }}
-            />
-          </span>
-        </Link>
         <CapitalTile
           summary={capital}
           open={open}
@@ -1316,5 +1510,3 @@ function ItemsTable({
     </div>
   );
 }
-
-// ---------------- Agenda (gap filler) ----------------
