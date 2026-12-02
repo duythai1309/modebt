@@ -75,7 +75,7 @@ Still no API keys / network / Supabase / next dev / eval/run.mjs. Numbers are **
   - **details** (`document_details`): items[] + formNo, paymentMethod, seller/buyer address, phone, bankAccount.
   - Contact fields are NOT dropped: `agent-image.ts` uses MST/address/phone in the entry note and phone for a new party,
     and eval scores them. They are moved off the draft path into the details call (it was summary ≈ 333 vs items ≈ 96
-    output tokens; now ≈ 255 vs ≈ 175), so they still block the final result but not the first draft.
+    output tokens; now ≈ 213 vs ≈ 223 on synthetic-011), so they still block the final result but not the first draft.
 - **Draft 1** as soon as summary returns (if details have not landed within 150 ms): items empty, contact fields null with
   confidence 0, `pending` = `DETAIL_KEYS` (`items`, `formNo`, `paymentMethod`, `seller.address`…) + money cells to verify.
   **Draft 2** (existing round 15 logic) when both are in and re-reads are still running; then **final**. Verification
