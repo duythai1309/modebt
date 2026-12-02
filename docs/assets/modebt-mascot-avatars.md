@@ -42,8 +42,12 @@ Theo phản hồi chủ sản phẩm: bỏ khối tròn/mặt trắng, chuyển 
 
 ## GIF suy nghĩ — bản dùng hiện tại, không xoay
 
-File chính: `/illustrations/dollar-mascot-thinking.gif` — GIF thật nền trong suốt, 256×256, 48 frame × 50ms = 2,4 giây, lặp vô hạn. Nhân vật giữ dáng chống cằm, nhìn lên, thỉnh thoảng chớp mắt; nhún lên xuống nhẹ 2px, ba chấm chạy phía dưới. Không quay/lật/phản chiếu ảnh.
+File chính: `/illustrations/dollar-mascot-thinking.gif` — GIF thật nền trong suốt, 256×256, 60 frame × 50ms = 3 giây, lặp vô hạn. Nhân vật giữ dáng chống cằm, nhìn lên, thỉnh thoảng chớp mắt; co ngón tay gõ cằm và nhấc mũi bàn chân theo hai nhịp, nhún lên xuống nhẹ 2px, ba chấm chạy phía dưới. Không quay/lật/phản chiếu ảnh.
 
 Nguồn: PNG thoughtful mở mắt và `dollar-mascot-thoughtful-blink.png` (khung chớp mắt chỉnh bằng imagegen). Dựng/encode lại bằng `node scripts/qa/mascot-thinking-gif.mjs`: Canvas render từng frame, sharp encode GIF, không cần package mới. Script kiểm tra GIF nhiều frame/alpha/tổng thời lượng/lặp.
 
 Preview hiện dùng GIF; `<picture>` chuyển sang PNG tĩnh nếu trình duyệt bật giảm chuyển động. Khi gắn vào chatbot, dùng GIF lúc busy và PNG thoughtful lúc bình thường. Những SVG xoay trước đó là phương án cũ.
+
+### Bổ sung tay và chân
+
+Khung `dollar-mascot-thoughtful-fidget.png` do imagegen chỉnh từ bản gốc: co ngón tay chạm cằm, chân phải nhấc mũi giày và hơi gập gối. Generator hòa chuyển giữa hai keyframe trong các khoảng riêng, giữ nguyên thân/mặt và không xoay. Blink ở cuối vòng. File GIF chính được cập nhật tại cùng URL, 60 frame/3 giây.

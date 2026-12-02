@@ -3,8 +3,8 @@ import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 const assets = new URL("../../public/illustrations/", import.meta.url);
-const images = await Promise.all(["dollar-mascot-thoughtful.png", "dollar-mascot-thoughtful-blink.png"].map(async name => "data:image/png;base64," + (await readFile(new URL(name, assets))).toString("base64")));
-const size = 256, count = 48, delay = 50;
+const images = await Promise.all(["dollar-mascot-thoughtful.png", "dollar-mascot-thoughtful-blink.png", "dollar-mascot-thoughtful-fidget.png"].map(async name => "data:image/png;base64," + (await readFile(new URL(name, assets))).toString("base64")));
+const size = 256, count = 60, delay = 50;
 const browser = await chromium.launch({ channel: "chrome" });
 const frames = [];
 try {
@@ -22,7 +22,21 @@ try {
       ctx.beginPath(); ctx.ellipse(128, 221, 31, 3.5, 0, 0, Math.PI * 2); ctx.fill();
       // Deliberately no rotation, reflection or flipping. A small breathing motion.
       const y = 11 + Math.sin(phase) * 2;
-      ctx.drawImage(window.mascotFrames[frame >= 30 && frame <= 32 ? 1 : 0], 28, y, 200, 200);
+      const smooth = t => t * t * (3 - 2 * t);
+      const tap = (up, hold, release, end) => frame < up || frame >= end ? 0
+        : frame < hold ? smooth((frame - up) / (hold - up))
+        : frame < release ? 1 : 1 - smooth((frame - release) / (end - release));
+      const amount = Math.max(tap(6, 12, 18, 24), tap(32, 36, 42, 48));
+      // Two authored limb poses: fingers tap the chin and the right foot lifts.
+      // Premultiplied additive blending keeps the body opaque between keyframes.
+      const layer = document.createElement("canvas"); layer.width = 256; layer.height = 256;
+      const paint = layer.getContext("2d");
+      paint.globalAlpha = 1 - amount;
+      paint.drawImage(window.mascotFrames[frame >= 54 && frame <= 56 ? 1 : 0], 28, y, 200, 200);
+      paint.globalCompositeOperation = "lighter";
+      paint.globalAlpha = amount;
+      paint.drawImage(window.mascotFrames[2], 28, y, 200, 200);
+      ctx.drawImage(layer, 0, 0);
       for (let i = 0; i < 3; i++) {
         const wave = (Math.sin(phase * 2 - i * 1.5) + 1) / 2;
         ctx.globalAlpha = .3 + .7 * wave;
