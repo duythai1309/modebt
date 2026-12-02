@@ -1,3 +1,4 @@
+import { spokenAmount } from "./voice-text";
 import type { ParsedEntry } from "../contracts";
 import { normalizeVi, parseAmountVi } from "./vi";
 import { calendarToday } from "./calendar";
@@ -17,7 +18,7 @@ export function fallbackParse(text: string, now = new Date()): ParsedEntry {
       customerName: name,
       kind,
       items: [],
-      amount: parseAmountVi(text),
+      amount: spokenAmount(text) ?? parseAmountVi(text),
       confidence: 0.3,
       ...(kind === "purchase" && relative
         ? {
@@ -44,7 +45,7 @@ export function fallbackParse(text: string, now = new Date()): ParsedEntry {
     customerName: index > 0 ? words.slice(0, index).join(" ") : null,
     kind,
     items: [],
-    amount: parseAmountVi(text),
+    amount: spokenAmount(text) ?? parseAmountVi(text),
     confidence: 0.3,
   };
 }

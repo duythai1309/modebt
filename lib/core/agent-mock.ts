@@ -1,3 +1,4 @@
+import { spokenAmount } from "./voice-text";
 import type {
   AgentRequest,
   AgentResponse,
@@ -37,6 +38,13 @@ export function agentDate(text: string, today: string): string | null {
       "-" +
       local[1].padStart(2, "0");
     return agentDate(iso, today);
+  }
+  const dayOfMonth=s.match(/\bmung (\d{1,2})\b/);
+  if(dayOfMonth){
+    const day=Number(dayOfMonth[1]);
+    let d=new Date(today+"T00:00:00Z");d.setUTCDate(day);
+    if(d.toISOString().slice(0,10)<today)d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,day));
+    return d.getUTCDate()===day?d.toISOString().slice(0,10):null;
   }
   const delta = s.match(/\b(\d{1,3}) ngay\b/);
   if (delta) return shiftDay(today, Number(delta[1]));
@@ -123,7 +131,7 @@ export function mockAgent(
   const parsed = fallbackParse(text, now);
   const date = agentDate(text, today);
   const amountText = text.replace(/\d{4}-\d{2}-\d{2}/g, "");
-  const amount = parseAmountVi(amountText);
+  const amount = spokenAmount(amountText) ?? parseAmountVi(amountText);
   if (write && /[-−]\s*\d/.test(amountText))
     return agentReply("Anh/chị kiểm tra lại số tiền giúp mình nhé.", tool);
   if (

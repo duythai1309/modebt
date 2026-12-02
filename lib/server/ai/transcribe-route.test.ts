@@ -7,7 +7,8 @@ import { POST } from "@/app/api/ai/transcribe/route";
 import { HttpError } from "../http";
 beforeEach(() => {
   vi.clearAllMocks();
-  fake.auth.mockResolvedValue({ userId: "owner" });
+  const q={select:()=>q,eq:()=>q,is:()=>q,order:()=>q,limit:async()=>({data:[{name:"Tiệm bánh"}],error:null})};
+  fake.auth.mockResolvedValue({ userId: "owner",shop:{id:"shop"},supabase:{from:()=>q} });
   fake.transcribe.mockResolvedValue({ text: "Ghi sổ" });
 });
 it("requires login before reading audio", async () => {
@@ -21,7 +22,7 @@ it("passes multipart audio to transcription after limiting the verified user", a
   const r = await POST(new Request("http://localhost/api/ai/transcribe", { method: "POST", body: form }));
   expect(await r.json()).toEqual({ text: "Ghi sổ" });
   expect(fake.limit).toHaveBeenCalledWith("owner");
-  expect(fake.transcribe).toHaveBeenCalledWith(expect.any(File));
+  expect(fake.transcribe).toHaveBeenCalledWith(expect.any(File),undefined,["Tiệm bánh"]);
 });
 it("rejects malformed multipart requests", async () => {
   expect((await POST(new Request("http://localhost/api/ai/transcribe", { method: "POST", body: "broken" }))).status).toBe(400);
