@@ -422,7 +422,7 @@ export function runCodeSkill(
           name: p.name,
           amount: p.balance,
           reason: score(p).due
-            ? `Đến/quá hẹn ${score(p).late} ngày; lỡ hẹn ${score(p).missed} lần`
+            ? `${score(p).late ? `Quá hẹn ${score(p).late} ngày` : "Hẹn hôm nay"}${score(p).missed ? `; lỡ hẹn ${score(p).missed} lần` : ""}`
             : `Chưa có hẹn đến hạn; còn ${formatVnd(p.balance)}`,
         })),
       },
@@ -452,8 +452,9 @@ export function runCodeSkill(
           ),
         ),
       });
-    r.reply =
-      "Mình ưu tiên khách đến/quá hẹn, thời gian trễ, số tiền và lỡ hẹn. Bạn xem lý do từng khách nhé.";
+    r.reply = ranked.length
+      ? "Mình xếp khách đến hoặc quá hẹn lên trước. Bạn xem danh sách để chọn người cần thu nhé."
+      : "Hiện không có khoản cần thu.";
   } else if (name === "supplier_payment_plan") {
     const total = (ctx.cash?.cash ?? 0) + (ctx.cash?.bank ?? 0),
       available = Math.max(0, total - (args.reserve ?? 0));
@@ -516,9 +517,34 @@ export function runCodeSkill(
         ),
       },
     ];
-    r.reply = `Có thể dùng ${formatVnd(available)}, giữ lại ${formatVnd(args.reserve ?? 0)}. Kế hoạch còn thiếu ${formatVnd(required - allocated)}. Tiền dự thu và vốn lưu động không được cộng thành tiền có thể chi.`;
+    const shortfall = required - allocated;
+    const intro =
+      total > 0
+        ? `Bạn đang có ${formatVnd(total)}`
+        : "Sổ chưa ghi nhận tiền có thể dùng để trả";
+    const reserve = args.reserve
+      ? ` Kế hoạch chừa ${formatVnd(args.reserve)} theo yêu cầu của bạn.`
+      : "";
+    if (!required)
+      r.reply =
+        "Hiện không có khoản trả nhà cung cấp đến hạn trong 30 ngày tới.";
+    else if (ctx.viewer)
+      r.reply = `${intro}. Bạn chỉ có quyền xem sổ; nhờ chủ cửa hàng xác nhận khoản trả nhé.`;
+    else {
+      r.reply =
+        shortfall > 0
+          ? `${intro}.${reserve} Còn thiếu ${formatVnd(shortfall)} để trả hết.`
+          : reserve
+            ? `${intro}.${reserve} Phần còn lại đủ trả ${items.length} khoản đến hoặc sắp đến hạn.`
+            : `${intro}, đủ trả ${items.length} khoản đến hoặc sắp đến hạn.`;
+      if (items.length)
+        r.reply += " Bạn bỏ tích khoản chưa muốn trả rồi bấm Xác nhận nhé.";
+    }
   } else {
     const entries = active(ctx).filter((e) => day(e.occurredAt) === today);
+    r.reply = entries.length
+      ? "Đây là tổng kết hôm nay. Bạn kiểm tra các khoản trong sổ nhé."
+      : "Hôm nay chưa có giao dịch nào.";
     const sums = (kind: Entry["kind"]) =>
       entries.filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0);
     r.cards = [
@@ -545,6 +571,12 @@ export function runCodeSkill(
       });
     if (args.countedCash !== undefined) {
       const diff = args.countedCash - (ctx.cash?.cash ?? 0);
+      r.reply = diff
+        ? "Mình đã đối chiếu tiền mặt bạn đếm với lần cập nhật gần nhất. Bạn kiểm tra phần chênh lệch nhé."
+        : "Tiền mặt bạn đếm khớp với lần cập nhật gần nhất.";
+      if (!ctx.viewer)
+        r.reply +=
+          " Bạn kiểm tra rồi bấm Xác nhận nếu muốn cập nhật số tiền này nhé.";
       r.cards.push({
         type: "totals",
         title:

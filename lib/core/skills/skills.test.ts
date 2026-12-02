@@ -223,3 +223,36 @@ it("asks for a missing collection promise date instead of guessing today", () =>
     },
   });
 });
+
+it("payment plan wording omits zero clauses and explains real shortages", () => {
+  const enough = runCodeSkill(
+    "supplier_payment_plan",
+    {},
+    { ...ctx, cash: { cash: 2000, bank: 0 } },
+  );
+  expect(enough.reply).toContain("Bạn đang có 2.000đ, đủ trả 2 khoản");
+  expect(enough.reply).not.toMatch(/giữ lại|thiếu|dự thu|vốn lưu động/);
+  const short = runCodeSkill("supplier_payment_plan", { reserve: 100 }, ctx);
+  expect(short.reply).toContain("chừa 100đ");
+  expect(short.reply).toContain("Còn thiếu 300đ để trả hết.");
+  const none = runCodeSkill(
+    "supplier_payment_plan",
+    {},
+    { ...ctx, cash: { cash: 0, bank: 0 } },
+  );
+  expect(none.reply).not.toMatch(/(?:^|\s)0đ/);
+  expect(none.reply).toContain("Còn thiếu 1.300đ");
+  expect(
+    runCodeSkill("supplier_payment_plan", {}, { ...ctx, events: [] }).reply,
+  ).toContain("không có khoản trả");
+});
+it("collection and close replies are contextual, without zero-count filler or confirmation requests for read-only summaries", () => {
+  const collect = runCodeSkill("collect_priority", {}, ctx);
+  expect(JSON.stringify(collect)).not.toMatch(/0 ngày|0 lần/);
+  const close = runCodeSkill("end_of_day_close", {}, ctx);
+  expect(close.reply).toBe("Hôm nay chưa có giao dịch nào.");
+  expect(close.reply).not.toContain("Xác nhận");
+  expect(
+    runCodeSkill("end_of_day_close", { countedCash: 900 }, ctx).reply,
+  ).toContain("khớp với lần cập nhật");
+});

@@ -176,6 +176,12 @@ test("supplier plan selects a subset, confirms once and undoes the batch (mock)"
   await page.getByRole("button", { name: "Gửi", exact: true }).click();
   const plan = page.getByTestId("plan-card");
   await expect(plan).toBeVisible();
+  await expect(page.getByTestId("ai-reply")).toContainText(
+    "Bạn đang có 4.200.000đ",
+  );
+  await expect(page.getByTestId("ai-reply")).not.toContainText(
+    /giữ lại 0đ|thiếu 0đ|Thiếu nguồn 0đ|Tiền dự thu và vốn lưu động/,
+  );
   const rows = plan.getByRole("checkbox"),
     n = await rows.count();
   expect(n).toBeGreaterThan(1);
@@ -186,7 +192,9 @@ test("supplier plan selects a subset, confirms once and undoes the batch (mock)"
       el.scrollTop = 0;
     });
     await page.screenshot({
-      path: `${process.env.MODEBT_R14_SCREENSHOTS}/plan-review-390.png`,
+      path:
+        process.env.MODEBT_R14_PLAN_SCREENSHOT ??
+        `${process.env.MODEBT_R14_SCREENSHOTS}/plan-review-390.png`,
     });
   }
   const confirm = plan.getByRole("button", {

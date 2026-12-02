@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Check, ClipboardList } from "lucide-react-native";
 import type { AgentPlan, PlanResult } from "../shared/contracts";
@@ -36,7 +36,21 @@ export function PlanCard({ plan }: { plan: AgentPlan }) {
     (n, a) => n + (a.entry?.amount ?? a.promise?.amount ?? 0),
     0,
   );
-  const expired = Date.parse(plan.expiresAt) <= Date.now();
+  const [expired, setExpired] = useState(
+    () => Date.parse(plan.expiresAt) <= Date.now(),
+  );
+  useEffect(() => {
+    const update = () => setExpired(Date.parse(plan.expiresAt) <= Date.now());
+    const current = setTimeout(update, 0);
+    const deadline = setTimeout(
+      update,
+      Math.max(0, Date.parse(plan.expiresAt) - Date.now()) + 1,
+    );
+    return () => {
+      clearTimeout(current);
+      clearTimeout(deadline);
+    };
+  }, [plan.expiresAt]);
   async function run(work: () => Promise<void>) {
     if (flight.current || !canWrite) return;
     flight.current = true;
@@ -172,10 +186,19 @@ export function PlanCard({ plan }: { plan: AgentPlan }) {
           </View>
         );
       })}
-      {plan.totals ? (
+      {plan.totals &&
+      (plan.totals.available > 0 || plan.totals.shortfall > 0) ? (
         <T style={{ fontSize: 14, color: A.muted }}>
-          Ngân sách {vnd(plan.totals.available)} · Thiếu nguồn{" "}
-          {vnd(plan.totals.shortfall)}
+          {[
+            plan.totals.available > 0
+              ? `Có thể dùng ${vnd(plan.totals.available)}`
+              : "",
+            plan.totals.shortfall > 0
+              ? `Còn thiếu ${vnd(plan.totals.shortfall)} để trả hết`
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </T>
       ) : null}
       {!result?.results.length ? (
@@ -189,7 +212,9 @@ export function PlanCard({ plan }: { plan: AgentPlan }) {
         <>
           <T weight="bold" style={{ fontSize: 17 }}>
             {selected.length
-              ? `Tổng đang chọn: ${vnd(total)}`
+              ? total > 0
+                ? `Tổng đang chọn: ${vnd(total)}`
+                : `Đã chọn ${selected.length} mục`
               : result?.results.length
                 ? `Đã xác nhận ${result.results.length} mục`
                 : "Chưa chọn mục nào"}
