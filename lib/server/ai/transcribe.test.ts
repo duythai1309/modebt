@@ -18,3 +18,16 @@ it("reports missing configuration and upstream failures safely", async () => {
   await expect(transcribe(file, null)).rejects.toMatchObject({ status: 503 });
   await expect(transcribe(file, { model: "fake", create: vi.fn().mockRejectedValue(new Error("secret")) })).rejects.toMatchObject({ status: 502 });
 });
+
+it.each([
+  ["voice.mp4", "audio/mp4", "audio/mp4"],
+  ["voice.m4a", "audio/mp4; codecs=mp4a.40.2", "audio/mp4"],
+  ["voice.webm", "audio/webm;codecs=opus", "audio/webm"],
+])("accepts browser audio %s and normalizes MIME", async (name, type, expected) => {
+  const create=vi.fn().mockResolvedValue({text:"Ghi 50 nghìn"});
+  await transcribe(new File(["audio"],name,{type}),{create,model:"fake"});
+  const sent=create.mock.calls[0][0].file as File;
+  expect(sent.type).toBe(expected);
+  expect(sent.name).toBe(name);
+  expect(await sent.text()).toBe("audio");
+});
