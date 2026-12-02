@@ -382,7 +382,7 @@ export async function scanVision(
     return schema.parse(JSON.parse(r.output_text));
   };
   const prompt =
-    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. Không cộng thay các ô. Nêu confidence thấp khi mờ.";
+    "Đọc toàn bộ chứng từ: số, mẫu, ký hiệu, ngày ISO, người bán/mua/MST/địa chỉ/điện thoại/tài khoản, ĐVT/SL/đơn giá/thành tiền, cơ sở tính thuế subtotal, phần không chịu thuế nonTaxable, thuế suất dạng 0.1, tiền thuế, tổng và nguyên văn bằng chữ. Dòng 'trong đó' là note của dòng hàng, không phải dòng mới. handwritten=true nếu BẤT KỲ giá trị nào (tên, số tiền, ngày, số lượng) được viết tay, kể cả khi điền tay trên mẫu in sẵn; chỉ false khi mọi giá trị đều in máy. Không cộng thay các ô. Nêu confidence thấp khi mờ.";
   // Classify and extract in parallel: an invoice (the common case) waits for one call, not two.
   const classifying = read(
     z.object({
