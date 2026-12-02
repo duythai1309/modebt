@@ -34,7 +34,8 @@ function columnGap(page: Page) {
     const visible = (e: Element) => (e as HTMLElement).offsetHeight > 0;
     const layout = [...document.querySelectorAll(".pb-layout")].find((e) =>
       e.checkVisibility(),
-    )!;
+    );
+    if (!layout) return Infinity;
     const bottom = (col: Element) =>
       Math.max(
         ...[...col.querySelectorAll(".card")]
@@ -68,6 +69,8 @@ test("Danh sách khách / NCC: không còn khoảng trống lớn dưới bảng
       .filter({ visible: true })
       .locator('[data-testid^="party-row-"] a');
     await rows.nth(1).click();
+    await page.waitForURL(new RegExp(path + "/[^/]+$"));
+    await page.waitForLoadState("networkidle");
     await expect
       .poll(() => columnGap(page), { message: path + " chọn dòng 2" })
       .toBeLessThan(80);
