@@ -64,8 +64,10 @@ test("Modebt AI: màn trống gọn, ngăn kéo, menu +, ô soạn đổi mic �
     page.getByRole("button", { name: "Chụp ảnh", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Chọn ảnh có sẵn", exact: true }),
+    page.getByTestId("image-menu").getByRole("button", { name: "Chọn ảnh có sẵn", exact: true }),
   ).toBeVisible();
+  await expect(page.getByTestId("image-menu")).toHaveCSS("opacity", "1");
+  await page.getByTestId("image-menu").getByRole("button", { name: "Chụp ảnh", exact: true }).focus();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("image-menu")).toBeHidden();
 
@@ -108,4 +110,32 @@ test("Modebt AI trên máy tính: cột nội dung giữa ~720px", async ({ page
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+
+test("feature cards open voice and read a fixture image (mock)", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true }).click();
+  await basics(page);
+  const screenshot = process.env.MODEBT_AI_QA_SCREENSHOT;
+  if (screenshot) await page.screenshot({ path: screenshot });
+  await page.getByRole("button", { name: "Bấm để nói", exact: true }).click();
+  await expect(page.getByTestId("voice-sheet")).toBeVisible();
+  await expect(page.getByText("Đang nghe…", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Huỷ ghi âm", exact: true }).click();
+  await expect(page.getByTestId("voice-sheet")).toBeHidden();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByTestId("feature-ocr").getByRole("button", { name: "Chọn ảnh có sẵn", exact: true }).click();
+  await (await chooser).setFiles("../eval/data/ocr/synthetic-001.jpg");
+  await expect(page.getByTestId("ai-reply")).toContainText("Bạn kiểm tra đề xuất rồi xác nhận");
+  await expect(page.getByTestId("document-card")).toContainText("600.000đ");
+  await expect(page.getByRole("button", { name: "Xác nhận", exact: true })).toBeEnabled();
+  await basics(page);
+  expect(errors).toEqual([]);
 });
