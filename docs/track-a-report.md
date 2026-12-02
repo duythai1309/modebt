@@ -300,3 +300,11 @@ Câu “Anh Tuấn mua chịu 50 nghìn, hẹn thứ 6 trả” tạo đề xu�
 Confirm createParty=true đã kiểm tra khách mới, giao dịch và lời hẹn được chuyển trong cùng một RPC transaction. Migration bổ sung 20261202000008_agent_undo_new_party.sql chưa apply. Hoàn tác hủy giao dịch, xóa lời hẹn gắn giao dịch theo migration trước và ẩn khách vừa tạo bằng archived_at khi không có giao dịch khác hoặc dữ liệu liên quan. Lịch sử giao dịch được giữ theo cơ chế immutable hiện có. Đối tác có sẵn không bị ẩn.
 
 Kiểm thử trigger trên PostgreSQL nhúng PGlite đạt năm trường hợp: khách mới, khách có sẵn, có giao dịch khác, có lời hẹn khác, khác sổ. Không kết nối Supabase để apply migration.
+
+## Vòng 9
+
+Hosting dùng fallback rewrite cho /ai và các đường dẫn con không phải file. Public assets được phục vụ trước fallback; /ai/_expo và /ai/assets không bị đổi thành HTML khi thiếu file. Hai thư mục asset có Cache-Control public, max-age=31536000, immutable; shell, manifest và service worker dùng no-cache. Proxy bỏ qua auth cho /ai và các đường dẫn con.
+
+Transcribe chuẩn hóa MIME bằng cách bỏ tham số codecs, trim và chuyển về chữ thường. Tệp chuyển tới OpenAI giữ tên và bytes, dùng MIME đã chuẩn hóa. Test gồm Safari audio/mp4 với .mp4/.m4a và Chrome audio/webm;codecs=opus.
+
+240 test đạt ở 49 file, typecheck và lint sạch. Test cấu hình bằng Next testing API xác nhận rewrite và cache header. Đã thử HTTP trên localhost:3102: /ai và /ai/khong-ton-tai trả 200 HTML có div id=root, manifest trả 200 application/manifest+json, asset thiếu trả 404. public/ai của Track B chưa có trong worktree, nên kiểm tra HTTP dùng shell và manifest mẫu tạm, đã xóa sau kiểm tra. Cần kiểm tra tiếp bản export thực sau khi merge Track B.

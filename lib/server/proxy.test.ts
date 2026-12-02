@@ -58,3 +58,12 @@ it("passes bearer requests through without refreshing cookies", async () => {
   await proxy(new NextRequest("http://localhost:3102/api/shop", { headers: { Authorization: "Bearer invalid" } }));
   expect(fake.getUser).not.toHaveBeenCalled();
 });
+
+it.each(["/ai", "/ai/khong-ton-tai", "/ai/manifest.webmanifest"])("serves %s without Supabase auth", async path => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fake");
+  vi.stubEnv("NEXT_PUBLIC_MOCK", "0");
+  const response=await proxy(new NextRequest("http://localhost:3102"+path));
+  expect(response.headers.get("x-middleware-next")).toBe("1");
+  expect(fake.getUser).not.toHaveBeenCalled();
+});
