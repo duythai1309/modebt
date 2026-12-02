@@ -440,14 +440,14 @@ function Welcome({
           testID="feature-voice"
           icon={Mic}
           title="Nói để ghi sổ"
-          hint="“chị Lan mua chịu 200k”"
+          hint="Bấm rồi nói"
           onPress={onVoice}
         />
         <FeatureTile
           testID="feature-ocr"
           icon={ScanText}
           title="Chụp hoá đơn"
-          hint="Đọc từng dòng giúp bạn"
+          hint="AI đọc từng dòng"
           onPress={() => onImage("library")}
         />
       </View>
