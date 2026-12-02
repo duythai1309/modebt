@@ -344,7 +344,7 @@ export async function scanVision(
   parties: { id: string; name: string; role: string }[],
   ai = visionClient(),
 ) {
-  const deadline = Date.now() + 55_000;
+  const deadline = Date.now() + 28_000;
   const bytes = Buffer.from(await image.arrayBuffer());
   const url = "data:" + image.type + ";base64," + bytes.toString("base64");
   let calls = 0;
@@ -424,7 +424,43 @@ export async function scanVision(
         502,
         "Model chưa đọc được chứng từ. Anh/chị thử lại nhé.",
       );
-    return schema.parse(JSON.parse(r.output_text));
+    const decode = (text: string) => {
+      const first = text.indexOf("{"),
+        last = text.lastIndexOf("}");
+      return schema.parse(
+        JSON.parse(
+          first >= 0 && last >= first ? text.slice(first, last + 1) : text,
+        ),
+      );
+    };
+    try {
+      return decode(r.output_text);
+    } catch {
+      if (selectedModel === "gpt-5.5" || Date.now() + 1500 >= deadline)
+        throw new HttpError(
+          502,
+          "Chưa đọc được cấu trúc chứng từ. Anh/chị thử lại nhé.",
+        );
+      calls++;
+      try {
+        const retry = await ai.client.responses.create(
+          {
+            ...params,
+            model: "gpt-5.5",
+            reasoning: { effort: "low" },
+            instructions:
+              params.instructions + " Chỉ trả đối tượng JSON đúng schema.",
+          },
+          { timeout: Math.max(1, deadline - Date.now()), maxRetries: 0 },
+        );
+        return decode(retry.output_text);
+      } catch {
+        throw new HttpError(
+          502,
+          "Chưa đọc được cấu trúc chứng từ. Anh/chị thử lại nhé.",
+        );
+      }
+    }
   };
   const locate = async (fields: string[]) =>
     (

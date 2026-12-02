@@ -270,3 +270,35 @@ it("independently reads handwritten book money and keeps warnings", async () => 
   expect(output.lines[0]).toMatchObject({ amount: 60000, confidence: 0.4 });
   expect(output.warnings.join(" ")).toContain("50000 hoặc 60000");
 });
+
+it("recovers malformed classification output without treating it as bad user input", async () => {
+  const create = vi.fn(
+    async (p: { model: string; text: { format: { name: string } } }) => ({
+      output_text:
+        p.model === "gpt-6.2-sol" && p.text.format.name === "classification"
+          ? "crosssales"
+          : JSON.stringify(
+              p.text.format.name === "classification"
+                ? { type: "vat_invoice", handwritten: false }
+                : { ...raw(), handwritten: false },
+            ),
+    }),
+  );
+  const ai = {
+    model: "gpt-6.2-sol",
+    client: { responses: { create } },
+  } as unknown as ReturnType<typeof import("./vision").visionClient>;
+  const output = await scanVision(
+    new File(["x"], "x.jpg", { type: "image/jpeg" }),
+    { name: "Tiệm" },
+    [],
+    ai,
+  );
+  expect(output.doc?.total.value).toBe(truth.total);
+  expect(output.modelCalls).toBe(3);
+  expect(
+    create.mock.calls.some(
+      ([p]) => p.model === "gpt-5.5" && p.text.format.name === "classification",
+    ),
+  ).toBe(true);
+});
