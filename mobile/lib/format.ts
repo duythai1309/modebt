@@ -3,8 +3,8 @@ export { formatVnd } from "../shared/format";
 export { normalizeVi };
 export const labels = {
   credit: "Bán chịu",
-  payment: "Nhận tiền",
-  purchase: "Nhập hàng chịu",
+  payment: "Khách trả nợ",
+  purchase: "Nhập hàng trả sau",
   payout: "Trả nhà cung cấp",
 } as const;
 export function today(now = new Date()) {

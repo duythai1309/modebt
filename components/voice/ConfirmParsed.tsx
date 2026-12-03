@@ -132,8 +132,8 @@ export function ConfirmParsed({
               }}
             >
               <option value="credit">Khách mua chịu</option>
-              <option value="payment">Nhận tiền</option>
-              <option value="purchase">Nhập hàng chịu</option>
+              <option value="payment">Khách trả nợ</option>
+              <option value="purchase">Nhập hàng trả sau</option>
               <option value="payout">Đã trả nhà cung cấp</option>
             </select>
           </label>
