@@ -178,7 +178,7 @@ async function answerAgent(
             {
               role: "system",
               content: general && !falseClaim
-                ? "Câu trả lời vừa rồi vi phạm quy tắc viết (không dùng chữ “nợ”, không nói “đã ghi”, không xin OTP/mật khẩu). Hãy viết lại đúng nội dung tư vấn đó cho hợp quy tắc, không cần gọi công cụ."
+                ? "Câu trả lời vừa rồi vi phạm quy tắc: không nêu số tiền cụ thể nếu không lấy từ lời người dùng (hoặc tính ra từ số họ đưa) hay từ công cụ; không dùng chữ “nợ”; không nói “đã ghi”. Nếu cần số của sổ thì gọi công cụ; nếu là tư vấn chung thì viết lại, nói bằng tỷ lệ/khoảng hoặc không nêu số tiền."
                 : falseClaim
                 ? "Chưa có đề xuất nào vì bạn chưa gọi công cụ. Hãy gọi công cụ ghi phù hợp (vd record_entry với commandText là lệnh đầy đủ của người dùng) rồi mới nói đã chuẩn bị."
                 : "Câu trả lời vừa rồi có số tiền/ngày không có trong kết quả công cụ hoặc lời người dùng. Hãy gọi công cụ phù hợp rồi trả lời lại, chỉ dùng số liệu từ đó.",

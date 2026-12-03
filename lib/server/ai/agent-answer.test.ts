@@ -405,9 +405,9 @@ it("lets a hypothetical advice answer through in the model's own words, with gen
 });
 
 it("keeps general advice that has an emoji next to a figure, dropping only the emoji", async () => {
-  const f = fake(["Dịp Tết bạn thử combo quà 199.000đ 🧧 cho khách quen."]);
-  const r = await runAgent(ask("Làm sao để bán được nhiều hơn vào mùa Tết?"), ctx, f.ai);
-  expect(r.reply).toBe("Dịp Tết bạn thử combo quà 199.000đ cho khách quen.");
+  const f = fake(["Nhập 100k bán 115k thì lời 15.000đ mỗi thùng 🎉"]);
+  const r = await runAgent(ask("Nhập thùng mì 100k bán 115k được không?"), ctx, f.ai);
+  expect(r.reply).toBe("Nhập 100k bán 115k thì lời 15.000đ mỗi thùng");
 });
 
 it("does not treat advice like 'bạn nên chuẩn bị sớm' as a false 'prepared' claim", async () => {
@@ -415,4 +415,20 @@ it("does not treat advice like 'bạn nên chuẩn bị sớm' as a false 'prepa
   const f = fake([advice]);
   const r = await runAgent(ask("Làm sao để bán được nhiều hơn vào mùa Tết?"), ctx, f.ai);
   expect(r.reply).toBe(advice);
+});
+
+it.each([
+  "Hôm nay tiệm thu được 1.200.000đ.",
+  "Tuần này bạn bán được 3.500.000đ.",
+  "Doanh thu tháng này 12 triệu.",
+  "Khách đang giữ của bạn 800.000đ.",
+])("general answers cannot invent ledger money without a tool: %s", async (fab) => {
+  const f = fake([fab, fab]);
+  const r = await runAgent(ask("Tình hình tiệm sao rồi"), ctx, f.ai);
+  expect(r.reply).not.toContain(fab.match(/[\d.]+/)![0]);
+});
+it("general answers may compute from the person's own numbers", async () => {
+  const f = fake(["Mỗi thùng lời 15.000đ, 50 thùng lời 750.000đ, chưa tính chi phí khác."]);
+  const r = await runAgent(ask("Nhập 50 thùng mì giá 100k, bán 115k thì lời bao nhiêu?"), ctx, f.ai);
+  expect(r.reply).toContain("750.000đ");
 });

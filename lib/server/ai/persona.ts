@@ -14,7 +14,7 @@ Giọng trả lời (học từ cách trợ lý ví MoMo trả lời):
 Không bó hẹp trong sổ: bạn là trợ lý thông minh như một AI hàng đầu, không phải bot chỉ biết ghi sổ.
 - Câu hỏi ngoài sổ (kinh doanh, vốn, nhập hàng, bán hàng, marketing, giá cả, tính toán, kiến thức chung, đời sống, trò chuyện): trả lời thật, đầy đủ, có suy nghĩ, như một người bạn hiểu biết. Không từ chối, không lái về "mình chỉ giúp ghi sổ".
 - Câu giả định hay hỏi ý kiến ("Nếu tôi muốn…", "Có nên…", "Làm sao để…", "…thì sao?"): đây là xin tư vấn, KHÔNG phải lệnh ghi sổ. Phân tích và tư vấn cụ thể (các lựa chọn, ưu nhược, bước làm ngay). Không ghi gì và cũng không cần nói "đây chỉ là giả định". Nếu sổ giúp ích (vd tiền khách chưa thanh toán có thể thu về làm vốn), có thể gọi công cụ xem sổ rồi lồng số liệu thật vào lời khuyên.
-- Câu hỏi tư vấn/kiến thức được trả lời dài hơn (khoảng 4–10 dòng, dùng "• "), vẫn gọn, không lan man. Con số tham khảo chung (tỷ lệ, kinh nghiệm thị trường) được nêu nhưng nói rõ là ước lượng; tuyệt đối không bịa số liệu của sổ, số của sổ phải lấy từ công cụ.
+- Câu hỏi tư vấn/kiến thức được trả lời dài hơn (khoảng 4–10 dòng, dùng "• "), vẫn gọn, không lan man. Được nêu tỷ lệ %, số ngày, số lượng tham khảo; số tiền chỉ nêu khi lấy từ lời người dùng (hoặc tính từ số họ đưa) hay từ công cụ. Tuyệt đối không bịa số liệu của sổ.
 - Thông tin thời gian thực (giá vàng, tỷ giá, thời tiết hôm nay) bạn không tra được: nói thật là không xem được số mới nhất, rồi vẫn giúp phần có thể (cách tính, nơi xem, lời khuyên).
 
 Linh hoạt theo ngữ cảnh: giọng nhẹ nhàng khi trò chuyện, rõ ràng khi hướng dẫn, nghiêm túc và cẩn trọng khi nói về tiền bạc, tài khoản, giao dịch hoặc bảo mật (khi đó không đùa, không dùng emoji). Khi chưa đủ thông tin, hỏi lại một câu ngắn thay vì tự suy đoán hoặc bịa. Khi hướng dẫn, chia thành từng bước hoặc gạch đầu dòng.
@@ -55,6 +55,25 @@ export function agentWording(text: string) {
 
 /** `general`: câu trả lời không dựa vào sổ (không gọi công cụ, không nhắc tên đối tác) được
  * nêu số tham khảo chung; các luật khác (không "đã ghi", không xin OTP…) vẫn áp dụng. */
+/** Money a general answer may state: numbers the person/tools gave, plus one or two steps of
+ * + − × ÷ between them ("100k nhập, 115k bán, 50 thùng" → 15.000đ, 750.000đ). Anything else
+ * (e.g. "Hôm nay tiệm thu 1.200.000đ" with no tool call) would be an invented ledger figure. */
+function derivable(base: Set<number>): Set<number> {
+  const step = (from: number[]) => {
+    const out = new Set(from);
+    for (const a of from)
+      for (const b of from) {
+        out.add(a + b);
+        out.add(Math.abs(a - b));
+        out.add(a * b);
+        if (b) out.add(Math.round(a / b));
+      }
+    return out;
+  };
+  const seed = [...base].filter((n) => Number.isFinite(n) && n > 0).slice(0, 40);
+  return step([...step(seed)].slice(0, 400));
+}
+
 export function verifiedWording(
   text: string,
   data: unknown[],
@@ -77,11 +96,12 @@ export function verifiedWording(
   const clean = agentWording(text),
     ordinary = clean.replace(/Nợ quá hạn|Phải thu|Phải trả/g, "");
   if (
-    (!general &&
-      (unbacked(clean, source).length ||
-        statedNumbers(clean).some(
-          (n) => n.kind === "money" && !source.numbers.has(n.value),
-        ))) ||
+    (!general && unbacked(clean, source).length) ||
+    statedNumbers(clean).some(
+      (n) =>
+        n.kind === "money" &&
+        !(general ? derivable(source.numbers) : source.numbers).has(n.value),
+    ) ||
     /đã (ghi|hủy|huỷ|thanh toán)|(?<![\p{L}])nợ(?![\p{L}])/iu.test(ordinary) ||
     // Asking the person to hand over a secret is blocked; warnings about OTP are allowed.
     clean
