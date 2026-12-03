@@ -12,6 +12,7 @@ export const isPageExplanation = (text: string) =>
   );
 const pct = (value: number, total: number) =>
   total > 0 ? Math.round((value / total) * 1000) / 10 : null;
+const viPct = (n: number) => String(n).replace(".", ",") + "%";
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 /** All numbers originate in this request's shop-scoped ledger, never in page/window text. */
 export function buildPageInsights(req: AgentRequest, ledger: AgentContext) {
@@ -19,7 +20,12 @@ export function buildPageInsights(req: AgentRequest, ledger: AgentContext) {
   const question = req.messages.at(-1)?.text ?? "";
   if (
     !page ||
-    !isPageExplanation(question) ||
+    !(
+      isPageExplanation(question) ||
+      // Asking about a highlighted passage ("đoạn này đúng không?") is an explanation too.
+      (!!page.selection &&
+        /dung khong|chinh xac|kiem tra|doan nay|cai nay|so nay/.test(normalizeVi(question)))
+    ) ||
     ![
       "overview",
       "reports",
@@ -151,10 +157,10 @@ export function buildPageInsights(req: AgentRequest, ledger: AgentContext) {
         : selectedMoney.length
           ? "Chưa xác định được chỉ số của đoạn bạn chọn; mình đối chiếu các số liệu trong sổ trước nhé. "
           : "";
-  const overdue = `Quá hạn thu là tiền khách đã đến ngày hẹn nhưng chưa thanh toán: ${formatVnd(overdueCollect)}${facts.overduePercent === null ? ". Hiện không có số phải thu để tính tỷ lệ." : `, chiếm ${facts.overduePercent}% tổng phải thu.`} ${overdueCollect ? "Bạn nên xem các lời hẹn trễ và ưu tiên thu trước; riêng tỷ lệ này chưa đủ để kết luận mất tiền." : "Hiện chưa có khoản thu nào trễ hẹn trong sổ."}`;
+  const overdue = `Quá hạn thu là tiền khách đã đến ngày hẹn nhưng chưa thanh toán: ${formatVnd(overdueCollect)}${facts.overduePercent === null ? ". Hiện không có số phải thu để tính tỷ lệ." : `, chiếm ${viPct(facts.overduePercent)} tổng phải thu.`} ${overdueCollect ? "Bạn nên xem các lời hẹn trễ và ưu tiên thu trước; riêng tỷ lệ này chưa đủ để kết luận mất tiền." : "Hiện chưa có khoản thu nào trễ hẹn trong sổ."}`;
   const totals = `Phải thu là ${formatVnd(receivable)}, phải trả là ${formatVnd(payable)}; chênh lệch ${formatVnd(facts.net)}. Chênh lệch này chưa phải tiền có sẵn để chi.`;
   const old = facts.aging[2];
-  const agingLine = `Khoản chưa thu từ 31 ngày trở lên là ${formatVnd(old.amount)}${old.percent === null ? "." : `, chiếm ${old.percent}% số tiền phân theo tuổi khoản.`}`;
+  const agingLine = `Khoản chưa thu từ 31 ngày trở lên là ${formatVnd(old.amount)}${old.percent === null ? "." : `, chiếm ${viPct(old.percent)} số tiền phân theo tuổi khoản.`}`;
   const profitQuestion =
     /\b(lai|loi|doanh thu|gia von|chi phi)\b/.test(
       normalizeVi(question + " " + topic),
@@ -166,7 +172,7 @@ export function buildPageInsights(req: AgentRequest, ledger: AgentContext) {
     : `Theo tổng tháng đã nhập, lãi tháng ${month.slice(5)} là ${formatVnd(profit.current)}. ` +
       (profit.previous === null
         ? "Chưa có số liệu tháng trước để so sánh."
-        : `Tháng trước là ${formatVnd(profit.previous)}; ${change(profit.delta!)}${profit.percent === null ? "" : ` (${Math.abs(profit.percent)}%)`}. Doanh thu ${change(profit.revenueDelta!)}; giá vốn ${change(profit.cogsDelta!)}; chi phí ${change(profit.expensesDelta!)}. Đây là tổng tháng đã nhập, không phải so cùng số ngày.`);
+        : `Tháng trước là ${formatVnd(profit.previous)}; ${change(profit.delta!)}${profit.percent === null ? "" : ` (${viPct(Math.abs(profit.percent))})`}. Doanh thu ${change(profit.revenueDelta!)}; giá vốn ${change(profit.cogsDelta!)}; chi phí ${change(profit.expensesDelta!)}. Đây là tổng tháng đã nhập, không phải so cùng số ngày.`);
   const reply =
     selectionNote +
     (profitQuestion

@@ -141,7 +141,9 @@ async function answerAgent(
     (intent
       ? executeWithPage(intent, {}, req, ctx, ledger)
       : agentReply(req.pageContext ? pageExplanation(req.pageContext) : "Bạn muốn tra sổ hay ghi giao dịch?"));
-  if (insights?.selectionMatches === false)
+  // A highlighted amount of a known metric is answered from the ledger by code (match or mismatch),
+  // so the model never calls ledger-backed figures "unverified" or repeats a wrong selection.
+  if (insights && insights.selectionMatches !== null)
     return Object.assign(agentReply(insights.reply), {modelCalls});
   if (!ai || intent === "momo_products" || (ledger.viewer && intent && writeNames.has(intent)))
     return Object.assign(await fallback(), { modelCalls });

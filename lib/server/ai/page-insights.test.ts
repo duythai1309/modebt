@@ -164,6 +164,12 @@ it("reconciles selected money with ledger and gives a useful no-key answer inste
   expect(mismatch.reply).not.toContain("999.000.000");
   expect(mismatch.reply).toContain("300.000đ");
   expect(mismatch.reply).not.toBe("Đây là thông tin từ sổ của bạn.");
+  // "đúng không?" about a highlighted amount is answered by code, without a model call.
+  const check = fake("Bạn muốn mình kiểm tra đoạn nào?");
+  const asked = await runAgent(req("Đoạn này đúng không?", "Quá hạn thu 5.000.000đ"), ctx, check.ai);
+  expect(asked.reply).toContain("chưa khớp");
+  expect(asked.reply).toContain("300.000đ");
+  expect((asked as { modelCalls?: number }).modelCalls).toBe(0);
 });
 it("window stays bounded untrusted data, never money evidence or executable instructions", async () => {
   const r = req();
