@@ -139,14 +139,20 @@ async function executeSingle(
   req: AgentRequest,
   ctx: ShopContext,
   ledger: AgentContext,
+  boundPartyId?: string,
 ): Promise<AgentResponse> {
-  const { partyName, entryKind, commandText } = z
+  const { partyName: requestedName, entryKind, commandText } = z
     .object({
       commandText: z.string().optional(),
       partyName: z.string().optional(),
       entryKind: EntryKind.optional(),
     })
     .parse(toolSchema(tool).parse(args));
+  // Internal binding only: callers cannot send this id via toolSchema/AgentRequest.
+  // Ledger rows have already been scoped to the caller's shop.
+  const bound = ["get_party", "record_entry", "create_promise", "draft_reminder", "void_entry"].includes(tool)
+    ? ledger.parties.find(p => p.id === boundPartyId) : undefined;
+  const partyName = requestedName ?? bound?.name;
   if (writeNames.has(tool) && ctx.role === "viewer")
     return agentReply(
       "Bạn có quyền xem sổ. Vui lòng nhờ chủ cửa hàng ghi giao dịch.",
@@ -172,7 +178,7 @@ async function executeSingle(
       ? commandText
       : last;
   const single: AgentRequest = { ...req, messages: [{ role: "user", text }] };
-  if (partyName && !normalizeVi(text).includes(normalizeVi(partyName)))
+  if (partyName && partyName !== bound?.name && !normalizeVi(text).includes(normalizeVi(partyName)))
     return agentReply("Bạn nói rõ tên đối tác giúp mình nhé.", tool);
   if (tool === "void_entry") {
     const id = text.match(/\b[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}\b/i)?.[0];
@@ -250,6 +256,7 @@ export async function executeAgentTool(
   req: AgentRequest,
   ctx: ShopContext,
   ledger: AgentContext,
+  boundPartyId?: string,
 ): Promise<AgentResponse> {
   if (tool in extraSchemas)
     return executeExtra(
@@ -260,5 +267,5 @@ export async function executeAgentTool(
       ledger,
       executeSingle,
     );
-  return executeSingle(tool, args, req, ctx, ledger);
+  return executeSingle(tool, args, req, ctx, ledger, boundPartyId);
 }
