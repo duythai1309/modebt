@@ -11,38 +11,62 @@ import {
   extractMain,
   routeContext,
   sanitizeContext,
+  focusLabel,
+  windowContext,
 } from "@/lib/client/page-context";
 
 type Registration = Partial<Omit<PageContext, "path" | "selection">>;
 type Reader = () => Registration;
-const Registry = createContext<Map<symbol, Reader> | null>(null);
+const Registry = createContext<{
+  pages: Map<symbol, Reader>;
+  focus: { path: string; element: HTMLElement | null };
+} | null>(null);
 export function PageContextProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [registry] = useState(() => new Map<symbol, Reader>());
+  const [registry] = useState(() => ({
+    pages: new Map<symbol, Reader>(),
+    focus: { path: "", element: null as HTMLElement | null },
+  }));
+  useEffect(() => {
+    const track = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest?.(".moni-widget")) return;
+      registry.focus = {
+        path: window.location.pathname,
+        element: target,
+      };
+    };
+    document.addEventListener("focusin", track);
+    return () => document.removeEventListener("focusin", track);
+  }, [registry]);
   return <Registry.Provider value={registry}>{children}</Registry.Provider>;
 }
 // Pages may register structured values without changing their layout. Readers are
 // evaluated at send time so filters, selection and asynchronous data stay current.
 export function usePageContext(
-  registration?: Registration,
+  registration?: Registration | Reader,
   scope?: React.RefObject<HTMLElement | null>,
 ) {
   const registry = useContext(Registry);
   useEffect(() => {
     if (!registry || !registration) return;
     const key = Symbol();
-    registry.set(key, () =>
-      scope && !scope.current?.checkVisibility() ? {} : registration,
+    registry.pages.set(key, () =>
+      scope && !scope.current?.checkVisibility()
+        ? {}
+        : typeof registration === "function"
+          ? registration()
+          : registration,
     );
     return () => {
-      registry.delete(key);
+      registry.pages.delete(key);
     };
   });
   return useCallback(
-    (selection?: string): PageContext => {
+    (selection?: string, includeWindow = true): PageContext => {
       const path = window.location.pathname;
       const main =
         Array.from(document.querySelectorAll<HTMLElement>("main")).find((m) =>
@@ -72,7 +96,7 @@ export function usePageContext(
         summary: extractMain(main),
         view,
       };
-      for (const read of registry?.values() ?? []) {
+      for (const read of registry?.pages.values() ?? []) {
         const registered = read();
         context = {
           ...context,
@@ -90,6 +114,19 @@ export function usePageContext(
       return sanitizeContext({
         ...context,
         ...(selection ? { selection } : {}),
+        ...(includeWindow
+          ? {
+              window: windowContext(
+                main,
+                registry?.focus.path === path &&
+                  registry.focus.element?.isConnected &&
+                  registry.focus.element.checkVisibility()
+                  ? focusLabel(registry.focus.element)
+                  : "",
+                base.partyId ?? undefined,
+              ),
+            }
+          : {}),
       });
     },
     [registry],

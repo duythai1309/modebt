@@ -28,27 +28,165 @@ export function summarizeVisibleText(segments: TextSegment[]): string {
       .join(" "),
   );
 }
-export function extractMain(main: HTMLElement | null): string {
+type Rect = { top: number; bottom: number; left: number; right: number };
+export function intersectRect(a: Rect, b: Rect): Rect | undefined {
+  const rect = {
+    top: Math.max(a.top, b.top),
+    bottom: Math.min(a.bottom, b.bottom),
+    left: Math.max(a.left, b.left),
+    right: Math.min(a.right, b.right),
+  };
+  return rect.bottom > rect.top && rect.right > rect.left ? rect : undefined;
+}
+function visibleBounds(parent: HTMLElement): Rect | undefined {
+  const visual = window.visualViewport;
+  let bounds: Rect | undefined = {
+    top: visual?.offsetTop ?? 0,
+    left: visual?.offsetLeft ?? 0,
+    bottom: (visual?.offsetTop ?? 0) + (visual?.height ?? window.innerHeight),
+    right: (visual?.offsetLeft ?? 0) + (visual?.width ?? window.innerWidth),
+  };
+  for (
+    let el: HTMLElement | null = parent;
+    el && bounds;
+    el = el.parentElement
+  ) {
+    const css = getComputedStyle(el);
+    const clipX = /auto|scroll|hidden|clip/.test(css.overflowX);
+    const clipY = /auto|scroll|hidden|clip/.test(css.overflowY);
+    if (clipX || clipY) {
+      const box = el.getBoundingClientRect();
+      bounds = intersectRect(bounds, {
+        left: clipX ? box.left : bounds.left,
+        right: clipX ? box.right : bounds.right,
+        top: clipY ? box.top : bounds.top,
+        bottom: clipY ? box.bottom : bounds.bottom,
+      });
+    }
+  }
+  return bounds;
+}
+export function extractMain(
+  main: HTMLElement | null,
+  viewportOnly = false,
+  limit = 4000,
+): string {
   if (!main) return "";
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-  const segments: TextSegment[] = [];
+  const pieces: string[] = [];
+  let length = 0;
   while (walker.nextNode()) {
     const node = walker.currentNode;
     const parent = node.parentElement;
-    if (!parent || !node.textContent?.trim()) continue;
-    segments.push({
-      text: node.textContent,
-      hidden:
-        !parent.checkVisibility({
-          checkOpacity: true,
-          checkVisibilityCSS: true,
-        }) || !!parent.closest('[hidden],[aria-hidden="true"],.sr-only'),
-      interactive: !!parent.closest(
-        'input,textarea,select,button,script,style,[contenteditable="true"]',
-      ),
-    });
+    if (
+      !parent ||
+      !node.textContent?.trim() ||
+      !parent.checkVisibility({
+        checkOpacity: true,
+        checkVisibilityCSS: true,
+      }) ||
+      parent.closest(
+        '[hidden],[aria-hidden="true"],.sr-only,.moni-widget,input,textarea,select,button,script,style,[contenteditable="true"]',
+      )
+    )
+      continue;
+    if (!viewportOnly) {
+      pieces.push(node.textContent);
+      continue;
+    }
+    // Dialogs have their own context field; Moni must never describe itself.
+    if (parent.closest('dialog,[role="dialog"],[role="alertdialog"]')) continue;
+    const bounds = visibleBounds(parent);
+    if (!bounds) continue;
+    const range = document.createRange();
+    // Per-word ranges avoid sending invisible lines of a partly visible paragraph.
+    for (const match of node.textContent.matchAll(/\S+/g)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      if (
+        Array.from(range.getClientRects()).some((rect) =>
+          intersectRect(rect, bounds),
+        )
+      ) {
+        pieces.push(match[0]);
+        length += match[0].length + 1;
+      }
+    }
+    if (length >= limit) break;
   }
-  return summarizeVisibleText(segments);
+  return cleanContext(pieces.join(" "), limit);
+}
+export function focusLabel(element: Element | null): string {
+  if (
+    !(element instanceof HTMLElement) ||
+    !element.matches(
+      'input,textarea,select,[contenteditable="true"],[role="textbox"],[role="combobox"]',
+    ) ||
+    element.closest('.moni-widget,[hidden],[aria-hidden="true"]')
+  )
+    return "";
+  const referenced = element
+    .getAttribute("aria-labelledby")
+    ?.split(/\s+/)
+    .map((id) => document.getElementById(id)?.textContent ?? "")
+    .join(" ");
+  const labels =
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLSelectElement
+      ? Array.from(element.labels ?? [])
+          .map((label) => label.textContent ?? "")
+          .join(" ")
+      : "";
+  // Never read value, selected option, or contenteditable text.
+  return cleanContext(
+    referenced ||
+      element.getAttribute("aria-label") ||
+      labels ||
+      element.getAttribute("placeholder") ||
+      "",
+    200,
+  );
+}
+export function windowContext(
+  main: HTMLElement | null,
+  focus = "",
+  partyId?: string,
+): NonNullable<PageContext["window"]> {
+  const dialogs = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      'dialog[open],[role="dialog"],[role="alertdialog"]',
+    ),
+  ).filter(
+    (el) =>
+      !el.closest(".moni-widget") &&
+      el.checkVisibility() &&
+      !el.parentElement?.closest(
+        'dialog[open],[role="dialog"],[role="alertdialog"]',
+      ),
+  );
+  const roots = partyId
+    ? Array.from(
+        main?.querySelectorAll<HTMLElement>("[data-assistant-party-id]") ?? [],
+      ).filter(
+        (el) =>
+          el.dataset.assistantPartyId === partyId &&
+          !el.parentElement?.closest("[data-assistant-party-id]"),
+      )
+    : main
+      ? [main]
+      : [];
+  return {
+    viewport: cleanContext(
+      roots.map((el) => extractMain(el, true, 2000)).join(" "),
+      2000,
+    ),
+    dialog: cleanContext(
+      dialogs.map((el) => extractMain(el, false, 1500)).join(" "),
+      1500,
+    ),
+    focus: cleanContext(focus, 200),
+  };
 }
 const routes: Record<string, [PageKind, string]> = {
   so: ["overview", "Tổng quan"],
@@ -100,6 +238,24 @@ export function sanitizeContext(context: PageContext): PageContext {
           .slice(0, 15)
           .map(([k, v]) => [cleanContext(k, 80), cleanContext(v, 80)]),
       ),
+    ...(context.window
+      ? {
+          window: {
+            viewport:
+              context.window.viewport === undefined
+                ? undefined
+                : cleanContext(context.window.viewport, 2000),
+            dialog:
+              context.window.dialog === undefined
+                ? undefined
+                : cleanContext(context.window.dialog, 1500),
+            focus:
+              context.window.focus === undefined
+                ? undefined
+                : cleanContext(context.window.focus, 200),
+          },
+        }
+      : {}),
     ...(context.selection
       ? { selection: cleanContext(context.selection, 500) }
       : {}),

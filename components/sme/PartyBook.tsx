@@ -1,5 +1,4 @@
 "use client";
-import { usePathname } from "next/navigation";
 import { usePageContext } from "@/components/assistant/usePageContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -280,19 +279,24 @@ export function PartyBook({
   };
   const selected = picked.id ?? rows[0]?.id ?? all[0]?.id;
   const pageScope = useRef<HTMLDivElement>(null);
-  const contextPath = usePathname();
-  const contextParty = all.find((c) => c.id === selected);
-  usePageContext({
-    title: contextPath.split("/")[2] && contextParty
-      ? contextParty.name : supplier ? "Nhà cung cấp" : "Khách hàng",
-    view: { filter: activeFilter.label, sort: sortKey, search: q },
-    summary: JSON.stringify({
-      role, filter, shown: rows.length,
-      ...(contextPath.split("/")[2] && contextParty ? {
-        currentParty: { name: contextParty.name, balance: contextParty.balance },
-      } : {}),
-      parties: rows.slice(0, 30).map((c) => ({ name: c.name, balance: c.balance })),
-    }),
+  usePageContext(() => {
+    const partyId = window.location.pathname.split("/")[2];
+    const currentParty = all.find((c) => c.id === partyId);
+    const history = partyId ? Array.from(pageScope.current?.querySelectorAll<HTMLElement>(
+      `[data-assistant-party-id="${partyId.replace(/[^a-zA-Z0-9-]/g, "")}"] [data-assistant-entry]`,
+    ) ?? []).filter((el) => el.checkVisibility()).slice(0, 10)
+      .map((el) => JSON.parse(el.dataset.assistantEntry!)) : [];
+    return {
+      title: partyId && currentParty ? currentParty.name : supplier ? "Nhà cung cấp" : "Khách hàng",
+      view: partyId ? undefined : { filter: activeFilter.label, sort: sortKey, search: q },
+      summary: JSON.stringify(partyId ? {
+        role, currentParty: currentParty ? { name: currentParty.name, balance: currentParty.balance } : null,
+        recentHistory: history,
+      } : {
+        role, filter, shown: rows.length,
+        parties: rows.slice(0, 30).map((c) => ({ name: c.name, balance: c.balance })),
+      }),
+    };
   }, pageScope);
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
   // Card có ích lấp chỗ trống dưới bảng (sang cột ngắn hơn, không kéo giãn).
@@ -1155,6 +1159,7 @@ function PartyDetail({
       aria-busy={c.id !== id || undefined}
       ref={ref}
       data-testid="party-detail"
+      data-assistant-party-id={id}
     >
       <div className="card pb-hero" data-balance-base="right">
         <h3 className="pb-detail-title pb-ttl">
@@ -1284,6 +1289,7 @@ function PartyDetail({
       <Filler fill="ledger" target={slot("ledger")}>
         <section
           className="card pb-ledger"
+          data-assistant-party-id={id}
           data-fill-total={ledgerFit ? ledger.length : undefined}
           data-fill-min={ledgerMinimum}
           data-fill-hide="no"
@@ -1353,6 +1359,7 @@ function PartyDetail({
                     key={e.id}
                     type="button"
                     role="row"
+                    data-assistant-entry={JSON.stringify({ kind: e.kind, amount: e.amount, occurredAt: e.occurredAt, note: e.note, voided: !!e.voidedAt })}
                     data-fill-row
                     className={
                       "pb-lrow entry-line" + (e.voidedAt ? " voided" : "")

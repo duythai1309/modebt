@@ -95,3 +95,57 @@ describe("page assistant context privacy and routing", () => {
       expect(assistantVisible(path)).toBe(false);
   });
 });
+
+describe("window context", () => {
+  it("keeps only intersecting viewport/scroll rectangles, including partial visibility", async () => {
+    const { intersectRect } = await import("./page-context");
+    const viewport = { top: 0, left: 0, right: 390, bottom: 844 };
+    expect(
+      intersectRect({ top: 830, left: 10, right: 100, bottom: 860 }, viewport),
+    ).toEqual({ top: 830, left: 10, right: 100, bottom: 844 });
+    expect(
+      intersectRect({ top: 844, left: 0, right: 100, bottom: 900 }, viewport),
+    ).toBeUndefined();
+    expect(
+      intersectRect({ top: 0, left: -50, right: 0, bottom: 20 }, viewport),
+    ).toBeUndefined();
+    const scroll = intersectRect(viewport, {
+      top: 100,
+      left: 20,
+      right: 300,
+      bottom: 200,
+    })!;
+    expect(
+      intersectRect({ top: 210, left: 30, right: 80, bottom: 240 }, scroll),
+    ).toBeUndefined();
+  });
+  it("masks phones and bounds all three window fields without requiring them on legacy requests", () => {
+    const result = sanitizeContext({
+      path: "/so",
+      kind: "overview",
+      title: "Tổng quan",
+      summary: "",
+      window: {
+        viewport: "0901234567 " + "v".repeat(2100),
+        dialog: "+84 901 234 567 " + "d".repeat(1600),
+        focus: "090 123 4567 " + "f".repeat(250),
+      },
+    });
+    expect([
+      result.window?.viewport?.length,
+      result.window?.dialog?.length,
+      result.window?.focus?.length,
+    ]).toEqual([2000, 1500, 200]);
+    for (const value of Object.values(result.window!))
+      expect(value).toMatch(/^•••••••567 /);
+    expect(PageContext.safeParse(result).success).toBe(true);
+    expect(
+      sanitizeContext({
+        path: "/so",
+        kind: "overview",
+        title: "Tổng quan",
+        summary: "",
+      }).window,
+    ).toBeUndefined();
+  });
+});
