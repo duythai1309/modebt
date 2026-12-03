@@ -272,8 +272,8 @@ export function OverviewPage() {
   if (!data)
     return (
       <div className="page-content ov" aria-busy="true">
-        <div className="ov-kpis">
-          {[0, 1, 2, 3].map((i) => (
+        <div className="ov-kpis ov-kpis-primary">
+          {[0, 1, 2].map((i) => (
             <div key={i} className="card ov-skel" />
           ))}
         </div>
@@ -618,7 +618,16 @@ function Kpis({
   const bookMax = Math.max(r.totalOutstanding, r.totalPayable, 1);
   return (
     <>
-      <div className="ov-kpis">
+      <div
+        className="ov-kpis ov-kpis-primary"
+        role="group"
+        aria-label="Chỉ số chính"
+      >
+        <CapitalTile
+          summary={capital}
+          canWrite={canWrite}
+          onSummary={setCapital}
+        />
         <Link href="/customers" className="card ov-kpi">
           <span className="ov-kpi-label">Phải thu</span>
           <strong className="ov-kpi-value ov-in" data-testid="total-receivable">
@@ -649,7 +658,12 @@ function Kpis({
             />
           </span>
         </Link>
-
+      </div>
+      <div
+        className="ov-kpis-secondary"
+        role="group"
+        aria-label="Theo dõi thêm"
+      >
         <button
           type="button"
           className="card ov-kpi"
@@ -713,11 +727,6 @@ function Kpis({
           </span>
           {od.length > 0 && <span className="ov-kpi-cta">Xem danh sách →</span>}
         </button>
-        <CapitalTile
-          summary={capital}
-          canWrite={canWrite}
-          onSummary={setCapital}
-        />
       </div>
     </>
   );
@@ -1130,6 +1139,7 @@ function Seg<T extends string>({
 
 // ---------------- Side panels ----------------
 function DayPanel({ day, today }: { day: string; today: string }) {
+  const { openEntry, canWrite } = useLedgerActions();
   const { data } = useRange(day, day);
   const events = [...(data?.events ?? [])].sort((a, b) =>
     a.kind === b.kind ? b.amount - a.amount : a.kind === "collect" ? -1 : 1,
@@ -1163,18 +1173,22 @@ function DayPanel({ day, today }: { day: string; today: string }) {
       </header>
       <div className="ov-day-totals">
         <div>
-          <span>Thu theo hẹn</span>
-          <b className="ov-in">{tIn ? `+${formatVnd(tIn)}` : "—"}</b>
+          <span>Khách hẹn trả mình</span>
+          <b className="ov-in">
+            {!data ? "Đang tải…" : tIn ? formatVnd(tIn) : "Không có"}
+          </b>
         </div>
         <div>
-          <span>Cần trả</span>
-          <b className="ov-out">{tOut ? `−${formatVnd(tOut)}` : "—"}</b>
+          <span>Mình phải trả</span>
+          <b className="ov-out">
+            {!data ? "Đang tải…" : tOut ? formatVnd(tOut) : "Không có"}
+          </b>
         </div>
       </div>
       {!data && <p className="ov-muted">Đang tải…</p>}
       {data && !events.length && (
         <div className="ov-empty">
-          <p>Không có lời hẹn hay hạn trả nào trong ngày này.</p>
+          <p>Ngày này không có khoản thu hay trả cần xử lý.</p>
           <Link href="/customers">Ghi lời hẹn cho khách →</Link>
         </div>
       )}
@@ -1185,34 +1199,56 @@ function DayPanel({ day, today }: { day: string; today: string }) {
               {initials(e.partyName)}
             </span>
             <span className="ov-ev-body">
-              <Link
-                href={
-                  (e.kind === "pay" ? "/suppliers/" : "/customers/") + e.partyId
-                }
-                className="ov-ev-name"
+              <span className="ov-ev-sentence">
+                <Link
+                  href={
+                    (e.kind === "pay" ? "/suppliers/" : "/customers/") +
+                    e.partyId
+                  }
+                  className="ov-ev-name"
+                >
+                  {e.kind === "pay" && "Trả "}
+                  {e.partyName}
+                </Link>
+                {e.kind === "collect" ? " hẹn trả " : " "}
+                <b
+                  className={
+                    "ov-ev-amt " + (e.kind === "collect" ? "ov-in" : "ov-out")
+                  }
+                >
+                  {formatVnd(e.amount)}
+                </b>
+              </span>
+              <small
+                className={e.status === "overdue" ? "ov-od-text" : undefined}
               >
-                {e.partyName}
-              </Link>
-              <small>
-                {e.kind === "collect"
-                  ? "Khách hẹn trả"
-                  : "Hạn trả nhà cung cấp"}
-                {e.status === "overdue" && (
-                  <b className="ov-od-text"> · Quá hạn</b>
-                )}
+                {e.date < today
+                  ? `Trễ ${daysBetween(e.date, today)} ngày`
+                  : e.date === today
+                    ? "Đến hạn hôm nay"
+                    : `Còn ${daysBetween(today, e.date)} ngày`}
               </small>
             </span>
-            <b
-              className={
-                "ov-ev-amt " + (e.kind === "collect" ? "ov-in" : "ov-out")
-              }
-            >
-              {e.kind === "collect" ? "+" : "−"}
-              {formatVnd(e.amount)}
-            </b>
-            <span className="ov-ev-actions">
-              <DueActions kind={e.kind} partyId={e.partyId} />
-            </span>
+            {canWrite && (
+              <span className="ov-ev-actions">
+                <button
+                  type="button"
+                  className={e.kind === "pay" ? "primary" : ""}
+                  aria-label={
+                    (e.kind === "collect" ? "Đã nhận tiền từ " : "Đã trả ") +
+                    e.partyName
+                  }
+                  onClick={() =>
+                    openEntry(
+                      e.kind === "pay" ? "payout" : "payment",
+                      e.partyId,
+                    )
+                  }
+                >
+                  {e.kind === "collect" ? "Đã nhận tiền" : "Đã trả"}
+                </button>
+              </span>
+            )}
           </li>
         ))}
       </ul>

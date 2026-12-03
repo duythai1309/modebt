@@ -22,7 +22,8 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
   await expect(page.getByText("Lịch trình 14 ngày tới")).toHaveCount(0);
 
   // KPI strip
-  await expect(page.locator(".ov-kpis .ov-kpi")).toHaveCount(5);
+  await expect(page.locator(".ov-kpis-primary .ov-kpi")).toHaveCount(3);
+  await expect(page.locator(".ov-kpis-secondary .ov-kpi")).toHaveCount(2);
   // Legend wording: Phải thu / Phải trả
   await expect(page.locator(".ov-legend-cells")).toContainText("Phải thu");
   await expect(page.locator(".ov-legend-cells")).toContainText("Phải trả");
