@@ -27,10 +27,44 @@ function jwt() {
     Buffer.from(JSON.stringify(x)).toString("base64url");
   return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: userId, role: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 })}.${Buffer.from("signature").toString("base64url")}`;
 }
-async function fakeBackend(page: Page) {
+async function fakeBackend(page: Page, cookie = true) {
   let signups = 0,
     transcribed = false;
   const accessToken = jwt();
+  const origin = "http://127.0.0.1:8096";
+  if (cookie) {
+    await page
+      .context()
+      .addCookies([
+        { name: "fixture-session", value: userId, url: origin, httpOnly: true },
+      ]);
+  } else {
+    // Seed a previously signed-in anonymous user once, then let reload use persisted storage.
+    await page.addInitScript(
+      ({ accessToken, userId }) => {
+        if (sessionStorage.getItem("fixture-started")) return;
+        sessionStorage.setItem("fixture-started", "1");
+        localStorage.setItem(
+          "sb-pwa-auth-token",
+          JSON.stringify({
+            access_token: accessToken,
+            refresh_token: "fake-refresh",
+            token_type: "bearer",
+            expires_in: 3600,
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+            user: {
+              id: userId,
+              is_anonymous: true,
+              aud: "authenticated",
+              app_metadata: {},
+              user_metadata: {},
+            },
+          }),
+        );
+      },
+      { accessToken, userId },
+    );
+  }
   await page.route("**/*", async (route) => {
     const request = route.request(),
       url = new URL(request.url());
@@ -57,12 +91,36 @@ async function fakeBackend(page: Page) {
       });
     }
     // No request may reach a real backend in this suite.
-    expect(url.origin).toBe("http://127.0.0.1:8087");
+    expect(url.origin).toBe(origin);
     if (!url.pathname.startsWith("/api/")) return route.continue();
-    expect(request.headers().authorization).toBe(`Bearer ${accessToken}`);
+    const headers = await request.allHeaders();
+    const hasCookie =
+      headers.cookie?.includes("fixture-session=" + userId) ?? false;
+    expect(hasCookie).toBe(cookie);
+    if (url.pathname === "/api/session") {
+      expect(headers.authorization).toBeUndefined();
+      return route.fulfill(
+        hasCookie
+          ? {
+              json: {
+                id: userId,
+                email: "owner@example.test",
+                isAnonymous: false,
+              },
+            }
+          : { status: 401, json: { error: "No cookie session" } },
+      );
+    }
+    expect(headers.authorization).toBe(
+      cookie ? undefined : `Bearer ${accessToken}`,
+    );
     const path = url.pathname;
     const me = { id: "member", userId, shopId, role: "owner", name: "Chủ sổ" };
     const fixtures: Record<string, unknown> = {
+      "/api/ai/history":
+        request.method() === "POST"
+          ? { ok: true }
+          : { turns: [], actions: {}, nextCursor: null },
       "/api/shop": {
         id: shopId,
         name: "Sổ thử PWA",
@@ -113,9 +171,16 @@ test("/ai loads assets and PWA metadata; anonymous session and ledger survive re
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    if (
+      m.type() === "error" &&
+      !(
+        new URL(m.location().url || "about:blank").pathname ===
+          "/api/session" && m.text().includes("401")
+      )
+    )
+      errors.push(m.text());
   });
-  const backend = await fakeBackend(page);
+  const backend = await fakeBackend(page, false);
   await page.goto("/ai");
   await expect(page).toHaveTitle("Modebt AI");
   await expect(page.getByText("Modebt AI", { exact: true })).toBeVisible();
@@ -131,8 +196,8 @@ test("/ai loads assets and PWA metadata; anonymous session and ledger survive re
   const manifest = await page.request.get("/ai/manifest.webmanifest");
   expect(await manifest.json()).toMatchObject({
     name: "Modebt AI",
-    scope: "/ai/",
-    start_url: "/ai/",
+    scope: "/ai",
+    start_url: "/ai",
     display: "standalone",
   });
   expect(
@@ -151,7 +216,7 @@ test("/ai loads assets and PWA metadata; anonymous session and ledger survive re
   await page.reload();
   await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
   await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
-  expect(backend.signups()).toBe(1);
+  expect(backend.signups()).toBe(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

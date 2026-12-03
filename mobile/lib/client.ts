@@ -3,7 +3,12 @@ import { createApi } from "./api";
 import { peekSession, token } from "./session";
 import { chooseIdentity, type AccountIdentity } from "./session-choice";
 import { mock } from "./mock";
-export const MOCK = process.env.EXPO_PUBLIC_MOCK === "1";
+// The loopback PWA suite exercises the HTTP client against intercepted fixtures.
+const httpFixture =
+  process.env.EXPO_PUBLIC_MOCK_TRANSPORT === "http" &&
+  typeof window !== "undefined" &&
+  window.location?.hostname === "127.0.0.1";
+export const MOCK = process.env.EXPO_PUBLIC_MOCK === "1" && !httpFixture;
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === "web" && typeof window !== "undefined"
