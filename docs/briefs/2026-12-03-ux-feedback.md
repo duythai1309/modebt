@@ -53,6 +53,6 @@ File được sửa: `components/sme/PartyBook.tsx`, `components/sme/party.css`,
 - Cột số tiền: không dùng dấu +/− khó hiểu; nói bằng lời/nhãn: "Nhập hàng · nợ thêm 125.000đ", "Đã trả 120.000đ". Cột "Số dư sau" → "Còn nợ".
 - Giữ bộ lọc Tất cả / Nhập hàng / Đã trả.
 
-**B5 (img09)** — Chi tiết Nhà cung cấp: bỏ biểu đồ "Số dư theo thời gian". (Trang Khách hàng giữ nguyên biểu đồ này — img06 không yêu cầu bỏ.)
+**B5 (img09)** — Bỏ biểu đồ "Số dư theo thời gian" ở CẢ trang Nhà cung cấp và trang Khách hàng (người dùng xác nhận 2026-12-03).
 
 **B6 (img10)** — 2 ô kỳ hạn dưới biểu đồ ("Đến hạn 13/11 · quá hạn 20 ngày 105.000đ", "Đến hạn 17/01/2027 · còn 45 ngày 125.000đ") khó hiểu. Viết lại để đọc là hiểu: ví dụ "Trễ 20 ngày · cần trả 105.000đ" (dòng phụ "hạn 13/11") và "Còn 45 ngày · trả 125.000đ" (dòng phụ "hạn 17/01/2027"). Trạng thái là ý chính, ngày là ý phụ. Sau khi B5 bỏ biểu đồ, các ô này vẫn phải nằm gọn, không khoảng trống.
