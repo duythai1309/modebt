@@ -44,7 +44,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId("total-receivable")).toBeVisible();
 });
 
-test("window sends visible text, open dialog and the original focused label, without values or Moni", async ({
+test("window sends visible text, open dialog and the original focused label, without values or Modebt", async ({
   page,
 }) => {
   const requests: AgentRequest[] = [];
@@ -73,7 +73,7 @@ test("window sends visible text, open dialog and the original focused label, wit
     dialog.showModal();
     (dialog.querySelector("input") as HTMLInputElement).focus();
   });
-  // Moni can be opened above an existing sheet, without closing that sheet.
+  // Modebt can be opened above an existing sheet, without closing that sheet.
   await page.keyboard.press("Control+k");
   await expect(page.locator(".moni-panel")).toBeVisible();
   await send(page);
@@ -84,7 +84,7 @@ test("window sends visible text, open dialog and the original focused label, wit
   );
   expect(context.window?.dialog).toContain("Phiếu đang sửa •••••••567");
   expect(context.window?.dialog).not.toMatch(
-    /PRIVATE_VALUE|DIALOG_BUTTON_SECRET|Trợ lý AI Moni/,
+    /PRIVATE_VALUE|DIALOG_BUTTON_SECRET|Trợ lý Modebt AI/,
   );
   expect(context.window?.focus).toBe("Số tiền đang sửa");
   expect(JSON.stringify(context.window)).not.toContain("0901234567");
@@ -99,7 +99,7 @@ test("window sends visible text, open dialog and the original focused label, wit
     main.append(p);
     p.scrollIntoView();
   });
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
   await send(page);
   expect(requests[1].pageContext?.window?.viewport).toContain(
     "SCROLLED_INTO_VIEW",
@@ -145,7 +145,7 @@ test("detail sends only its party and displayed history; mobile tools stay on on
         )
         .first(),
     ).toBeAttached();
-    await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+    await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
     await send(page);
     const context = requests.at(-1)!.pageContext!;
     expect(context.partyId).toBe(href.split("/")[2]);

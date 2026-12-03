@@ -33,7 +33,7 @@ async function post<T>(
   const data = await res.json();
   if (!res.ok)
     throw new Error(
-      data.error || "Chưa kết nối được với Moni. Anh/chị thử lại nhé.",
+      data.error || "Chưa kết nối được với Modebt. Anh/chị thử lại nhé.",
     );
   return data;
 }
@@ -276,21 +276,21 @@ export function PageAssistant() {
             setDraft("Giải thích đoạn này giúp tôi");
           }}
         >
-          Hỏi Moni về đoạn này
+          Hỏi Modebt về đoạn này
         </button>
       )}
       <button
         ref={launcher}
         className="moni-launcher"
-        aria-label="Mở Trợ lý AI Moni"
+        aria-label="Mở Trợ lý Modebt AI"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="moni-panel"
-        title="Trợ lý AI Moni (Ctrl/Cmd+K)"
+        title="Trợ lý Modebt AI (Ctrl/Cmd+K)"
         onClick={() => setOpen(true)}
       >
         <img src={AVATAR} alt="" />
-        <span>Hỏi Moni</span>
+        <span>Hỏi Modebt</span>
       </button>
       <dialog
         ref={dialog}
@@ -338,7 +338,7 @@ export function PageAssistant() {
         <header className="moni-header">
           <img src={AVATAR} alt="" />
           <div>
-            <h2 id="moni-title">Trợ lý AI Moni</h2>
+            <h2 id="moni-title">Trợ lý Modebt AI</h2>
             <span>Cùng anh/chị xem sổ</span>
           </div>
           <button type="button" aria-label="Đóng Trợ lý AI" onClick={close}>
@@ -361,13 +361,13 @@ export function PageAssistant() {
         <div
           className="moni-messages"
           role="log"
-          aria-label="Hội thoại với Moni"
+          aria-label="Hội thoại với Modebt"
           aria-live="polite"
           aria-busy={busy}
         >
           {!turns.length && (
             <div className="moni-welcome">
-              <img src={AVATAR} alt="Moni" />
+              <img src={AVATAR} alt="Modebt" />
               <h3>Anh/chị muốn xem gì?</h3>
               <p>
                 Mình giúp anh/chị hiểu trang đang xem. Mọi khoản ghi thêm đều
@@ -384,9 +384,9 @@ export function PageAssistant() {
             <article
               key={i}
               className={`moni-turn moni-${turn.role}`}
-              aria-label={turn.role === "user" ? "Anh/chị hỏi" : "Moni trả lời"}
+              aria-label={turn.role === "user" ? "Anh/chị hỏi" : "Modebt trả lời"}
             >
-              <strong>{turn.role === "user" ? "Anh/chị" : "Moni"}</strong>
+              <strong>{turn.role === "user" ? "Anh/chị" : "Modebt"}</strong>
               <p>{turn.text}</p>
               {turn.response?.actions.map((action) => (
                 <section
@@ -464,7 +464,7 @@ export function PageAssistant() {
           {busy && (
             <p className="moni-thinking" role="status">
               <img src={AVATAR} alt="" />
-              Moni đang xem sổ giúp anh/chị…
+              Modebt đang xem sổ giúp anh/chị…
             </p>
           )}
           {error && (
@@ -511,7 +511,7 @@ export function PageAssistant() {
               id="moni-question"
               rows={2}
               maxLength={1000}
-              placeholder="Hỏi Moni về trang này…"
+              placeholder="Hỏi Modebt về trang này…"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -534,7 +534,7 @@ export function PageAssistant() {
               Gửi
             </button>
           </div>
-          <small>Moni dùng số liệu trong sổ. Anh/chị kiểm tra lại nhé.</small>
+          <small>Modebt dùng số liệu trong sổ. Anh/chị kiểm tra lại nhé.</small>
         </form>
       </dialog>
     </div>

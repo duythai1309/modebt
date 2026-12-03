@@ -77,7 +77,7 @@ test("available across pages, retired URLs keep redirects, excluded on public/lo
   ]) {
     await navigate(page, path);
     await expect(
-      page.getByRole("button", { name: "Mở Trợ lý AI Moni" }),
+      page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }),
     ).toBeVisible();
   }
   for (const path of [
@@ -91,7 +91,7 @@ test("available across pages, retired URLs keep redirects, excluded on public/lo
       ["/so", "/customers"].includes(url.pathname),
     );
     await expect(
-      page.getByRole("button", { name: "Mở Trợ lý AI Moni" }),
+      page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }),
     ).toBeVisible();
   }
   for (const path of ["/s/not-a-share", "/login", "/join", "/ai"]) {
@@ -113,9 +113,9 @@ test("current page context, filters and privacy; session survives navigation/rel
     page.getByTestId("party-detail").filter({ visible: true }),
   ).toBeVisible();
   const before = await page.locator("main.app-main").boundingBox();
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Trợ lý AI Moni" }),
+    page.getByRole("dialog", { name: "Trợ lý Modebt AI" }),
   ).toBeVisible();
   expect(await page.locator("main.app-main").boundingBox()).toEqual(before);
   await ask(page, "Khách này còn bao nhiêu?");
@@ -138,7 +138,7 @@ test("current page context, filters and privacy; session survives navigation/rel
     .getAttribute("href");
   await page.locator('a.pb-name[href^="/suppliers/"]:visible').first().click();
   await expect(page).toHaveURL((url) => url.pathname === href);
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
   await expect(page.locator(".moni-messages")).toContainText(
     "Khách này còn bao nhiêu?",
   );
@@ -151,13 +151,13 @@ test("current page context, filters and privacy; session survives navigation/rel
   expect(requests[1].messages).toHaveLength(3);
   await expect(page.locator(".moni-assistant")).toHaveCount(2);
   await page.getByRole("button", { name: /^Đang xem:/ }).click();
-  await ask(page, "Chào Moni");
+  await ask(page, "Chào Modebt");
   await expect.poll(() => requests.length).toBe(3);
   expect(requests[2].pageContext).toBeUndefined();
   await expect(page.locator(".moni-assistant")).toHaveCount(3);
   await page.reload();
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
-  await expect(page.locator(".moni-messages")).toContainText("Chào Moni");
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
+  await expect(page.locator(".moni-messages")).toContainText("Chào Modebt");
   await page.getByRole("button", { name: "Trò chuyện mới" }).click();
   await expect(page.locator(".moni-turn")).toHaveCount(0);
 });
@@ -180,12 +180,12 @@ test("selection, keyboard focus trap, thinking, suggestions and screenshots", as
       window.getSelection()?.removeAllRanges();
       window.getSelection()?.addRange(range);
     });
-  await page.getByRole("button", { name: "Hỏi Moni về đoạn này" }).click();
+  await page.getByRole("button", { name: "Hỏi Modebt về đoạn này" }).click();
   await page
     .locator(".moni-composer")
     .getByRole("button", { name: "Gửi", exact: true })
     .click();
-  await expect(page.getByText("Moni đang xem sổ giúp anh/chị…")).toBeVisible();
+  await expect(page.getByText("Modebt đang xem sổ giúp anh/chị…")).toBeVisible();
   await expect(page.locator(".moni-assistant")).toContainText(answer.reply);
   expect(submitted?.pageContext?.selection).toBeTruthy();
   await page.getByRole("button", { name: answer.suggestions[0] }).click();
@@ -209,7 +209,7 @@ test("selection, keyboard focus trap, thinking, suggestions and screenshots", as
   });
   await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("button", { name: "Mở Trợ lý AI Moni" }),
+    page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }),
   ).toBeFocused();
   await page.keyboard.press("Control+k");
   await expect(page.locator(".moni-panel")).toBeVisible();
@@ -267,7 +267,7 @@ test("explicit confirmation refreshes ledger; cancellation and complex proposals
     cancels++;
     return route.fulfill({ json: { ok: true } });
   });
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
   await ask(page, "Ghi khách trả 50k");
   await expect(
     page.getByRole("button", { name: "Xác nhận", exact: true }),
@@ -316,7 +316,7 @@ test("failed requests recover, new chat discards late responses", async ({
   await page.route("**/api/ai/agent", (route) =>
     route.fulfill({ status: 503, json: { error: "Mất kết nối thử nghiệm" } }),
   );
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
   await ask(page, "Cần thu gì?");
   await expect(page.locator(".moni-panel").getByRole("alert")).toContainText(
     "Mất kết nối thử nghiệm",
@@ -328,7 +328,7 @@ test("failed requests recover, new chat discards late responses", async ({
     await route.fulfill({ json: answer }).catch(() => {});
   });
   await ask(page, "Thử lại");
-  await expect(page.getByText("Moni đang xem sổ giúp anh/chị…")).toBeVisible();
+  await expect(page.getByText("Modebt đang xem sổ giúp anh/chị…")).toBeVisible();
   await page.getByRole("button", { name: "Trò chuyện mới" }).click();
   await expect(page.locator(".moni-turn")).toHaveCount(0);
   await page.waitForTimeout(1100);
@@ -369,7 +369,7 @@ test("fallback ignores hidden controls, masks phones, clips context and caps his
     request = route.request().postDataJSON();
     return route.fulfill({ json: answer });
   });
-  await page.getByRole("button", { name: "Mở Trợ lý AI Moni" }).click();
+  await page.getByRole("button", { name: "Mở Trợ lý Modebt AI" }).click();
   await ask(page, "Giải thích trang này");
   await expect(page.locator(".moni-assistant").last()).toContainText(
     answer.reply,
