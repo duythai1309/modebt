@@ -126,7 +126,10 @@ export async function confirmAction(
   const a = stored.proposal;
   // Round 15: a draft (first OCR read, still being verified) is never confirmable.
   if (a.draft)
-    throw new HttpError(409, "Bản đọc nháp — đợi kiểm tra xong rồi xác nhận nhé.");
+    throw new HttpError(
+      409,
+      "Bản đọc nháp — đợi kiểm tra xong rồi xác nhận nhé.",
+    );
   if (stored.result) return result(a, stored.result);
   if (stored.cancelled_at || Date.parse(stored.expires_at) <= Date.now())
     throw new HttpError(410, "Đề xuất đã hết hạn hoặc đã hủy.");
@@ -148,7 +151,15 @@ export async function confirmAction(
         throw new HttpError(400, "Chọn tạo mới hoặc chọn một đối tác.");
       pid = randomUUID();
       cmd.party = {
-        ...partyRow(ctx.shop.id, CreateCustomer.parse({ name, role, phone:a.party?.phone??null, note:a.entry?.note??null })),
+        ...partyRow(
+          ctx.shop.id,
+          CreateCustomer.parse({
+            name,
+            role,
+            phone: a.party?.phone ?? null,
+            note: a.entry?.note ?? null,
+          }),
+        ),
         id: pid,
       };
     } else {

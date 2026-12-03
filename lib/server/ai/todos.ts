@@ -106,7 +106,9 @@ export async function rewriteTodos(
         return base;
       items.push({ ...original, ...row, impact: original.impact });
     }
-    const ordered = base.items.map(t => items.find(candidate => candidate.id === t.id)!);
+    const ordered = base.items.map((t) =>
+      items.find((candidate) => candidate.id === t.id)!,
+    );
     return { ...base, items: ordered, summary: copy.summary, usedAi: true };
   } catch {
     return base;

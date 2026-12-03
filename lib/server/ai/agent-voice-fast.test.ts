@@ -32,12 +32,21 @@ const model = () => {
   const create = vi.fn(async () => ({
     choices: [{ message: { role: "assistant", content: "Ừ", tool_calls: [] } }],
   }));
-  return { create, ai: { client: { chat: { completions: { create } } }, model: "fake" } as unknown as Ai };
+  return {
+    create,
+    ai: {
+      client: { chat: { completions: { create } } },
+      model: "fake",
+    } as unknown as Ai,
+  };
 };
 it("hit: voice entry with a known party, amount and kind needs no model call", async () => {
   const { ai, create } = model();
   const r = await runAgent(
-    { source: "voice", messages: [{ role: "user", text: "Cô Lan mua chịu năm mươi nghìn" }] },
+    {
+      source: "voice",
+      messages: [{ role: "user", text: "Cô Lan mua chịu năm mươi nghìn" }],
+    },
     ctx,
     ai,
   );
@@ -54,7 +63,10 @@ it("hit: voice entry with a known party, amount and kind needs no model call", a
 it("miss: unknown party (would need create/choose) still goes to the model", async () => {
   const { ai, create } = model();
   await runAgent(
-    { source: "voice", messages: [{ role: "user", text: "Anh Tuấn mua chịu 50 nghìn" }] },
+    {
+      source: "voice",
+      messages: [{ role: "user", text: "Anh Tuấn mua chịu 50 nghìn" }],
+    },
     ctx,
     ai,
   );
@@ -72,7 +84,10 @@ it("miss: missing amount still goes to the model", async () => {
 it("typed text keeps the model path even when complete", async () => {
   const { ai, create } = model();
   await runAgent(
-    { source: "text", messages: [{ role: "user", text: "Cô Lan mua chịu 50 nghìn" }] },
+    {
+      source: "text",
+      messages: [{ role: "user", text: "Cô Lan mua chịu 50 nghìn" }],
+    },
     ctx,
     ai,
   );

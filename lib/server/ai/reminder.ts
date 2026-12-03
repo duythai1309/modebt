@@ -88,7 +88,10 @@ export async function writeReminder(
     // Messages go out as SMS/Zalo plain text: drop any markdown emphasis the model adds.
     const message = response.output_text.replace(/\*\*|__/g, "").trim();
     // Vòng 12: never send the word "nợ", whatever the model wrote.
-    if (checkNumbers(message, facts) && !/(?<!\p{L})nợ(?!\p{L})/iu.test(message))
+    if (
+      checkNumbers(message, facts) &&
+      !/(?<!\p{L})nợ(?!\p{L})/iu.test(message)
+    )
       return { message, usedAi: true };
   } catch {
     /* Deterministic template is available even if AI is down. */

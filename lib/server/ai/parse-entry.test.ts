@@ -31,17 +31,15 @@ it("falls back without keys and orders candidate names", async () => {
   vi.unstubAllEnvs();
 });
 it("validates AI output, warns on item totals and redacts phone numbers", async () => {
-  const create = vi
-    .fn()
-    .mockResolvedValue({
-      output_text: JSON.stringify({
-        customerName: "Lan",
-        kind: "credit",
-        items: [{ name: "Mì", qty: 2, unitPrice: 10000 }],
-        amount: 85000,
-        confidence: 0.9,
-      }),
-    });
+  const create = vi.fn().mockResolvedValue({
+    output_text: JSON.stringify({
+      customerName: "Lan",
+      kind: "credit",
+      items: [{ name: "Mì", qty: 2, unitPrice: 10000 }],
+      amount: 85000,
+      confidence: 0.9,
+    }),
+  });
   const ai = {
     client: { responses: { create } },
     model: "fake",
@@ -58,17 +56,15 @@ it("computes fractional quantities as exact integer VND", async () => {
   const ai = {
     client: {
       responses: {
-        create: vi
-          .fn()
-          .mockResolvedValue({
-            output_text: JSON.stringify({
-              customerName: "Lan",
-              kind: "credit",
-              items: [{ name: "Gạo", qty: 0.07, unitPrice: 100 }],
-              amount: 7,
-              confidence: 0.9,
-            }),
+        create: vi.fn().mockResolvedValue({
+          output_text: JSON.stringify({
+            customerName: "Lan",
+            kind: "credit",
+            items: [{ name: "Gạo", qty: 0.07, unitPrice: 100 }],
+            amount: 7,
+            confidence: 0.9,
           }),
+        }),
       },
     },
     model: "fake",
@@ -77,15 +73,38 @@ it("computes fractional quantities as exact integer VND", async () => {
 });
 
 it("keeps purchase due dates at the Vietnam date boundary", () => {
-  expect(fallbackParse("nhập của đại lý Thành Công 600k hẹn 15 ngày", new Date("2026-11-29T18:00:00Z"))).toMatchObject({
-    kind: "purchase", amount: 600000, dueDate: "2026-12-15",
+  expect(
+    fallbackParse(
+      "nhập của đại lý Thành Công 600k hẹn 15 ngày",
+      new Date("2026-11-29T18:00:00Z"),
+    ),
+  ).toMatchObject({
+    kind: "purchase",
+    amount: 600000,
+    dueDate: "2026-12-15",
   });
 });
 it("does not return a purchase due date when AI classifies a payout", async () => {
-  const ai = { client: { responses: { create: vi.fn().mockResolvedValue({ output_text: JSON.stringify({
-    kind: "payout", customerName: "Thành Công", items: [], amount: 600000, confidence: 0.9,
-  }) }) } }, model: "fake" } as unknown as Ai;
-  expect((await parseEntry("nhập của đại lý Thành Công 600k hẹn 15 ngày", [], ai)).parsed.dueDate).toBeUndefined();
+  const ai = {
+    client: {
+      responses: {
+        create: vi.fn().mockResolvedValue({
+          output_text: JSON.stringify({
+            kind: "payout",
+            customerName: "Thành Công",
+            items: [],
+            amount: 600000,
+            confidence: 0.9,
+          }),
+        }),
+      },
+    },
+    model: "fake",
+  } as unknown as Ai;
+  expect(
+    (await parseEntry("nhập của đại lý Thành Công 600k hẹn 15 ngày", [], ai))
+      .parsed.dueDate,
+  ).toBeUndefined();
 });
 it("gives the AI the shop's party names and matches misheard speech", async () => {
   const create = vi.fn().mockResolvedValue({
@@ -98,7 +117,10 @@ it("gives the AI the shop's party names and matches misheard speech", async () =
       dueDate: null,
     }),
   });
-  const ai = { client: { responses: { create } }, model: "fake" } as unknown as Ai;
+  const ai = {
+    client: { responses: { create } },
+    model: "fake",
+  } as unknown as Ai;
   const parties = [
     { id: "a", name: "Quán cà phê Góc Phố", role: "customer" as const },
     { id: "b", name: "Quán cơm Bình Dân", role: "customer" as const },
@@ -121,7 +143,10 @@ it("does not guess a partner from one generic shared word", async () => {
       dueDate: null,
     }),
   });
-  const ai = { client: { responses: { create } }, model: "fake" } as unknown as Ai;
+  const ai = {
+    client: { responses: { create } },
+    model: "fake",
+  } as unknown as Ai;
   const r = await parseEntry(
     "quán trả 50 nghìn",
     [

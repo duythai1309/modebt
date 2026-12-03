@@ -53,7 +53,10 @@ it("streams draft then final as NDJSON when asked", async () => {
   expect(res.headers.get("content-type")).toBe("application/x-ndjson");
   const [draft, final, ...rest] = await events(res);
   expect(rest).toEqual([]);
-  expect(draft).toMatchObject({ stage: "draft", response: { actions: [{ draft: true }] } });
+  expect(draft).toMatchObject({
+    stage: "draft",
+    response: { actions: [{ draft: true }] },
+  });
   expect(final).toMatchObject({ stage: "final" });
   if (final.stage !== "final") throw Error();
   expect(final.response.actions[0].draft).toBeUndefined();
@@ -70,7 +73,10 @@ it("a failure after the draft becomes an error event; before any event keeps the
   });
   const list = await events(await POST(request("application/x-ndjson")));
   expect(list.map((e) => e.stage)).toEqual(["draft", "error"]);
-  expect(list[1]).toEqual({ stage: "error", error: "Đọc ảnh vượt thời gian chờ." });
+  expect(list[1]).toEqual({
+    stage: "error",
+    error: "Đọc ảnh vượt thời gian chờ.",
+  });
   fake.image.mockRejectedValue(new HttpError(502, "Chưa đọc được ảnh."));
   const res = await POST(request("application/x-ndjson"));
   expect(res.status).toBe(502);

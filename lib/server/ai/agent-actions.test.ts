@@ -313,7 +313,9 @@ it("confirms a book import in the existing transactional import path", async () 
 it("never confirms a draft (Round 15 progressive OCR) action, by id or by stored flag", async () => {
   const { ctx, rpc, stored } = fixture();
   stored.proposal = { ...proposal, draft: true };
-  await expect(confirmAction(ctx, id, {})).rejects.toMatchObject({ status: 409 });
+  await expect(confirmAction(ctx, id, {})).rejects.toMatchObject({
+    status: 409,
+  });
   expect(rpc).not.toHaveBeenCalled();
   fake.auth.mockResolvedValue(ctx);
   const res = await confirm(

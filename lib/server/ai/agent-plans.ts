@@ -158,23 +158,21 @@ export async function savePlans(
     };
     if (plan.items.length)
       dbResult(
-        await ctx.supabase
-          .from("agent_actions")
-          .insert(
-            plan.items.map((a) => ({
-              id: a.id,
-              shop_id: ctx.shop.id,
-              user_id: ctx.userId,
-              source,
-              expires_at: expiresAt,
-              proposal: {
-                ...a,
-                plan_id: id,
-                plan_title: plan.title,
-                plan_skill: plan.skill,
-              },
-            })),
-          ),
+        await ctx.supabase.from("agent_actions").insert(
+          plan.items.map((a) => ({
+            id: a.id,
+            shop_id: ctx.shop.id,
+            user_id: ctx.userId,
+            source,
+            expires_at: expiresAt,
+            proposal: {
+              ...a,
+              plan_id: id,
+              plan_title: plan.title,
+              plan_skill: plan.skill,
+            },
+          })),
+        ),
       );
     cards.push({ type: "plan", plan });
   }

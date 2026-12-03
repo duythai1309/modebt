@@ -63,11 +63,19 @@ export async function cropCell(
  * we send (no lossy resample) at a fraction of the tokens. Cells whose long edge is still above
  * 512 px at 1× (long amount-in-words lines) keep "high" detail so no text is shrunk. */
 export const LOW_DETAIL_EDGE = 512;
-export function cropScale(box: z.infer<typeof BoxSchema>, width: number, height: number) {
+export function cropScale(
+  box: z.infer<typeof BoxSchema>,
+  width: number,
+  height: number,
+) {
   const c = pixelBox(box, width, height);
   const edge = Math.max(c.width, c.height);
   const scale = Math.min(3, Math.max(1, LOW_DETAIL_EDGE / edge));
-  return { scale, detail: edge * scale <= LOW_DETAIL_EDGE ? ("low" as const) : ("high" as const) };
+  return {
+    scale,
+    detail:
+      edge * scale <= LOW_DETAIL_EDGE ? ("low" as const) : ("high" as const),
+  };
 }
 export async function cropForRead(
   image: Awaited<ReturnType<typeof prepareCropImage>>,
@@ -75,7 +83,10 @@ export async function cropForRead(
   suppressRed = true,
 ) {
   const { scale, detail } = cropScale(box, image.info.width, image.info.height);
-  return { png: await cropPreparedCell(image, box, suppressRed, scale), detail };
+  return {
+    png: await cropPreparedCell(image, box, suppressRed, scale),
+    detail,
+  };
 }
 /** Round 15: the full read never needs more than 2000 px on the long edge (the model tiles
  * high-detail images at ≤2048 px anyway). Larger photos are downscaled once, EXIF-rotated,
@@ -84,7 +95,9 @@ export async function cropForRead(
 export const MODEL_MAX_EDGE = 2000;
 export async function modelImage(bytes: Buffer, type: string) {
   try {
-    const meta = await sharp(bytes, { limitInputPixels: 40_000_000 }).metadata();
+    const meta = await sharp(bytes, {
+      limitInputPixels: 40_000_000,
+    }).metadata();
     const edge = Math.max(meta.width ?? 0, meta.height ?? 0);
     if (edge <= MODEL_MAX_EDGE) return { bytes, type };
     const out = await sharp(bytes, { limitInputPixels: 40_000_000 })

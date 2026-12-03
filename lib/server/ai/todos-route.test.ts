@@ -140,7 +140,7 @@ it("an older background response cannot replace the changed ledger", async () =>
 
 it("serves the cold request and subsequent reads while the model takes 30 seconds", async () => {
   fake.create.mockImplementation(async ({ input }) => {
-    await new Promise(resolve => setTimeout(resolve, 30_000));
+    await new Promise((resolve) => setTimeout(resolve, 30_000));
     return { output_text: input };
   });
   expect((await read()).usedAi).toBe(false);

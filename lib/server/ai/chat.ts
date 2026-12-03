@@ -56,47 +56,49 @@ export async function answerChat(
       instructions,
       // Only the copy sent to the model gets dd/mm dates (it repeats them verbatim);
       // the response keeps ISO dates for the apps.
-      input: JSON.stringify((sent = {
-        context: {
-          ...ctx,
-          today: vnDate(ctx.today, true),
-          cashflow: ctx.cashflow.map((d) => ({ ...d, date: vnDate(d.date) })),
-          parties: ctx.parties.slice(0, 30),
-          dueSoon: ctx.dueSoon
-            .slice(0, 30)
-            .map((d) => ({ ...d, dueDate: vnDate(d.dueDate) })),
-          promises: (ctx.promises ?? [])
-            .slice(0, 30)
-            .map((p) => ({ ...p, date: vnDate(p.date) })),
-          weekly: {
-            ...ctx.weekly,
-            weekStart: vnDate(ctx.weekly.weekStart),
-            weekEnd: vnDate(ctx.weekly.weekEnd),
-          },
-          // Vòng 11: nguồn vốn do chủ tiệm nhập; mọi tổng/tỉ lệ đã tính sẵn.
-          capital: ctx.capital && {
-            ...ctx.capital,
-            sources: ctx.capital.sources.map((s) => ({
-              ...s,
-              dueDate: s.dueDate && vnDate(s.dueDate),
-            })),
-            nextDue: ctx.capital.nextDue && {
-              ...ctx.capital.nextDue,
-              dueDate: vnDate(ctx.capital.nextDue.dueDate),
+      input: JSON.stringify(
+        (sent = {
+          context: {
+            ...ctx,
+            today: vnDate(ctx.today, true),
+            cashflow: ctx.cashflow.map((d) => ({ ...d, date: vnDate(d.date) })),
+            parties: ctx.parties.slice(0, 30),
+            dueSoon: ctx.dueSoon
+              .slice(0, 30)
+              .map((d) => ({ ...d, dueDate: vnDate(d.dueDate) })),
+            promises: (ctx.promises ?? [])
+              .slice(0, 30)
+              .map((p) => ({ ...p, date: vnDate(p.date) })),
+            weekly: {
+              ...ctx.weekly,
+              weekStart: vnDate(ctx.weekly.weekStart),
+              weekEnd: vnDate(ctx.weekly.weekEnd),
+            },
+            // Vòng 11: nguồn vốn do chủ tiệm nhập; mọi tổng/tỉ lệ đã tính sẵn.
+            capital: ctx.capital && {
+              ...ctx.capital,
+              sources: ctx.capital.sources.map((s) => ({
+                ...s,
+                dueDate: s.dueDate && vnDate(s.dueDate),
+              })),
+              nextDue: ctx.capital.nextDue && {
+                ...ctx.capital.nextDue,
+                dueDate: vnDate(ctx.capital.nextDue.dueDate),
+              },
             },
           },
-        },
-        askBuy: fallback.askBuy && {
-          ...fallback.askBuy,
-          cashflow: fallback.askBuy.cashflow.map((d) => ({
-            ...d,
-            date: vnDate(d.date),
-          })),
-        },
-        offers: fallback.offers,
-        availableLinks: [...registry.keys()],
-        messages: messages.slice(-20),
-      })),
+          askBuy: fallback.askBuy && {
+            ...fallback.askBuy,
+            cashflow: fallback.askBuy.cashflow.map((d) => ({
+              ...d,
+              date: vnDate(d.date),
+            })),
+          },
+          offers: fallback.offers,
+          availableLinks: [...registry.keys()],
+          messages: messages.slice(-20),
+        }),
+      ),
       text: { format: zodTextFormat(Output, "shop_chat") },
       max_output_tokens: 1500,
     });
@@ -114,7 +116,10 @@ export async function answerChat(
     if (value.topic === "off_topic")
       return {
         ...fallback,
-        answer: /\d/.test(answer) || forbidden.test(answer) ? OFF_TOPIC_ANSWER : answer,
+        answer:
+          /\d/.test(answer) || forbidden.test(answer)
+            ? OFF_TOPIC_ANSWER
+            : answer,
         askBuy: null,
         offers: [],
         links: [],
@@ -123,8 +128,12 @@ export async function answerChat(
     const allowed = allowedNumbers(sent, fallback.askBuy, fallback.offers);
     if (unbacked(answer, allowed).length) return fallback;
     // Chưa nhập tiền đang có thì không được nói "0đ" như một số thật.
-    if (!ctx.cash.updatedAt && /(?<![\d.,])0\s*đ/u.test(answer)) return fallback;
-    if (ctx.cash.updatedAt && /chưa (có|nhập)[^.]{0,25}tiền đang có/iu.test(answer))
+    if (!ctx.cash.updatedAt && /(?<![\d.,])0\s*đ/u.test(answer))
+      return fallback;
+    if (
+      ctx.cash.updatedAt &&
+      /chưa (có|nhập)[^.]{0,25}tiền đang có/iu.test(answer)
+    )
       return fallback;
     if (
       forbidden.test(answer) ||
