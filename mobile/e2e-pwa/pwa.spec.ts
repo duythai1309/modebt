@@ -10,7 +10,7 @@ test("denied web microphone permission shows a Vietnamese recovery message", asy
     };
   });
   await page.goto("/ai");
-  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText(/Sổ thử PWA/).first()).toBeVisible();
   await page
     .getByRole("button", { name: "Nói với trợ lý", exact: true })
     .click();
@@ -184,7 +184,7 @@ test("/ai loads assets and PWA metadata; anonymous session and ledger survive re
   await page.goto("/ai");
   await expect(page).toHaveTitle("Modebt AI");
   await expect(page.getByText("Modebt AI", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText(/Sổ thử PWA/).first()).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Nói với trợ lý", exact: true }),
   ).toBeVisible();
@@ -214,7 +214,7 @@ test("/ai loads assets and PWA metadata; anonymous session and ledger survive re
   await page.getByRole("button", { name: "Gửi", exact: true }).click();
   await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText(/Sổ thử PWA/).first()).toBeVisible();
   await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
   expect(backend.signups()).toBe(0);
   expect(
@@ -229,7 +229,7 @@ test("web microphone records a real MediaRecorder blob and transcribes it", asyn
 }) => {
   const backend = await fakeBackend(page);
   await page.goto("/ai");
-  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText(/Sổ thử PWA/).first()).toBeVisible();
   await page
     .getByRole("button", { name: "Nói với trợ lý", exact: true })
     .click();
@@ -246,7 +246,7 @@ test("reopening /ai shows the saved conversation before the ledger finishes load
 }) => {
   await fakeBackend(page);
   await page.goto("/ai");
-  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText(/Sổ thử PWA/).first()).toBeVisible();
   const box = page.getByRole("textbox", { name: "Nhập yêu cầu cho trợ lý" });
   await box.fill("Tuần này cần trả bao nhiêu?");
   await box.press("Enter");
@@ -272,6 +272,6 @@ test("reopening /ai shows the saved conversation before the ledger finishes load
   await expect(page.getByText("Tuần này cần trả bao nhiêu?")).toBeVisible();
   await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
   release();
-  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText(/Sổ thử PWA/).first()).toBeVisible();
   await expect(page.getByText("Tuần này cần trả bao nhiêu?")).toBeVisible();
 });
