@@ -1,0 +1,13 @@
+Modebt AI home-screen icon — mascot hugging a dollar coin.
+Created with the built-in image_gen tool, without an OpenAI API key.
+Reference: mascot-momo-01-png.webp provided by the user.
+Keep MoMo mascot identity: magenta hood, pointed ears, white accent swoosh,
+pale pink smiling face, large black eyes, white suit and magenta cuffs.
+Exactly two connected arms, two gloved hands hugging one large golden coin
+with a clear magenta dollar sign ($). Opaque magenta background #A50064 to
+#79004B. Clean polished flat cartoon illustration. No app-name text, labels,
+callout lines, watermark, outer frame, or pre-rounded corners.
+Final framing: complete ears and circular coin, centered, roughly 9 percent
+clear background above and below for home-screen cropping.
+Master: modebt-momo-dollar-master.png (retain the generated original).
+Derivatives: 180px Apple touch icon, 192/512px manifest icons, 32px favicon.
