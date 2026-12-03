@@ -375,6 +375,7 @@ function Turn({ turn }: { turn: AgentTurn }) {
   if (turn.role === "user")
     return (
       <View
+        testID="ai-user-turn"
         style={{
           alignSelf: "flex-end",
           maxWidth: "85%",
