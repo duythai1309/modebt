@@ -271,7 +271,6 @@ export function TodoPanel({
 
       {data && (
         <>
-          {data.summary && <p className="td-summary">{data.summary}</p>}
           {!items.length ? (
             <div className="td-empty good">
               <Check size={22} aria-hidden="true" />
@@ -428,7 +427,6 @@ function TodoRow({
           </span>
           {item.title}
         </p>
-        <p className="td-reason">{item.reason}</p>
         {(chip || item.impact) && (
           <p className="td-chips">
             {chip && (

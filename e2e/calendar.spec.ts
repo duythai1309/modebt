@@ -221,7 +221,8 @@ test("Lịch Tổng quan: bấm ô ngày có khoản mở popover, Esc / bấm n
 
   const cell = cells.nth(1);
   const date = (await cell.getAttribute("data-date"))!;
-  await cell.click();
+  // Bấm góc ô (số ngày), không trúng chip tên khách.
+  await cell.click({ position: { x: 6, y: 6 } });
   const dialog = page.getByRole("dialog", { name: /^Các khoản ngày/ });
   await expect(dialog).toBeVisible();
   // Panel ngày bên phải theo ngày chọn

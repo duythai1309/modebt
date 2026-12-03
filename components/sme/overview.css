@@ -1790,6 +1790,12 @@
     flex-grow: 0;
   }
 }
+/* Lịch tuần: thẻ lịch kết thúc ngay sau lưới, không kéo dài theo cột phải. */
+@media (min-width: 1181px) {
+  .ov .ov-reference-main > .bc-col-stretch > .bc-base:last-child > .ov-calendar-block:has(.ov-grid.week) {
+    flex-grow: 0;
+  }
+}
 
 /* ===== Màu theo ý nghĩa (money.css) ===== */
 .ov .ov-kpi-value.ov-in {
@@ -1833,6 +1839,12 @@
   .ov .ov-reference-main > .bc-col-stretch .ov-grid > .ov-grid-body {
     flex: 1 1 auto;
     grid-auto-rows: 1fr;
+  }
+  /* Lịch tuần chỉ có 1 hàng: không kéo giãn (tránh ô cao gần 1000px). */
+  .ov .ov-reference-main > .bc-col-stretch .ov-cal > .ov-grid.week,
+  .ov .ov-reference-main > .bc-col-stretch .ov-grid.week > .ov-grid-body {
+    flex: 0 0 auto;
+    grid-auto-rows: minmax(260px, auto);
   }
   .ov .ov-reference-main.bc-measuring .ov-calendar-block,
   .ov .ov-reference-main.bc-measuring .ov-calendar-block > .ov-cal,
