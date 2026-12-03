@@ -6,9 +6,13 @@ import { route } from "@/lib/server/http";
 import { getAi } from "@/lib/server/ai/client";
 import { loadCapital } from "@/lib/server/capital";
 import { formatVnd } from "@/lib/core/format";
+import { createRateLimit } from "@/lib/server/rate-limit";
+// Each call spends the OpenAI key; anonymous accounts are free to create.
+const limit = createRateLimit(30, 3600000);
 const Wording = z.object({ headline: z.string().min(1).max(200) });
 export const POST = route(async (request: Request) => {
   const f = await finance();
+  limit(f.ctx.userId);
   const { question } = AskBuyRequest.parse(await request.json());
   const result = f.ask(question);
   // Vòng 11: nếu đang có tiền vay, nhắc chi phí lãi (số do code tính).

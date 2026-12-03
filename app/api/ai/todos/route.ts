@@ -7,6 +7,9 @@ import { route } from "@/lib/server/http";
 import { getAi } from "@/lib/server/ai/client";
 import { rewriteTodos } from "@/lib/server/ai/todos";
 import { loadTodoInput } from "@/lib/server/todo-input";
+import { createRateLimit } from "@/lib/server/rate-limit";
+// Each call spends the OpenAI key; anonymous accounts are free to create.
+const limit = createRateLimit(120, 3600000);
 
 type CacheEntry = {
   key: string;
@@ -19,6 +22,7 @@ const cache = new Map<string, CacheEntry>();
 const minute = 60_000;
 export const GET = route(async (request: Request) => {
   const ctx = await requireShop();
+  limit(ctx.userId);
   const today = calendarToday();
   const input = await loadTodoInput(ctx, today);
   // ?web=1: trang web không còn tính năng nhắc khách → không sinh việc "Nhắc X".
