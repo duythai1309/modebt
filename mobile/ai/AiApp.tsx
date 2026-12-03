@@ -1,4 +1,5 @@
 import { AccountAccess } from "./AccountAccess";
+import { greetShop, pickWish } from "../lib/wishes";
 import {
   useCallback,
   useEffect,
@@ -498,6 +499,8 @@ function Welcome({
   const [seeding, setSeeding] = useState(false);
   const [seedError, setSeedError] = useState("");
   const empty = !!data && !data.customers.length && !data.suppliers.length;
+  // Một lời chúc hợp buổi cho mỗi lần mở, giữ nguyên trong lúc màn hình đang hiện.
+  const [wish] = useState(() => pickWish());
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     let live = true;
@@ -540,7 +543,7 @@ function Welcome({
             color: A.ink,
           }}
         >
-          {greeting()}
+          {greetShop(greeting(), data?.shop.name)}
         </T>
         <T
           style={{
@@ -550,7 +553,7 @@ function Welcome({
             color: A.muted,
           }}
         >
-          Nói một câu hoặc chụp hoá đơn, trợ lý ghi sổ giúp bạn.
+          {wish}
         </T>
       </View>
 
