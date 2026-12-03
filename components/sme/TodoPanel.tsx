@@ -1,53 +1,58 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, RefreshCw, Undo2 } from "lucide-react";
-import type { CustomerSummary, TodoItem, TodoResponse } from "@/lib/contracts";
+import {
+  ArrowDownLeft,
+  CalendarPlus,
+  Check,
+  ChevronDown,
+  Clock,
+  HandCoins,
+  RefreshCw,
+  Sparkles,
+  TrendingDown,
+  Truck,
+  Undo2,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import type {
+  CustomerSummary,
+  TodoItem,
+  TodoKind,
+  TodoResponse,
+} from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { useLedgerLoad, ledgerChanged } from "@/lib/client/useLedgerLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { calendarToday } from "@/lib/core/calendar";
-import { formatVnd } from "@/lib/core/format";
+import { formatDay } from "@/lib/core/format";
 import { dueDays } from "@/lib/client/display";
 import { PromiseSheet } from "@/components/customer/PromiseSheet";
-import { Sheet } from "@/components/ui/Sheet";
-import { Incoming } from "./Round3";
 import "./money.css";
 import "./todo.css";
 
+const ICONS: Record<TodoKind, LucideIcon> = {
+  collect: HandCoins,
+  remind: HandCoins, // web không còn nhắc khách: xử lý như nhận tiền
+  promise: CalendarPlus,
+  pay: Truck,
+  cash: Wallet,
+  reconcile: ArrowDownLeft,
+  review: TrendingDown,
+};
 const ACTION_LABEL: Record<TodoItem["action"]["type"], string> = {
   remind: "Nhận tiền",
   payment: "Nhận tiền",
-  promise: "Hẹn ngày trả",
-  payout: "Ghi là đã trả tiền",
-  link: "Xem chi tiết",
+  promise: "Hẹn ngày",
+  payout: "Ghi đã trả",
+  link: "Xem",
 };
-function todoSentence(item: TodoItem) {
-  const days = item.dueDate ? dueDays(item.dueDate) : null;
-  const when =
-    days === null
-      ? ""
-      : days < 0
-        ? ` — đã trễ ${-days} ngày`
-        : days === 0
-          ? " hôm nay"
-          : ` — còn ${days} ngày`;
-  if (item.partyName && item.amount !== null) {
-    const money = formatVnd(item.amount);
-    if (item.kind === "collect" || item.kind === "remind")
-      return days !== null && days < 0
-        ? `Nhắc ${item.partyName} trả ${money}${when}.`
-        : `${item.partyName} hẹn trả ${money}${when}.`;
-    if (item.kind === "pay") return `Trả ${item.partyName} ${money}${when}.`;
-    if (item.kind === "promise")
-      return `Hẹn ${item.partyName} ngày trả ${money}.`;
-  }
-  return `${item.title}. ${item.reason}`
-    .replaceAll("NCC", "nhà cung cấp")
-    .replace(/gạch sổ/gi, "ghi nhận tiền")
-    .replace(/đối chiếu/gi, "kiểm tra")
-    .replaceAll("nguồn vốn", "tiền vốn");
-}
+const PRIORITY_TEXT = {
+  high: "Gấp",
+  medium: "Nên làm",
+  low: "Khi rảnh",
+} as const;
 
 type Marks = { done: string[]; later: string[] };
 const emptyMarks: Marks = { done: [], later: [] };
@@ -68,22 +73,28 @@ function writeMarks(shopId: string, m: Marks) {
   }
 }
 
+function dueChip(d: string | null) {
+  if (!d) return null;
+  const n = dueDays(d);
+  if (n < 0) return { cls: "od", text: `Quá hạn ${-n} ngày` };
+  if (n === 0) return { cls: "today", text: "Hôm nay" };
+  if (n === 1) return { cls: "soon", text: "Ngày mai" };
+  return { cls: "", text: formatDay(d) };
+}
+
 export function TodoPanel({
   shopId,
   customers,
   compact = false,
-  onOpenList,
 }: {
   shopId: string;
   customers: CustomerSummary[];
   compact?: boolean;
-  onOpenList?: () => void;
 }) {
-  const SHOW = 3;
+  const SHOW = compact ? 3 : 4;
   const router = useRouter();
   const { openEntry, canWrite } = useLedgerActions();
   const [refreshing, setRefreshing] = useState(false);
-  const [refreshError, setRefreshError] = useState("");
   const [fresh, setFresh] = useState<TodoResponse>();
   const load = useLedgerLoad(useCallback(() => api.getTodos(), []));
   const data =
@@ -133,8 +144,7 @@ export function TodoPanel({
     update((m) => ({ ...m, later: [...m.later, id] }));
   const unlater = () => update((m) => ({ ...m, later: [] }));
 
-  const [page, setPage] = useState(0);
-  const [showIncoming, setShowIncoming] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const [promiseFor, setPromiseFor] = useState<string>();
 
@@ -146,12 +156,10 @@ export function TodoPanel({
   const snoozed = items.filter(
     (i) => marks.later.includes(i.id) && !marks.done.includes(i.id),
   );
-  const visible = showDone && done.length ? done : open;
-  const pageIndex = Math.min(
-    page,
-    Math.max(0, Math.ceil(visible.length / SHOW) - 1),
-  );
-  const shown = visible.slice(pageIndex * SHOW, (pageIndex + 1) * SHOW);
+  const shown = expanded ? open : open.slice(0, SHOW);
+  const progress = items.length
+    ? Math.round((done.length / items.length) * 100)
+    : 0;
 
   const run = (item: TodoItem) => {
     const a = item.action;
@@ -159,8 +167,6 @@ export function TodoPanel({
       openEntry("payment", a.customerId);
     else if (a.type === "payout") openEntry("payout", a.supplierId);
     else if (a.type === "promise") setPromiseFor(a.customerId);
-    else if (a.href === "/so#incoming") setShowIncoming(true);
-    else if (a.href === "/so#ov-list-title" && onOpenList) onOpenList();
     else if (a.href.startsWith("/so#")) {
       document
         .getElementById(a.href.slice(4))
@@ -169,16 +175,20 @@ export function TodoPanel({
   };
   const refresh = async () => {
     setRefreshing(true);
-    setRefreshError("");
     try {
       setFresh(await api.getTodos(true));
-    } catch {
-      setRefreshError("Chưa cập nhật được. Bạn thử lại nhé.");
     } finally {
       setRefreshing(false);
     }
   };
 
+  const updated = data
+    ? new Date(data.generatedAt).toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Ho_Chi_Minh",
+      })
+    : null;
   const promiseParty = customers.find((c) => c.id === promiseFor);
 
   return (
@@ -187,23 +197,61 @@ export function TodoPanel({
       aria-labelledby="td-title"
     >
       <header className="td-head">
-        <h2 id="td-title">Hôm nay nên làm gì?</h2>
-        <button
-          type="button"
-          className="td-refresh"
-          onClick={() => void refresh()}
-          disabled={refreshing || !data}
-        >
-          <RefreshCw
-            size={18}
-            aria-hidden="true"
-            className={refreshing ? "spin" : ""}
-          />
-          {refreshing ? "Đang cập nhật…" : "Cập nhật"}
-        </button>
+        <div className="td-title">
+          <span className="td-spark" aria-hidden="true">
+            <Sparkles size={18} />
+          </span>
+          <div>
+            <h2 id="td-title">Việc nên làm hôm nay</h2>
+            <p className="td-meta">
+              {data ? (
+                <>
+                  <span className={"td-src " + (data.usedAi ? "ai" : "")}>
+                    {data.usedAi ? "AI gợi ý từ sổ" : "Gợi ý từ số liệu sổ"}
+                  </span>
+                  {updated && <> · cập nhật {updated}</>}
+                </>
+              ) : (
+                "AI đang đọc sổ…"
+              )}
+            </p>
+          </div>
+        </div>
+        <div className="td-tools">
+          {items.length > 0 && (
+            <div
+              className="td-progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={items.length}
+              aria-valuenow={done.length}
+              aria-label="Tiến độ việc hôm nay"
+            >
+              <span>
+                <b>{done.length}</b>/{items.length} đã xong
+              </span>
+              <i aria-hidden="true">
+                <i style={{ width: progress + "%" }} />
+              </i>
+            </div>
+          )}
+          <button
+            type="button"
+            className="td-refresh"
+            onClick={() => void refresh()}
+            disabled={refreshing || !data}
+            aria-label="Gợi ý lại"
+            title="Gợi ý lại theo số liệu mới nhất"
+          >
+            <RefreshCw
+              size={18}
+              aria-hidden="true"
+              className={refreshing ? "spin" : ""}
+            />
+          </button>
+        </div>
       </header>
 
-      {refreshError && <p role="alert">{refreshError}</p>}
       {load.error && !data && (
         <div className="td-empty">
           <p>Chưa lấy được gợi ý. {load.error}</p>
@@ -223,12 +271,13 @@ export function TodoPanel({
 
       {data && (
         <>
+          {data.summary && <p className="td-summary">{data.summary}</p>}
           {!items.length ? (
             <div className="td-empty good">
               <Check size={22} aria-hidden="true" />
               <p>Hôm nay sổ gọn, không có việc gấp. Hẹn gặp lại ngày mai!</p>
             </div>
-          ) : !visible.length ? (
+          ) : !open.length ? (
             <div className="td-empty good">
               <Check size={22} aria-hidden="true" />
               <p>
@@ -243,47 +292,36 @@ export function TodoPanel({
                 <TodoRow
                   key={item.id}
                   item={item}
-                  done={showDone && done.length > 0}
                   canWrite={canWrite}
                   onRun={() => run(item)}
-                  onDone={() => {
-                    toggleDone(item.id);
-                    setShowDone(false);
-                  }}
+                  onDone={() => toggleDone(item.id)}
                   onLater={() => later(item.id)}
                 />
               ))}
             </ul>
           )}
           <div className="td-foot">
-            {pageIndex > 0 && (
+            {open.length > SHOW && (
               <button
                 type="button"
                 className="td-link"
-                onClick={() => setPage(pageIndex - 1)}
+                onClick={() => setExpanded(!expanded)}
               >
-                Việc trước
-              </button>
-            )}
-            {(pageIndex + 1) * SHOW < visible.length && (
-              <button
-                type="button"
-                className="td-link"
-                onClick={() => setPage(pageIndex + 1)}
-              >
-                Xem việc tiếp theo
+                {expanded ? "Thu gọn" : `Xem thêm ${open.length - SHOW} việc`}
+                <ChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className={expanded ? "up" : ""}
+                />
               </button>
             )}
             {done.length > 0 && (
               <button
                 type="button"
                 className="td-link"
-                onClick={() => {
-                  setShowDone(!showDone);
-                  setPage(0);
-                }}
+                onClick={() => setShowDone(!showDone)}
               >
-                {showDone ? "Xem việc cần làm" : "Xem việc đã làm xong"}
+                {showDone ? "Ẩn việc đã xong" : `Đã xong (${done.length})`}
               </button>
             )}
             {snoozed.length > 0 && (
@@ -293,19 +331,30 @@ export function TodoPanel({
               </button>
             )}
           </div>
+          {showDone && done.length > 0 && (
+            <ul className="td-list td-done-list">
+              {done.map((item) => (
+                <TodoRow
+                  key={item.id}
+                  item={item}
+                  done
+                  canWrite={canWrite}
+                  onRun={() => run(item)}
+                  onDone={() => toggleDone(item.id)}
+                  onLater={() => later(item.id)}
+                />
+              ))}
+            </ul>
+          )}
+          {data.usedAi && (
+            <p className="td-note">
+              AI chỉ sắp xếp và diễn đạt; số tiền do sổ tính. Bạn kiểm tra lại
+              trước khi làm.
+            </p>
+          )}
         </>
       )}
 
-      {showIncoming && (
-        <Sheet
-          title="Ghi nhận tiền khách đã chuyển"
-          onClose={() => setShowIncoming(false)}
-        >
-          <div className="td-incoming">
-            <Incoming />
-          </div>
-        </Sheet>
-      )}
       {promiseFor && promiseParty && (
         <PromiseSheet
           id={promiseFor}
@@ -347,45 +396,73 @@ function TodoRow({
   onDone: () => void;
   onLater: () => void;
 }) {
-  const writes = ["payment", "remind", "payout", "promise"].includes(
-    item.action.type,
-  );
+  const Icon = ICONS[item.kind];
+  const chip = dueChip(item.dueDate);
+  const writes =
+    item.action.type === "payment" ||
+    item.action.type === "payout" ||
+    item.action.type === "promise";
   return (
     <li
       className={`td-item ${item.priority} ${item.kind}${done ? " done" : ""}`}
     >
-      <p className="td-item-title">{todoSentence(item)}</p>
-      <div className="td-actions">
-        {!done && (
-          <>
-            {(!writes || canWrite) && (
-              <button type="button" className="primary" onClick={onRun}>
-                {ACTION_LABEL[item.action.type]}
-              </button>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={done}
+        className="td-check"
+        onClick={onDone}
+        aria-label={
+          (done ? "Bỏ đánh dấu xong: " : "Đánh dấu xong: ") + item.title
+        }
+      >
+        <Check size={16} aria-hidden="true" />
+      </button>
+      <span className={"td-icon " + item.kind} aria-hidden="true">
+        <Icon size={18} />
+      </span>
+      <div className="td-body">
+        <p className="td-item-title">
+          <span className={"td-pri " + item.priority}>
+            {PRIORITY_TEXT[item.priority]}
+          </span>
+          {item.title}
+        </p>
+        <p className="td-reason">{item.reason}</p>
+        {(chip || item.impact) && (
+          <p className="td-chips">
+            {chip && (
+              <span className={"td-chip " + chip.cls}>
+                <Clock size={13} aria-hidden="true" /> {chip.text}
+              </span>
             )}
+            {item.impact && (
+              <span className="td-chip impact">{item.impact}</span>
+            )}
+          </p>
+        )}
+      </div>
+      {!done && (
+        <div className="td-actions">
+          {(!writes || canWrite) && (
             <button
               type="button"
-              className="td-later"
-              onClick={onLater}
-              aria-label={"Để sau: " + item.title}
+              className={item.priority === "high" ? "primary" : ""}
+              onClick={onRun}
             >
-              Để sau
+              {ACTION_LABEL[item.action.type]}
             </button>
-          </>
-        )}
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={done}
-          className="td-check"
-          onClick={onDone}
-          aria-label={
-            (done ? "Bỏ đánh dấu xong: " : "Đánh dấu xong: ") + item.title
-          }
-        >
-          {done ? "Làm lại" : "Xong"}
-        </button>
-      </div>
+          )}
+          <button
+            type="button"
+            className="td-later"
+            onClick={onLater}
+            aria-label={"Để sau: " + item.title}
+          >
+            Để sau
+          </button>
+        </div>
+      )}
     </li>
   );
 }

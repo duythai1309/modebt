@@ -25,17 +25,11 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
   await expect(page.locator(".ov-kpis-primary .ov-kpi")).toHaveCount(3);
   await expect(page.locator(".ov-kpis-secondary .ov-followup")).toHaveCount(2);
   // Legend wording: Phải thu / Phải trả
-  await expect(page.locator(".ov-calendar-key")).toContainText(
-    "Xanh lá: khách hẹn trả tiệm",
-  );
-  await expect(page.locator(".ov-calendar-key")).toContainText(
-    "Xanh dương: tiệm phải trả",
-  );
+  await expect(page.locator(".ov-legend-cells")).toContainText("Phải thu");
+  await expect(page.locator(".ov-legend-cells")).toContainText("Phải trả");
 
   // Calendar: today is selected, month grid has 42 cells
-  const calendar = page.getByRole("region", {
-    name: "Lịch hẹn thu tiền và trả tiền",
-  });
+  const calendar = page.getByRole("region", { name: "Lịch thu trả" });
   const today = calendarToday();
   await expect(calendar.locator(".ov-day")).toHaveCount(42);
   await expect(calendar.locator(`[data-date="${today}"]`)).toHaveAttribute(
@@ -64,20 +58,23 @@ test("calendar-first overview: KPIs, calendar, day panel, sortable list", async 
   await calendar.getByRole("button", { name: "Hôm nay", exact: true }).click();
   await expect(title).toHaveText(month);
 
-  // The calendar has one month view; detail and list actions remain available.
-  await expect(
-    calendar.getByRole("group", { name: "Lọc", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    calendar.getByRole("button", { name: "Tuần", exact: true }),
-  ).toHaveCount(0);
+  // Filter: only payables
+  await calendar.getByRole("button", { name: "Trả", exact: true }).click();
+  await expect(calendar.locator('[data-kind="collect"]')).toHaveCount(0);
+  await calendar.getByRole("button", { name: "Tất cả", exact: true }).click();
+
+  // Week view
+  await calendar.getByRole("button", { name: "Tuần", exact: true }).click();
+  await expect(calendar.getByRole("grid", { name: "Lịch tuần" })).toBeVisible();
+  await expect(calendar.locator(".ov-day")).toHaveCount(7);
+  await calendar.getByRole("button", { name: "Tháng", exact: true }).click();
 
   // Sortable list: sort by amount (largest first) and check ordering
   await page.getByRole("tab", { name: /Danh sách khoản/ }).click();
   const list = page.locator(".ov-items");
   await list.getByRole("combobox").selectOption("amount:-1");
   const amounts = await list
-    .locator("tbody td.num:not([data-label='Tổng còn nợ'])")
+    .locator("tbody td.num:not([data-label='Tổng số dư'])")
     .allInnerTexts();
   const values = amounts.map((t) => Number(t.replace(/[^\d]/g, "")));
   expect(values.length).toBeGreaterThan(1);
@@ -187,9 +184,7 @@ test("Lịch → Danh sách → Lịch: card lịch co lại, không còn khoả
 
     await page.getByRole("tab", { name: "Danh sách khoản" }).click();
     await expect(page.locator(".ov-grid")).toHaveCount(0);
-    await page
-      .getByRole("tab", { name: "Lịch hẹn thu tiền và trả tiền" })
-      .click();
+    await page.getByRole("tab", { name: "Lịch thu – trả" }).click();
     await expect(page.locator(".ov-grid")).toBeVisible();
     await expect
       .poll(gapUnderGrid, { message: `${width} ${sidebar} sau khi đổi tab` })
@@ -213,9 +208,7 @@ test("Lịch Tổng quan: bấm ô ngày có khoản mở popover, Esc / bấm n
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  const calendar = page.getByRole("region", {
-    name: "Lịch hẹn thu tiền và trả tiền",
-  });
+  const calendar = page.getByRole("region", { name: "Lịch thu trả" });
   const cells = calendar.locator(".ov-day.has-ev");
   await expect(cells.first()).toBeVisible();
   // Ô không có khoản: không có class has-ev, bấm không mở popover

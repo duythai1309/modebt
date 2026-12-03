@@ -65,9 +65,7 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
   for (const width of widths) {
     await page.setViewportSize({ width, height: isMobile ? 844 : 1000 });
     const primary = page.getByRole("group", { name: "Tiền của tiệm" });
-    const secondary = page.getByRole("group", {
-      name: "Các khoản sắp trả và trễ hẹn",
-    });
+    const secondary = page.getByRole("group", { name: "Các khoản sắp trả và trễ hẹn" });
     await expect(primary.locator(".ov-kpi")).toHaveCount(3);
     await expect(primary.locator(".ov-kpi-label")).toHaveText([
       "Tiền vốn của tiệm",
@@ -118,7 +116,7 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
     .filter({ hasText: "Trễ hẹn:" })
     .click();
   await expect(
-    page.locator(".ov-items").getByRole("tab", { name: /Trễ hẹn/ }),
+    page.locator(".ov-items").getByRole("tab", { name: /Quá hạn/ }),
   ).toHaveAttribute("aria-selected", "true");
 });
 

@@ -2352,3 +2352,6 @@
 
 .ov-elder .ov-day.selected .ov-day-num { background: var(--brand); color: white; }
 .ov-elder .ov-badge.overdue, .ov-elder .ov-risk.high { color: var(--money-od); }
+/* Phần đầu trang dạng elder (lời chào + 3 thẻ chính + 2 thẻ phụ); nửa dưới giữ giao diện cũ. */
+.ov-elder-top { display: grid; gap: 16px; min-width: 0; }
+.ov-elder-top .ov-head { margin-bottom: 4px; }
