@@ -5,12 +5,12 @@
 }
 .ov .cap-tile .cap-edit {
   justify-self: start;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--brand);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   margin-top: auto;
 }
@@ -21,11 +21,11 @@
 .cap-field {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--ov-muted, #6b5f68);
 }
 .cap-field input {
-  min-height: 44px;
+  min-height: 48px;
   width: 100%;
   min-width: 0;
   font-size: 18px;
@@ -35,11 +35,11 @@
   color: var(--money-total, #1d1220);
 }
 .cap-hint {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--ov-muted, #6b5f68);
 }
 .cap-error {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--money-od, #b42318);
 }
@@ -49,5 +49,5 @@
 }
 .cap-buttons button {
   flex: 1;
-  min-height: 44px;
+  min-height: 48px;
 }

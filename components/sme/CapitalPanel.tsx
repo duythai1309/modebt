@@ -139,10 +139,11 @@ export function CapitalTile({
     <>
       <div
         className={"card ov-kpi cap-tile" + (editing ? " open" : "")}
+        id="nguon-von"
         data-testid="capital-tile"
       >
         <span className="ov-kpi-label" id={uid + "-label"}>
-          Nguồn vốn
+          Tiền vốn của tiệm
         </span>
         {editing ? (
           <form className="cap-form" onSubmit={(e) => void save(e)}>
@@ -181,27 +182,30 @@ export function CapitalTile({
           </form>
         ) : (
           <>
-            <strong className="ov-kpi-value" data-testid="capital-total">
-              {has ? formatVnd(total) : "Chưa nhập"}
+            <strong
+              className={"ov-kpi-value" + (!has ? " cap-missing" : "")}
+              data-testid="capital-total"
+            >
+              {has ? formatVnd(total) : "Chưa nhập tiền vốn"}
             </strong>
             <span className="ov-kpi-sub">
               {has
                 ? "Tiền vốn đang có để buôn bán"
-                : "Thêm để AI tư vấn chính xác hơn"}
+                : "Nhập số tiền vốn bạn đang có để buôn bán"}
             </span>
             {canWrite && (
               <button type="button" className="cap-edit" onClick={start}>
-                {has ? "Sửa số vốn →" : "Nhập vốn →"}
+                {has ? "Sửa tiền vốn" : "Nhập tiền vốn"}
               </button>
             )}
           </>
         )}
       </div>
       {toast && (
-        <aside className="toast" aria-label="Thông báo nguồn vốn">
+        <aside className="toast" aria-label="Thông báo tiền vốn">
           <div className="row">
             <p role="status">
-              <CheckCircle2 size={20} aria-hidden="true" /> Đã lưu nguồn vốn
+              <CheckCircle2 size={20} aria-hidden="true" /> Đã lưu tiền vốn
             </p>
             <button
               className="icon-button"
