@@ -667,11 +667,17 @@ function Kpis({
             <span className="ov-ico ov-ico-week" aria-hidden="true">
               <CalendarClock size={22} />
             </span>
-            <span className="ov-fu-title">7 ngày tới</span>
+            <span className="ov-fu-titles">
+              <span className="ov-fu-title">Sắp đến hạn trả</span>
+              <span className="ov-fu-sub">
+                Từ hôm nay {ddmm(data.today)} đến{" "}
+                {ddmm(shiftDay(data.today, 6))}
+              </span>
+            </span>
           </span>
           <span className="ov-fu-stats">
             <span className="ov-fu-stat">
-              <span>Khách hẹn trả tiệm</span>
+              <span>Khách hẹn sẽ trả tiệm</span>
               <strong className="ov-in" data-testid="collect-week">
                 {fuMoney(r.collectWithin7Days)}
               </strong>

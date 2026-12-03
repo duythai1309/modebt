@@ -1492,3 +1492,40 @@
   .pb-pay [data-balance-measuring] .pb-table { height: auto; }
 }
 .pb-ledger-of { margin: 2px 0 0; font-size: 16px; color: #3f3a43; font-weight: 600; }
+
+/* ===== Biểu tượng tiêu đề các ô (2026-12-03) ===== */
+.pb-ttl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pb-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.pb-ico svg { display: block; }
+.pb-ico.collect { background: #e3f3e7; color: #1b6b34; }
+.pb-ico.pay { background: #e2eafc; color: #1d4ed8; }
+.pb-ico.warn { background: #fdf0d5; color: #8a5300; }
+.pb-ico.week { background: #fdf0d5; color: #8a5300; }
+.pb-ico.cap { background: #f6e8f1; color: #a0185f; }
+.pb-ico.late { background: #f1efe9; color: #6b6168; }
+.pb-mini .alert .pb-ico.late { background: #b42318; color: #fff; }
+.pb-mini dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pb-mini dt .pb-ico { width: 32px; height: 32px; border-radius: 9px; }
+.pb-mini dt .pb-ico svg { width: 18px; height: 18px; }
+.pb-mini dt small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: #6b6168;
+}
+.pb-mini dd { font-size: 22px; }

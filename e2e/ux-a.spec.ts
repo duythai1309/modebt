@@ -106,7 +106,7 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
   // Both secondary tiles still open their original filters.
   await page
     .locator(".ov-kpis-secondary button")
-    .filter({ hasText: "7 ngày tới" })
+    .filter({ hasText: "Sắp đến hạn trả" })
     .click();
   await expect(
     page.locator(".ov-items").getByRole("tab", { name: /7 ngày tới/ }),

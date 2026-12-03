@@ -2460,3 +2460,5 @@
 @media (max-width: 420px) {
   .ov-elder-top .ov-fu-stats { grid-template-columns: 1fr; }
 }
+.ov-elder-top .ov-fu-titles { display: grid; gap: 0; }
+.ov-elder-top .ov-fu-sub { font-size: 15px; color: #51454e; font-weight: 500; }

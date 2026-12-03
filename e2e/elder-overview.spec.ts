@@ -29,8 +29,9 @@ test("phần đầu Tổng quan: nhãn bằng lời, 2 dòng phụ viết thành
       "Chưa nhập tiền vốn",
     );
     const week = top.locator(".ov-fu-week");
-    await expect(week.locator(".ov-fu-title")).toHaveText("7 ngày tới");
-    await expect(week).toContainText("Khách hẹn trả tiệm120.000đ");
+    await expect(week.locator(".ov-fu-title")).toHaveText("Sắp đến hạn trả");
+    await expect(week.locator(".ov-fu-sub")).toHaveText("Từ hôm nay 03/12 đến 09/12");
+    await expect(week).toContainText("Khách hẹn sẽ trả tiệm120.000đ");
     await expect(week).toContainText("Tiệm phải trả nhà cung cấp1.450.000đ");
     const late = top.locator(".ov-fu-late.has-late");
     await expect(late.locator(".ov-fu-badge")).toHaveText("2 khoản");
