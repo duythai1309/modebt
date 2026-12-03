@@ -166,7 +166,7 @@ test("supplier plan selects a subset, confirms once and undoes the batch (mock)"
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/*", (route) => {
     const u = new URL(route.request().url());
-    if (/^https?:$/.test(u.protocol) && u.origin !== "http://127.0.0.1:8086")
+    if (/^https?:$/.test(u.protocol) && u.origin !== `http://127.0.0.1:${process.env.AI_TEST_PORT ?? 8095}`)
       throw new Error("Mock test blocked external request");
     return route.continue();
   });

@@ -72,13 +72,14 @@ export function AiApp() {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
+  const follow = useRef(true);
   const turnY = useRef(new Map<string, number>());
   const { width } = useWindowDimensions();
   const wide = Platform.OS === "web" && width >= WIDE;
 
   const say = useCallback(
     (text: string, source: "text" | "voice" = "text") =>
-      void agent.send(text, source),
+      { follow.current = true; void agent.send(text, source); },
     [agent],
   );
   const startVoice = async () => {
@@ -125,8 +126,10 @@ export function AiApp() {
   const jumpTo = (id: string) => {
     setDrawer(false);
     const y = turnY.current.get(id);
-    if (y !== undefined)
+    if (y !== undefined) {
+      follow.current = false;
       list.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+    }
   };
 
   return (
@@ -174,6 +177,10 @@ export function AiApp() {
             ref={list}
             testID="ai-conversation"
             keyboardShouldPersistTaps="handled"
+            scrollEventThrottle={16}
+            onScroll={({ nativeEvent: e }) => {
+              follow.current = e.contentSize.height - e.layoutMeasurement.height - e.contentOffset.y < 80;
+            }}
             contentContainerStyle={{
               paddingHorizontal: 18,
               paddingTop: 8,
@@ -182,7 +189,7 @@ export function AiApp() {
               flexGrow: 1,
             }}
             onContentSizeChange={() => {
-              if (agent.turns.length)
+              if (agent.turns.length && follow.current)
                 list.current?.scrollToEnd({ animated: true });
             }}
           >
@@ -232,7 +239,7 @@ export function AiApp() {
                 </View>
               ))
             )}
-            {agent.busy && agent.turns.length > 0 && <Thinking />}
+            {agent.thinking && agent.turns.length > 0 && <Thinking />}
             {agent.error && (
               <T
                 accessibilityRole="alert"

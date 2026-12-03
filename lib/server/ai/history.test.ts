@@ -52,6 +52,11 @@ function fixture() {
       filters.push((r) => r[field] === value);
       return q;
     };
+    q.gte = (field: string, value: string) => { filters.push((r) => String(r[field]) >= value); return q; };
+    q.like = (field: string, value: string) => {
+      filters.push((r) => String(r[field]).startsWith(value.replace(/%$/, "")));
+      return q;
+    };
     q.in = (field: string, values: unknown[]) => {
       filters.push((r) => values.includes(r[field]));
       return q;
@@ -296,4 +301,35 @@ it("rejects an old device queue after the active account/shop changes", async ()
       )
     ).status,
   ).toBe(409);
+});
+
+it("acknowledges database timestamps, ignores device clock skew and keeps retry timestamps immutable", async () => {
+  const f = fixture();
+  const post = () => POST(new Request("http://localhost/api/ai/history", { method: "POST", body: JSON.stringify({ turns: [
+    { id: "clock-skew", role: "user", source: "text", text: "Đồng hồ sai", createdAt: "2099-01-01T00:00:00Z", conversationId: "reset-session" },
+  ] }) }));
+  const first = await (await post()).json(), retry = await (await post()).json();
+  expect(first.turns[0].createdAt).toBe("2026-12-03T03:00:00Z");
+  expect(retry).toEqual(first);
+  expect(f.data.agent_turns).toHaveLength(1);
+  const history = await (await GET(new Request("http://localhost/api/ai/history"))).json();
+  expect(history.turns[0].createdAt).toBe(first.turns[0].createdAt);
+});
+
+it("returns reset metadata beyond the latest 50 rows and never exposes marker/blank/stale conversations to older clients", async () => {
+  const f = fixture();
+  const row = (id: string, at: string, turn: object) => ({ id, shop_id: "mine", user_id: "owner", created_at: at, turn: { id, ...turn } });
+  f.data.agent_turns.push(row("old", "2026-12-01T00:00:00Z", { role: "user", source: "text", text: "Cũ" }),
+    row("reset-current", "2026-12-02T00:00:00Z", { role: "assistant", response: { ...reply, reply: "", actions: [] } }));
+  f.data.agent_turns.push(row("current-same-microsecond", "2026-12-02T00:00:00Z", { role: "user", source: "text", text: "Mới cùng mốc", conversationId: "reset-current" }));
+  for (let i = 0; i < 60; i++) f.data.agent_turns.push(row(`current-${i}`, `2026-12-03T00:00:00.${String(i).padStart(3,"0")}Z`, { role: "user", source: "text", text: `Mới ${i}`, conversationId: "reset-current" }));
+  f.data.agent_turns.push(row("late-obsolete", "2026-12-04T00:00:00Z", { role: "user", source: "text", text: "Cũ đến muộn", conversationId: "reset-obsolete" }),
+    row("blank", "2026-12-04T00:00:01Z", { role: "assistant", response: { ...reply, reply: " ", actions: [] } }));
+  const result = await (await GET(new Request("http://localhost/api/ai/history"))).json();
+  expect(result.reset).toEqual({ id: "reset-current", createdAt: "2026-12-02T00:00:00Z" });
+  expect(result.turns.every((t: { id: string }) => t.id.startsWith("current-"))).toBe(true);
+  expect(result.nextCursor).toBeTruthy();
+  const all = await (await GET(new Request(`http://localhost/api/ai/history?before=${result.nextCursor}`))).json();
+  expect(all.turns.every((t: { id: string }) => t.id.startsWith("current-"))).toBe(true);
+  expect(all.turns.some((t: { id: string }) => t.id === "current-same-microsecond")).toBe(true);
 });

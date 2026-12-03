@@ -48,6 +48,7 @@ export const HistoryAppend = z.strictObject({
       z.discriminatedUnion("role", [
         z.strictObject({
           id: Id,
+          conversationId: Id.optional(),
           createdAt: z.iso.datetime({ offset: true }).optional(),
           role: z.literal("user"),
           text: z.string().trim().min(1).max(1000),
@@ -55,6 +56,7 @@ export const HistoryAppend = z.strictObject({
         }),
         z.strictObject({
           id: Id,
+          conversationId: Id.optional(),
           createdAt: z.iso.datetime({ offset: true }).optional(),
           role: z.literal("assistant"),
           response: ResponseSchema,
@@ -98,6 +100,8 @@ export async function appendHistory(ctx: ShopContext, raw: unknown) {
       409,
       "Phiên đăng nhập đã đổi. Bạn tải lại sổ trước khi đồng bộ nhé.",
     );
+  if (turns.some((t) => t.id.startsWith("reset-") && (t.role !== "assistant" || t.response.reply || t.response.actions.length || t.response.cards.length)))
+    throw new HttpError(400, "Mốc cuộc trò chuyện chưa hợp lệ.");
   const rows = await storedActions(
     ctx,
     flatten(turns).map((a) => a.id),
@@ -144,7 +148,10 @@ export async function appendHistory(ctx: ShopContext, raw: unknown) {
       { onConflict: "shop_id,user_id,id", ignoreDuplicates: true },
     ),
   );
-  return { ok: true as const };
+  const saved = dbResult(await ctx.supabase.from("agent_turns")
+    .select("id,turn,created_at").eq("shop_id", ctx.shop.id).eq("user_id", ctx.userId)
+    .in("id", turns.map((t) => t.id))) ?? [];
+  return { ok: true as const, turns: saved.map((r) => ({ ...r.turn, id: r.id, createdAt: r.created_at })) };
 }
 export async function readHistory(
   ctx: ShopContext,
@@ -169,6 +176,11 @@ export async function readHistory(
     .parse(
       (url.searchParams.get("actionIds") ?? "").split(",").filter(Boolean),
     );
+  // The reset is independent of the current page, even after >50 turns in a conversation.
+  const resetRows = dbResult(await ctx.supabase.from("agent_turns")
+    .select("id,created_at").eq("shop_id", ctx.shop.id).eq("user_id", ctx.userId)
+    .like("id", "reset-%").order("created_at", { ascending: false })
+    .order("id", { ascending: false }).limit(1)) ?? [];
   let query = ctx.supabase
     .from("agent_turns")
     .select("id,turn,created_at")
@@ -177,6 +189,7 @@ export async function readHistory(
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(limit + 1);
+  if (resetRows[0]) query = query.gte("created_at", resetRows[0].created_at);
   const before = url.searchParams.get("before");
   if (before) {
     let cursor;
@@ -197,9 +210,11 @@ export async function readHistory(
     .map((r) => ({
       ...r.turn,
       id: r.id,
-      createdAt: r.turn.createdAt ?? r.created_at,
+      createdAt: r.created_at,
     }))
-    .reverse();
+    .reverse()
+    .filter((t) => !t.id.startsWith("reset-") && (t.role === "user" || !!t.response.reply?.trim()) &&
+      (!resetRows[0] || t.conversationId === resetRows[0].id || (!t.conversationId && t.createdAt! > resetRows[0].created_at)));
   const ids = [...new Set([...flatten(turns).map((a) => a.id), ...requested])];
   const saved = await storedActions(ctx, ids);
   const canonical = new Map(
@@ -274,6 +289,7 @@ export async function readHistory(
   return {
     turns,
     actions,
+    ...(resetRows[0] ? { reset: { id: resetRows[0].id, createdAt: resetRows[0].created_at } } : {}),
     nextCursor:
       rows.length > limit
         ? Buffer.from(
