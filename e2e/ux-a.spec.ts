@@ -113,7 +113,7 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
   ).toHaveAttribute("aria-selected", "true");
   await page
     .locator(".ov-kpis-secondary button")
-    .filter({ hasText: "Trễ hẹn:" })
+    .filter({ hasText: "Trễ hẹn" })
     .click();
   await expect(
     page.locator(".ov-items").getByRole("tab", { name: /Quá hạn/ }),
