@@ -558,52 +558,6 @@
     justify-items: start;
   }
 }
-.pb-spark {
-  margin: 0;
-  display: grid;
-  gap: 4px;
-}
-.pb-spark figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--pb-muted);
-  font-weight: 600;
-}
-.pb-spark figcaption b {
-  color: var(--text);
-}
-.pb-spark svg {
-  width: 100%;
-  height: 64px;
-  display: block;
-}
-.pb-spark .line {
-  fill: none;
-  stroke-width: 2;
-}
-.pb-spark .line.collect {
-  stroke: var(--money-in);
-}
-.pb-spark .line.pay {
-  stroke: var(--pb-out);
-}
-.pb-spark .area {
-  opacity: 0.1;
-}
-.pb-spark .area.collect {
-  fill: var(--money-in);
-}
-.pb-spark .area.pay {
-  fill: var(--pb-out);
-}
-.pb-spark-axis {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--pb-muted);
-}
 .pb .pb-dues {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -853,6 +807,10 @@
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+}
+.pb-hero-grid.pay {
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 1000px) {
   .pb-hero-grid {
@@ -895,111 +853,6 @@
 }
 .pb-pay .pb-money-big {
   color: var(--pb-out);
-}
-
-/* aging (customers) */
-.pb-aging {
-  display: grid;
-  gap: 8px;
-  margin-top: 4px;
-}
-.pb-aging-bar {
-  display: flex;
-  gap: 2px;
-  height: 14px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: #f1ecef;
-}
-.pb-aging-bar i {
-  min-width: 4px;
-}
-.pb-aging-bar .a0,
-.pb-sw.a0 {
-  background: var(--money-in);
-}
-.pb-aging-bar .a1,
-.pb-sw.a1 {
-  background: var(--money-warn-bar);
-}
-.pb-aging-bar .a2,
-.pb-sw.a2 {
-  background: var(--money-od);
-}
-.pb-aging-keys {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.pb .pb-aging-keys button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  justify-items: start;
-  gap: 2px 8px;
-  min-height: 56px;
-  padding: 8px 10px;
-  border-color: var(--pb-line);
-  color: var(--text);
-  font-weight: 400;
-  text-align: left;
-}
-.pb .pb-aging-keys button[aria-pressed="true"] {
-  border-color: var(--brand);
-  background: var(--brand-tint);
-}
-.pb-aging-keys .pb-sw {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  margin-top: 6px;
-}
-.pb-aging-keys span {
-  display: grid;
-  font-size: 13px;
-  color: var(--pb-muted);
-}
-.pb-aging-keys b {
-  font-size: 15px;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.pb-aging-keys small {
-  grid-column: 2;
-  font-size: 12px;
-  color: var(--pb-muted);
-}
-@media (max-width: 520px) {
-  .pb-aging-keys {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.pb-weeknote {
-  margin: 0;
-  font-size: 15px;
-  color: #3b313a;
-}
-.pb-weeknote b {
-  font-variant-numeric: tabular-nums;
-}
-.pb .pb-in {
-  color: var(--pb-in);
-}
-.pb-ratio {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.pb-ratio.good {
-  background: var(--pb-in-soft);
-  color: #0f5a2b;
-}
-.pb-ratio.bad {
-  background: var(--pb-od-soft);
-  color: var(--pb-od);
 }
 
 /* priority list (customers) */
@@ -1155,93 +1008,7 @@
 .pb-cover a {
   font-weight: 700;
 }
-.pb .pb-plan {
-  gap: 10px;
-}
-.pb-legend {
-  display: flex;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--pb-muted);
-}
-.pb-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.pb-legend i {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  display: inline-block;
-}
-.pb-legend i.ok,
-.pb-week-track i.ok {
-  background: var(--pb-out);
-}
-.pb-legend i.short,
-.pb-week-track i.short {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--pb-od) 0 4px,
-    #f4b4ad 4px 8px
-  );
-}
-.pb-weeks {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 8px;
-  align-items: end;
-}
-.pb-week {
-  display: grid;
-  grid-template-rows: 20px 150px 32px;
-  gap: 4px;
-  justify-items: center;
-  text-align: center;
-}
-.pb-week-val {
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.pb-week-track {
-  width: 100%;
-  max-width: 44px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 2px;
-  background: #f6f2f4;
-  border-radius: 8px;
-  overflow: hidden;
-}
-.pb-week-track i {
-  display: block;
-  width: 100%;
-}
-.pb-week.od .pb-week-track i.ok {
-  background: var(--pb-od);
-}
-.pb-week.w0 .pb-week-label {
-  color: var(--pb-out);
-}
-.pb-week.od .pb-week-label {
-  color: var(--pb-od);
-}
-.pb-week-label {
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.2;
-}
 @media (max-width: 640px) {
-  .pb-weeks {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-  .pb-week {
-    grid-template-rows: 20px 90px 32px;
-  }
   .pb-mini {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1413,7 +1180,7 @@
   color: var(--money-out);
 }
 
-/* ===== Nhà cung cấp: mọi số tiền phải trả màu đỏ; "Đã trả" giữ xanh dương ===== */
+/* ===== Nhà cung cấp: tiền phải trả / đã trả dùng xanh dương ===== */
 .pb.pb-pay {
   --pb-out: var(--money-payable);
   --payable: var(--money-payable);
@@ -1433,14 +1200,9 @@
 .pb-pay .pb-mini dd small {
   color: var(--pb-muted);
 }
-/* "Cần thêm tiền" là cảnh báo → sọc cam, khác hẳn cột phải trả đỏ */
-.pb-pay .pb-legend i.short,
-.pb-pay .pb-week-track i.short {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--money-warn-bar) 0 4px,
-    #fde3b8 4px 8px
-  );
+.pb-pay .pb-cover.bad {
+  background: var(--money-warn-soft);
+  color: var(--money-warn-strong);
 }
 @media (max-width: 640px) {
   .pb .pb-focus-act button {
@@ -1568,4 +1330,22 @@
   opacity: 0.55;
   transition: opacity 120ms ease;
   pointer-events: none;
+}
+
+.pb .pb-detail-title {
+  font-size: 17px;
+}
+.pb .pb-dues .due-box .pb-due-status {
+  font-size: inherit;
+  color: var(--text);
+  font-weight: inherit;
+}
+.pb .pb-dues .due-box.od .pb-due-status {
+  color: var(--pb-od);
+}
+.pb-amt-labelled {
+  display: grid;
+}
+.pb-amt-labelled small {
+  font-size: 12px;
 }

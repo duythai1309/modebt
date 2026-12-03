@@ -3,6 +3,12 @@ import { test, expect, type Page } from "@playwright/test";
 const saoViet = "00000000-0000-4000-8000-000000000005";
 
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-03T05:00:00Z"));
+  await page.route(/^https?:\/\//, (route) =>
+    new URL(route.request().url()).hostname === "localhost"
+      ? route.continue()
+      : route.abort(),
+  );
   await page.addInitScript(() =>
     document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
@@ -16,6 +22,79 @@ test.beforeEach(async ({ page }) => {
     .click();
   await expect(page.getByTestId("total-receivable")).toBeVisible();
 });
+
+test("B1–B5: bỏ khối phụ, thêm tiêu đề, tiền NCC xanh dương và lọc lịch sử rõ nghĩa", async ({ page }) => {
+  await go(page, "/customers/00000000-0000-4000-8000-000000000002");
+  const customer = page.locator(".pb-collect").filter({ visible: true });
+  await expect(customer.getByRole("heading", { name: "Thông tin chi tiết khách hàng", exact: true })).toBeVisible();
+  await expect(customer.locator(".pb-aging, .pb-weeknote, .pb-ratio, .pb-spark")).toHaveCount(0);
+  await expect(customer).not.toContainText("Tuần này đã thu");
+  await expect(customer).not.toContainText("Số dư theo thời gian");
+  // Các bộ lọc cũ của bảng khách vẫn hoạt động sau khi bỏ khối tuổi nợ.
+  await customer.getByRole("tab", { name: /Trên 30 ngày/ }).click();
+  await expect(customer.getByRole("tab", { name: /Trên 30 ngày/ })).toHaveAttribute("aria-selected", "true");
+
+  await go(page, "/suppliers/00000000-0000-4000-8000-000000000007");
+  const supplier = page.locator(".pb-pay").filter({ visible: true });
+  await expect(supplier.getByRole("heading", { name: "Thông tin chi tiết nhà cung cấp", exact: true })).toBeVisible();
+  await expect(supplier.locator(".pb-plan, .pb-spark")).toHaveCount(0);
+  await expect(supplier).not.toContainText("Lịch trả theo tuần");
+  await expect(supplier).not.toContainText("Số dư theo thời gian");
+  await expect(supplier.getByRole("heading", { name: "Lịch sử nhập hàng & trả tiền", exact: true })).toBeVisible();
+  await expect(supplier.locator(".pb-notice")).toHaveText("Cần trả 600.000đ — hạn 06/12, còn 3 ngày.");
+  await expect(supplier.locator('[role="columnheader"].pb-run')).toHaveText("Còn nợ");
+  for (const selector of [".pb-money-big", ".pb-hero-amount strong", ".pb-dues strong", ".pb-sched td.num b"]) {
+    const amounts = supplier.locator(selector);
+    expect(await amounts.count(), selector).toBeGreaterThan(0);
+    for (const amount of await amounts.all())
+      await expect(amount).toHaveCSS("color", "rgb(29, 78, 216)");
+  }
+  const ledger = supplier.locator(".pb-ledger");
+  await ledger.getByRole("button", { name: "Nhập hàng", exact: true }).click();
+  const up = ledger.locator(".pb-amt");
+  await expect(up.first()).toContainText("Nợ thêm");
+  for (const amount of await up.all()) {
+    await expect(amount).not.toContainText(/[+−]/);
+    await expect(amount).toHaveCSS("color", "rgb(29, 78, 216)");
+  }
+  await ledger.getByRole("button", { name: "Đã trả", exact: true }).click();
+  await expect(ledger.locator(".pb-amt")).toHaveCount(2);
+  await expect(ledger.locator(".pb-amt").first()).toHaveText("Đã trả400.000đ");
+  await expect(ledger.locator(".pb-amt").first()).toHaveCSS("color", "rgb(29, 78, 216)");
+  await ledger.getByRole("button", { name: "Tất cả", exact: true }).click();
+  await expect(ledger.getByRole("button", { name: "Tất cả", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+for (const [now, status, action] of [
+  ["2026-12-03", "Còn 3 ngày", "trả"],
+  ["2026-12-06", "Đến hạn hôm nay", "cần trả"],
+  ["2026-12-26", "Trễ 20 ngày", "cần trả"],
+]) {
+  test(`B6: kỳ hạn ${status}, ngày ở dòng phụ và không chừa khoảng biểu đồ`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(now + "T05:00:00Z"));
+    await go(page, "/suppliers/00000000-0000-4000-8000-000000000007");
+    const supplier = page.locator(".pb-pay").filter({ visible: true });
+    const first = supplier.locator(".pb-dues .due-box").first();
+    await expect(first.locator("strong")).toHaveText(`${status} · ${action} 600.000đ`);
+    await expect(first.locator(":scope > span")).toHaveText("Hạn 06/12");
+    await expect(supplier.locator(".pb-notice")).toHaveText(`Cần trả 600.000đ — hạn 06/12, ${status.toLowerCase()}.`);
+    const gap = await supplier.locator(".pb-hero").evaluate((hero) => {
+      const stats = hero.querySelector(".pb-stats")!.getBoundingClientRect();
+      const dues = hero.querySelector(".pb-dues")!.getBoundingClientRect();
+      return dues.top - stats.bottom;
+    });
+    expect(gap).toBeLessThanOrEqual(15);
+    if (now === "2026-12-26") {
+      await expect(first.locator(".pb-due-status")).toHaveCSS("color", "rgb(180, 35, 24)");
+      await expect(first.locator("strong")).toHaveCSS("color", "rgb(29, 78, 216)");
+    }
+    await go(page, "/suppliers/00000000-0000-4000-8000-000000000010");
+    await expect(supplier.getByTestId("party-balance")).toHaveText("0đ");
+    await expect(supplier.locator(".pb-dues, .pb-notice, .pb-spark")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
 
 async function go(page: Page, path: string) {
   await page.evaluate(
