@@ -2026,6 +2026,8 @@
 .ov-elder .ov-followup {
   display: grid;
   align-content: start;
+  justify-content: stretch;
+  justify-items: start;
   text-align: left;
   gap: 8px;
   padding: 16px 20px;
