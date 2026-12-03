@@ -64,10 +64,8 @@ export function chatLinks(ctx: ShopChatContext) {
           },
         ] as const,
     ),
-    ["cashflow", { label: "Xem dòng tiền", href: "/reports#dong-tien" }],
-    ["reports", { label: "Xem báo cáo", href: "/reports" }],
+    ["cashflow", { label: "Xem Tổng quan", href: "/so" }],
     ["overview", { label: "Xem nguồn vốn", href: "/so#nguon-von" }],
-    ["import", { label: "Nhập từ ảnh", href: "/import" }],
   ]);
 }
 const dayMonth = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
@@ -217,7 +215,7 @@ export function fallbackChat(
           late.map((d) => d.supplierName + " " + formatVnd(d.amount) + " (hạn " + dayMonth(d.dueDate) + ")").join(", ") +
           "."
         : "Chưa có nhà cung cấp nào quá hạn trả.";
-      result.links = [registry.get("reports")!];
+      result.links = [registry.get("cashflow")!];
     } else {
       const late = promises.filter((p) => p.status === "overdue");
       result.answer = late.length
@@ -230,7 +228,7 @@ export function fallbackChat(
   } else if (/\b(loi|lai|lo)\b/.test(text)) {
     result.answer =
       ctx.profit.profit === null
-        ? "Mình chưa có số liệu lời lỗ tháng này. Anh/chị nhập doanh thu, giá vốn và chi phí tại Dòng tiền."
+        ? "Mình chưa có số liệu lời lỗ tháng này."
         : "Mình tính theo số liệu đã nhập. " +
           ctx.profit.sentence +
           ". Anh/chị kiểm tra lại giá vốn và chi phí.";
@@ -244,7 +242,7 @@ export function fallbackChat(
       .slice(0, 2)
       .map((d) => registry.get(d.supplierId))
       .filter((l) => !!l);
-    result.links.push(registry.get("reports")!);
+    result.links.push(registry.get("cashflow")!);
   } else if (/\b(khach|nhac|chua thu)\b/.test(text)) {
     const customers = ctx.parties
       .filter((p) => p.role === "customer" && p.balance > 0)
@@ -270,7 +268,7 @@ export function fallbackChat(
         ", trong đó cần dành " +
         formatVnd(ctx.cash.reserveForSuppliers) +
         " trả nhà cung cấp."
-      : "Mình chưa có số tiền đang có. Anh/chị nhập tiền mặt và tài khoản tại Dòng tiền.";
+      : "Mình chưa có số tiền đang có.";
     result.offers = financeOffers({
       cash: ctx.cash,
       profit: ctx.profit,

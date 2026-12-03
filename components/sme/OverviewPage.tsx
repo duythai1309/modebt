@@ -309,9 +309,6 @@ export function OverviewPage() {
           </h1>
           <TodaySentence data={data} />
         </div>
-        <Link className="button" href="/reports">
-          Báo cáo đầy đủ →
-        </Link>
       </header>
 
       <section className="ov-block" aria-labelledby="ov-summary-title">

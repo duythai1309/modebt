@@ -211,7 +211,7 @@ export function buildTodoPlan(
         " cho 7 ngày tới, bắt đầu thiếu ngày " +
         shortDay(firstShort) +
         ".",
-      link("/reports#dong-tien"),
+      link("/so"),
       short,
       firstShort,
     );
@@ -224,7 +224,7 @@ export function buildTodoPlan(
       updated
         ? "Lần cập nhật gần nhất ngày " + shortDay(updated) + "."
         : "Sổ có 0 lần cập nhật tiền mặt và tài khoản.",
-      link("/reports#dong-tien"),
+      link("/so"),
       null,
       updated ? shiftDay(updated, 3) : null,
     );

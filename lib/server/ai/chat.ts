@@ -36,7 +36,7 @@ const instructions = [
   "Chỉ chọn linkIds trong availableLinks. Kết quả nhập hàng tính sẵn (askBuy) là căn cứ duy nhất cho quyết định nhập.",
   "context.capital là nguồn vốn chủ tiệm tự nhập (tổng vốn, phần tự có, tiền vay, lãi ước tính mỗi tháng, vốn lưu động, payableCoverage = tiền đang có / phải trả, week = 7 ngày tới) đã tính sẵn: hỏi về vốn hoặc có đủ tiền trả không thì dùng đúng các số đó, gọi là tiền vay; thiếu thì chỉ anh/chị nhập ở ô Nguồn vốn trên Tổng quan.",
   "Chỉ gợi ý sản phẩm trong offers đã tính sẵn, được nhắc ngắn tên sản phẩm MoMo như lựa chọn để cân nhắc. Không hứa đủ điều kiện, không nêu lãi suất, phí hoặc hạn mức.",
-  "Gọi các trang bằng tên tiếng Việt (Dòng tiền, Báo cáo, Nhập từ ảnh), không viết cashflow, reports hay đường dẫn.",
+  "Gọi các trang đang có bằng tên tiếng Việt: Tổng quan, Khách hàng, Nhà cung cấp, Hỏi AI, Cài đặt; chỉ chọn nơi đến trong availableLinks, không viết đường dẫn.",
   "suggestions là 2-3 câu chủ tiệm có thể bấm để hỏi tiếp, viết như lời chủ tiệm hỏi, tối đa 10 từ, ví dụ: Khách nào nên thu trước?, Tuần sau cần trả bao nhiêu?; không viết kiểu Anh/chị có muốn mình…",
   'Ví dụ: hỏi "Cô Lan còn bao nhiêu?" → "Cô Lan còn 1.000.000đ chưa thanh toán, đã quá hẹn trả 500.000đ từ 29/11. Anh/chị nên nhắc cô hôm nay." Hỏi "Viết thơ giúp mình" → topic off_topic, "Mình chỉ giúp được việc trong sổ của tiệm, anh/chị muốn xem khách nào cần nhắc không?"',
 ].join(" ");

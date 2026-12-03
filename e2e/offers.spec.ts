@@ -64,23 +64,15 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
   await expect(
     page.getByRole("region", { name: "Gợi ý Ví Trả Sau" }),
   ).toHaveCount(1);
-  await go("/reports");
-  await page.getByText("Cập nhật tiền đang có", { exact: true }).click();
-  const cash = page
-    .locator(".rp-drawer .r3-money-input input[type=text]")
-    .first();
-  await cash.fill("3.600.000");
+  // Paying a supplier reduces the reserve and leaves a qualifying idle balance.
+  await go("/suppliers");
+  await page.getByRole("button", { name: "Ghi đã trả", exact: true }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel("Số tiền", { exact: true }).fill("1200000");
+  await sheet.getByTestId("entry-save").click();
   await page
-    .getByRole("button", { name: "Lưu tiền đang có", exact: true })
+    .getByRole("button", { name: "Đóng thông báo", exact: true })
     .click();
-  await expect(page.getByTestId("kpi-cash")).toHaveText("6.000.000đ");
-  const savings = page.getByRole("region", { name: "Gợi ý Túi Thần Tài" });
-  await expect(savings).toContainText("2.100.000đ");
-  await savings.scrollIntoViewIfNeeded();
-  await page.screenshot({
-    path: "docs/screens/r5-cashflow-" + page.viewportSize()!.width + ".png",
-    fullPage: true,
-  });
   await go("/ask");
   await page
     .getByLabel("Câu hỏi của anh/chị")
@@ -99,7 +91,7 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
   await page.getByRole("button", { name: "Gửi", exact: true }).click();
   await expect(
     page.getByRole("region", { name: "Gợi ý Túi Thần Tài" }),
-  ).toBeVisible();
+  ).toContainText("1.900.000đ");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

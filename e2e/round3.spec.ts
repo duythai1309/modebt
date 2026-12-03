@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("round3 image import, drawer, buying advice and incoming confirmation", async ({
+test("round3 buying advice and incoming confirmation", async ({
   page,
 }, info) => {
   await page.addInitScript(() =>
@@ -28,37 +28,6 @@ test("round3 image import, drawer, buying advice and incoming confirmation", asy
     const m = page.locator(".compact-menu");
     if (await m.isVisible()) await m.locator("summary").click();
   };
-  await menu();
-  await navigate("/import");
-  await page.locator('input[type="file"]').setInputFiles({
-    name: "book.png",
-    mimeType: "image/png",
-    buffer: Buffer.from("mock"),
-  });
-  await expect(
-    page.getByRole("button", { name: /Đưa \d+ khoản vào sổ/ }),
-  ).toBeVisible();
-  await page.screenshot({
-    path:
-      "docs/screens/r3-import-" +
-      info.project.name.replaceAll(" ", "-") +
-      ".png",
-    fullPage: true,
-  });
-  await page.getByRole("button", { name: /Đưa \d+ khoản vào sổ/ }).click();
-  await expect(page.getByRole("status")).toContainText("Đã đưa");
-  await menu();
-  await navigate("/reports");
-  await expect(
-    page.getByRole("heading", { name: "Ngăn kéo ảo" }),
-  ).toBeVisible();
-  await page.screenshot({
-    path:
-      "docs/screens/r3-cashflow-" +
-      info.project.name.replaceAll(" ", "-") +
-      ".png",
-    fullPage: true,
-  });
   await menu();
   await navigate("/ask");
   await page

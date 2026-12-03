@@ -6,11 +6,9 @@ import {
   LayoutDashboard,
   UsersRound,
   Truck,
-  ChartNoAxesCombined,
   Settings2,
   Plus,
   Sparkles,
-  ScanLine,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
@@ -82,9 +80,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     { href: "/so", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/customers", label: "Khách hàng", icon: UsersRound },
     { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
-    { href: "/reports", label: "Báo cáo", icon: ChartNoAxesCombined },
     { href: "/ask", label: "Hỏi AI", icon: Sparkles },
-    { href: "/import", label: "Nhập từ ảnh", icon: ScanLine },
     { href: "/settings", label: "Cài đặt", icon: Settings2 },
   ];
   function navigation() {

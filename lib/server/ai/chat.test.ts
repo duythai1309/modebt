@@ -81,7 +81,7 @@ it("sends context to AI and resolves only real link IDs", async () => {
     output_text: JSON.stringify({
       topic: "shop",
       answer: "**Mình** thấy tiệm có 4.200.000đ.",
-      linkIds: ["cashflow", "missing", "coffee"],
+      linkIds: ["cashflow", "reports", "missing", "import", "coffee"],
       suggestions: ["Khách nào cần nhắc?", "Lời tháng này?"],
     }),
   });
@@ -92,7 +92,7 @@ it("sends context to AI and resolves only real link IDs", async () => {
   );
   expect(JSON.stringify(create.mock.calls)).toContain("4200000");
   expect(result.links.map((l) => l.href)).toEqual([
-    "/reports#dong-tien",
+    "/so",
     "/customers/coffee",
   ]);
   expect(result.answer).not.toContain("**");
@@ -310,4 +310,20 @@ it("answers capital questions from the computed summary without a key (vòng 11)
   const đủ = await answerChat([{ role: "user", content: "Có đủ tiền trả nhà cung cấp tuần này không?" }], ctx, null);
   expect(đủ.answer).toMatch(/^Tiền đang có 2\.650\.000đ cộng khách hẹn trả 120\.000đ, cần trả 1\.450\.000đ trong 7 ngày tới — đủ, còn dư 1\.320\.000đ\./);
   expect(đủ.answer).not.toMatch(/nợ|khoản vay/);
+});
+
+it("fallback financial answers only point to surviving web pages", async () => {
+  for (const question of [
+    "Tiền đang có?",
+    "Tháng này lời bao nhiêu?",
+    "Tuần này cần trả nhà cung cấp bao nhiêu?",
+  ]) {
+    const answer = await answerChat(
+      [{ role: "user", content: question }], sampleChatContext(), null,
+    );
+    expect(answer.links.length).toBeGreaterThan(0);
+    expect(answer.links.every((link) =>
+      !/^\/(reports|import|cashflow)(?:[/?#]|$)/.test(link.href),
+    )).toBe(true);
+  }
 });

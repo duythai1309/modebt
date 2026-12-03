@@ -112,7 +112,7 @@ async function selectParty(page: Page, id: string) {
   ).toBeVisible();
 }
 
-test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
+test("SME: ảnh chuẩn và số liệu đồng nhất", async ({
   page,
   isMobile,
 }) => {
@@ -186,12 +186,6 @@ test("9 artboard SME: ảnh chuẩn và số liệu đồng nhất", async ({
       .getByRole("button", { name: "Hẹn thanh toán" })
       .first(),
   ).toBeVisible();
-  await navigate(page, "Báo cáo");
-  await expect(
-    page.getByRole("heading", { name: "Báo cáo", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText(/1\.450\.000đ/).first()).toBeVisible();
-  await shot(page, "reports", isMobile);
   await navigate(page, "Cài đặt");
   await expect(
     page.getByRole("img", { name: "Mã thanh toán MoMo xem trước" }),

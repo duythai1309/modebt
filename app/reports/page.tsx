@@ -1,4 +1,5 @@
-import { ReportsPage } from "@/components/sme/ReportsPage";
+import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <ReportsPage />;
+  redirect("/so");
 }

@@ -1,4 +1,5 @@
-import { ImportPage } from "@/components/sme/Round3";
+import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <ImportPage />;
+  redirect("/so");
 }

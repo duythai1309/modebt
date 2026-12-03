@@ -390,3 +390,13 @@ describe("vòng 12: xin lời hẹn", () => {
     ).toEqual(["Chị Hằng"]);
   });
 });
+
+it("cash shortfall and stale-cash tasks open the surviving overview", () => {
+  const tasks = build({
+    events: [event("pay", 1, 100)],
+    cash: { total: 10, updatedAt: "2026-11-25" },
+  }).filter((task) => task.kind === "cash");
+  expect(tasks).toHaveLength(2);
+  for (const task of tasks)
+    expect(task.action).toMatchObject({ type: "link", href: "/so" });
+});

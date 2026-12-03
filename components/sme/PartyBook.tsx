@@ -845,8 +845,8 @@ function PayPlanHero({
         >
           {!known ? (
             <>
-              Nhập tiền đang có để biết đủ trả đến khi nào.{" "}
-              <Link href="/reports#dong-tien">Nhập ở Báo cáo →</Link>
+              Nhập nguồn vốn ở thẻ Nguồn vốn trên Tổng quan.{" "}
+              <Link href="/so">Đến Tổng quan →</Link>
             </>
           ) : firstShort ? (
             <>

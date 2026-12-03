@@ -1531,16 +1531,8 @@ dialog::backdrop {
 .round3 details { margin: 16px 0; }
 
 /* Finance layouts follow the round 3 SME boards. */
-.r3-page-heading { margin-bottom: 10px; }
-.r3-page-heading p { color: #76526a; margin: 0 0 8px; font-weight: 600; }
-.r3-page-heading h1 { margin: 0 0 12px; }
-.r3-page-heading > span { color: #625662; }
-.r3-finance-grid, .r3-ask-grid, .r3-import-grid, .r3-dashboard-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start; }
-.r3-finance-grid > *, .r3-ask-grid > *, .r3-import-grid > *, .r3-dashboard-grid > * { min-width: 0; }
-.r3-hero { background: linear-gradient(120deg,#501036,#A50064); color: white; border-radius: 18px; padding: 16px; }
-.r3-hero h2 { color: white; font-size: clamp(24px,2.4vw,34px); letter-spacing: -.035em; line-height: 1.2; margin: 8px 0 0; }
-.r3-hero > span { color: #ffe3f2; }
-.r3-split { display: flex; height: 18px; border-radius: 12px; overflow: hidden; background: #eee5e9; margin: 4px 0; }
+.r3-ask-grid, .r3-dashboard-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start; }
+.r3-ask-grid > *, .r3-dashboard-grid > * { min-width: 0; }
 .reserve, .out { background: #93370D; }
 .capital, .in { background: #25746A; }
 .profit { background: #A50064; }
@@ -1550,12 +1542,6 @@ dialog::backdrop {
 .r3-dot.profit { background: #A50064; }
 .r3-value-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #eee5e9; }
 .r3-value-row > strong { text-align: right; white-space: nowrap; }
-.r3-callout { background: #FCF2E9; color: #71300F; border-radius: 12px; padding: 16px; line-height: 1.6; }
-.round3 .r3-money-input { display: flex; position: relative; align-items: center; }
-.round3 .r3-money-input input { padding-right: 36px; font-variant-numeric: tabular-nums; }
-.round3 .r3-money-input > span { position: absolute; right: 14px; color: #625662; pointer-events: none; }
-.r3-money-input > input[type="hidden"] { display: none; }
-.r3-text-link { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; }
 .r3-chart-legend { display:flex; flex-wrap:wrap; gap:20px; color:#625662; margin:16px 0; }
 .r3-chart-scroll { overflow-x:auto; }
 .r3-chart-bars { display:grid; grid-template-columns:repeat(14,minmax(42px,1fr)); min-width:690px; gap:8px; padding-top:12px; }
@@ -1563,9 +1549,8 @@ dialog::backdrop {
 .r3-chart-pair { display:flex; gap:3px; align-items:end; justify-content:center; height:170px; border-bottom:1px solid #C9BCC4; }
 .r3-chart-pair > span { width:12px; border-radius:5px 5px 0 0; }
 .r3-chart-details summary { cursor:pointer; min-height:44px; padding:12px 0; color:#850553; font-weight:600; }
-.r3-finance form { margin-top:24px; }
 @media(max-width:1000px) {
- .r3-finance-grid,.r3-ask-grid,.r3-import-grid,.r3-dashboard-grid { grid-template-columns:minmax(0,1fr); }
+ .r3-ask-grid,.r3-dashboard-grid { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:600px) {
  .r3-value-row { flex-wrap:wrap; gap:8px; }
@@ -1583,24 +1568,7 @@ dialog::backdrop {
 .r3-paylater p { line-height:1.65; }
 .r3-analysis-empty { border-style:dashed; min-height:260px; display:flex; flex-direction:column; justify-content:center; }
 @media(max-width:1000px) { .r3-ask-grid { grid-template-columns:minmax(0,1fr); } .r3-question { position:static; } }
-.r3-import-grid { grid-template-columns:minmax(260px,.7fr) minmax(0,1.3fr); }
-.r3-upload { display:grid; place-items:center; padding:16px; border:2px dashed #BD89A8; border-radius:16px; background:#FDF2F8; margin:0; text-align:center; }
-.r3-upload label { justify-items:center; color:#850553; }
-.r3-upload input { max-width:100%; font-size:16px; }
-.r3-photo-preview { padding:12px; background:#F3EBE6; border-radius:14px; }
-.r3-photo-preview img { width:100%; height:auto; max-height:420px; object-fit:contain; }
-.r3-photo-empty { border-left:3px solid #D8B9C9; color:#655462; padding-left:12px; line-height:1.6; }
-.r3-import-review table { border-collapse:collapse; }
-.r3-import-review caption { text-align:left; padding:12px 0; color:#625662; }
-.r3-import-review th { padding:14px; background:#F4EDF1; }
-.r3-import-review td { padding:14px; border-bottom:1px solid #EEE5E9; }
-.r3-import-review th:nth-child(2) { min-width:230px; }
-.r3-import-review th:nth-child(3) { min-width:175px; }
-.r3-import-save { width:100%; margin-top:20px; }
-.r3-badge { display:inline-flex; background:#EAF5EF; color:#17603C; padding:7px 10px; border-radius:9px; font-size:16px; }
-.r3-badge.warning { background:#FFF0DD; color:#82400E; }
 .r3-empty { padding:20px; background:#F8F4F6; border-radius:12px; color:#625662; line-height:1.6; }
-@media(max-width:1100px) { .r3-import-grid { grid-template-columns:minmax(0,1fr); } }
 .r3-section-intro { color:#625662; line-height:1.6; }
 .r3-member-row { display:flex; align-items:center; gap:14px; padding:18px 0; border-bottom:1px solid #eee5e9; flex-wrap:wrap; }
 .r3-member-row p { display:grid; gap:4px; flex:1; min-width:150px; margin:0; }
@@ -1682,11 +1650,6 @@ dialog::backdrop {
 .app-main .page-intro h1,
 .app-main .round3 h1 { font-size:clamp(26px,2.3vw,34px); }
 .metric .big { font-size:clamp(30px,2.8vw,40px); }
-.r3-finance-grid .card { gap:10px; }
-.r3-profit-card .r3-value-row { padding-block:6px; }
-@media (min-width:1200px) {
-  .r3-finance-grid form { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:12px; }
-}
 
 /* Dashboard calendar — all day arithmetic is handled in calendar.ts. */
 .r6-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
