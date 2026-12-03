@@ -137,6 +137,12 @@ export function agentIntent(text: string): AgentToolName | null {
   if (/^(hoan tac|huy khoan|huy giao dich)/.test(s)) return "void_entry";
   if (/^(cap nhat|dat lai).*?(tien mat|ngan keo)/.test(s)) return "update_cash";
   if (/^(them|tao) (khach|ncc|nha cung cap)/.test(s)) return "create_party";
+  // Sản phẩm MoMo (như Moni): tiền nhàn rỗi, kẹt tiền cần vốn/vay, nhận tiền qua QR.
+  if (
+    /(nhan roi|sinh loi|tui than tai|chung chi quy|vi tra sau|vay nhanh|ket tien|can von nhap|ma qr|loa bao|thoi tien le)/.test(s) ||
+    (/\bmomo\b/.test(s) && /(san pham|co gi|nen dung|dung gi)/.test(s))
+  )
+    return "momo_products";
   if (
     /(nguon von|\bvon\b|khoan vay|lai vay|tien vay|du tien tra|du tien de tra|co du tien)/.test(
       s,
@@ -376,11 +382,21 @@ export function mockAgent(
       result.cards.push({ type: "party", party });
     if (!choices.length) result.reply = "Chưa tìm thấy đối tác phù hợp.";
     if (choices.length > 1) result.reply = "Bạn muốn xem đối tác nào?";
-  } else if (tool === "get_cash")
+  } else if (tool === "get_cash") {
+    const cash = ctx.cash?.cash ?? 0,
+      bank = ctx.cash?.bank ?? 0;
     sums("Tiền đang có", [
-      { label: "Tiền mặt", amount: ctx.cash?.cash ?? 0 },
-      { label: "Tài khoản", amount: ctx.cash?.bank ?? 0 },
+      { label: "Tiền mặt", amount: cash },
+      { label: "Tài khoản", amount: bank },
     ]);
+    // Moni-style: one line per figure, then a light remark (no emoji next to money).
+    result.reply =
+      "Tiền đang có trong sổ:\n" +
+      `• Tiền mặt: ${formatVnd(cash)}\n• Tài khoản: ${formatVnd(bank)}\n• Tổng cộng: ${formatVnd(cash + bank)}\n` +
+      (cash + bank > 0
+        ? "Két với tài khoản đang “ấm” đấy, nhớ chừa tiền trả nhà cung cấp nhé."
+        : "Két đang “trống trơn”, bạn cập nhật lại tiền đang có giúp mình nhé.");
+  }
   else if (tool === "get_capital") {
     const c = ctx.capital;
     if (!c) return agentReply("Mình chưa đọc được nguồn vốn của sổ.", tool);

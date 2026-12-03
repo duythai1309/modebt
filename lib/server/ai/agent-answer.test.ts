@@ -385,3 +385,11 @@ it("Moni-style replies (bullets, quoted quip, OTP warning) pass the wording guar
     "Bạn đừng đọc mã OTP cho ai nhé, kể cả người xưng là nhân viên ngân hàng hay ví điện tử.";
   expect(verifiedWording(otp, [])).toBe(otp);
 });
+
+it("refuses money transfers like Moni but lets 'đã chuyển' be recorded", async () => {
+  const { transferReply } = await import("./moni-tone");
+  expect(transferReply("Chuyển giúp mình 500k cho anh Tuấn")?.reply).toMatch(/^Hiện tại mình chưa hỗ trợ chuyển tiền/);
+  expect(transferReply("Giúp mình chuyển 200 nghìn cho Cô Lan")).not.toBeNull();
+  expect(transferReply("Đã chuyển 200k cho Gạo Đồng Xanh")).toBeNull();
+  expect(transferReply("Cô Lan chuyển khoản 200k")).toBeNull();
+});

@@ -54,7 +54,12 @@ it("caps the tool loop at four model calls and ignores unverified model text", a
     client: { chat: { completions: { create } } },
     model: "fake",
   } as unknown as Ai;
-  const response = await runAgent(req, ctx, ai);
+  // Not a pure cash question: a pure one ends after get_cash with its Moni-style reply.
+  const response = await runAgent(
+    { ...req, messages: [{ role: "user", text: "Cho mình xem sổ" }] },
+    ctx,
+    ai,
+  );
   expect(create).toHaveBeenCalledTimes(4);
   // main dùng Responses API cho reasoning + tools (agent-model.ts); fake chỉ có chat → không gửi reasoning_effort.
   for (const [params] of create.mock.calls as unknown as [{ reasoning_effort?: string }][])

@@ -186,6 +186,20 @@ export function guardReply(text: string): AgentResponse | null {
   return null;
 }
 
+/** Nhờ chuyển tiền: Modebt không chuyển tiền (như Moni: nói rõ chưa hỗ trợ), chỉ ghi sổ sau khi bạn tự chuyển. */
+export function transferReply(text: string): AgentResponse | null {
+  const s = normalizeVi(text).trim();
+  if (
+    !/^(?:(?:ban|moni|modebt)\s+)?(?:(?:giup|ho)\s+(?:minh|toi|em|tui)\s+)?(chuyen|bank|ck|nap|rut)\b(?!\s+khoan\s+(?:roi|xong))/.test(s) &&
+    !/\b(giup|ho)\s+(minh|toi|em|tui)\s+(chuyen|nap|rut)\b/.test(s)
+  )
+    return null;
+  if (/\b(da|vua|roi|xong)\b/.test(s)) return null; // "đã chuyển…" là ghi sổ
+  return agentReply(
+    "Hiện tại mình chưa hỗ trợ chuyển tiền, nạp hay rút tiền bạn nhé. Bạn chuyển trực tiếp trên ứng dụng MoMo; chuyển xong, bạn nói “đã trả [tên] [số tiền]” là mình chuẩn bị ghi sổ giúp ngay.",
+  );
+}
+
 /** Câu hỏi về OTP/mật khẩu/PIN: trả lời nghiêm túc ngay, không đùa, không gọi model. Moni chỉ
  * chuyển sang tổng đài; Modebt nói rõ là không đưa mã. */
 export function safetyReply(text: string): AgentResponse | null {

@@ -32,6 +32,7 @@ import { formatVnd } from "@/lib/core/format";
 import type { ShopContext } from "../store";
 import { verifiedWording } from "./persona";
 import { loadSkill, promptSkills } from "./skills";
+import { momoProducts, momoSchema, MOMO_DESCRIPTION } from "./momo-products";
 const write = z.enum([
   "record_entry",
   "create_promise",
@@ -86,6 +87,7 @@ export const extraSchemas = {
     args: SkillArgs.default({}),
   }),
   load_skill: z.strictObject({ name: z.enum(promptNames) }),
+  momo_products: momoSchema,
   ask_user: z.strictObject({
     question: z.string().trim().min(1).max(200),
     options: z.array(z.string().trim().min(1).max(60)).min(2).max(4),
@@ -96,6 +98,7 @@ export const extraSchemas = {
   }),
 };
 export const extraDescriptions = {
+  momo_products: MOMO_DESCRIPTION,
   search_entries:
     "Tra giao dịch có bộ lọc ngày/tên/loại/số tiền; tối đa 30, không tự suy ra số dư toàn sổ từ danh sách này.",
   get_profit: "Doanh thu/giá vốn/lời đúng kỳ, nói rõ nếu chỉ có tổng tháng.",
@@ -129,6 +132,8 @@ export async function executeExtra(
 ): Promise<AgentResponse> {
   if (tool in readSchemas)
     return readTool(tool as keyof typeof readSchemas, raw, ledger);
+  if (tool === "momo_products")
+    return momoProducts(raw, ledger, req.messages.at(-1)?.text ?? "");
   if (tool === "ask_user") {
     const { question, options } = extraSchemas.ask_user.parse(raw);
     const r = agentReply(question, tool);

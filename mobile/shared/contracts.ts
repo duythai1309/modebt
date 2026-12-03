@@ -493,6 +493,7 @@ export type AgentToolName =
   | "search_entries" | "get_profit" | "get_aging" | "rank_parties" | "compare_periods" | "cashflow_forecast"
   | "run_skill" | "load_skill" | "propose_plan"
   | "ask_user"                                                          // vòng 16: hỏi lại kèm lựa chọn
+  | "momo_products"                                                     // gợi ý sản phẩm MoMo như Moni
   // ghi (chỉ đề xuất)
   | "record_entry" | "create_promise" | "draft_reminder" | "create_party" | "update_cash" | "void_entry";
 

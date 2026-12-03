@@ -1,5 +1,5 @@
 import { AGENT_PERSONA, verifiedWording } from "./persona";
-import { chipReply, guardReply, safetyReply, withTone } from "./moni-tone";
+import { chipReply, guardReply, safetyReply, transferReply, withTone } from "./moni-tone";
 import { loadSkill, skillTools } from "./skills";
 import { mockSkill, round14Intent } from "@/lib/core/skills";
 import type { PromptSkillName } from "@/lib/contracts";
@@ -37,7 +37,7 @@ export async function runAgent(
   const text = req.messages.at(-1)?.text ?? "";
   const safe =
     req.messages.at(-1)?.role === "user"
-      ? (safetyReply(text) ?? guardReply(text) ?? chipReply(text))
+      ? (safetyReply(text) ?? transferReply(text) ?? guardReply(text) ?? chipReply(text))
       : null;
   if (safe) return Object.assign(safe, { modelCalls: 0 });
   const r = await answerAgent(req, ctx, ai);
@@ -112,7 +112,7 @@ async function answerAgent(
     (intent
       ? executeAgentTool(intent, {}, req, ctx, ledger)
       : agentReply("Bạn muốn tra sổ hay ghi giao dịch?"));
-  if (!ai || (ledger.viewer && intent && writeNames.has(intent)))
+  if (!ai || intent === "momo_products" || (ledger.viewer && intent && writeNames.has(intent)))
     return Object.assign(await fallback(), { modelCalls });
   // Round 15 voice fast path: a spoken write that the deterministic parser already turns into
   // ONE complete entry (existing party resolved, amount, kind) needs no model call.
@@ -259,6 +259,13 @@ async function answerAgent(
           ...new Set([...answer.toolsUsed, ...response.toolsUsed]),
         ];
       }
+      // MoMo product suggestions are already written in Moni's numbered format with the
+      // required caveats; the model must not shorten or reword them.
+      if (
+        call.function.name === "momo_products" ||
+        (call.function.name === "get_cash" && intent === "get_cash" && !answer.cards.some((c) => c.type !== "totals"))
+      )
+        break;
       // The client renders amounts and actions from the executor, never free-form model output.
       messages.push(message, {
         role: "tool",
