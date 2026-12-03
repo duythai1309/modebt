@@ -369,3 +369,19 @@ it("offers ask_user to viewers too (it changes nothing)", () => {
     true,
   );
 });
+
+it("Moni-style replies (bullets, quoted quip, OTP warning) pass the wording guard", () => {
+  expect(AGENT_PERSONA).toContain("Bạn nên:");
+  expect(AGENT_PERSONA).toContain("không dùng markdown");
+  const data = [{ name: "Quán cà phê Góc Phố", balance: 330000, missed: 2, count: 3 }];
+  const list =
+    "Hiện có 3 khách chưa thanh toán:\n• Nhiều nhất: Quán cà phê Góc Phố 330.000đ\n• Đã lỡ hẹn: 2 lần\nTiền đang “đi dạo” ở nhà khách hơi lâu rồi đấy. Bạn nhắc khéo một tiếng nhé.";
+  expect(verifiedWording(list, data)).toBe(list);
+  // Money + emoji is still refused; comfort without money keeps its emoji.
+  expect(verifiedWording(list + " 😅", data)).toBeNull();
+  const comfort = "Ôm bạn một cái 🤍 Bán ế một hôm không có nghĩa là bạn bán dở đâu.";
+  expect(verifiedWording(comfort, [])).toBe(comfort);
+  const otp =
+    "Bạn đừng đọc mã OTP cho ai nhé, kể cả người xưng là nhân viên ngân hàng hay ví điện tử.";
+  expect(verifiedWording(otp, [])).toBe(otp);
+});
