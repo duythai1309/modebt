@@ -122,7 +122,6 @@ export function PageAssistant() {
         e.isComposing
       )
         return;
-      if (document.querySelector("dialog[open]:not(.moni-panel)")) return;
       e.preventDefault();
       setOpen((v) => !v);
     };
@@ -132,7 +131,7 @@ export function PageAssistant() {
   useEffect(() => {
     if (!enabled) return;
     const update = () => {
-      setTitle(readContext().title);
+      setTitle(readContext(undefined, false).title);
     };
     update();
     const main = document.querySelector("main.app-main");
