@@ -186,6 +186,8 @@ export class AgentSession {
   private conversation?: string;
   private resetAt?: string;
   private syncAgain = false;
+  /** When this device last finished a server history sync (ms); a recent one lets reopening show the cache at once. */
+  private syncedAt = 0;
   /** Reset mark not yet stored on the server (kept until an append succeeds). */
   private mark?: HistoryTurn;
   constructor(private deps: Dependencies) {}
@@ -233,6 +235,7 @@ export class AgentSession {
             if (typeof data.since === "number" && data.since > 0) this.since = data.since;
             if (typeof data.conversation === "string") this.conversation = data.conversation;
             this.resetAt = data.resetAt;
+            if (typeof data.syncedAt === "number") this.syncedAt = data.syncedAt;
             if (data.pendingReset && isResetMark(data.pendingReset) && data.pendingReset.role === "assistant")
               this.mark = data.pendingReset;
             this.remoteIds = new Set(Array.isArray(data.remoteIds) ? data.remoteIds : []);
@@ -291,7 +294,10 @@ export class AgentSession {
           }
         }
         this.loaded = true;
-        this.publish({ turns, actions, busy: false, hydrating: !!this.deps.getHistory, error: null });
+        // Reopened soon after a sync (tab switch, app switch): show the cached conversation at once and
+        // let the server sync merge in behind it. An older cache stays masked until the sync arrives, so a
+        // "Trò chuyện mới" made on another device meanwhile never flashes the old conversation.
+        this.publish({ turns, actions, busy: false, hydrating: !!this.deps.getHistory && !(turns.length && this.recentlySynced()), error: null });
         if (this.deps.getHistory) await this.syncHistory();
         if (gen === this.generation) this.publish({ hydrating: false });
         return gen === this.generation;
@@ -427,6 +433,7 @@ export class AgentSession {
                 : { error: undefined }),
           };
         }
+        this.syncedAt = this.deps.now?.() ?? Date.now();
         this.publish({ turns, actions, error: null });
         this.persist();
         await this.writes;
@@ -455,6 +462,10 @@ export class AgentSession {
     this.syncing = syncing;
     return syncing!;
   };
+  private recentlySynced() {
+    const age = (this.deps.now?.() ?? Date.now()) - this.syncedAt;
+    return this.syncedAt > 0 && age >= 0 && age < RECENT_SYNC_MS;
+  }
   /** Turns of the current conversation only (after the last "Trò chuyện mới"), no marks. */
   private current(turns: AgentTurn[]) {
     return turns.filter((t) => !isResetMark(t) && (t.role === "user" || !!t.response.reply.trim()) && (
@@ -487,6 +498,7 @@ export class AgentSession {
       pendingReset: this.mark,
       remoteIds: [...this.remoteIds].slice(-200),
       since: this.since || undefined,
+      syncedAt: this.syncedAt || undefined,
       // Picker data URLs may exceed localStorage quotas; blob/cache URIs are not
       // durable across reloads. Keep the preview in memory, persist the conversation.
       turns: durable.map((t) =>
@@ -891,14 +903,19 @@ export function historyText(r: AgentResponse): string {
   return parts.join("\n");
 }
 
+/** Reopening within this window of the last sync shows the cached conversation without waiting. */
+export const RECENT_SYNC_MS = 30 * 60 * 1000;
 const isResetMark = (t: { id: string }) => t.id.startsWith("reset-");
 const stamp = (t: { createdAt?: string }) => Date.parse(t.createdAt ?? "") || 0;
 
 // Identity/loading changes must never expose another account's cached turns or show AI thinking.
+// (`ready` is false until the signed-in account is known; the cache key is per account.)
 export function visibleAgentState(state: AgentSnapshot, ready: boolean) {
   return {
     turns: !ready || state.hydrating ? [] : state.turns.filter((t) =>
       !isResetMark(t) && (t.role === "user" || !!t.response.reply.trim())),
+    /** Account or history still loading with nothing to show yet: render a placeholder, not the welcome screen. */
+    loading: !ready || state.hydrating === true,
     busy: ready && state.busy,
     thinking: ready && state.thinking === true,
   };

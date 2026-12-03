@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { AgentSession, agentStorageKey, type AgentTurn } from "./agent-session";
+import { AgentSession, RECENT_SYNC_MS, agentStorageKey, visibleAgentState, type AgentTurn } from "./agent-session";
 import type {
   AgentResponse,
   ConfirmResult,
@@ -734,12 +734,14 @@ it("hydration masks old cache until the server reset arrives, then reveals only 
   const other = new AgentSession({ ...fixture().deps, ...server, key: "reset-other" });
   await other.load(); other.reset(); await other.syncHistory();
   let release!: () => void;
-  const b = new AgentSession({ ...f.deps, key: "hydrate-old", ...server, getHistory: async () => {
+  // Reopened more than RECENT_SYNC_MS after this device last synced: the cache stays masked.
+  const later = () => f.deps.now() + RECENT_SYNC_MS + 1;
+  const b = new AgentSession({ ...f.deps, now: later, key: "hydrate-old", ...server, getHistory: async () => {
     await new Promise<void>((r) => { release = r; }); return server.getHistory();
   } });
   const loading = b.load();
   await vi.waitFor(() => expect(release).toBeTypeOf("function"));
-  expect(visibleAgentState(b.getSnapshot(), true)).toEqual({ turns: [], busy: false, thinking: false });
+  expect(visibleAgentState(b.getSnapshot(), true)).toEqual({ turns: [], busy: false, thinking: false, loading: true });
   release(); await loading;
   expect(b.getSnapshot().hydrating).toBe(false);
   expect(b.getSnapshot().turns).toEqual([]);
@@ -749,7 +751,7 @@ it("account loading and blank/reset assistant turns never become an old bubble o
   const { visibleAgentState } = await import("./agent-session");
   const f = fixture();
   const state = { turns: [oldTurn("old-account", "Riêng tư", "2026-12-01T00:00:00Z")], busy: true, thinking: true, error: null, actions: {} };
-  expect(visibleAgentState(state, false)).toEqual({ turns: [], busy: false, thinking: false });
+  expect(visibleAgentState(state, false)).toEqual({ turns: [], busy: false, thinking: false, loading: true });
   const empty = { id: "empty", role: "assistant" as const, response: { ...f.response, reply: " ", actions: [] } };
   expect(visibleAgentState({ ...state, busy: false, turns: [empty, { ...empty, id: "reset-hidden" }] }, true).turns).toEqual([]);
   expect(agentStorageKey("shop", undefined, "user-a")).not.toBe(agentStorageKey("shop", undefined, "user-b"));
@@ -774,4 +776,66 @@ it("a remote reset arriving through an earlier sync invalidates a pending respon
   finishAi(f.response); await sending;
   expect(a.getSnapshot().turns).toEqual([]);
   expect(a.getSnapshot().thinking).toBe(false);
+});
+
+it("reopening soon after a sync shows the cached conversation at once while history syncs in the background", async () => {
+  const f = fixture();
+  const first = new AgentSession({ ...f.deps, getHistory: async () => ({ turns: [], actions: {}, nextCursor: null }), appendHistory: async () => ({ ok: true as const }) });
+  await first.load();
+  await first.send("Tuần này cần trả bao nhiêu?");
+  await first.syncHistory();
+  await vi.waitFor(() => expect(JSON.parse(f.memory.get(f.deps.key)!).turns).toHaveLength(2));
+  first.dispose();
+  let release!: () => void;
+  const s = new AgentSession({
+    ...f.deps,
+    getHistory: () => new Promise((resolve) => { release = () => resolve({ turns: [], actions: {}, nextCursor: null }); }),
+    appendHistory: async () => ({ ok: true as const }),
+  });
+  const loading = s.load();
+  await vi.waitFor(() => expect(release).toBeDefined());
+  expect(visibleAgentState(s.getSnapshot(), true).turns).toHaveLength(2);
+  expect(visibleAgentState(s.getSnapshot(), true).loading).toBe(false);
+  release();
+  await loading;
+  expect(visibleAgentState(s.getSnapshot(), true).turns).toHaveLength(2);
+});
+
+it("an empty cache stays loading (no welcome flash) until history arrives", async () => {
+  const f = fixture();
+  let release!: () => void;
+  const s = new AgentSession({
+    ...f.deps,
+    getHistory: () => new Promise((resolve) => { release = () => resolve({ turns: [], actions: {}, nextCursor: null }); }),
+    appendHistory: async () => ({ ok: true as const }),
+  });
+  const loading = s.load();
+  await vi.waitFor(() => expect(release).toBeDefined());
+  expect(visibleAgentState(s.getSnapshot(), true).loading).toBe(true);
+  expect(visibleAgentState(s.getSnapshot(), false).loading).toBe(true);
+  release();
+  await loading;
+  expect(visibleAgentState(s.getSnapshot(), true).loading).toBe(false);
+});
+
+it("reopening long after the last sync keeps the cache masked until history arrives", async () => {
+  const f = fixture();
+  const first = new AgentSession({ ...f.deps, getHistory: async () => ({ turns: [], actions: {}, nextCursor: null }), appendHistory: async () => ({ ok: true as const }) });
+  await first.load();
+  await first.send("Hôm qua hỏi gì?");
+  await first.syncHistory();
+  first.dispose();
+  let release!: () => void;
+  const s = new AgentSession({
+    ...f.deps,
+    now: () => f.deps.now() + RECENT_SYNC_MS + 1,
+    getHistory: () => new Promise((resolve) => { release = () => resolve({ turns: [], actions: {}, nextCursor: null }); }),
+    appendHistory: async () => ({ ok: true as const }),
+  });
+  const loading = s.load();
+  await vi.waitFor(() => expect(release).toBeDefined());
+  expect(visibleAgentState(s.getSnapshot(), true).turns).toHaveLength(0);
+  expect(visibleAgentState(s.getSnapshot(), true).loading).toBe(true);
+  release();
+  await loading;
 });

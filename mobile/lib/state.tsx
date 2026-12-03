@@ -27,6 +27,7 @@ import {
   subscribeIdentity,
 } from "./client";
 import { supabase } from "./session";
+import { rememberAgentScope } from "./agent-scope";
 import { today } from "./format";
 import { draftFromParsed, emptyDraft, type Draft, roleForKind } from "./draft";
 export { emptyDraft, type Draft } from "./draft";
@@ -109,6 +110,12 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         todayPromises,
         me: membership.me,
       });
+      if (userId)
+        void rememberAgentScope(userId, {
+          shop: shop.id,
+          userId: membership.me.userId,
+          role: membership.me.role,
+        });
     } catch (e) {
       if (current !== revision.current) return;
       setError(e instanceof Error ? e.message : "Chưa tải được sổ.");

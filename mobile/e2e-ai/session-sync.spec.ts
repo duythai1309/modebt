@@ -176,6 +176,9 @@ test("reopening a stale local cache waits for sync without flashing the old conv
         if ([...document.querySelectorAll('[data-testid="ai-user-turn"]')].some(el => el.textContent?.includes("Hôm nay ai hẹn trả?"))) w.oldFlashed = true;
       }).observe(document, { childList: true, subtree: true });
     });
+    // This device last synced over 30 minutes ago, so its cache must wait for the server.
+    await a.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.startsWith("modebt:agent:")) {
+      const v = JSON.parse(localStorage.getItem(k)!); v.syncedAt = Date.now() - 31 * 60 * 1000; localStorage.setItem(k, JSON.stringify(v)); } });
     const before = state.gets; await a.reload();
     await expect.poll(() => state.gets).toBeGreaterThan(before);
     await expect(users(a)).toHaveCount(0); await expect(a.getByTestId("ai-thinking")).toHaveCount(0);
@@ -183,6 +186,22 @@ test("reopening a stale local cache waits for sync without flashing the old conv
     await expect(input(a)).toBeVisible(); await expect(users(a)).toHaveCount(0);
     expect(await a.evaluate(() => (window as unknown as { oldFlashed: boolean }).oldFlashed)).toBe(false);
     await expect(a.getByTestId("ai-reply")).toHaveCount(0);
+  } finally { await w.close(); }
+});
+
+test("reopening soon after a sync shows the conversation at once, before the server answers", async ({ browser }) => {
+  const w = await world(browser), [{ page: a, state }] = w.devices;
+  try {
+    await ask(a, "Hôm nay ai hẹn trả?");
+    await expect.poll(() => a.evaluate(() => Object.keys(localStorage).some(k => k.startsWith("modebt:agent:") && !!JSON.parse(localStorage.getItem(k)!).syncedAt))).toBe(true);
+    let release!: () => void;
+    state.hold = new Promise<void>(r => { release = r; });
+    const before = state.gets; await a.reload();
+    await expect.poll(() => state.gets).toBeGreaterThan(before);
+    await expect(users(a)).toHaveCount(1);
+    await expect(a.getByTestId("ai-thinking")).toHaveCount(0);
+    release(); state.hold = undefined;
+    await expect(users(a)).toHaveCount(1);
   } finally { await w.close(); }
 });
 

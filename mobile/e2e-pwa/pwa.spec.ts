@@ -240,3 +240,38 @@ test("web microphone records a real MediaRecorder blob and transcribes it", asyn
   await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
   expect(backend.transcribed()).toBe(true);
 });
+
+test("reopening /ai shows the saved conversation before the ledger finishes loading", async ({
+  page,
+}) => {
+  await fakeBackend(page);
+  await page.goto("/ai");
+  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  const box = page.getByRole("textbox", { name: "Nhập yêu cầu cho trợ lý" });
+  await box.fill("Tuần này cần trả bao nhiêu?");
+  await box.press("Enter");
+  await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
+  // The account's shop and a recent history sync are remembered on this device.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(localStorage).some((k) => k.startsWith("modebt:agent:scope:")) &&
+        Object.keys(localStorage).some((k) => k.startsWith("modebt:agent:2") && !!JSON.parse(localStorage.getItem(k)!).syncedAt),
+      ),
+    )
+    .toBe(true);
+  // Reopen with the ledger and history requests stalled: the conversation must already be on screen.
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  for (const path of ["**/api/shop", "**/api/members", "**/api/ai/history**"])
+    await page.route(path, async (route) => {
+      await held;
+      await route.fallback();
+    });
+  await page.reload();
+  await expect(page.getByText("Tuần này cần trả bao nhiêu?")).toBeVisible();
+  await expect(page.getByText("Mình đã tra sổ thử PWA.")).toBeVisible();
+  release();
+  await expect(page.getByText(/Sổ thử PWA/)).toBeVisible();
+  await expect(page.getByText("Tuần này cần trả bao nhiêu?")).toBeVisible();
+});

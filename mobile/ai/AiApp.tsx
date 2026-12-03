@@ -11,6 +11,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  ActivityIndicator,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -194,7 +195,14 @@ export function AiApp() {
                 list.current?.scrollToEnd({ animated: true });
             }}
           >
-            {agent.turns.length === 0 ? (
+            {agent.turns.length === 0 && agent.loading ? (
+              <View
+                accessibilityLabel="Đang mở hội thoại"
+                style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 80 }}
+              >
+                <ActivityIndicator color={A.brand} />
+              </View>
+            ) : agent.turns.length === 0 ? (
               <Welcome
                 wide={wide}
                 onVoice={() => void startVoice()}
