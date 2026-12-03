@@ -82,10 +82,10 @@ export async function apiToken(force = false) {
     : null;
   const next = chooseIdentity(cookie, local);
   setIdentity(next);
-  if (!next)
-    throw new Error(
-      "Bạn đăng nhập để mở sổ, hoặc chọn dùng sổ tạm trên máy này.",
-    );
+  if (!next) throw new Error(NEED_LOGIN);
   return next.source === "cookie" ? "" : await token();
 }
+/** First visit on this device: not a failure, the app shows the "vào sổ" screen. */
+export const NEED_LOGIN =
+  "Bạn đăng nhập để mở sổ, hoặc chọn dùng sổ tạm trên máy này.";
 export const api = MOCK ? mock : createApi(API_URL, apiToken);

@@ -36,11 +36,18 @@ export function fallbackParse(text: string, now = new Date()): ParsedEntry {
       (["no", "lay", "mua", "tra", "gui", "chuyen", "thanh"].includes(w) &&
         (w !== "tra" || /^(tra|trả)$/i.test(words[i]))),
   );
-  const kind = /\b(tra|da tra|gui tien|chuyen khoan|thanh toan)\b/.test(
-    normalizeVi(words.slice(Math.max(0, index)).join(" ")),
-  )
-    ? "payment"
-    : "credit";
+  // The first verb decides the direction: "Ngọc lấy 2 thùng mì 250k, cuối tuần trả" is a
+  // credit sale; the trailing "trả" is only the promised pay-back time.
+  const verb = index >= 0 ? normalized[index] : "";
+  const kind =
+    ["lay", "mua", "no"].includes(verb) &&
+    !/\bda (tra|thanh toan|gui|chuyen)\b/.test(normalizedText)
+      ? "credit"
+      : /\b(tra|da tra|gui tien|chuyen khoan|thanh toan)\b/.test(
+            normalizeVi(words.slice(Math.max(0, index)).join(" ")),
+          )
+        ? "payment"
+        : "credit";
   return {
     customerName: index > 0 ? words.slice(0, index).join(" ") : null,
     kind,

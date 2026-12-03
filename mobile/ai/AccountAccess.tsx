@@ -16,6 +16,7 @@ import {
   subscribeIdentity,
   API_URL,
   MOCK,
+  NEED_LOGIN,
 } from "../lib/client";
 import { useLedger } from "../lib/state";
 import { supabase, ensureSession, peekSession } from "../lib/session";
@@ -109,9 +110,7 @@ function LoginContent({ onDone }: { onDone: () => void }) {
         Nhập cùng một số điện thoại trên điện thoại và máy tính để xem chung sổ
         và lịch sử trò chuyện.
       </T>
-      {current ? (
-        <T>Đang dùng sổ của số {formatPhone(current)}.</T>
-      ) : null}
+      {current ? <T>Đang dùng sổ của số {formatPhone(current)}.</T> : null}
       <T>Số điện thoại</T>
       <TextInput
         accessibilityLabel="Số điện thoại"
@@ -208,7 +207,14 @@ export function AccountAccess({ required = false }: { required?: boolean }) {
           justifyContent: "center",
         }}
       >
-        {error ? (
+        {error === NEED_LOGIN ? (
+          <T
+            weight="bold"
+            style={{ fontSize: 26, lineHeight: 32, marginBottom: 16 }}
+          >
+            Chào bạn, mở sổ để bắt đầu
+          </T>
+        ) : error ? (
           <>
             <T
               accessibilityRole="alert"
@@ -277,7 +283,8 @@ export function AccountAccess({ required = false }: { required?: boolean }) {
           >
             <T weight="bold">Đang dùng sổ: {data?.shop.name}</T>
             <T style={{ color: A.muted }}>
-              Nếu số đã có sổ, bạn sẽ mở sổ của số đó; sổ tạm trên máy này không tự gộp vào.
+              Nếu số đã có sổ, bạn sẽ mở sổ của số đó; sổ tạm trên máy này không
+              tự gộp vào.
             </T>
             <LoginContent onDone={() => setOpen(false)} />
             <Pressable

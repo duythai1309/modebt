@@ -132,3 +132,19 @@ it("does not guess a partner from one generic shared word", async () => {
   );
   expect(r.candidates).toEqual([]);
 });
+
+it("keeps a credit sale when the sentence ends with the pay-back time", () => {
+  const credit = [
+    "Chị Ngọc lấy 2 thùng mì 250 nghìn, cuối tuần trả",
+    "Chị Lan mua 2 thùng bia 300k mai trả",
+    "Anh Hải nợ 150k hẹn thứ 7 trả",
+  ];
+  for (const t of credit) expect(fallbackParse(t).kind, t).toBe("credit");
+  const payment = [
+    "Chị Ngọc trả 250 nghìn",
+    "Chị Ngọc đã trả 100k",
+    "Anh Hải chuyển khoản 200k",
+    "Chị Lan lấy hàng hôm trước, hôm nay đã trả 300k",
+  ];
+  for (const t of payment) expect(fallbackParse(t).kind, t).toBe("payment");
+});

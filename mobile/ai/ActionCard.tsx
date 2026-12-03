@@ -65,6 +65,11 @@ export function ActionCard({
       (action.entry?.kind === "credit" || action.entry?.kind === "purchase"));
   const needsParty =
     action.candidates.length > 0 && !e.partyId && !e.createParty;
+  // "Chọn đúng đối tác" hints are done once a party (or "tạo mới") is picked.
+  const warnings =
+    e.partyId || e.createParty
+      ? action.warnings.filter((w) => !/chọn/iu.test(w))
+      : action.warnings;
   const [editingAmount, setEditingAmount] = useState(false);
   const unavailable = ["expired", "unavailable"].includes(state.status);
   const locked =
@@ -376,7 +381,7 @@ export function ActionCard({
           </View>
         )}
 
-        {action.warnings.length > 0 && (
+        {warnings.length > 0 && (
           <View
             style={{
               backgroundColor: A.warnSoft,
@@ -385,7 +390,7 @@ export function ActionCard({
               gap: 4,
             }}
           >
-            {action.warnings.map((w) => (
+            {warnings.map((w) => (
               <View key={w} style={{ flexDirection: "row", gap: 6 }}>
                 <AlertTriangle
                   size={16}
