@@ -33,7 +33,7 @@ async function noOverflow(page: Page) {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
-async function entry(page: Page) {
+async function entry(page: Page, kind = "Khách mua chịu") {
   const menu = page.locator(".compact-menu");
   if (await menu.isVisible()) {
     if (!(await menu.evaluate((e) => (e as HTMLDetailsElement).open)))
@@ -45,6 +45,10 @@ async function entry(page: Page) {
       .getByRole("button", { name: /Ghi khoản mới/ })
       .click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: new RegExp("^" + kind) })
+    .click();
 }
 async function selectDay(page: Page, date: string) {
   await page.locator(`.ov-day[data-date="${date}"]`).click();
@@ -65,7 +69,9 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
   for (const width of widths) {
     await page.setViewportSize({ width, height: isMobile ? 844 : 1000 });
     const primary = page.getByRole("group", { name: "Tiền của tiệm" });
-    const secondary = page.getByRole("group", { name: "Các khoản sắp trả và trễ hẹn" });
+    const secondary = page.getByRole("group", {
+      name: "Các khoản sắp trả và trễ hẹn",
+    });
     await expect(primary.locator(".ov-kpi")).toHaveCount(3);
     await expect(primary.locator(".ov-kpi-label")).toHaveText([
       "Tiền vốn của tiệm",
@@ -126,8 +132,11 @@ test("A1/A2: labels change while entry kinds, shorthand and voice review still w
   await entry(page);
   const sheet = page.getByRole("dialog");
   await expect(
-    sheet.getByRole("group", { name: "Loại giao dịch" }).getByRole("button"),
-  ).toHaveText(["Khách mua chịu", "Khách trả nợ", "Nhập hàng trả sau"]);
+    sheet.getByRole("heading", { name: "Khách mua chịu", exact: true }),
+  ).toBeVisible();
+  await expect(
+    sheet.getByRole("group", { name: "Loại giao dịch" }),
+  ).toHaveCount(0);
   await expect(sheet).not.toContainText(/Gõ.*85k.*cũng hiểu/i);
   await sheet
     .getByLabel("Chọn khách", { exact: true })
@@ -142,43 +151,32 @@ test("A1/A2: labels change while entry kinds, shorthand and voice review still w
     path: `${screens}/a1-a2-after-${page.viewportSize()!.width}.png`,
     animations: "disabled",
   });
-  await sheet
-    .getByRole("button", { name: "Khách trả nợ", exact: true })
-    .click();
-  await expect(sheet.getByTestId("entry-preview")).toHaveText("-15.000đ");
-  await sheet
-    .getByRole("button", { name: "Nhập hàng trả sau", exact: true })
-    .click();
+  await page.keyboard.press("Escape");
+  await entry(page, "Khách trả nợ");
+  await expect(
+    sheet.getByRole("heading", { name: "Khách trả nợ", exact: true }),
+  ).toBeVisible();
+  await expect(sheet.getByText("Hạn trả", { exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await entry(page, "Nhập hàng trả sau");
   await expect(sheet.getByLabel("Chọn nhà cung cấp")).toBeVisible();
   await expect(sheet.getByText("Hạn trả", { exact: true })).toBeVisible();
   await sheet.getByRole("button", { name: "Nói thay gõ", exact: true }).click();
   await sheet
     .getByLabel("Lời ghi nhanh")
-    .fill("Quán cơm Bình Dân lấy hàng 85k");
+    .fill("nhập Đại lý nước giải khát Thành Công 85k");
   await sheet
     .getByRole("button", { name: "Kiểm tra khoản ghi", exact: true })
     .click();
-  const confirmation = sheet.getByTestId("voice-confirmation");
-  await expect(confirmation).toBeVisible();
-  const kind = confirmation.getByLabel("Loại giao dịch");
-  await expect(kind.locator('option[value="payment"]')).toHaveText(
-    "Khách trả nợ",
+  await expect(sheet.getByTestId("entry-voice-review")).toBeVisible();
+  await expect(sheet.getByTestId("quick-entry-sheet")).toHaveAttribute(
+    "data-entry-kind",
+    "purchase",
   );
-  await expect(kind.locator('option[value="purchase"]')).toHaveText(
-    "Nhập hàng trả sau",
+  await expect(sheet.getByLabel("Số tiền", { exact: true })).toHaveValue(
+    "85.000",
   );
-  await kind.selectOption("purchase");
-  await expect(kind).toHaveValue("purchase");
-  await expect(confirmation.getByLabel("Hạn trả")).toBeVisible();
-  await kind.selectOption("payment");
-  await expect(kind).toHaveValue("payment");
-  await expect(confirmation.getByLabel("Hạn trả")).toHaveCount(0);
-  await expect(confirmation).not.toContainText(/Gõ.*85k.*cũng hiểu/i);
   await noOverflow(page);
-  await sheet.screenshot({
-    path: `${screens}/a1-voice-after-${page.viewportSize()!.width}.png`,
-    animations: "disabled",
-  });
 });
 
 test("A4: day details spell out amounts and lateness, completed receipts disappear", async ({
@@ -205,8 +203,8 @@ test("A4: day details spell out amounts and lateness, completed receipts disappe
     .click();
   const sheet = page.getByRole("dialog");
   await expect(
-    sheet.getByRole("button", { name: "Khách trả nợ", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    sheet.getByRole("heading", { name: "Khách trả nợ", exact: true }),
+  ).toBeVisible();
   await sheet.getByLabel("Số tiền", { exact: true }).fill("70k");
   await sheet.getByTestId("entry-save").click();
   await expect(panel.locator(".ov-events li")).toHaveCount(0);
@@ -244,11 +242,8 @@ test("A4: day details spell out amounts and lateness, completed receipts disappe
 test("A4: overdue supplier payments say how late and disappear after recording payment", async ({
   page,
 }) => {
-  await entry(page);
+  await entry(page, "Nhập hàng trả sau");
   let sheet = page.getByRole("dialog");
-  await sheet
-    .getByRole("button", { name: "Nhập hàng trả sau", exact: true })
-    .click();
   await sheet
     .getByLabel("Chọn nhà cung cấp")
     .selectOption("00000000-0000-4000-8000-000000000008");
@@ -282,8 +277,8 @@ test("A4: overdue supplier payments say how late and disappear after recording p
     .click();
   sheet = page.getByRole("dialog");
   await expect(
-    sheet.getByRole("button", { name: "Đã trả nhà cung cấp", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    sheet.getByRole("heading", { name: "Đã trả nhà cung cấp", exact: true }),
+  ).toBeVisible();
   await sheet.getByLabel("Số tiền", { exact: true }).fill("120k");
   await sheet.getByTestId("entry-save").click();
   await expect(panel.locator(".ov-events li")).toHaveCount(0);

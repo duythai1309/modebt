@@ -1,0 +1,109 @@
+.entry-screen {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.entry-screen .entry-voice-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 16px;
+  background: var(--brand-tint, #fdf2f8);
+  color: var(--brand, #a50064);
+  border: 1px solid #d8abc5;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 14px;
+}
+.entry-screen .entry-voice-toggle:hover {
+  background: #fae5f0;
+}
+.entry-heard {
+  display: grid;
+  gap: 8px;
+  background: #fdf6fa;
+  border: 1px solid #ead5e2;
+  border-radius: 12px;
+  padding: 12px;
+}
+.entry-heard p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.entry-shortcut {
+  margin: 0;
+  font-size: 15px;
+  color: #51454e;
+}
+.entry-choices {
+  display: grid;
+  gap: 12px;
+}
+.entry-choices > button {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+  min-height: 88px;
+  padding: 16px;
+  text-align: left;
+  white-space: normal;
+  border-radius: 14px;
+}
+.entry-choices strong {
+  font-size: 18px;
+  color: var(--brand, #a50064);
+}
+.entry-choices span {
+  font-size: 16px;
+  color: #51454e;
+  line-height: 1.5;
+}
+.entry-choices > button:focus-visible {
+  outline: 3px solid var(--brand, #a50064);
+  outline-offset: 2px;
+}
+
+.entry-party-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.entry-party-summary p {
+  margin: 0;
+  line-height: 1.5;
+}
+.entry-party-summary button {
+  flex-shrink: 0;
+  padding: 8px;
+}
+.entry-screen .money-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.entry-screen .money-chips button {
+  min-width: 0;
+  padding: 8px;
+}
+
+@media (max-width: 600px) {
+  .sheet .entry-screen > form {
+    gap: 12px;
+  }
+  .entry-screen .entry-due-choices {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .entry-screen .entry-due-choices button {
+    padding: 8px 4px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .entry-screen .entry-shortcut {
+    display: none;
+  }
+}

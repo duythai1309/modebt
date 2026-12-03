@@ -22,7 +22,7 @@ import { api } from "@/lib/client/api";
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const publicPage = path.startsWith("/s/");
-  const { openEntry, canWrite } = useLedgerActions();
+  const { openQuick, canWrite } = useLedgerActions();
   const shop = useLedgerLoad(
     useCallback(
       () => (publicPage ? Promise.resolve(null) : api.getShop()),
@@ -59,7 +59,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         return;
       if (e.key.toLowerCase() === "n") {
         e.preventDefault();
-        openEntry("credit");
+        openQuick();
       }
       if (e.key === "/") {
         const field = document.querySelector<HTMLInputElement>(
@@ -73,7 +73,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [openEntry]);
+  }, [openQuick]);
   const active = (href: string) =>
     href === "/so" ? path === "/so" : path.startsWith(href);
   // Trang chính là Trợ lý AI (/ai, app Expo xuất tĩnh — mở bằng thẻ <a>, không qua router Next).
@@ -95,7 +95,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             onClick={() => {
               setMenu(false);
               if (search.current) search.current.open = false;
-              openEntry("credit");
+              openQuick();
             }}
           >
             <Plus size={18} aria-hidden="true" />

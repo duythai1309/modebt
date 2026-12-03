@@ -1,12 +1,20 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Sparkles } from "lucide-react";
 import type { ParseEntryResponse } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { useSpeech } from "@/components/voice/useSpeech";
 import { ConfirmParsed } from "@/components/voice/ConfirmParsed";
-export function QuickEntry({ onDone }: { onDone?: () => void }) {
+export function QuickEntry({
+  onDone,
+  onParsed,
+  example = "Quán cơm Bình Dân lấy 2 gói mì 85k",
+}: {
+  example?: string;
+  onDone?: () => void;
+  onParsed?: (result: ParseEntryResponse, transcript: string) => string | void;
+}) {
   const { notify } = useLedgerActions();
   const [text, setText] = useState<string | null>(null);
   const [result, setResult] = useState<ParseEntryResponse>();
@@ -15,6 +23,12 @@ export function QuickEntry({ onDone }: { onDone?: () => void }) {
   const [error, setError] = useState("");
   const request = useRef(0);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  useEffect(
+    () => () => {
+      request.current++;
+    },
+    [],
+  );
   async function parse(sentence: string) {
     const version = ++request.current;
     setHeard(sentence);
@@ -22,7 +36,12 @@ export function QuickEntry({ onDone }: { onDone?: () => void }) {
     setError("");
     try {
       const r = await api.parseEntry(sentence);
-      if (version === request.current) setResult(r);
+      if (version === request.current) {
+        if (onParsed) {
+          const message = onParsed(r, sentence);
+          if (message) setError(message);
+        } else setResult(r);
+      }
     } catch (e) {
       if (version === request.current) setError((e as Error).message);
     } finally {
@@ -75,8 +94,7 @@ export function QuickEntry({ onDone }: { onDone?: () => void }) {
             : "Nói một câu, ghi một khoản."}
       </h3>
       <p className="muted">
-        Ví dụ: “Quán cơm Bình Dân lấy 2 gói mì 85k”. Bạn luôn được kiểm tra
-        trước khi lưu.
+        Ví dụ: “{example}”. Bạn luôn được kiểm tra trước khi lưu.
       </p>
       <form
         className="stack"
@@ -93,7 +111,7 @@ export function QuickEntry({ onDone }: { onDone?: () => void }) {
             aria-label="Lời ghi nhanh"
             rows={3}
             maxLength={500}
-            placeholder="Quán cơm Bình Dân lấy hàng 85k"
+            placeholder={example}
             value={current}
             onChange={(e) => setText(e.target.value)}
           />

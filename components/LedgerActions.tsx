@@ -7,6 +7,7 @@ import { round3 } from "@/lib/client/round3";
 import { api } from "@/lib/client/api";
 import { formatVnd } from "@/lib/core/format";
 import { EntrySheet } from "./customer/EntrySheet";
+import { EntryChooser } from "./customer/EntryChooser";
 
 export function LedgerActionsProvider({
   children,
@@ -20,6 +21,7 @@ export function LedgerActionsProvider({
       .then((m) => setCanWrite(m.me.role !== "viewer"))
       .catch(() => setCanWrite(false));
   }, []);
+  const [choosing, setChoosing] = useState(false);
   const [entry, setEntry] = useState<{ kind: EntryKind; id?: string }>();
   const [toast, setToast] = useState<{ entry: Entry; name?: string }>();
   const [error, setError] = useState("");
@@ -39,17 +41,33 @@ export function LedgerActionsProvider({
       value={{
         canWrite,
         openEntry: (kind, id) => {
-          if (canWrite) setEntry({ kind, id });
+          if (canWrite) {
+            setChoosing(false);
+            setEntry({ kind, id });
+          }
         },
         openQuick: () => {
-          if (canWrite) setEntry({ kind: "credit" });
+          if (canWrite) {
+            setEntry(undefined);
+            setChoosing(true);
+          }
         },
         notify,
       }}
     >
       {children}
-      {entry && (
+      {choosing && canWrite && (
+        <EntryChooser
+          onClose={() => setChoosing(false)}
+          onChoose={(kind) => {
+            setChoosing(false);
+            setEntry({ kind });
+          }}
+        />
+      )}
+      {entry && canWrite && (
         <EntrySheet
+          key={`${entry.kind}:${entry.id ?? "new"}`}
           kind={entry.kind}
           id={entry.id}
           onClose={() => setEntry(undefined)}

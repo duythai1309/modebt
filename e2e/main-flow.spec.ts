@@ -40,7 +40,7 @@ async function navigate(page: Page, label: string) {
       .getByRole("link", { name: label, exact: true })
       .click();
 }
-async function newEntry(page: Page) {
+async function newEntry(page: Page, kind = "Khách mua chịu") {
   if (await page.locator(".compact-menu").isVisible()) {
     const menu = page.locator(".compact-menu");
     if (await menu.evaluate((e) => !(e as HTMLDetailsElement).open))
@@ -52,6 +52,10 @@ async function newEntry(page: Page) {
       .getByRole("button", { name: /Ghi khoản mới/ })
       .click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: new RegExp("^" + kind) })
+    .click();
 }
 async function demo(page: Page) {
   await page.goto("/so");
@@ -112,10 +116,7 @@ async function selectParty(page: Page, id: string) {
   ).toBeVisible();
 }
 
-test("SME: ảnh chuẩn và số liệu đồng nhất", async ({
-  page,
-  isMobile,
-}) => {
+test("SME: ảnh chuẩn và số liệu đồng nhất", async ({ page, isMobile }) => {
   await page.goto("/so");
   await expect(
     page.getByRole("heading", { name: "Mở sổ cho tiệm", exact: true }),
@@ -237,10 +238,7 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   await expect(
     page.getByTestId("total-receivable").filter({ visible: true }),
   ).toHaveText("815.000đ");
-  await newEntry(page);
-  await page
-    .getByRole("button", { name: "Nhập hàng trả sau", exact: true })
-    .click();
+  await newEntry(page, "Nhập hàng trả sau");
   await page
     .getByLabel("Chọn nhà cung cấp", { exact: true })
     .selectOption(ids.supplier);
@@ -262,7 +260,9 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
       .filter({ visible: true })
       .getByRole("button", { name: /nhắc/i }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Ghi là đã trả tiền", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ghi là đã trả tiền", exact: true })
+    .click();
   await page.getByLabel("Số tiền", { exact: true }).fill("400000");
   await page.getByTestId("entry-save").filter({ visible: true }).click();
   await expect(
@@ -305,7 +305,9 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   );
   await expect(page).toHaveURL(/\/customers$/);
   await selectParty(page, ids.rice);
-  await page.getByRole("button", { name: "Gửi sổ cho khách xem", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Gửi sổ cho khách xem", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Lấy link xem sổ", exact: true })
     .click();
@@ -405,21 +407,20 @@ test("giọng nói giữ câu gốc và có thể ghi nhập hàng chịu", asyn
       FakeRecognition;
   });
   await demo(page);
-  await newEntry(page);
+  await newEntry(page, "Nhập hàng trả sau");
   await page.getByRole("button", { name: "Nói thay gõ", exact: true }).click();
   await page.getByRole("button", { name: "Nói để ghi", exact: true }).click();
   await expect(
-    page.getByTestId("voice-confirmation").filter({ visible: true }),
+    page.getByTestId("entry-voice-review").filter({ visible: true }),
   ).toContainText("nhập Đại lý nước giải khát Thành Công 600k hẹn 15 ngày");
-  await expect(page.getByLabel("Loại giao dịch", { exact: true })).toHaveValue(
+  await expect(page.getByTestId("quick-entry-sheet")).toHaveAttribute(
+    "data-entry-kind",
     "purchase",
   );
   await expect(page.getByLabel("Số tiền", { exact: true })).toHaveValue(
     "600.000",
   );
-  await page
-    .getByRole("button", { name: "Lưu giao dịch", exact: true })
-    .click();
+  await page.getByTestId("entry-save").click();
   await expect(page.locator(".toast").getByRole("status")).toContainText(
     "Đã ghi 600.000đ",
   );
