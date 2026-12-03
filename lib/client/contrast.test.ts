@@ -29,3 +29,23 @@ it("SME: chữ trên sidebar, thẻ tổng, chip và số cần trả đạt AA"
   ])
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
 });
+
+it("NCC: tiền phải trả xanh dương đạt AA trên nền trắng, nền nhạt và ô quá hạn", () => {
+  const money = readFileSync("components/sme/money.css", "utf8");
+  const tokens = Object.fromEntries(
+    [...money.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+  );
+  const resolve = (key: string): string => {
+    const value = tokens[key];
+    const ref = value.match(/^var\(--([\w-]+)\)$/);
+    return ref ? resolve(ref[1]) : value;
+  };
+  expect(resolve("money-payable")).toBe("#1d4ed8");
+  for (const [fg, bg] of [
+    [resolve("money-payable"), "#ffffff"],
+    [resolve("money-payable"), resolve("money-payable-soft")],
+    [resolve("money-payable"), resolve("money-od-soft")],
+    [resolve("money-payable-strong"), resolve("money-payable-soft")],
+    [resolve("money-od"), resolve("money-od-soft")],
+  ]) expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+});

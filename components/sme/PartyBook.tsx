@@ -12,7 +12,6 @@ import type {
   PartyRole,
   Promise_,
   Reports,
-  Weekly,
 } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
 import { round3 } from "@/lib/client/round3";
@@ -50,15 +49,16 @@ const daysSince = (iso: string | null) =>
         ),
       )
     : null;
-const compact = (v: number) => {
-  const a = Math.abs(v);
-  if (a >= 1_000_000)
-    return (a / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + "tr";
-  if (a >= 1_000) return Math.round(a / 1e3) + "k";
-  return String(a);
-};
 const pct = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 100) : 0;
+const supplierDueStatus = (date: string) => {
+  const days = dueDays(date);
+  return days < 0
+    ? `Trễ ${-days} ngày`
+    : days === 0
+      ? "Đến hạn hôm nay"
+      : `Còn ${days} ngày`;
+};
 const RISK_TEXT = { high: "Cao", medium: "Vừa", low: "Thấp" } as const;
 const store = {
   get<T>(k: string, f: T): T {
@@ -213,12 +213,11 @@ export function PartyBook({
   );
   const summary = useLedgerLoad(
     useCallback(async () => {
-      const [reports, weekly, cash] = await Promise.all([
+      const [reports, cash] = await Promise.all([
         api.getReports(),
-        round3.weekly().catch(() => null),
         round3.cash().catch(() => null),
       ]);
-      return { reports, weekly, cash };
+      return { reports, cash };
     }, []),
   );
 
@@ -322,7 +321,7 @@ export function PartyBook({
               }
             >
               <Plus size={18} aria-hidden="true" />
-              {supplier ? "Nhập hàng chịu" : "Ghi bán chịu"}
+              {supplier ? "Nhập hàng trả sau" : "Ghi bán chịu"}
             </button>
           </div>
         )}
@@ -333,7 +332,7 @@ export function PartyBook({
         title={supplier ? "Tổng quan phải trả" : "Tổng quan & ưu tiên hôm nay"}
         desc={
           supplier
-            ? "Tổng cần trả, kỳ quá hạn và lịch trả từng tuần so với tiền đang có."
+            ? "Tổng cần trả, khoản quá hạn và tiền đang có để trả."
             : "Tiền khách đang giữ, đã nằm bao lâu và nên thu của ai trước hôm nay."
         }
       >
@@ -343,7 +342,6 @@ export function PartyBook({
           <CollectHero
             parties={all}
             summary={summary.data}
-            filter={filter}
             onFilter={setFilter}
           />
         )}
@@ -354,7 +352,7 @@ export function PartyBook({
         title={supplier ? "Danh sách nhà cung cấp" : "Danh sách khách hàng"}
         desc={
           supplier
-            ? "Nhóm theo hạn trả; chọn một nhà cung cấp để xem chi tiết và đối chiếu theo lô hàng."
+            ? "Nhóm theo hạn trả; chọn một nhà cung cấp để xem chi tiết, lịch sử nhập hàng và trả tiền."
             : "Tìm, lọc, sắp xếp; chọn một khách để xem chi tiết, lời hẹn và đối chiếu sổ."
         }
       >
@@ -653,7 +651,6 @@ function PartyRow({
 
 type Summary = {
   reports: Reports;
-  weekly: Weekly | null;
   cash: CashDrawer | null;
 };
 
@@ -661,12 +658,10 @@ type Summary = {
 function CollectHero({
   parties,
   summary,
-  filter,
   onFilter,
 }: {
   parties: CustomerSummary[];
   summary: Summary | undefined;
-  filter: string;
   onFilter: (f: string) => void;
 }) {
   const { openEntry, canWrite } = useLedgerActions();
@@ -675,15 +670,7 @@ function CollectHero({
     balance: number;
   }>();
   const r = summary?.reports;
-  const w = summary?.weekly;
   const open = parties.filter((p) => p.balance > 0);
-  const buckets = [
-    ["a0", "0–7 ngày", r?.aging.d0_7 ?? 0],
-    ["a1", "8–30 ngày", r?.aging.d8_30 ?? 0],
-    ["a2", "Trên 30 ngày", r?.aging.d31plus ?? 0],
-  ] as const;
-  const total = Math.max(1, r?.totalOutstanding ?? 0);
-  const ratio = w && w.newCredit > 0 ? pct(w.collected, w.newCredit) : null;
   const focus = (r?.collectFirst ?? [])
     .filter((c) => c.balance > 0)
     .slice(0, 3);
@@ -698,47 +685,6 @@ function CollectHero({
           {open.length} khách còn số dư ·{" "}
           {open.filter((p) => p.risk.level === "high").length} khách rủi ro cao
         </span>
-        <div
-          className="pb-aging"
-          role="group"
-          aria-label="Lọc theo thời gian chờ"
-        >
-          <div className="pb-aging-bar" aria-hidden="true">
-            {buckets.map(([k, , v]) =>
-              v > 0 ? (
-                <i key={k} className={k} style={{ flexGrow: v }} />
-              ) : null,
-            )}
-          </div>
-          <div className="pb-aging-keys">
-            {buckets.map(([k, label, v]) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={filter === k}
-                onClick={() => onFilter(filter === k ? "all" : k)}
-              >
-                <i className={"pb-sw " + k} aria-hidden="true" />
-                <span>
-                  {label}
-                  <b>{formatVnd(v)}</b>
-                </span>
-                <small>{pct(v, total)}%</small>
-              </button>
-            ))}
-          </div>
-        </div>
-        {w && (
-          <p className="pb-weeknote">
-            Tuần này đã thu <b className="pb-in">{formatVnd(w.collected)}</b>,
-            bán chịu mới <b>{formatVnd(w.newCredit)}</b>
-            {ratio !== null && (
-              <span className={"pb-ratio " + (ratio >= 100 ? "good" : "bad")}>
-                {ratio >= 100 ? "▲" : "▼"} thu được {ratio}% số bán chịu
-              </span>
-            )}
-          </p>
-        )}
       </section>
       <section className="card pb-focus" aria-label="Ưu tiên thu tiền hôm nay">
         <header className="pb-row">
@@ -862,12 +808,11 @@ function PayPlanHero({
   const cash = summary?.cash;
   const known = !!cash?.updatedAt;
   const today = calendarToday();
-  const { cols, firstShort } = payPlan(
+  const { firstShort } = payPlan(
     r?.payableSchedule ?? [],
     known ? cash!.total : null,
     today,
   );
-  const max = Math.max(1, ...cols.map((c) => c.covered + c.short));
   const overdueCount = parties.filter(
     (p) => p.nextDue && dueDays(p.nextDue.dueDate) < 0,
   ).length;
@@ -916,51 +861,6 @@ function PayPlanHero({
             <>✓ Tiền đang có đủ trả toàn bộ các kỳ đã hẹn.</>
           )}
         </p>
-      </section>
-      <section className="card pb-plan" aria-label="Lịch trả theo tuần">
-        <header className="pb-row">
-          <h2>Lịch trả theo tuần</h2>
-          {known && (
-            <span className="pb-legend">
-              <span>
-                <i className="ok" /> Đủ tiền
-              </span>
-              <span>
-                <i className="short" /> Cần thêm tiền
-              </span>
-            </span>
-          )}
-        </header>
-        <div className="pb-weeks" role="list">
-          {cols.map((c) => {
-            const t = c.covered + c.short;
-            return (
-              <div
-                key={c.key}
-                role="listitem"
-                className={"pb-week " + c.key}
-                aria-label={`${c.label}: ${formatVnd(t)}${c.short ? `, thiếu ${formatVnd(c.short)}` : ""}`}
-              >
-                <span className="pb-week-val">{t ? compact(t) : "—"}</span>
-                <span className="pb-week-track">
-                  {c.short > 0 && (
-                    <i
-                      className="short"
-                      style={{ height: (c.short / max) * 100 + "%" }}
-                    />
-                  )}
-                  {c.covered > 0 && (
-                    <i
-                      className="ok"
-                      style={{ height: (c.covered / max) * 100 + "%" }}
-                    />
-                  )}
-                </span>
-                <span className="pb-week-label">{c.label}</span>
-              </div>
-            );
-          })}
-        </div>
       </section>
     </div>
   );
@@ -1209,7 +1109,7 @@ function PartyDetail({
   const lastPay = daysSince(lastPayAt);
 
   // Running balance, oldest first, voided entries skipped.
-  const { after, points } = runningBalance(live);
+  const { after } = runningBalance(live);
   const ledger = entries.filter(
     (e) =>
       ledgerFilter === "all" ||
@@ -1224,7 +1124,7 @@ function PartyDetail({
 
   const stats = supplier
     ? [
-        ["Tổng nhập chịu", formatVnd(totalUp)],
+        ["Tổng nhập trả sau", formatVnd(totalUp)],
         ["Đã trả", formatVnd(totalDown)],
         ["Số kỳ chưa trả", String(schedule.length)],
         [
@@ -1261,6 +1161,11 @@ function PartyDetail({
       data-testid="party-detail"
     >
       <div className="card pb-hero" data-balance-base="right">
+        <h3 className="pb-detail-title">
+          {supplier
+            ? "Thông tin chi tiết nhà cung cấp"
+            : "Thông tin chi tiết khách hàng"}
+        </h3>
         <div className="pb-hero-top">
           <span
             className={"pb-avatar lg " + (supplier ? "pay" : "collect")}
@@ -1304,9 +1209,6 @@ function PartyDetail({
             </div>
           ))}
         </dl>
-        {points.length > 1 && (
-          <BalanceSpark points={points} supplier={supplier} />
-        )}
         {supplier && schedule.length > 0 && (
           <div className="due-boxes pb-dues">
             {schedule.map((d) => (
@@ -1314,11 +1216,14 @@ function PartyDetail({
                 className={`due-box ${dueDays(d.dueDate) < 0 ? "od" : dueDays(d.dueDate) <= 7 ? "soon" : ""}`}
                 key={d.dueDate}
               >
-                <span>
-                  Đến hạn {formatDay(d.dueDate)} ·{" "}
-                  {dueLabel(d.dueDate).toLowerCase()}
-                </span>
-                <strong>{formatVnd(d.amount)}</strong>
+                <strong>
+                  <span className="pb-due-status">
+                    {supplierDueStatus(d.dueDate)}
+                  </span>
+                  {" · "}{dueDays(d.dueDate) <= 0 ? "cần trả" : "trả"}{" "}
+                  {formatVnd(d.amount)}
+                </strong>
+                <span>Hạn {formatDay(d.dueDate)}</span>
               </div>
             ))}
           </div>
@@ -1336,7 +1241,7 @@ function PartyDetail({
                 Ghi đã trả
               </button>
               <button onClick={() => openEntry("purchase", id)}>
-                Nhập hàng chịu
+                Nhập hàng trả sau
               </button>
             </>
           ) : (
@@ -1373,7 +1278,9 @@ function PartyDetail({
           <header className="pb-ledger-head">
             <div>
               <h3>
-                {supplier ? "Đối chiếu theo lô hàng" : `Đối chiếu sổ ${c.name}`}
+                {supplier
+                  ? "Lịch sử nhập hàng & trả tiền"
+                  : `Đối chiếu sổ ${c.name}`}
               </h3>
             </div>
             <div className="pb-seg" role="group" aria-label="Lọc giao dịch">
@@ -1397,9 +1304,9 @@ function PartyDetail({
           </header>
           {supplier && schedule[0] && (
             <p className="pb-notice">
-              Cần chuẩn bị <b>{formatVnd(schedule[0].amount)}</b> trước ngày{" "}
-              {formatDay(schedule[0].dueDate)} cho kỳ gần nhất. Các khoản đã trả
-              được trừ vào kỳ hạn sớm nhất trước.
+              Cần trả <b>{formatVnd(schedule[0].amount)}</b> — hạn{" "}
+              {formatDay(schedule[0].dueDate)},{" "}
+              {supplierDueStatus(schedule[0].dueDate).toLowerCase()}.
             </p>
           )}
           {!entries.length ? (
@@ -1419,7 +1326,7 @@ function PartyDetail({
                   Số tiền
                 </span>
                 <span role="columnheader" className="num pb-run">
-                  Số dư sau
+                  {supplier ? "Còn nợ" : "Số dư sau"}
                 </span>
               </div>
               {ledgerShown.map((e) => {
@@ -1443,7 +1350,11 @@ function PartyDetail({
                       {formatDay(e.occurredAt)}
                     </span>
                     <span role="cell" className="pb-desc">
-                      <b>{labels[e.kind]}</b>
+                      <b>
+                        {supplier
+                          ? (up ? "Nhập hàng" : "Trả tiền")
+                          : labels[e.kind]}
+                      </b>
                       <small>
                         {e.voidedAt
                           ? `Đã hủy: ${e.voidReason}`
@@ -1465,6 +1376,7 @@ function PartyDetail({
                       role="cell"
                       className={
                         "num pb-amt " +
+                        (supplier ? "pb-amt-labelled " : "") +
                         (e.voidedAt
                           ? ""
                           : up
@@ -1474,7 +1386,9 @@ function PartyDetail({
                             : "down")
                       }
                     >
-                      {up ? "+" : "−"}
+                      {supplier
+                        ? <small>{up ? "Nợ thêm" : "Đã trả"}</small>
+                        : (up ? "+" : "−")}
                       {formatVnd(e.amount)}
                     </span>
                     <span role="cell" className="num pb-run">
@@ -1559,62 +1473,6 @@ function PromiseList({ promises }: { promises: Promise_[] }) {
         </button>
       )}
     </section>
-  );
-}
-
-function BalanceSpark({
-  points,
-  supplier,
-}: {
-  points: { date: string; balance: number }[];
-  supplier: boolean;
-}) {
-  const W = 600;
-  const H = 64;
-  const max = Math.max(1, ...points.map((p) => p.balance));
-  const min = Math.min(0, ...points.map((p) => p.balance));
-  const t0 = Date.parse(points[0].date);
-  const t1 = Math.max(t0 + 1, Date.parse(points.at(-1)!.date));
-  const x = (d: string) => ((Date.parse(d) - t0) / (t1 - t0)) * W;
-  const y = (v: number) => H - 4 - ((v - min) / (max - min)) * (H - 8);
-  // step line: balance holds until the next entry
-  let d = `M0,${y(0)}`;
-  for (const p of points)
-    d += `H${x(p.date).toFixed(1)}V${y(p.balance).toFixed(1)}`;
-  d += `H${W}`;
-  const peak = points.reduce(
-    (m, p) => (p.balance > m.balance ? p : m),
-    points[0],
-  );
-  return (
-    <figure className="pb-spark">
-      <figcaption>
-        <span>Số dư theo thời gian</span>
-        <span>
-          Cao nhất <b>{compact(peak.balance)}</b> ngày {formatDay(peak.date)}
-        </span>
-      </figcaption>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Biểu đồ số dư theo thời gian"
-      >
-        <path
-          d={d + `V${H}H0Z`}
-          className={"area " + (supplier ? "pay" : "collect")}
-        />
-        <path
-          d={d}
-          className={"line " + (supplier ? "pay" : "collect")}
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <div className="pb-spark-axis">
-        <span>{formatDay(points[0].date)}</span>
-        <span>Hôm nay</span>
-      </div>
-    </figure>
   );
 }
 
