@@ -47,4 +47,13 @@ const real: typeof mock = {
     request("ai/reminder", "POST", { customerId, tone }),
   getStatement: (t) => request(`statement/${t}`),
 };
-export const api = process.env.NEXT_PUBLIC_MOCK === "1" ? mock : real;
+// Browser integration tests can supply one mock ledger shared by isolated contexts.
+declare global {
+  interface Window {
+    __modebtMockApi?: typeof mock;
+  }
+}
+export const api =
+  process.env.NEXT_PUBLIC_MOCK === "1"
+    ? (typeof window !== "undefined" && window.__modebtMockApi) || mock
+    : real;
