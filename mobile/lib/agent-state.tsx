@@ -11,6 +11,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   AgentSession,
   agentStorageKey,
+  visibleAgentState,
   type AgentTurn,
   type ActionState,
 } from "./agent-session";
@@ -23,6 +24,7 @@ export type { AgentTurn, ActionState } from "./agent-session";
 export type AgentValue = {
   turns: AgentTurn[];
   busy: boolean;
+  thinking: boolean;
   error: string | null;
   send(text: string, source?: "text" | "voice"): Promise<void>;
   sendImage(uri: string, text?: string): Promise<void>;
@@ -77,14 +79,24 @@ function ScopedAgent({
     const focus = () => {
       if (shop) void session.syncHistory();
     };
+    const visible = () => {
+      if (document.visibilityState === "visible") focus();
+    };
     const listener = AppState.addEventListener("change", (state) => {
       if (state === "active") focus();
     });
-    if (typeof window !== "undefined") window.addEventListener("focus", focus);
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", focus);
+      window.addEventListener("online", focus);
+      document.addEventListener("visibilitychange", visible);
+    }
     return () => {
       listener.remove();
-      if (typeof window !== "undefined")
+      if (typeof window !== "undefined") {
         window.removeEventListener("focus", focus);
+        window.removeEventListener("online", focus);
+        document.removeEventListener("visibilitychange", visible);
+      }
       session.dispose();
     };
   }, [session, shop]);
@@ -113,8 +125,7 @@ export function useAgent(): AgentValue {
     session.getSnapshot,
   );
   return {
-    turns: state.turns,
-    busy: state.busy || !data,
+    ...visibleAgentState(state, !!data),
     error: state.error,
     send: session.send,
     sendImage: session.sendImage,

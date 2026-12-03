@@ -63,3 +63,16 @@ it("postprocess copies lead assets, replaces viewport/title, and is idempotent; 
   expect(twice).toContain("viewport-fit=cover");
   expect(await readFile(join(out, "icon.png"), "utf8")).toBe("icon");
 });
+
+it("retires old cache workers without reloading or intercepting active chats", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const source = await readFile("web/pwa/sw.js", "utf8");
+  const handlers: Record<string, (e?: unknown) => unknown> = {};
+  const skipWaiting = vi.fn(), claim = vi.fn().mockResolvedValue(undefined), unregister = vi.fn().mockResolvedValue(true);
+  runInNewContext(source, { self: { addEventListener: (name: string, fn: typeof handlers[string]) => { handlers[name] = fn; }, skipWaiting, clients: { claim }, registration: { unregister } } });
+  handlers.install();
+  await new Promise<void>((resolve, reject) => handlers.activate({ waitUntil: (promise: Promise<void>) => promise.then(resolve, reject) }));
+  expect(skipWaiting).toHaveBeenCalledOnce(); expect(claim).toHaveBeenCalledOnce(); expect(unregister).toHaveBeenCalledOnce();
+  expect(handlers.fetch).toBeUndefined();
+  expect(source).not.toMatch(/\.navigate\(|\.reload\(/);
+});

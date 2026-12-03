@@ -1,4 +1,4 @@
-import type { AgentHistory, HistoryTurn } from "../shared/contracts";
+import type { AgentHistory, HistoryTurn, ConfirmResult } from "../shared/contracts";
 import { mergeHistory } from "./history";
 export function mockHistory(scope: () => Promise<string>) {
   let rows: HistoryTurn[] = [];
@@ -8,6 +8,13 @@ export function mockHistory(scope: () => Promise<string>) {
     ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
     window.localStorage.getItem("modebt:mock-history-test-scope");
   return {
+    async recordAction(id: string, result: ConfirmResult) {
+      if (!remote()) return;
+      const response = await fetch(`/__mock/ai-actions/${encodeURIComponent(id)}?scope=${encodeURIComponent(remote() + ":" + await scope())}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(result),
+      });
+      if (!response.ok) throw new Error("Mock action unavailable");
+    },
     async getHistory(): Promise<AgentHistory> {
       const shared = remote();
       if (shared) {
@@ -41,7 +48,7 @@ export function mockHistory(scope: () => Promise<string>) {
           },
         );
         if (!response.ok) throw new Error("Mock history unavailable");
-        return { ok: true as const };
+        return response.json() as Promise<{ ok: true; turns?: HistoryTurn[] }>;
       }
       rows = mergeHistory(rows, body.turns);
       if (typeof window !== "undefined")

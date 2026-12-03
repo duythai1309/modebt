@@ -22,6 +22,9 @@ createServer(async (req, res) => {
     const pathname = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname,
     );
+    if (base && pathname === "/") {
+      res.writeHead(302, { Location: base + "/" }); res.end(); return;
+    }
     if (base && pathname !== base && !pathname.startsWith(base + "/")) {
       res.writeHead(404);
       res.end("Not found");

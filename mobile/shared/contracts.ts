@@ -704,11 +704,11 @@ export type AgentImageEvent =
   | { stage: "error"; error: string };
 
 // Session history: per shop and authenticated user; no draft OCR or device credentials.
-export type HistoryTurn = { id:string; createdAt?:string } & (
+export type HistoryTurn = { id:string; createdAt?:string; conversationId?:string } & (
  {role:"user";text:string;source:"text"|"voice"|"image"} |
  {role:"assistant";response:AgentResponse}
 );
 export type HistoryActionState={status:"pending"|"done"|"cancelled"|"expired"|"unavailable";result?:ConfirmResult};
-export type AgentHistory={turns:HistoryTurn[];actions:Record<string,HistoryActionState>;nextCursor:string|null};
+export type AgentHistory={turns:HistoryTurn[];actions:Record<string,HistoryActionState>;nextCursor:string|null; reset?:{id:string;createdAt:string}};
 
 export type HistoryScope = { shopId: string; userId: string };

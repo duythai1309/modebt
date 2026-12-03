@@ -28,3 +28,9 @@ it("carries OCR document and pending proposals into the next request", () => {
     "Đề xuất chờ xác nhận: Nhập hàng NPP Hoàng Long 1.250.000đ",
   );
 });
+
+it("orders server turns within one millisecond without random ID reordering", async () => {
+  const { mergeHistory } = await import("./history");
+  const turn = (id: string, at: string) => ({ id, role: "user" as const, text: id, source: "text" as const, createdAt: at });
+  expect(mergeHistory([], [turn("a-later", "2026-12-03T00:00:00.123999+00:00"), turn("z-earlier", "2026-12-03T00:00:00.123001+00:00")]).map(t => t.id)).toEqual(["z-earlier", "a-later"]);
+});

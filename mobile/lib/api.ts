@@ -168,7 +168,7 @@ export function createApi(
       return request<AgentHistory>(`ai/history?${q}`);
     },
     appendHistory: (body: { turns: HistoryTurn[]; scope?: HistoryScope }) =>
-      request<{ ok: true }>("ai/history", "POST", body),
+      request<{ ok: true; turns?: HistoryTurn[] }>("ai/history", "POST", body),
     confirmPlan: (id: string, body: ConfirmPlan) =>
       request<PlanResult>(
         `ai/agent/plans/${encodeURIComponent(id)}/confirm`,

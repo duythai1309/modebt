@@ -211,7 +211,8 @@ it("a remounted provider waits for the previous instance's pending storage write
   await vi.waitFor(() => expect(release).toBeDefined());
   const restored = new AgentSession(f.deps);
   const loading = restored.load();
-  expect(restored.getSnapshot().busy).toBe(true);
+  expect(restored.getSnapshot().busy).toBe(false);
+  expect(restored.getSnapshot().hydrating).toBe(true);
   release();
   await loading;
   expect(restored.getSnapshot().turns).toHaveLength(2);
@@ -612,4 +613,165 @@ it("reset during an in-flight sync does not merge stale turns nor block later sy
   await s.syncHistory(); // must run (not return the stuck promise) and still stay empty
   expect(calls).toBe(3);
   expect(s.getSnapshot().turns).toEqual([]);
+});
+
+function canonicalServer() {
+  const rows = new Map<string, import("../shared/contracts").HistoryTurn>();
+  const actions: import("../shared/contracts").AgentHistory["actions"] = {};
+  let clock = Date.parse("2026-12-02T10:00:00Z");
+  let online = true;
+  return {
+    rows, actions,
+    online: (value: boolean) => { online = value; },
+    appendHistory: async ({ turns }: { turns: import("../shared/contracts").HistoryTurn[] }) => {
+      if (!online) throw new Error("offline");
+      for (const t of turns) if (!rows.has(t.id)) {
+        rows.set(t.id, { ...t, createdAt: new Date(++clock).toISOString() });
+        if (t.role === "assistant") for (const a of t.response.actions) actions[a.id] ??= { status: "pending" };
+      }
+      return { ok: true as const, turns: turns.map((t) => rows.get(t.id)!) };
+    },
+    getHistory: async () => {
+      if (!online) throw new Error("offline");
+      const all = [...rows.values()];
+      const reset = all.filter((t) => t.id.startsWith("reset-")).at(-1);
+      return { turns: all.slice(-50), actions: { ...actions }, nextCursor: null,
+        ...(reset ? { reset: { id: reset.id, createdAt: reset.createdAt! } } : {}) };
+    },
+  };
+}
+
+it("server reset and conversation IDs tolerate opposite device clocks and late old replies", async () => {
+  const server = canonicalServer(), f = fixture(), g = fixture();
+  const a = new AgentSession({ ...f.deps, ...server, now: () => Date.parse("2026-12-05T10:00:00Z") });
+  const b = new AgentSession({ ...g.deps, ...server, key: "skew-phone", now: () => Date.parse("2026-11-29T10:00:00Z") });
+  await a.send("Câu cũ");
+  a.reset();
+  await a.syncHistory();
+  await b.load();
+  expect(b.getSnapshot().turns).toEqual([]);
+  await b.send("Tin mới từ đồng hồ chậm");
+  await server.appendHistory({ turns: [{ ...oldTurn("late-old", "Câu cũ đến muộn", "2099-01-01T00:00:00Z"), conversationId: "reset-obsolete" }] });
+  await a.syncHistory();
+  expect(a.getSnapshot().turns.filter((t) => t.role === "user").map((t) => t.text)).toEqual(["Tin mới từ đồng hồ chậm"]);
+  expect(a.getSnapshot().turns.every((t) => t.createdAt!.startsWith("2026-12-02"))).toBe(true);
+});
+
+it("offline reset persists through reload and uploads on reconnect before fetching history", async () => {
+  const server = canonicalServer(), f = fixture();
+  const deps = { ...f.deps, ...server, key: "offline-reset" };
+  const a = new AgentSession(deps);
+  await a.send("Câu trước khi mất mạng");
+  server.online(false);
+  a.reset();
+  await a.syncHistory();
+  a.dispose();
+  expect(JSON.parse(f.memory.get(deps.key)!).pendingReset.id).toMatch(/^reset-/);
+  const reloaded = new AgentSession(deps);
+  await reloaded.load();
+  expect(reloaded.getSnapshot().turns).toEqual([]);
+  server.online(true);
+  await reloaded.syncHistory();
+  const other = new AgentSession({ ...fixture().deps, ...server, key: "other-online" });
+  await other.load();
+  expect(other.getSnapshot().turns).toEqual([]);
+  expect(JSON.parse(f.memory.get(deps.key)!).pendingReset).toBeUndefined();
+});
+
+it("focus queued during AI request reconciles the other device without losing or duplicating the reply", async () => {
+  const server = canonicalServer(), f = fixture(), g = fixture();
+  let finish!: (r: AgentResponse) => void;
+  const a = new AgentSession({ ...f.deps, ...server, key: "pending-desktop", agent: () => new Promise((r) => { finish = r; }) });
+  const b = new AgentSession({ ...g.deps, ...server, key: "pending-phone" });
+  const pending = a.send("Máy tính đang hỏi");
+  await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+  await b.send("Điện thoại gửi thêm");
+  await a.syncHistory();
+  expect(a.getSnapshot().busy).toBe(true);
+  finish(f.response);
+  await pending;
+  await vi.waitFor(() => expect(a.getSnapshot().turns.filter((t) => t.role === "user")).toHaveLength(2));
+  const ids = a.getSnapshot().turns.map((t) => t.id);
+  expect(new Set(ids).size).toBe(4);
+  expect(a.getSnapshot().busy).toBe(false);
+});
+
+it("final AI reply merges into the live snapshot, replacing its OCR draft only", async () => {
+  const f = fixture();
+  let finish!: (r: AgentResponse) => void;
+  const a = new AgentSession({ ...f.deps, key: "live-snapshot", agent: () => new Promise((r) => { finish = r; }) });
+  const pending = a.send("Câu đang gửi");
+  await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
+  a.getSnapshot().turns = [...a.getSnapshot().turns, oldTurn("remote-during-request", "Từ máy khác", "2026-12-02T10:00:00Z")];
+  finish(f.response);
+  await pending;
+  expect(a.getSnapshot().turns.map((t) => t.id)).toContain("remote-during-request");
+  expect(a.getSnapshot().turns).toHaveLength(3);
+});
+
+it("confirmed action from another device is done and cannot be confirmed again", async () => {
+  const server = canonicalServer(), f = fixture(), g = fixture();
+  const a = new AgentSession({ ...f.deps, ...server, key: "confirm-desktop", confirmAction: async () => {
+    server.actions.action = { status: "done", result: f.result }; return f.result;
+  } });
+  const b = new AgentSession({ ...g.deps, ...server, key: "confirm-phone" });
+  await a.send("Ghi khoản");
+  await b.load();
+  expect(b.actionState("action").status).toBe("pending");
+  await a.confirm("action");
+  await b.syncHistory();
+  expect(b.actionState("action").status).toBe("done");
+  await b.confirm("action");
+  expect(g.deps.confirmAction).not.toHaveBeenCalled();
+});
+
+it("hydration masks old cache until the server reset arrives, then reveals only the new conversation", async () => {
+  const { visibleAgentState } = await import("./agent-session");
+  const f = fixture(), server = canonicalServer();
+  const a = new AgentSession({ ...f.deps, ...server, key: "hydrate-old" });
+  await a.send("Cache cũ");
+  a.dispose();
+  const other = new AgentSession({ ...fixture().deps, ...server, key: "reset-other" });
+  await other.load(); other.reset(); await other.syncHistory();
+  let release!: () => void;
+  const b = new AgentSession({ ...f.deps, key: "hydrate-old", ...server, getHistory: async () => {
+    await new Promise<void>((r) => { release = r; }); return server.getHistory();
+  } });
+  const loading = b.load();
+  await vi.waitFor(() => expect(release).toBeTypeOf("function"));
+  expect(visibleAgentState(b.getSnapshot(), true)).toEqual({ turns: [], busy: false, thinking: false });
+  release(); await loading;
+  expect(b.getSnapshot().hydrating).toBe(false);
+  expect(b.getSnapshot().turns).toEqual([]);
+});
+
+it("account loading and blank/reset assistant turns never become an old bubble or a Thinking indicator", async () => {
+  const { visibleAgentState } = await import("./agent-session");
+  const f = fixture();
+  const state = { turns: [oldTurn("old-account", "Riêng tư", "2026-12-01T00:00:00Z")], busy: true, thinking: true, error: null, actions: {} };
+  expect(visibleAgentState(state, false)).toEqual({ turns: [], busy: false, thinking: false });
+  const empty = { id: "empty", role: "assistant" as const, response: { ...f.response, reply: " ", actions: [] } };
+  expect(visibleAgentState({ ...state, busy: false, turns: [empty, { ...empty, id: "reset-hidden" }] }, true).turns).toEqual([]);
+  expect(agentStorageKey("shop", undefined, "user-a")).not.toBe(agentStorageKey("shop", undefined, "user-b"));
+});
+
+it("a remote reset arriving through an earlier sync invalidates a pending response from the old conversation", async () => {
+  const server = canonicalServer(), f = fixture();
+  let releaseHistory!: () => void, finishAi!: (r: AgentResponse) => void, hold = false;
+  const a = new AgentSession({ ...f.deps, ...server, key: "remote-reset-race", getHistory: async () => {
+    if (hold) await new Promise<void>(r => { releaseHistory = r; });
+    return server.getHistory();
+  }, agent: () => new Promise(r => { finishAi = r; }) });
+  await a.load(); hold = true;
+  const sync = a.syncHistory();
+  await vi.waitFor(() => expect(releaseHistory).toBeTypeOf("function"));
+  const sending = a.send("Câu sắp bị bỏ");
+  await vi.waitFor(() => expect(finishAi).toBeTypeOf("function"));
+  const b = new AgentSession({ ...fixture().deps, ...server, key: "new-chat-elsewhere" });
+  await b.load(); b.reset(); await b.syncHistory();
+  releaseHistory(); await sync;
+  expect(a.getSnapshot().turns).toEqual([]);
+  finishAi(f.response); await sending;
+  expect(a.getSnapshot().turns).toEqual([]);
+  expect(a.getSnapshot().thinking).toBe(false);
 });

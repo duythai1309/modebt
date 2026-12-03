@@ -454,7 +454,9 @@ export function round3Mock(store: Store, now: () => Date) {
       };
     },
     async getMembers() {
-      return { me, members: [...members] };
+      const testUser = typeof window !== "undefined" && ["localhost", "127.0.0.1"].includes(window.location.hostname) && window.localStorage.getItem("modebt:mock-history-test-scope")
+        ? (globalThis as { __modebtMockUserId?: string }).__modebtMockUserId : undefined;
+      return { me: testUser ? { ...me, userId: testUser } : me, members: [...members] };
     },
     async createInvite(body: z.infer<typeof CreateInvite>) {
       ownerOnly();

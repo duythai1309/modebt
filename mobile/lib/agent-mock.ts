@@ -125,6 +125,7 @@ export function createAgentMock(
         ),
       ]);
       for (const id of ids) {
+        if (r.actions[id]) continue;
         const p = pending.get(id);
         r.actions[id] = p?.result
           ? { status: "done", result: p.result }
@@ -734,6 +735,7 @@ export function createAgentMock(
           result.summary = "Đã hủy giao dịch.";
         } else throw new Error("Thao tác mock này chưa sẵn sàng.");
         p.result = result;
+        await history.recordAction(id, result);
         return result;
       })();
       try {
