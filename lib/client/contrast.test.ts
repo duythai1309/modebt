@@ -49,3 +49,10 @@ it("NCC: tiền phải trả xanh dương đạt AA trên nền trắng, nền n
     [resolve("money-od"), resolve("money-od-soft")],
   ]) expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
 });
+
+it("Khách hàng và nhà cung cấp: chữ phụ đọc rõ trên nền thẻ, bộ lọc và dòng đang chọn", () => {
+  const party = readFileSync("components/sme/party.css", "utf8");
+  const muted = party.match(/--pb-muted:\s*(#[0-9a-fA-F]{6})/)![1];
+  for (const background of ["#ffffff", "#f6f2f4", "#faf7f9", "#fbeef5", "#e8effd"])
+    expect(ratio(muted, background)).toBeGreaterThanOrEqual(4.5);
+});
