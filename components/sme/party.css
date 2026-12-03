@@ -55,6 +55,10 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.pb-pay .pb-header-actions > button,
+.pb-pay .pb-actions > button {
+  white-space: nowrap;
+}
 
 /* KPIs */
 .pb-kpis {
@@ -539,6 +543,11 @@
   font-weight: 700;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 641px) {
+  .pb-pay .pb-stats {
+    grid-template-columns: minmax(max-content, 1fr) repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 640px) {
   .pb-stats {
