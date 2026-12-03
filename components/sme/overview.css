@@ -107,12 +107,7 @@
 .ov-kpis {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-@media (max-width: 1100px) {
-  .ov-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .ov .ov-kpi {
   display: grid;
@@ -1533,12 +1528,6 @@
 }
 /* agenda */
 
-/* 5 ô KPI: ô lẻ cuối chiếm cả hàng khi xếp 2 cột */
-@media (max-width: 1100px) {
-  .ov-kpis > .ov-kpi:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
 /* Chữ tiền trong ô lịch đã tô màu: tông đậm để giữ tương phản ≥ 4.5:1 */
 .ov .ov-day:is(.ev-in, .ev-mix) .ov-in {
   color: #166534;
@@ -1893,4 +1882,97 @@
 .ov .ov-day.has-ev .ov-chip:hover {
   filter: brightness(0.95);
   text-decoration: underline;
+}
+
+/* Ba số chính luôn ở trước các chỉ số theo dõi. */
+.ov-kpis-primary > .ov-kpi {
+  min-width: 0;
+  min-height: 168px;
+  padding: 20px;
+}
+.ov-kpis-primary .ov-kpi-value {
+  font-size: clamp(26px, 2.5vw, 36px);
+  overflow-wrap: anywhere;
+}
+.ov-kpis-primary .cap-edit {
+  margin-top: auto;
+}
+.ov-kpis-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.ov .ov-kpis-secondary > .ov-kpi {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 12px 16px;
+}
+.ov-kpis-secondary .ov-kpi-label {
+  font-size: 13px;
+}
+.ov-kpis-secondary .ov-kpi-value {
+  font-size: 18px;
+}
+.ov-kpis-secondary .ov-kpi-sub,
+.ov-kpis-secondary .ov-pair {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+.ov-kpis-secondary .ov-kpi-cta {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+.ov-kpis-secondary .ov-pair {
+  grid-template-columns: 24px minmax(0, 1fr) 24px minmax(0, 1fr);
+  gap: 4px 6px;
+}
+.ov-kpis-secondary .ov-bar {
+  height: 4px;
+}
+.ov .ov-daypanel .ov-events li {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.ov .ov-daypanel .ov-ev-body {
+  gap: 4px;
+}
+.ov .ov-daypanel .ov-ev-body small {
+  margin-top: 0;
+}
+.ov-daypanel .ov-ev-sentence {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ov-daypanel .ov-ev-name {
+  max-width: 100%;
+  white-space: normal;
+}
+.ov-daypanel .ov-ev-body .ov-od-text {
+  color: var(--ov-od);
+}
+@media (max-width: 720px) {
+  .ov-kpis-primary,
+  .ov-kpis-secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov .ov-kpis-primary > .ov-kpi:not(.open) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 16px;
+    min-height: 108px;
+  }
+  .ov-kpis-primary .ov-kpi-value {
+    font-size: 28px;
+  }
+  .ov-kpis-primary .ov-kpi-sub,
+  .ov-kpis-primary .ov-meter,
+  .ov-kpis-primary .cap-edit {
+    grid-column: 1 / -1;
+  }
+  .ov-kpis-primary .ov-kpi-value {
+    max-width: 100%;
+  }
 }

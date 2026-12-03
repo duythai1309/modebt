@@ -128,8 +128,8 @@ export function EntrySheet({
               {(
                 [
                   ["credit", "Khách mua chịu"],
-                  ["payment", "Nhận tiền"],
-                  ["purchase", "Nhập hàng chịu"],
+                  ["payment", "Khách trả nợ"],
+                  ["purchase", "Nhập hàng trả sau"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -238,7 +238,6 @@ export function EntrySheet({
                 onChange={setAmount}
                 label={amountLabel}
               />
-              <p className="muted">Gõ “85k” cũng hiểu</p>
             </div>
             {type === "payment" && selected && selected.balance > 0 && (
               <button

@@ -245,7 +245,7 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   ).toHaveText("815.000đ");
   await newEntry(page);
   await page
-    .getByRole("button", { name: "Nhập hàng chịu", exact: true })
+    .getByRole("button", { name: "Nhập hàng trả sau", exact: true })
     .click();
   await page
     .getByLabel("Chọn nhà cung cấp", { exact: true })
