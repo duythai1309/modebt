@@ -93,7 +93,7 @@ export function momoProducts(raw: unknown, ledger: AgentContext, text = ""): Age
   } else if (need === "short") {
     const collect =
       f.receivableSoon > 0
-        ? `• Thu trước ${formatVnd(f.receivableSoon)} khách hẹn trả trong 7 ngày tới.`
+        ? `• Thu trước ${formatVnd(f.receivableSoon)} khách đã tới hạn hoặc hẹn trả trong 7 ngày tới.`
         : "• Nhắc khách đang mua chịu thanh toán sớm.";
     const caveats = [
       "Lưu ý trước khi vay:",
