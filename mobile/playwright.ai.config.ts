@@ -12,6 +12,7 @@ export default defineConfig({
     "e2e-ai/composer.spec.ts",
     "e2e-ai/thinking.spec.ts",
     "e2e-ai/session-sync.spec.ts",
+    "e2e-ai/install-guide.spec.ts",
   ],
   workers: 1,
   timeout: 45000,
