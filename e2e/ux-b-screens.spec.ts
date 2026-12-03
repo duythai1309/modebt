@@ -27,7 +27,7 @@ for (const width of [1440, 1280, 390]) {
       await expect(page.getByTestId("party-detail").filter({ visible: true })).toBeVisible();
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: `docs/screens/ux-0312/b-${phase}-${role}-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `docs/screens/${process.env.UX_SCREEN_DIR ?? "ux-0312"}/b-${phase}-${role}-${width}.png`, fullPage: true });
     }
   });
 }

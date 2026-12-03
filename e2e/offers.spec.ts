@@ -61,7 +61,7 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
   ).toHaveCount(1);
   // Paying a supplier reduces the reserve and leaves a qualifying idle balance.
   await go("/suppliers");
-  await page.getByRole("button", { name: "Ghi đã trả", exact: true }).click();
+  await page.getByRole("button", { name: "Ghi là đã trả tiền", exact: true }).click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("Số tiền", { exact: true }).fill("1200000");
   await sheet.getByTestId("entry-save").click();

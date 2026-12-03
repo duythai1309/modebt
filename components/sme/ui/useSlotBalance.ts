@@ -76,11 +76,21 @@ export function useSlotBalance({
       setSlots((prev) => (same(prev, next) ? prev : next));
     };
     const decide = () => {
+      // Đo nội dung tự nhiên trước khi CSS chia phần cao còn lại giữa hai cột.
+      // Nếu đo cả phần kéo giãn, mỗi lần cân sẽ tưởng có thêm chỗ cho nhiều dòng.
+      root.setAttribute("data-balance-measuring", "");
       const h = (el: Element | null | undefined) =>
         el ? (el as HTMLElement).offsetHeight : 0;
       const wide = window.matchMedia(wideQuery).matches;
-      const baseL = h(root.querySelector('[data-balance-base="left"]'));
-      const baseR = h(root.querySelector('[data-balance-base="right"]'));
+      const baseHeight = (side: string) => {
+        const cards = [...root.querySelectorAll(`[data-balance-base="${side}"]`)];
+        return (
+          cards.reduce((sum, card) => sum + h(card), 0) +
+          Math.max(0, cards.length - 1) * gap
+        );
+      };
+      const baseL = baseHeight("left");
+      const baseR = baseHeight("right");
       const fixed: { k: string; h: number }[] = [];
       const vars: ({ k: string } & Metric)[] = [];
       for (const k of list) {
@@ -118,6 +128,7 @@ export function useSlotBalance({
           if (m && total > 0) vars.push({ k, ...m });
         } else if (h(wrap) > 0) fixed.push({ k, h: h(wrap) + gap });
       }
+      root.removeAttribute("data-balance-measuring");
       setLayout((prev) => {
         const sides: Record<string, Side> = {};
         const counts: Record<string, number> = {};

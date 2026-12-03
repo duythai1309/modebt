@@ -130,7 +130,7 @@ test("SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await shot(page, "overview", isMobile);
   await navigate(page, "Khách hàng");
   await expect(
-    page.getByRole("heading", { name: "Sổ theo khách hàng", exact: true }),
+    page.getByRole("heading", { name: "Khách hàng nợ tiệm", exact: true }),
   ).toBeVisible();
   // Customers open on the largest balance first.
   await expect(
@@ -144,7 +144,7 @@ test("SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await page
     .getByTestId("party-detail")
     .filter({ visible: true })
-    .getByRole("button", { name: "Ghi sổ", exact: true })
+    .getByRole("button", { name: "Ghi thêm nợ", exact: true })
     .click();
   await page.getByLabel("Số tiền", { exact: true }).fill("85k");
   await expect(page.getByLabel("Số tiền", { exact: true })).toHaveValue(
@@ -181,9 +181,9 @@ test("SME: ảnh chuẩn và số liệu đồng nhất", async ({
   ).toHaveCount(0);
   await expect(
     page
-      .getByRole("region", { name: "Ưu tiên thu tiền hôm nay" })
+      .getByRole("region", { name: "Hôm nay nên nhắc ai trả tiền?" })
       .filter({ visible: true })
-      .getByRole("button", { name: "Hẹn thanh toán" })
+      .getByRole("button", { name: "Hẹn ngày trả" })
       .first(),
   ).toBeVisible();
   await navigate(page, "Cài đặt");
@@ -195,7 +195,7 @@ test("SME: ảnh chuẩn và số liệu đồng nhất", async ({
   await navigate(page, "Khách hàng");
   await selectParty(page, ids.rice);
   await page
-    .getByRole("button", { name: "Link xem sổ", exact: true })
+    .getByRole("button", { name: "Gửi sổ cho khách xem", exact: true })
     .filter({ visible: true })
     .click();
   await page
@@ -262,7 +262,7 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
       .filter({ visible: true })
       .getByRole("button", { name: /nhắc/i }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Ghi đã trả", exact: true }).click();
+  await page.getByRole("button", { name: "Ghi là đã trả tiền", exact: true }).click();
   await page.getByLabel("Số tiền", { exact: true }).fill("400000");
   await page.getByTestId("entry-save").filter({ visible: true }).click();
   await expect(
@@ -305,7 +305,7 @@ test("mở sổ → mua chịu → nhập hàng có hạn → lịch trả → n
   );
   await expect(page).toHaveURL(/\/customers$/);
   await selectParty(page, ids.rice);
-  await page.getByRole("button", { name: "Link xem sổ", exact: true }).click();
+  await page.getByRole("button", { name: "Gửi sổ cho khách xem", exact: true }).click();
   await page
     .getByRole("button", { name: "Lấy link xem sổ", exact: true })
     .click();
@@ -364,7 +364,7 @@ test("mở sổ mới, tìm không dấu, phím N/Esc", async ({ page, isMobile 
       .getByRole("link"),
   ).toHaveCount(1);
   if (!isMobile) {
-    await page.getByRole("heading", { name: "Sổ theo khách hàng" }).click();
+    await page.getByRole("heading", { name: "Khách hàng nợ tiệm" }).click();
     await page.keyboard.press("n");
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
