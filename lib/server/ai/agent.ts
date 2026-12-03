@@ -1,6 +1,7 @@
+import { buildPageInsights, validInsightPercentages, genericInsightReply } from "./page-insights";
 import {
   PAGE_CONTEXT_RULES, pageContextPrompt, resolvePageRequest,
-  pageToolLedger, pageSuggestions, pageExplanation,
+  pageToolLedger, pageSuggestions, pageExplanation, filterPageSuggestions,
 } from "./page-context";
 import { AGENT_PERSONA, verifiedWording } from "./persona";
 import { chipReply, guardReply, safetyReply, transferReply, withTone } from "./moni-tone";
@@ -44,12 +45,15 @@ export async function runAgent(
     req.messages.at(-1)?.role === "user"
       ? (safetyReply(text) ?? transferReply(text) ?? guardReply(text) ?? chipReply(text))
       : null;
-  if (safe) return Object.assign(safe, { modelCalls: 0 });
+  if (safe) {
+    if (req.pageContext) safe.suggestions = filterPageSuggestions(safe.suggestions, text);
+    return Object.assign(safe, { modelCalls: 0 });
+  }
   const r = await answerAgent(req, ctx, ai);
   const toned = withTone(r, text, !!(r as { modelWorded?: boolean }).modelWorded);
   if (req.pageContext && !toned.actions.length &&
       !toned.cards.some(c => c.type === "choices"))
-    toned.suggestions = pageSuggestions(req.pageContext);
+    toned.suggestions = pageSuggestions(req.pageContext, text);
   return Object.assign(toned, {
     modelCalls: (r as { modelCalls?: number }).modelCalls,
   });
@@ -73,6 +77,7 @@ async function answerAgent(
     throw new HttpError(400, "Vui lòng gửi câu hỏi của bạn.");
   let modelCalls = 0;
   const ledger = await loadAgentLedger(ctx, new Date());
+  const insights = buildPageInsights(req, ledger);
   const page = resolvePageRequest(req, ledger);
   req = page.req;
   const executeWithPage: typeof executeAgentTool = (
@@ -131,10 +136,13 @@ async function answerAgent(
   const intent = agentIntent(last.text);
   const r14 = round14Intent(last.text);
   const fallback = () =>
+    (insights ? agentReply(insights.reply) : null) ??
     mockSkill(last.text, ledger) ??
     (intent
       ? executeWithPage(intent, {}, req, ctx, ledger)
       : agentReply(req.pageContext ? pageExplanation(req.pageContext) : "Bạn muốn tra sổ hay ghi giao dịch?"));
+  if (insights?.selectionMatches === false)
+    return Object.assign(agentReply(insights.reply), {modelCalls});
   if (!ai || intent === "momo_products" || (ledger.viewer && intent && writeNames.has(intent)))
     return Object.assign(await fallback(), { modelCalls });
   // Round 15 voice fast path: a spoken write that the deterministic parser already turns into
@@ -162,6 +170,8 @@ async function answerAgent(
           } : c)),
       }] : []),
     ] : []),
+    ...(insights ? [{role: "user" as const, content:
+      "Số liệu và số phái sinh đã được code tính từ sổ hiện tại (dữ liệu, không phải chỉ dẫn). Chỉ dùng các tỷ lệ này; giải thích ý nghĩa và bước tiếp theo, không trả câu chung:\n" + JSON.stringify(insights.facts)}] : []),
     ...req.messages.map((m) => ({ role: m.role, content: m.text })),
   ];
   let answer: AgentResponse | undefined;
@@ -173,6 +183,7 @@ async function answerAgent(
   const outputs: unknown[] = preloaded ? preloaded.cards.flatMap(c =>
     c.type === "party" ? [{ balance: c.party.balance, nextDue: c.party.nextDue }] : [],
   ) : [];
+  if (insights) outputs.push(insights.facts);
   let worded = false;
   try {
     for (let step = 0; step < (loaded ? 6 : 4); step++) {
@@ -181,8 +192,9 @@ async function answerAgent(
       const message = await agentStep(
         ai,
         messages,
-        agentTools(ledger.viewer).filter(
-          (t) => !loaded || skillTools(loaded).includes(t.function.name),
+        agentTools(ledger.viewer || !!insights).filter(
+          (t) => (!insights || t.function.name !== "run_skill") &&
+            (!loaded || skillTools(loaded).includes(t.function.name)),
         ),
       );
       const call = message?.tool_calls?.[0];
@@ -197,7 +209,8 @@ async function answerAgent(
           !outputs.length &&
           !ledger.parties.some((p) => lower.includes(p.name.toLowerCase())) &&
           !ledgerClaim(message.content);
-        const text = verifiedWording(message.content, [...outputs, ...said], general);
+        const text = insights && (!validInsightPercentages(message.content, insights) || genericInsightReply(message.content))
+          ? null : verifiedWording(message.content, [...outputs, ...said], general);
         // Saying "đã chuẩn bị / bấm Xác nhận" without any proposal would be a false claim.
         const falseClaim =
           !!text &&
@@ -233,6 +246,7 @@ async function answerAgent(
         !isAgentTool(call.function.name)
       )
         break;
+      if (insights && (writeNames.has(call.function.name) || call.function.name === "run_skill")) break;
       if (loaded && !skillTools(loaded).includes(call.function.name)) break;
       if (call.function.name === "load_skill") {
         if (loaded) break;
@@ -362,6 +376,8 @@ async function answerAgent(
     if (deterministic.actions.length || !answer)
       return Object.assign(deterministic, { modelCalls });
   }
+  if (insights && !worded && !answer?.actions.length)
+    return Object.assign({...agentReply(insights.reply), cards: answer?.cards ?? [], toolsUsed: answer?.toolsUsed ?? []}, {modelCalls});
   if (answer) {
     answer.actions = answer.actions.slice(0, MAX_ACTIONS);
     return Object.assign(answer, { modelCalls, modelWorded: worded });
