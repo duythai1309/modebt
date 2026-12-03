@@ -393,3 +393,26 @@ it("refuses money transfers like Moni but lets 'đã chuyển' be recorded", asy
   expect(transferReply("Đã chuyển 200k cho Gạo Đồng Xanh")).toBeNull();
   expect(transferReply("Cô Lan chuyển khoản 200k")).toBeNull();
 });
+
+it("lets a hypothetical advice answer through in the model's own words, with general figures", async () => {
+  const advice =
+    "Cần thêm vốn nhập hàng thì bạn có mấy hướng:\n• Thu tiền khách mua chịu trước\n• Xin nhà cung cấp trả chậm 7–15 ngày\n• Giữ khoảng 20% vốn làm dự phòng";
+  const f = fake([advice]);
+  const r = await runAgent(ask("Nếu tôi muốn có thêm tiền nhập hàng thì sao"), ctx, f.ai);
+  expect(r.reply).toBe(advice);
+  expect(r.actions).toEqual([]);
+  expect(r.reply).not.toContain("giả định");
+});
+
+it("keeps general advice that has an emoji next to a figure, dropping only the emoji", async () => {
+  const f = fake(["Dịp Tết bạn thử combo quà 199.000đ 🧧 cho khách quen."]);
+  const r = await runAgent(ask("Làm sao để bán được nhiều hơn vào mùa Tết?"), ctx, f.ai);
+  expect(r.reply).toBe("Dịp Tết bạn thử combo quà 199.000đ cho khách quen.");
+});
+
+it("does not treat advice like 'bạn nên chuẩn bị sớm' as a false 'prepared' claim", async () => {
+  const advice = "Muốn bán tốt mùa Tết, bạn nên chuẩn bị sớm:\n• Làm combo quà theo vài mức giá";
+  const f = fake([advice]);
+  const r = await runAgent(ask("Làm sao để bán được nhiều hơn vào mùa Tết?"), ctx, f.ai);
+  expect(r.reply).toBe(advice);
+});

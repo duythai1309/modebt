@@ -211,7 +211,7 @@ export function safetyReply(text: string): AgentResponse | null {
 }
 
 /** Áp giọng lên câu trả lời đã xác định (không có chữ do model tự viết). `text` là câu của người dùng. */
-export function withTone(r: AgentResponse, text = ""): AgentResponse {
+export function withTone(r: AgentResponse, text = "", modelWorded = false): AgentResponse {
   if (UNKNOWN.has(r.reply) && !r.actions.length && !r.cards.length) {
     const greet = /^(chao|xin chao|hello|hi|alo|hey)\b/.test(normalizeVi(text).trim());
     return {
@@ -229,6 +229,12 @@ export function withTone(r: AgentResponse, text = ""): AgentResponse {
   if (isHypothetical(s)) {
     // Giả định: không bao giờ đề xuất ghi; nếu biết số dư thì tính sẵn như Moni gợi ý.
     out.actions = [];
+    const template = r.actions.length > 0 || r.reply === CONFIRM || r.reply === INFO || UNKNOWN.has(r.reply);
+    if (modelWorded || !template) {
+      // Model đã tự tư vấn (đã qua kiểm tra số liệu) hoặc công cụ đã trả lời thật (vd sản phẩm MoMo): giữ nguyên.
+      out.suggestions = r.suggestions.length ? r.suggestions : START;
+      return out;
+    }
     const party = r.cards.find((c) => c.type === "party")?.party;
     const v = amountIn(text);
     out.reply =

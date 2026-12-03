@@ -4,6 +4,7 @@ import { loadSkill, skillTools } from "./skills";
 import { mockSkill, round14Intent } from "@/lib/core/skills";
 import type { PromptSkillName } from "@/lib/contracts";
 import { digitizeVi } from "@/lib/core/voice-text";
+import { normalizeVi } from "@/lib/core/vi";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import type { AgentRequest, AgentResponse } from "@/lib/contracts";
 import { agentIntent, agentReply } from "@/lib/core/agent-mock";
@@ -41,7 +42,7 @@ export async function runAgent(
       : null;
   if (safe) return Object.assign(safe, { modelCalls: 0 });
   const r = await answerAgent(req, ctx, ai);
-  return Object.assign(withTone(r, text), {
+  return Object.assign(withTone(r, text, !!(r as { modelWorded?: boolean }).modelWorded), {
     modelCalls: (r as { modelCalls?: number }).modelCalls,
   });
 }
@@ -133,6 +134,7 @@ async function answerAgent(
   let loaded: PromptSkillName | undefined;
   let retried = false;
   const outputs: unknown[] = [];
+  let worded = false;
   try {
     for (let step = 0; step < (loaded ? 6 : 4); step++) {
       modelCalls++;
@@ -151,16 +153,22 @@ async function answerAgent(
         // Numbers from this conversation (what the person said, or an earlier proposal / OCR
         // read shown to them) may be repeated back; anything else must come from a tool.
         const said = req.messages.map((m) => m.text);
-        const text = verifiedWording(message.content, [...outputs, ...said]);
+        const lower = message.content.toLowerCase();
+        const general =
+          !outputs.length &&
+          !ledger.parties.some((p) => lower.includes(p.name.toLowerCase())) &&
+          !ledgerClaim(message.content);
+        const text = verifiedWording(message.content, [...outputs, ...said], general);
         // Saying "đã chuẩn bị / bấm Xác nhận" without any proposal would be a false claim.
         const falseClaim =
           !!text &&
-          /chuẩn bị|bấm Xác nhận/iu.test(text) &&
+          /(?:mình|đã)\s+(?:đã\s+|vừa\s+)?chuẩn bị|bấm Xác nhận/iu.test(text) &&
           !answer?.actions.length &&
           !answer?.cards.some((c) => c.type === "plan");
         if (text && !falseClaim) {
           if (answer) answer.reply = text;
           else answer = { ...agentReply(text), usedAi: true };
+          worded = true;
         } else if (!retried) {
           // One retry: tell the model why, so it calls a tool instead of the template winning.
           retried = true;
@@ -169,7 +177,9 @@ async function answerAgent(
             { role: "assistant", content: message.content },
             {
               role: "system",
-              content: falseClaim
+              content: general && !falseClaim
+                ? "Câu trả lời vừa rồi vi phạm quy tắc viết (không dùng chữ “nợ”, không nói “đã ghi”, không xin OTP/mật khẩu). Hãy viết lại đúng nội dung tư vấn đó cho hợp quy tắc, không cần gọi công cụ."
+                : falseClaim
                 ? "Chưa có đề xuất nào vì bạn chưa gọi công cụ. Hãy gọi công cụ ghi phù hợp (vd record_entry với commandText là lệnh đầy đủ của người dùng) rồi mới nói đã chuẩn bị."
                 : "Câu trả lời vừa rồi có số tiền/ngày không có trong kết quả công cụ hoặc lời người dùng. Hãy gọi công cụ phù hợp rồi trả lời lại, chỉ dùng số liệu từ đó.",
             },
@@ -197,7 +207,10 @@ async function answerAgent(
         loaded = parsed.name as PromptSkillName;
       }
       const key = call.function.name + call.function.arguments;
-      if (seen.has(key)) break;
+      if (seen.has(key)) {
+        console.warn("agent: repeated tool call", call.function.name);
+        break;
+      }
       seen.add(key);
       let response: AgentResponse;
       try {
@@ -209,6 +222,7 @@ async function answerAgent(
           ledger,
         );
       } catch (error) {
+        console.warn("agent: tool rejected", call.function.name, call.function.arguments, error instanceof Error ? error.message : error);
         // A rejected tool call goes back to the model as a tool error so it can pick another
         // tool or ask the person, instead of discarding the whole turn.
         messages.push(message, {
@@ -299,16 +313,45 @@ async function answerAgent(
   // The keyword interpreter only replaces the model's answer when the model proposed no write
   // and the interpreter produces a real proposal ("ghi X mua chịu 150k"); otherwise a keyword
   // false positive ("chưa trả bao nhiêu") would override a correct ledger answer.
-  if (!r14 && intent && writeNames.has(intent) && !answer?.actions.length) {
+  // A question/advice request ("Nếu tôi muốn có thêm tiền nhập hàng thì sao") that the model
+  // already answered in its own words must not be replaced by a keyword write proposal.
+  if (
+    !r14 && intent && writeNames.has(intent) && !answer?.actions.length &&
+    !(answer && isQuestion(last.text))
+  ) {
     const deterministic = await fallback();
     if (deterministic.actions.length || !answer)
       return Object.assign(deterministic, { modelCalls });
   }
   if (answer) {
     answer.actions = answer.actions.slice(0, MAX_ACTIONS);
-    return Object.assign(answer, { modelCalls });
+    return Object.assign(answer, { modelCalls, modelWorded: worded });
   }
   return Object.assign(await fallback(), { modelCalls });
+}
+
+/** Câu có số tiền mà lại nói về sổ/tiệm của người dùng ("Bạn đang có 5.000.000đ chưa thu"):
+ * số đó phải đến từ công cụ, không được coi là số tham khảo chung. */
+export function ledgerClaim(text: string) {
+  return text
+    .split(/(?<=[.!?\n])/)
+    .some(
+      (sentence) =>
+        /\d/.test(sentence) &&
+        /chưa thu|chưa (?:thanh toán|trả)|còn phải (?:trả|thu)|phải thu|phải trả|trong sổ|sổ của bạn|(?:bạn|tiệm|quán|cửa hàng) (?:đang|hiện|vẫn) (?:có|còn)|(?:bạn|tiệm|quán|cửa hàng) còn (?:\d|lại)|két|số dư|tiền mặt|tài khoản/iu.test(
+          sentence,
+        ),
+    );
+}
+
+/** Hỏi ý kiến / giả định, không phải lệnh: "Nếu…", "Có nên…", "Làm sao…", "…thì sao", "?". */
+export function isQuestion(text: string) {
+  const s = normalizeVi(text).trim();
+  return (
+    /\?\s*$/.test(text) ||
+    /^(neu|gia su|co nen|lam sao|lam the nao|tai sao|vi sao|nen)\b/.test(s) ||
+    /\b(thi sao|the nao|ra sao|duoc khong|khong nhi)\s*$/.test(s)
+  );
 }
 
 /** One entry proposal with every slot filled: party already in the ledger (no candidates to

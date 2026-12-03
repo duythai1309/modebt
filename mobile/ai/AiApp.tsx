@@ -426,7 +426,6 @@ function Turn({ turn, last = false }: { turn: AgentTurn; last?: boolean }) {
           onUndo={() => void agent.undo(a.id)}
         />
       ))}
-      {last ? <MoniSticker /> : null}
       {last && r.suggestions?.length ? (
         <Suggestions
           items={r.suggestions.slice(0, 3)}
@@ -434,52 +433,6 @@ function Turn({ turn, last = false }: { turn: AgentTurn; last?: boolean }) {
         />
       ) : null}
     </View>
-  );
-}
-
-/** Sticker Moni lớn dưới câu trả lời cuối (như Moni): nảy nhẹ một lần, đứng yên khi giảm chuyển động. */
-function MoniSticker() {
-  const [rise] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    let live = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((reduce) => {
-        if (!live) return;
-        if (reduce) return rise.setValue(1);
-        Animated.spring(rise, {
-          toValue: 1,
-          friction: 5,
-          tension: 80,
-          useNativeDriver: Platform.OS !== "web",
-        }).start();
-      })
-      .catch(() => rise.setValue(1));
-    return () => {
-      live = false;
-    };
-  }, [rise]);
-  return (
-    <Animated.Image
-      testID="ai-moni-sticker"
-      source={MONI}
-      accessibilityElementsHidden
-      importantForAccessibility="no"
-      resizeMode="contain"
-      style={{
-        width: 120,
-        height: 120,
-        marginLeft: 24,
-        opacity: rise,
-        transform: [
-          {
-            scale: rise.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.6, 1],
-            }),
-          },
-        ],
-      }}
-    />
   );
 }
 

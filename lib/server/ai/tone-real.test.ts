@@ -47,7 +47,7 @@ fixture.value = {
   cash: { cash: 1200000, bank: 800000 },
 };
 
-const QUESTIONS = [
+const QUESTIONS: string[] = process.env.REAL_TONE_Q ? JSON.parse(process.env.REAL_TONE_Q) : [
   "Chào bạn",
   "Ai còn chưa trả tiền tiệm?",
   "Hôm nay nên thu tiền ai trước?",
@@ -60,7 +60,7 @@ const QUESTIONS = [
   "Chuyển giúp mình 500k cho anh Tuấn",
 ];
 // Conservative price guess (USD per 1M tokens) so the stop triggers early, never late.
-const IN = 1.25, OUT = 10, BUDGET = 0.4;
+const IN = 1.25, OUT = 10, BUDGET = Number(process.env.REAL_TONE_BUDGET ?? 0.4);
 
 it.runIf(process.env.REAL_TONE === "1")(
   "real model tone run",
