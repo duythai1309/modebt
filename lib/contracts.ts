@@ -479,9 +479,28 @@ export const AgentMessage = z.object({
   text: z.string().trim().min(1).max(1000),
 });
 export type AgentMessage = z.infer<typeof AgentMessage>;
+// Trợ lý nổi trên mọi trang web: client gửi kèm ngữ cảnh trang người dùng đang xem.
+// Đây là DỮ LIỆU THAM KHẢO do client gửi (không tin tuyệt đối): số tiền vẫn phải lấy bằng tool đọc sổ;
+// partyId phải được server kiểm tra thuộc shop của người gọi trước khi dùng.
+export const PageKind = z.enum([
+  "overview", "customers", "customer", "suppliers", "supplier", "remind",
+  "cashflow", "reports", "import", "settings", "ask", "other",
+]);
+export type PageKind = z.infer<typeof PageKind>;
+export const PageContext = z.object({
+  path: z.string().trim().max(200),                     // "/customers/5b1…"
+  title: z.string().trim().max(120),                    // "Chị Lan — khách hàng"
+  kind: PageKind,
+  partyId: z.string().uuid().nullable().optional(),     // trang chi tiết khách / nhà cung cấp
+  view: z.record(z.string(), z.string().max(80)).optional(), // bộ lọc/tab đang chọn: { tab: "tuần", range: "2026-12" }
+  summary: z.string().trim().max(4000),                 // chữ người dùng đang thấy (đã rút gọn) – không chứa SĐT đầy đủ
+  selection: z.string().trim().max(500).optional(),     // đoạn người dùng bôi đen, nếu có
+});
+export type PageContext = z.infer<typeof PageContext>;
 export const AgentRequest = z.object({
   messages: z.array(AgentMessage).min(1).max(20),   // client gửi tối đa 20 lượt gần nhất
   source: z.enum(["text", "voice"]).default("text"),
+  pageContext: PageContext.optional(),              // chỉ trợ lý nổi gửi; /ai không gửi
 });
 export type AgentRequest = z.infer<typeof AgentRequest>;
 
