@@ -340,7 +340,7 @@ test("mở sổ mới, tìm không dấu, phím N/Esc", async ({ page, isMobile 
     .getByLabel("Tên cửa hàng hoặc doanh nghiệp (bắt buộc)")
     .fill("Cửa hàng An Tâm");
   await page
-    .getByRole("button", { name: "Để sau · bổ sung ngân hàng", exact: true })
+    .getByRole("button", { name: "Để sau · bổ sung MoMo", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Sổ đã sẵn sàng", exact: true }),

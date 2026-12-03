@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { api } from "@/lib/client/api";
 import { ledgerChanged } from "@/lib/client/useLedgerLoad";
-import { BANKS } from "@/lib/client/banks";
+import { MOMO_BIN } from "@/lib/client/banks";
 import { UpdateShop } from "@/lib/contracts";
 export function WelcomeScreen() {
   const [setup, setSetup] = useState(false);
@@ -114,7 +114,7 @@ export function WelcomeScreen() {
                   checked={bank}
                   onChange={(e) => setBank(e.target.checked)}
                 />
-                Thêm ngân hàng nhận tiền (tùy chọn)
+                Thêm tài khoản MoMo nhận tiền (tùy chọn)
               </label>
               <p className="muted">
                 Thêm tài khoản nhận tiền để khách mở MoMo quét mã là thanh toán
@@ -122,19 +122,10 @@ export function WelcomeScreen() {
               </p>
               {bank && (
                 <>
+                  <input type="hidden" name="bin" value={MOMO_BIN} />
+                  <p className="muted">Nhận tiền qua Ví MoMo</p>
                   <label>
-                    Ngân hàng
-                    <select name="bin">
-                      <option value="">Chọn ngân hàng</option>
-                      {BANKS.map((b) => (
-                        <option value={b.bin} key={b.bin}>
-                          {b.short}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Số tài khoản
+                    Số tài khoản MoMo
                     <input name="account" maxLength={19} />
                   </label>
                   <label>
@@ -155,7 +146,7 @@ export function WelcomeScreen() {
                       void save(e.currentTarget.form, true);
                   }}
                 >
-                  Để sau · bổ sung ngân hàng
+                  Để sau · bổ sung MoMo
                 </button>
               </div>
             </form>
