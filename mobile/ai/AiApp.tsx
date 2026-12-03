@@ -924,20 +924,11 @@ function WebSidebar({
           paddingBottom: 18,
         }}
       >
-        <View
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 11,
-            backgroundColor: "#D82D8B",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <T weight="heavy" style={{ color: "white", fontSize: 20 }}>
-            đ
-          </T>
-        </View>
+        <Image
+          source={{ uri: "/modebt-icon.svg" }}
+          accessibilityIgnoresInvertColors
+          style={{ width: 40, height: 40 }}
+        />
         <T weight="heavy" style={{ color: "white", fontSize: 21 }}>
           Modebt
         </T>
