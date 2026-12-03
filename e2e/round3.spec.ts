@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("round3 buying advice and incoming confirmation", async ({
+test("round3 buying advice remains available from the simpler overview", async ({
   page,
 }, info) => {
   await page.addInitScript(() =>
@@ -13,11 +13,6 @@ test("round3 buying advice and incoming confirmation", async ({
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  // "Tiền về chờ gạch sổ" is collapsed on the overview; open it first.
-  await page.locator("details#incoming > summary").click();
-  await expect(
-    page.getByRole("heading", { name: "Tiền về chờ gạch sổ" }),
-  ).toBeVisible();
   const navigate = async (path: string) => {
     await page
       .locator('nav a[href="' + path + '"]:visible')
@@ -65,17 +60,9 @@ test("round3 buying advice and incoming confirmation", async ({
   ).toBeVisible();
   await menu();
   await navigate("/so");
-  const incoming = page.locator("details#incoming:visible");
-  if (!(await incoming.evaluate((d: HTMLDetailsElement) => d.open)))
-    await incoming.locator("summary").click();
-  await page
-    .getByRole("button", { name: "Giả lập tiền về", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Xác nhận Quán cà phê Góc Phố", exact: true })
-    .click();
+  await expect(page.locator("details#incoming")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Hoàn tác gạch sổ" }),
+    page.getByRole("heading", { name: "Hôm nay nên làm gì?" }),
   ).toBeVisible();
   expect(
     await page.evaluate(

@@ -62,7 +62,7 @@ test("navigation, overview, party books, AI and landing have no retired-page lin
     await expect(page.locator(retiredLinks)).toHaveCount(0);
   }
   const tile = page.getByTestId("capital-tile");
-  await tile.getByRole("button", { name: "Nhập vốn →" }).click();
+  await tile.getByRole("button", { name: "Nhập tiền vốn" }).click();
   await tile.getByLabel("Vốn đang có (đ)").fill("5000000");
   await tile.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(page.getByTestId("capital-total")).toHaveText("5.000.000đ");

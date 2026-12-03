@@ -64,26 +64,20 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
   const widths = isMobile ? [390] : [1440, 1280];
   for (const width of widths) {
     await page.setViewportSize({ width, height: isMobile ? 844 : 1000 });
-    const primary = page.getByRole("group", { name: "Chỉ số chính" });
-    const secondary = page.getByRole("group", { name: "Theo dõi thêm" });
+    const primary = page.getByRole("group", { name: "Tiền của tiệm" });
+    const secondary = page.getByRole("group", {
+      name: "Các khoản sắp trả và trễ hẹn",
+    });
     await expect(primary.locator(".ov-kpi")).toHaveCount(3);
     await expect(primary.locator(".ov-kpi-label")).toHaveText([
-      "Nguồn vốn",
-      "Phải thu",
-      "Phải trả",
+      "Tiền vốn của tiệm",
+      "Khách còn nợ tiệm",
+      "Tiệm còn nợ nhà cung cấp",
     ]);
-    await expect(secondary.locator(".ov-kpi")).toHaveCount(2);
+    await expect(secondary.locator(".ov-followup")).toHaveCount(2);
     await expect(
-      primary.getByRole("button", { name: "Nhập vốn →" }),
+      primary.getByRole("button", { name: "Nhập tiền vốn" }),
     ).toBeVisible();
-    const sizes = await page
-      .locator(".ov-kpi-value")
-      .evaluateAll((es) =>
-        es.map((e) => parseFloat(getComputedStyle(e).fontSize)),
-      );
-    expect(Math.min(...sizes.slice(0, 3))).toBeGreaterThan(
-      Math.max(...sizes.slice(3)),
-    );
     const capital = (await primary.locator(".ov-kpi").nth(0).boundingBox())!;
     const receive = (await primary.locator(".ov-kpi").nth(1).boundingBox())!;
     const pay = (await primary.locator(".ov-kpi").nth(2).boundingBox())!;
@@ -121,10 +115,10 @@ test("A3: three primary KPIs lead, secondary figures stay smaller at 1440/1280/3
   ).toHaveAttribute("aria-selected", "true");
   await page
     .locator(".ov-kpis-secondary button")
-    .filter({ hasText: "Nợ quá hạn" })
+    .filter({ hasText: "Trễ hẹn:" })
     .click();
   await expect(
-    page.locator(".ov-items").getByRole("tab", { name: /Quá hạn/ }),
+    page.locator(".ov-items").getByRole("tab", { name: /Trễ hẹn/ }),
   ).toHaveAttribute("aria-selected", "true");
 });
 

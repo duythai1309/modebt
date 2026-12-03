@@ -13,11 +13,6 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
   await page
     .getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true })
     .click();
-  // "Tiền về chờ gạch sổ" is collapsed on the overview; open it first.
-  await page.locator("details#incoming > summary").click();
-  await expect(
-    page.getByRole("heading", { name: "Tiền về chờ gạch sổ" }),
-  ).toBeVisible();
   async function go(path: string) {
     const menu = page.locator(".compact-menu");
     if (
