@@ -1779,3 +1779,24 @@ dialog::backdrop {
   .r6-day-number { width:28px; height:28px; }
 }
 .r6-overdue-summary { color:#A1261C; background:#FFF4F1; border-color:#E8B2A8; text-align:left; justify-content:flex-start; }
+
+.calendar-workspace { display:grid; grid-template-columns:minmax(0,2.6fr) minmax(250px,1fr); gap:16px; align-items:start }
+.calendar-insights { display:grid; gap:16px }
+.calendar-insights .week-balance { background:#421d38; color:white; border-color:#421d38 }
+.week-balance h2,.week-balance a,.week-balance p { color:white }
+.week-balance a { text-decoration:underline; text-underline-offset:3px }
+.balance-bar { background:#69465f; border-radius:8px; overflow:hidden; margin-top:6px }
+.balance-bar i { display:block; height:6px; background:#93d6bb }
+.week-balance > div:nth-of-type(2) i { background:#efb78e }
+.priority-link { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:10px 0; border-top:1px solid #eee6eb; color:inherit }
+.priority-link small { display:block; color:#655f68 }
+.calendar-dashboard .r6-day { min-height:84px }
+.calendar-dashboard .r6-calendar { min-width:0 }
+.calendar-due header { flex-wrap:wrap; gap:8px }
+.calendar-due label { font-size:.85rem }
+.calendar-due select { width:auto; font:inherit }
+.calendar-due-scroll { max-height:265px; overflow:auto; margin-top:10px }
+.calendar-due-item { display:grid; grid-template-columns:48px 1fr auto; align-items:center; width:100%; gap:8px; padding:10px 4px; border:0; border-top:1px solid #eee6eb; border-radius:0; text-align:left }
+.calendar-due-item time { color:#655f68 }
+@media(max-width:1150px){.calendar-workspace{grid-template-columns:1fr}.calendar-insights{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}}
+@media(max-width:600px){.calendar-dashboard .r6-day{min-height:56px}.calendar-due-item{font-size:.85rem}.calendar-due-item strong{white-space:nowrap}}

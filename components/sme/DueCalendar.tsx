@@ -45,6 +45,7 @@ export function DueCalendar({ customers }: { customers: CustomerSummary[] }) {
   const [cursor, setCursor] = useState(today);
   const [mode, setMode] = useState<"month" | "week" | "agenda">("month");
   const [filter, setFilter] = useState<"all" | "collect" | "pay">("all");
+  const [sort, setSort] = useState("earliest");
   const [selected, setSelected] = useState<string>();
   const [focus, setFocus] = useState(today);
   const [create, setCreate] = useState(false);
@@ -70,6 +71,10 @@ export function DueCalendar({ customers }: { customers: CustomerSummary[] }) {
   }, [focus, current]);
   const visible = (e: CalendarEvent) => filter === "all" || e.kind === filter;
   const events = current?.events.filter(visible) ?? [];
+  const due = events.filter(e => mode === "week" || e.date.slice(0, 7) === cursor.slice(0, 7)).sort((a, b) => {
+    if (sort === "amount") return b.amount - a.amount || a.date.localeCompare(b.date);
+    return sort === "latest" ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date);
+  });
   const overdue = [
     ...(current?.overdue.filter(visible) ?? []),
     ...events.filter((e) => e.status === "overdue"),
@@ -379,6 +384,21 @@ export function DueCalendar({ customers }: { customers: CustomerSummary[] }) {
                 ),
               )}
             </div>
+          )}
+          {mode !== "agenda" && due.length > 0 && (
+            <section className="calendar-due">
+              <header className="row"><h3>Các khoản đến hạn</h3>
+                <label>Sắp xếp theo <select value={sort} onChange={e => setSort(e.target.value)}>
+                  <option value="earliest">Ngày gần nhất</option><option value="amount">Số tiền cao nhất</option><option value="latest">Ngày xa nhất</option>
+                </select></label>
+              </header>
+              <div className="calendar-due-scroll" tabIndex={0} aria-label="Danh sách khoản đến hạn" role="region">
+                {due.map(e => <button className="calendar-due-item" key={e.id} onClick={() => setSelected(e.date)}>
+                  <time dateTime={e.date}>{e.date.slice(8)}/{e.date.slice(5,7)}</time><span>{e.partyName}</span>
+                  <strong className={e.kind === "collect" ? "positive" : "payable"}>{e.kind === "collect" ? "Thu" : "Trả"} {formatVnd(e.amount)}</strong>
+                </button>)}
+              </div>
+            </section>
           )}
           {!events.length && (
             <div className="r6-calendar-empty">

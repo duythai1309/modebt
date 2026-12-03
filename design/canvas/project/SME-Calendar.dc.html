@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modebt — Lịch thu trả</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f4;color:#282229}x-dc{display:block;font:15px/1.45 "Momo Trust Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}helmet{display:none}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:3px solid #a50064;outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.045em}label{cursor:pointer}label:has(:checked){color:#850553;background:#fcecf5}article:target{outline:2px solid #a50064;outline-offset:-2px}section:has(#money:checked) article{order:var(--money)}section:has(#late:checked) article{order:var(--late)}
+@media(max-width:900px){.layout{grid-template-columns:1fr!important}.rail{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:start}}
+@media(max-width:600px){.shell{padding:12px!important}.cell{min-height:51px!important;padding:3px!important}.event{font-size:0!important;padding:0!important;height:5px;margin:3px 2px;border-radius:3px}.event::first-letter{font-size:0}.wide{display:none!important}.stats{grid-template-columns:1fr 1fr!important}.stats>div{padding:12px!important}.sort{gap:3px!important}.row{grid-template-columns:44px 1fr auto!important;padding:12px 6px!important}}
+</style></helmet>
+<header style="background:#351c30;color:#fff"><div style="max-width:1450px;margin:auto;padding:13px clamp(16px,4vw,62px);display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px;"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#A50064"></rect>
+<path d="m13 23 32-10a4 4 0 0 1 5 3l2 6H14Z" fill="#F28DBE"></path>
+<rect x="9" y="23" width="46" height="29" rx="6" fill="#FFF5FA"></rect>
+<path d="M39 28v17m-5-14h9" fill="none" stroke="#A50064" stroke-width="3.6" stroke-linecap="round"></path>
+<circle cx="33.5" cy="40" r="5.5" fill="none" stroke="#A50064" stroke-width="3.6"></circle>
+<path d="M14 34v-3a3 3 0 0 1 3-3m33 13v3a3 3 0 0 1-3 3" fill="none" stroke="#D82D8B" stroke-width="2.2" stroke-linecap="round"></path></svg><strong style="font-size:22px">Modebt</strong><span class="wide" style="margin-left:20px;border-left:1px solid #825972;padding-left:24px">Tạp hóa Phú Lộc</span></div><a href="SME-Entry.dc.html" style="background:white;color:#850553;border-radius:9px;padding:10px 16px;font-weight:700">+ Ghi giao dịch</a></div></header>
+<main class="shell" style="max-width:1450px;margin:auto;padding:28px clamp(20px,4vw,62px) 44px"><div style="margin-bottom:20px"><p style="color:#655f68;font-size:13px">Tạp hóa Phú Lộc · Thứ Ba, 01/12/2026</p><h1 style="font-size:clamp(30px,4vw,46px)">Tổng quan cửa hàng</h1></div>
+<div class="stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border:1px solid #e4dfe1;border-radius:14px;overflow:hidden;background:#e4dfe1;margin-bottom:20px">
+<div style="padding:14px 20px;background:white"><b style="font-size:14px">Chưa thu</b><p style="font-size:clamp(21px,2.4vw,32px);font-weight:700;color:#225d51">730.000đ</p><span style="color:#655f68;font-size:13px">5 khách còn số dư</span></div>
+<div style="padding:14px 20px;background:white"><b style="font-size:14px">Cần trả</b><p style="font-size:clamp(21px,2.4vw,32px);font-weight:700;color:#93370d">2.650.000đ</p><span style="color:#655f68;font-size:13px">3 nhà cung cấp</span></div>
+<div style="padding:14px 20px;background:white"><b style="font-size:14px">Hôm nay cần thu</b><p style="font-size:clamp(21px,2.4vw,32px);font-weight:700;color:#225d51">70.000đ</p><span style="color:#655f68;font-size:13px">1 lời hẹn thanh toán</span></div>
+<div style="padding:14px 20px;background:white"><b style="font-size:14px">Hôm nay cần trả</b><p style="font-size:clamp(21px,2.4vw,32px);font-weight:700;color:#93370d">600.000đ</p><span style="color:#655f68;font-size:13px">1 hạn trả nhà cung cấp</span></div>
+</div><div class="layout" style="display:grid;grid-template-columns:minmax(0,2.6fr) minmax(270px,1fr);gap:18px;align-items:start"><div style="min-width:0"><section aria-label="Lịch thu trả" style="background:white;border:1px solid #e4dfe1;border-radius:16px;overflow:hidden"><div style="padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><p style="color:#655f68;font-size:13px">Lịch thu trả</p><h2 style="font-size:26px">Tháng 12, 2026</h2></div><div style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600"><span style="color:#225d51">● Thu</span><span style="color:#93370d">● Trả</span></div></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#eae6e8;gap:1px;border-top:1px solid #eae6e8">
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">T2</b>
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">T3</b>
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">T4</b>
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">T5</b>
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">T6</b>
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">T7</b>
+<b style="text-align:center;background:#faf8f9;padding:7px;color:#655f68;font-size:12px">CN</b>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;color:#716972;">30</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff3fa">
+<a href="#event-0" aria-label="Ngày 1, 2 khoản đến hạn" style="display:block"><span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;background:#a50064;color:white;border-radius:50%;">1</span></a>
+<a class="event" href="#event-0" aria-label="Thu 70.000đ, Quán cơm Bình Dân" style="display:block;padding:2px 4px;background:#daf0e7;color:#225d51;border-left:3px solid #225d51;font-size:12px;font-weight:600">Thu 70k</a>
+<a class="event" href="#event-1" aria-label="Trả 600.000đ, Đại lý nước giải khát Thành Công" style="display:block;padding:2px 4px;background:#fbe7db;color:#853612;border-left:3px solid #853612;font-size:12px;font-weight:600">Trả 600k</a>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">2</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">3</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">4</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<a href="#event-2" aria-label="Ngày 5, 1 khoản đến hạn" style="display:block"><span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">5</span></a>
+<a class="event" href="#event-2" aria-label="Trả 850.000đ, Nhà phân phối mì Sao Mai" style="display:block;padding:2px 4px;background:#fbe7db;color:#853612;border-left:3px solid #853612;font-size:12px;font-weight:600">Trả 850k</a>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">6</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">7</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">8</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">9</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">10</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">11</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<a href="#event-3" aria-label="Ngày 12, 1 khoản đến hạn" style="display:block"><span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">12</span></a>
+<a class="event" href="#event-3" aria-label="Trả 600.000đ, Gạo Đồng Xanh" style="display:block;padding:2px 4px;background:#fbe7db;color:#853612;border-left:3px solid #853612;font-size:12px;font-weight:600">Trả 600k</a>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<a href="#event-4" aria-label="Ngày 13, 1 khoản đến hạn" style="display:block"><span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">13</span></a>
+<a class="event" href="#event-4" aria-label="Trả 600.000đ, Đại lý nước giải khát Thành Công" style="display:block;padding:2px 4px;background:#fbe7db;color:#853612;border-left:3px solid #853612;font-size:12px;font-weight:600">Trả 600k</a>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">14</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">15</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">16</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">17</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">18</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">19</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">20</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">21</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">22</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">23</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">24</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">25</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">26</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">27</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">28</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">29</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">30</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#fff">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;">31</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;color:#716972;">1</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;color:#716972;">2</span>
+</div>
+<div class="cell" style="padding:6px;min-height:67px;background:#faf8f9">
+<span style="display:inline-grid;place-items:center;width:24px;height:24px;font-size:13px;color:#716972;">3</span>
+</div>
+</div></section><section style="background:white;border:1px solid #e4dfe1;border-radius:16px;overflow:hidden;margin-top:16px;padding:16px"><h2 style="font-size:22px">Các khoản đến hạn</h2><fieldset class="sort" style="margin:10px 0;border:0;padding:0;display:flex;flex-wrap:wrap;gap:6px"><legend style="color:#655f68;font-size:13px">Sắp xếp theo</legend>
+<label style="display:flex;align-items:center;min-height:40px;padding:4px 8px;border-radius:8px;font-size:13px"><input id="date" type="radio" name="sort" value="date" style="accent-color:#a50064" checked="checked" />Ngày gần nhất</label>
+<label style="display:flex;align-items:center;min-height:40px;padding:4px 8px;border-radius:8px;font-size:13px"><input id="money" type="radio" name="sort" value="money" style="accent-color:#a50064" />Số tiền cao nhất</label>
+<label style="display:flex;align-items:center;min-height:40px;padding:4px 8px;border-radius:8px;font-size:13px"><input id="late" type="radio" name="sort" value="late" style="accent-color:#a50064" />Ngày xa nhất</label>
+</fieldset><div style="display:flex;flex-direction:column">
+<article class="row" id="event-0" style="--money:830000;--late:31;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-top:1px solid #eee9ec"><time datetime="2026-12-01" style="color:#655f68;font-size:13px">01/12</time><strong style="font-size:14px">Quán cơm Bình Dân</strong><span style="text-align:right;color:#225d51;font-weight:600">Thu 70.000đ</span></article>
+<article class="row" id="event-1" style="--money:300000;--late:31;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-top:1px solid #eee9ec"><time datetime="2026-12-01" style="color:#655f68;font-size:13px">01/12</time><strong style="font-size:14px">Đại lý nước giải khát Thành Công</strong><span style="text-align:right;color:#93370d;font-weight:600">Trả 600.000đ</span></article>
+<article class="row" id="event-2" style="--money:50000;--late:27;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-top:1px solid #eee9ec"><time datetime="2026-12-05" style="color:#655f68;font-size:13px">05/12</time><strong style="font-size:14px">Nhà phân phối mì Sao Mai</strong><span style="text-align:right;color:#93370d;font-weight:600">Trả 850.000đ</span></article>
+<article class="row" id="event-3" style="--money:300000;--late:20;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-top:1px solid #eee9ec"><time datetime="2026-12-12" style="color:#655f68;font-size:13px">12/12</time><strong style="font-size:14px">Gạo Đồng Xanh</strong><span style="text-align:right;color:#93370d;font-weight:600">Trả 600.000đ</span></article>
+<article class="row" id="event-4" style="--money:300000;--late:19;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;padding:11px 4px;border-top:1px solid #eee9ec"><time datetime="2026-12-13" style="color:#655f68;font-size:13px">13/12</time><strong style="font-size:14px">Đại lý nước giải khát Thành Công</strong><span style="text-align:right;color:#93370d;font-weight:600">Trả 600.000đ</span></article>
+</div></section></div><aside class="rail" style="display:flex;flex-direction:column;gap:16px"><section style="background:#421d38;color:#fff;padding:22px;border-radius:16px"><p style="color:#f9cbe3;font-size:14px">Dự kiến từ 01–07/12</p><h2 style="font-size:24px;margin:5px 0 14px">Cân đối tuần này</h2>
+<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px"><span>Theo hẹn thu</span><strong>70.000đ</strong></div><div style="background:#69465f;border-radius:4px;margin:7px 0 14px"><div style="width:4.83%;height:6px;background:#93d6bb;border-radius:4px"></div></div>
+<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px"><span>Theo hạn trả</span><strong>1.450.000đ</strong></div><div style="background:#69465f;border-radius:4px;margin:7px 0 14px"><div style="width:100%;height:6px;background:#efb78e;border-radius:4px"></div></div>
+<p style="padding-top:12px;border-top:1px solid #78536c">Số cần trả cao hơn số hẹn thu <strong>1.380.000đ</strong>.</p><a href="SME-Cashflow.dc.html" style="display:inline-block;margin-top:12px;text-decoration:underline">Xem dòng tiền →</a></section><section style="background:white;border:1px solid #e4dfe1;border-radius:16px;overflow:hidden;padding:20px"><h2 style="font-size:21px;margin-bottom:12px">Ưu tiên nhắc thu</h2>
+<div style="border-top:1px solid #eee9ec;padding:12px 0"><div style="display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px"><b>Quán cà phê Góc Phố</b><b>330.000đ</b></div><p style="color:#655f68;font-size:13px">Đã lỡ hẹn 2 lần</p></div>
+<div style="border-top:1px solid #eee9ec;padding:12px 0"><div style="display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px"><b>Tiệm sửa xe 24h</b><b>220.000đ</b></div><p style="color:#655f68;font-size:13px">Chưa thu 45 ngày</p></div>
+<a href="SME-Remind.dc.html" style="display:inline-flex;color:#850553;font-weight:700;padding:8px 0">Mở danh sách nhắc thu →</a></section></aside></div></main></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1190}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

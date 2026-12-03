@@ -281,6 +281,14 @@
       "h": 1270,
       "title": "Modebt SME · Nhập từ ảnh",
       "expand": "fill"
+    },
+    "SME-Calendar.dc.html": {
+      "expand": "fill",
+      "h": 1190,
+      "title": "Modebt · Tổng quan theo lịch",
+      "w": 1440,
+      "x": 1560,
+      "y": 10160
     }
   },
   "createdOnFiles": {
@@ -381,7 +389,8 @@
     "iPhone-Login.dc.html",
     "SME-Cashflow.dc.html",
     "SME-AskBuy.dc.html",
-    "SME-Import.dc.html"
+    "SME-Import.dc.html",
+    "SME-Calendar.dc.html"
   ],
   "pages": [],
   "title": "Modebt — Webapp máy tính & Landing page"
