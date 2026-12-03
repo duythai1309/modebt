@@ -1491,3 +1491,4 @@
   .pb-pay [data-balance-measuring] .pb-master .table-scroll { display: block; }
   .pb-pay [data-balance-measuring] .pb-table { height: auto; }
 }
+.pb-ledger-of { margin: 2px 0 0; font-size: 16px; color: #3f3a43; font-weight: 600; }

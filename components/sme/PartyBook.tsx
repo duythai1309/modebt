@@ -4,7 +4,6 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Plus, Search } from "lucide-react";
 import type {
-  CalendarResponse,
   CashDrawer,
   CustomerSummary,
   PayableDue,
@@ -200,19 +199,6 @@ export function PartyBook({
     }, []),
   );
 
-  // Dữ liệu card "Hẹn thu sắp tới" tải ở đây (không trong card) vì card có thể
-  // đổi cột (portal → remount); tải trong card thì mỗi lần đổi cột lại rỗng
-  // rồi đầy, làm bố cục lật qua lại.
-  const today = calendarToday();
-  const upcomingCal = useLedgerLoad(
-    useCallback(
-      () =>
-        supplier
-          ? Promise.resolve(undefined)
-          : api.getCalendar(today, shiftDay(today, 13)),
-      [supplier, today],
-    ),
-  );
   const all = useMemo(() => data.data ?? [], [data.data]);
   const counts = Object.fromEntries(
     filters.map((f) => [f.key, all.filter(f.test).length]),
@@ -259,9 +245,7 @@ export function PartyBook({
   const selected = picked.id ?? rows[0]?.id ?? all[0]?.id;
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
   // Card có ích lấp chỗ trống dưới bảng (sang cột ngắn hơn, không kéo giãn).
-  const fillKeys = supplier
-    ? ["ledger"]
-    : ["upcoming", "promises", "ledger"];
+  const fillKeys = supplier ? ["ledger"] : ["promises", "ledger"];
   const {
     box: balanceBox,
     target: fillTarget,
@@ -444,11 +428,6 @@ export function PartyBook({
                 <h2>Chọn một {supplier ? "nhà cung cấp" : "khách hàng"}</h2>
                 <p className="muted">Thông tin và lịch sử sẽ hiện tại đây.</p>
               </section>
-            )}
-            {!supplier && (
-              <Filler fill="upcoming" target={fillTarget("upcoming")}>
-                <CollectUpcoming cal={upcomingCal.data} limit={fillCount("upcoming")} />
-              </Filler>
             )}
           </div>
       </div>
@@ -1145,7 +1124,7 @@ function PartyDetail({
 
       {!supplier && promises.length > 0 && (
         <Filler fill="promises" target={slot("promises")}>
-          <PromiseList promises={promises} />
+          <PromiseList promises={promises} name={c.name} />
         </Filler>
       )}
 
@@ -1164,6 +1143,7 @@ function PartyDetail({
                   ? "Lịch sử nhập hàng & trả tiền"
                   : "Lịch sử mua chịu và trả tiền"}
               </h3>
+              <p className="pb-ledger-of">của {c.name}</p>
             </div>
             <div className="pb-seg" role="group" aria-label="Lọc giao dịch">
               {(
@@ -1306,7 +1286,7 @@ function PartyDetail({
   );
 }
 
-function PromiseList({ promises }: { promises: Promise_[] }) {
+function PromiseList({ promises, name }: { promises: Promise_[]; name: string }) {
   const sorted = [...promises].sort((a, b) =>
     b.dueDate.localeCompare(a.dueDate),
   );
@@ -1316,6 +1296,7 @@ function PromiseList({ promises }: { promises: Promise_[] }) {
     <section className="card pb-promises">
       <header className="pb-ledger-head">
         <h3>Các lần khách hứa trả</h3>
+        <p className="pb-ledger-of">của {name}</p>
       </header>
       <ul>
         {shown.map((p) => {
@@ -1362,82 +1343,4 @@ function Filler({
     </div>
   );
   return target ? createPortal(node, target) : node;
-}
-
-/** Khách: các lời hẹn trả sắp tới (quá hẹn trước), từ lịch thu – trả. */
-function CollectUpcoming({
-  cal,
-  limit,
-}: {
-  cal: CalendarResponse | undefined;
-  limit?: number;
-}) {
-  const { openEntry, canWrite } = useLedgerActions();
-  const items = cal
-    ? [...cal.overdue, ...cal.events]
-        .filter((e) => e.kind === "collect" && e.amount > 0)
-        .slice(0, 10)
-    : [];
-  if (!items.length) return null;
-  // Số dòng do bố cục chọn (0 = ẩn để hai cột cân); mặc định 5.
-  const fitN = Math.min(limit ?? 5, items.length);
-  if (fitN === 0)
-    return <span hidden data-fill-total={items.length} data-fill-min={1} />;
-  return (
-    <section
-      className="card pb-upcoming"
-      aria-labelledby="pb-up-c"
-      data-fill-total={items.length}
-      data-fill-min={1}
-    >
-      <header>
-        <h3 id="pb-up-c">Khách nào sắp đến ngày hứa trả?</h3>
-        <p className="pb-muted">
-          Trong 2 tuần tới và các lần đã trễ hẹn
-        </p>
-      </header>
-      <ul>
-        {items.slice(0, fitN).map((e) => (
-          <li key={e.id} data-fill-row>
-            <Link
-              href={partyPath("customer", e.partyId)}
-              className="pb-up-name"
-            >
-              <b>{e.partyName}</b>
-              <small>
-                {formatDay(e.date)}{" "}
-                <span
-                  className={
-                    "pb-badge " +
-                    (e.status === "overdue"
-                      ? "od"
-                      : e.status === "today"
-                        ? "soon"
-                        : "")
-                  }
-                >
-                  {e.status === "overdue"
-                    ? `Trễ hẹn ${-dueDays(e.date)} ngày`
-                    : e.status === "today"
-                      ? "Hôm nay"
-                      : dueLabel(e.date)}
-                </span>
-              </small>
-            </Link>
-            <b className="pb-up-amt pb-up-in">{formatVnd(e.amount)}</b>
-            {canWrite && (
-              <button
-                type="button"
-                className="pb-row-act"
-                aria-label={`Nhận tiền từ ${e.partyName}`}
-                onClick={() => openEntry("payment", e.partyId)}
-              >
-                Nhận tiền
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
 }
