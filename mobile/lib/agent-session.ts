@@ -176,6 +176,10 @@ export class AgentSession {
   private sequence = 0;
   private remoteIds = new Set<string>();
   private syncing?: Promise<void>;
+  /** "Trò chuyện mới" mark (ms): turns created at or before it belong to an older conversation. */
+  private since = 0;
+  /** Reset mark not yet stored on the server (kept until an append succeeds). */
+  private mark?: HistoryTurn;
   constructor(private deps: Dependencies) {}
   getSnapshot = () => this.snapshot;
   subscribe = (fn: () => void) => {
@@ -218,6 +222,8 @@ export class AgentSession {
         if (raw) {
           try {
             const data = JSON.parse(raw);
+            if (typeof data.since === "number" && data.since > 0)
+              this.since = data.since;
             turns = Array.isArray(data.turns)
               ? data.turns
                   .filter(
@@ -354,8 +360,9 @@ export class AgentSession {
     if (this.syncing) return this.syncing;
     if (this.snapshot.busy) return Promise.resolve();
     const gen = this.generation;
-    this.syncing = (async () => {
-      this.publish({ busy: true });
+    // Background sync (load, tab focus): never flips `busy`, so the thinking UI stays hidden.
+    let syncing: Promise<void> | undefined;
+    syncing = (async () => {
       try {
         await this.writes;
         const ids = historyActions(this.snapshot.turns)
@@ -365,10 +372,12 @@ export class AgentSession {
         const remote = await this.deps.getHistory!({ actionIds: ids });
         if (gen !== this.generation) return;
         remote.turns.forEach((t) => this.remoteIds.add(t.id));
-        const turns = mergeHistory(
-          this.snapshot.turns,
-          remote.turns,
-        ) as AgentTurn[];
+        // The newest "Trò chuyện mới" (from any device) hides everything before it.
+        for (const t of remote.turns)
+          if (isResetMark(t)) this.since = Math.max(this.since, stamp(t));
+        const turns = this.current(
+          mergeHistory(this.snapshot.turns, remote.turns) as AgentTurn[],
+        );
         const actions = { ...this.snapshot.actions };
         for (const a of historyActions(turns)) {
           const truth = remote.actions[a.id] ?? {
@@ -408,15 +417,20 @@ export class AgentSession {
           });
         }
       } finally {
-        if (gen === this.generation) {
-          this.publish({ busy: false });
-          this.syncing = undefined;
-        }
+        if (this.syncing === syncing) this.syncing = undefined;
       }
     })();
-    return this.syncing;
+    this.syncing = syncing;
+    return syncing!;
   };
+  /** Turns of the current conversation only (after the last "Trò chuyện mới"), no marks. */
+  private current(turns: AgentTurn[]) {
+    return this.since
+      ? turns.filter((t) => !isResetMark(t) && stamp(t) >= this.since)
+      : turns.filter((t) => !isResetMark(t));
+  }
   private persist() {
+    const mark = this.mark;
     const durable = this.snapshot.turns.filter(
       (t) =>
         t.role !== "assistant" ||
@@ -432,6 +446,7 @@ export class AgentSession {
       ),
     );
     const raw = JSON.stringify({
+      since: this.since || undefined,
       // Picker data URLs may exceed localStorage quotas; blob/cache URIs are not
       // durable across reloads. Keep the preview in memory, persist the conversation.
       turns: durable.map((t) =>
@@ -452,11 +467,17 @@ export class AgentSession {
           const missing = durableHistory(durable).filter(
             (t) => !this.remoteIds.has(t.id),
           );
+          if (mark && !this.remoteIds.has(mark.id)) missing.unshift(mark);
           for (let i = 0; i < missing.length; i += 50) {
             const batch = missing.slice(i, i + 50);
             await this.deps.appendHistory({ turns: batch });
             batch.forEach((t) => this.remoteIds.add(t.id));
           }
+          if (mark && this.mark === mark) this.mark = undefined;
+        } else if (this.deps.appendHistory && mark) {
+          await this.deps.appendHistory({ turns: [mark] });
+          this.remoteIds.add(mark.id);
+          if (this.mark === mark) this.mark = undefined;
         }
       })
       .catch(() => {
@@ -768,7 +789,25 @@ export class AgentSession {
     this.loading = undefined;
     this.loaded = true;
     this.flights.clear();
+    this.syncing = undefined;
+    const now = this.deps.now?.() ?? Date.now();
+    this.since = now;
     this.publish({ turns: [], actions: {}, busy: false, error: null });
+    // An empty assistant turn marks the new conversation on the server, so other devices and
+    // the next visit do not merge the old conversation back in.
+    this.mark = {
+      id: `reset-${randomUUID()}`,
+      role: "assistant",
+      createdAt: new Date(now).toISOString(),
+      response: {
+        reply: "",
+        actions: [],
+        cards: [],
+        toolsUsed: [],
+        suggestions: [],
+        usedAi: false,
+      },
+    };
     this.persist();
   };
   dispose() {
@@ -799,3 +838,6 @@ export function historyText(r: AgentResponse): string {
     );
   return parts.join("\n");
 }
+
+const isResetMark = (t: { id: string }) => t.id.startsWith("reset-");
+const stamp = (t: { createdAt?: string }) => Date.parse(t.createdAt ?? "") || 0;

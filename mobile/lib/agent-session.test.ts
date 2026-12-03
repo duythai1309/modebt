@@ -491,3 +491,125 @@ it("B1 offline cached proposals fail closed until server state can be checked", 
   expect(f.deps.confirmAction).not.toHaveBeenCalled();
   expect(s.getSnapshot().turns).toHaveLength(2);
 });
+
+/** Fake /api/ai/history: append-only like agent_turns, returns the latest 50. */
+function historyServer(initial: AgentTurn[] = []) {
+  const rows = [...initial] as AgentTurn[];
+  return {
+    rows,
+    getHistory: vi.fn(async () => ({
+      turns: JSON.parse(JSON.stringify(rows.slice(-50))),
+      actions: {},
+      nextCursor: null,
+    })),
+    appendHistory: vi.fn(async (body: { turns: unknown[] }) => {
+      for (const t of body.turns as AgentTurn[])
+        if (!rows.some((r) => r.id === t.id)) rows.push(t);
+      return { ok: true as const };
+    }),
+  };
+}
+const oldTurn = (id: string, text: string, at: string): AgentTurn => ({
+  id,
+  role: "user",
+  text,
+  source: "text",
+  createdAt: at,
+});
+
+it("Trò chuyện mới survives reopening: server history does not bring the old conversation back", async () => {
+  const f = fixture();
+  let clock = Date.parse("2026-12-03T09:00:00Z");
+  const server = historyServer([
+    oldTurn("old-1", "Câu cũ hôm qua", "2026-12-02T08:00:00Z"),
+  ]);
+  const deps = { ...f.deps, now: () => (clock += 1000), ...server };
+  const a = new AgentSession(deps);
+  await a.load();
+  expect(a.getSnapshot().turns.map((t) => t.id)).toEqual(["old-1"]);
+  a.reset();
+  await a.send("Câu mới");
+  await a.syncHistory();
+  const fresh = a.getSnapshot().turns;
+  expect(fresh.some((t) => t.id === "old-1")).toBe(false);
+  expect(fresh.find((t) => t.role === "user")).toMatchObject({ text: "Câu mới" });
+  a.dispose();
+
+  // Reopen the page (same browser storage): still only the new conversation.
+  const b = new AgentSession(deps);
+  await b.load();
+  expect(b.getSnapshot().turns.some((t) => t.id === "old-1")).toBe(false);
+  expect(b.getSnapshot().turns.map((t) => t.role)).toEqual(["user", "assistant"]);
+  expect(b.getSnapshot().turns.some((t) => t.id.startsWith("reset-"))).toBe(false);
+
+  // Another device / cleared browser storage: the server mark hides the old conversation too.
+  f.memory.clear();
+  const c = new AgentSession(deps);
+  await c.load();
+  expect(c.getSnapshot().turns.some((t) => t.id === "old-1")).toBe(false);
+  expect(c.getSnapshot().turns.find((t) => t.role === "user")).toMatchObject({ text: "Câu mới" });
+});
+
+it("Trò chuyện mới with no new message stays empty after reload and on tab focus", async () => {
+  const f = fixture();
+  const server = historyServer([oldTurn("old-1", "Câu cũ", "2026-12-02T08:00:00Z")]);
+  const deps = { ...f.deps, ...server };
+  const a = new AgentSession(deps);
+  await a.load();
+  a.reset();
+  await a.syncHistory(); // tab focus
+  expect(a.getSnapshot().turns).toEqual([]);
+  expect(server.rows.some((t) => t.id.startsWith("reset-"))).toBe(true);
+  a.dispose();
+  const b = new AgentSession(deps);
+  await b.load();
+  await b.syncHistory();
+  expect(b.getSnapshot().turns).toEqual([]);
+});
+
+it("tab focus sync never shows the thinking state (busy stays false)", async () => {
+  const f = fixture();
+  const server = historyServer([oldTurn("old-1", "Câu cũ", "2026-12-02T08:00:00Z")]);
+  let release!: () => void;
+  const slow = vi.fn(async () => {
+    await new Promise<void>((r) => (release = r));
+    return server.getHistory();
+  });
+  const s = new AgentSession({ ...f.deps, ...server });
+  await s.load();
+  const busy: boolean[] = [];
+  s.subscribe(() => busy.push(s.getSnapshot().busy));
+  (s as unknown as { deps: { getHistory: unknown } }).deps.getHistory = slow;
+  const sync = s.syncHistory();
+  await vi.waitFor(() => expect(slow).toHaveBeenCalled());
+  expect(s.getSnapshot().busy).toBe(false);
+  release();
+  await sync;
+  expect(busy.every((b) => b === false)).toBe(true);
+  expect(s.getSnapshot().turns.map((t) => t.id)).toEqual(["old-1"]);
+});
+
+it("reset during an in-flight sync does not merge stale turns nor block later syncs", async () => {
+  const f = fixture();
+  const server = historyServer([oldTurn("old-1", "Câu cũ", "2026-12-02T08:00:00Z")]);
+  let release!: () => void;
+  let calls = 0;
+  const s = new AgentSession({
+    ...f.deps,
+    appendHistory: server.appendHistory,
+    getHistory: async () => {
+      if (calls++ === 1) await new Promise<void>((r) => (release = r));
+      return server.getHistory();
+    },
+  });
+  await s.load();
+  const stale = s.syncHistory();
+  await vi.waitFor(() => expect(release).toBeTypeOf("function"));
+  s.reset();
+  release();
+  await stale;
+  expect(s.getSnapshot().turns).toEqual([]);
+  await s.syncHistory(); // must run (not return the stuck promise) and still stay empty
+  expect(calls).toBe(3);
+  expect(s.getSnapshot().turns).toEqual([]);
+});
