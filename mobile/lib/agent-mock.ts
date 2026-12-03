@@ -90,7 +90,11 @@ export function createAgentMock(
     actions: [],
     cards: [],
     toolsUsed: [],
-    suggestions: [],
+    // Chỉ cho e2e: giả lập server có gợi ý hỏi tiếp (window.__modebtMockSuggestions).
+    suggestions: [
+      ...((globalThis as { __modebtMockSuggestions?: string[] })
+        .__modebtMockSuggestions ?? []),
+    ],
     usedAi: false,
     ...extra,
   });
@@ -214,6 +218,12 @@ export function createAgentMock(
       const req = AgentRequest.parse(body),
         text = req.messages.at(-1)!;
       if (text.role !== "user") throw new Error("Tin cuối cần là lời của bạn.");
+      // Chỉ cho e2e/ảnh chụp: giữ trạng thái "đang nghĩ" lâu hơn (window.__modebtMockAgentDelayMs).
+      const delay = Number(
+        (globalThis as { __modebtMockAgentDelayMs?: number })
+          .__modebtMockAgentDelayMs ?? 0,
+      );
+      if (delay > 0) await new Promise((r) => setTimeout(r, delay));
       const q = normalizeVi(text.text);
       // Vòng 16 (như server): "Nợ X 200k" không rõ ai nợ ai → hỏi lại kèm lựa chọn bấm được.
       const bareOwe =

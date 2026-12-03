@@ -15,6 +15,7 @@ import {
   Image as ImageIcon,
   Mic,
   Plus,
+  Sparkles,
   Square,
 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -270,53 +271,66 @@ export function Composer({
           elevation: 3,
         }}
       >
-        <TextInput
-          accessibilityLabel="Nhập yêu cầu cho trợ lý"
-          placeholder="Hỏi hoặc ghi sổ bằng lời…"
-          placeholderTextColor={A.faint}
-          value={text}
-          onChangeText={setText}
-          onContentSizeChange={(e) =>
-            setHeight(
-              Math.min(144, Math.max(24, e.nativeEvent.contentSize.height)),
-            )
-          }
-          onKeyPress={(e) => {
-            // Web: Enter gửi, Shift+Enter xuống dòng.
-            const ev = e.nativeEvent as unknown as {
-              key: string;
-              shiftKey?: boolean;
-              isComposing?: boolean;
-              keyCode?: number;
-            };
-            if (Platform.OS !== "web" || ev.key !== "Enter" || ev.shiftKey)
-              return;
-            // Bộ gõ tiếng Việt (Telex/VNI) dùng Enter để chốt chữ đang gõ dở:
-            // Chrome báo isComposing, Safari báo keyCode 229. Lúc đó chưa gửi,
-            // nếu không câu gửi đi thiếu chữ cuối và chữ đó còn lại trong ô.
-            if (ev.isComposing || ev.keyCode === 229) return;
-            (e as unknown as { preventDefault(): void }).preventDefault();
-            const target = (e as unknown as { target?: { value?: string } })
-              .target;
-            send(typeof target?.value === "string" ? target.value : undefined);
-          }}
-          multiline
-          style={[
-            {
-              height,
-              minHeight: 24,
-              maxHeight: 144,
-              paddingHorizontal: 10,
-              paddingVertical: 0,
-              fontFamily: font.regular,
-              fontSize: 16,
-              lineHeight: 24,
-              color: A.ink,
-            },
-            Platform.OS === "web" &&
-              ({ outlineStyle: "none" } as unknown as object),
-          ]}
-        />
+        <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+          {busy && !hasText ? (
+            <Sparkles
+              testID="composer-busy-icon"
+              size={18}
+              color="#C2188B"
+              style={{ marginLeft: 10, marginTop: 3 }}
+            />
+          ) : null}
+          <TextInput
+            accessibilityLabel="Nhập yêu cầu cho trợ lý"
+            placeholder={busy ? "Đang xử lý..." : "Hỏi hoặc ghi sổ bằng lời…"}
+            placeholderTextColor={busy ? "#9A8F95" : A.faint}
+            value={text}
+            onChangeText={setText}
+            onContentSizeChange={(e) =>
+              setHeight(
+                Math.min(144, Math.max(24, e.nativeEvent.contentSize.height)),
+              )
+            }
+            onKeyPress={(e) => {
+              // Web: Enter gửi, Shift+Enter xuống dòng.
+              const ev = e.nativeEvent as unknown as {
+                key: string;
+                shiftKey?: boolean;
+                isComposing?: boolean;
+                keyCode?: number;
+              };
+              if (Platform.OS !== "web" || ev.key !== "Enter" || ev.shiftKey)
+                return;
+              // Bộ gõ tiếng Việt (Telex/VNI) dùng Enter để chốt chữ đang gõ dở:
+              // Chrome báo isComposing, Safari báo keyCode 229. Lúc đó chưa gửi,
+              // nếu không câu gửi đi thiếu chữ cuối và chữ đó còn lại trong ô.
+              if (ev.isComposing || ev.keyCode === 229) return;
+              (e as unknown as { preventDefault(): void }).preventDefault();
+              const target = (e as unknown as { target?: { value?: string } })
+                .target;
+              send(
+                typeof target?.value === "string" ? target.value : undefined,
+              );
+            }}
+            multiline
+            style={[
+              {
+                flex: 1,
+                height,
+                minHeight: 24,
+                maxHeight: 144,
+                paddingHorizontal: 10,
+                paddingVertical: 0,
+                fontFamily: font.regular,
+                fontSize: 16,
+                lineHeight: 24,
+                color: A.ink,
+              },
+              Platform.OS === "web" &&
+                ({ outlineStyle: "none" } as unknown as object),
+            ]}
+          />
+        </View>
         <View
           style={{
             flexDirection: "row",
@@ -347,12 +361,14 @@ export function Composer({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Gửi"
+              accessibilityState={{ disabled: busy }}
               disabled={busy}
               onPress={() => send()}
               style={({ pressed }) => [
                 iconBtn,
                 { backgroundColor: A.brand },
-                (pressed || busy) && { opacity: 0.7 },
+                pressed && { opacity: 0.7 },
+                busy && { opacity: 0.35 },
               ]}
             >
               <ArrowUp size={22} color="white" strokeWidth={2.5} />
@@ -361,12 +377,13 @@ export function Composer({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Nói với trợ lý"
+              accessibilityState={{ disabled: busy }}
               disabled={busy}
               onPress={onMic}
               style={({ pressed }) => [
                 iconBtn,
                 { backgroundColor: pressed ? A.pressed : A.tint },
-                busy && { opacity: 0.5 },
+                busy && { opacity: 0.35 },
               ]}
             >
               <Mic size={22} color={A.brand} />
