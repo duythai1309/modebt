@@ -1,0 +1,282 @@
+.moni-widget {
+  font-family: var(--font-momo), sans-serif;
+}
+.moni-launcher {
+  position: fixed;
+  z-index: 45;
+  right: 24px;
+  bottom: 24px;
+  width: 76px;
+  height: 76px;
+  padding: 4px;
+  border-radius: 50%;
+  border: 2px solid #a50064;
+  background: #fff;
+  color: #85004e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px #54003226;
+  font:
+    600 13px var(--font-momo),
+    sans-serif;
+}
+.moni-launcher img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.moni-panel {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  margin: 0;
+  width: min(410px, calc(100vw - 32px));
+  height: min(730px, calc(100dvh - 40px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #e5ccd9;
+  border-radius: 24px;
+  background: #fff;
+  color: #30212c;
+  box-shadow: 0 12px 60px #33002030;
+  font:
+    400 17px/1.5 var(--font-momo),
+    sans-serif;
+  overflow: hidden;
+}
+.moni-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.moni-panel::backdrop {
+  background: #30212c14;
+}
+.moni-panel button,
+.moni-selection {
+  min-height: 44px;
+  font:
+    500 16px/1.4 var(--font-momo),
+    sans-serif;
+  padding: 9px 12px;
+  border: 1px solid #d8c6d0;
+  background: #fff;
+  border-radius: 14px;
+  color: #85004e;
+  white-space: normal;
+}
+.moni-panel button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.moni-panel a {
+  color: #85004e;
+  text-decoration: underline;
+}
+.moni-panel :focus-visible,
+.moni-launcher:focus-visible,
+.moni-selection:focus-visible {
+  outline: 3px solid #a50064;
+  outline-offset: 2px;
+}
+.moni-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid #f1e5ec;
+}
+.moni-header img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.moni-header div {
+  flex: 1;
+}
+.moni-header h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.moni-header span {
+  font-size: 15px;
+  color: #66525e;
+}
+.moni-header button {
+  font-size: 26px;
+  min-width: 44px;
+  padding: 0;
+}
+.moni-tools {
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid #f1e5ec;
+}
+.moni-tools .moni-chip {
+  background: #fff0f7;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.moni-tools button {
+  font-size: 15px;
+}
+.moni-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+.moni-welcome {
+  text-align: center;
+}
+.moni-welcome > img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+.moni-welcome h3 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.moni-welcome button {
+  margin: 4px;
+}
+.moni-turn {
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.moni-turn > strong {
+  font-size: 15px;
+  color: #76616e;
+}
+.moni-turn p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.moni-user {
+  background: #f8edf4;
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-left: 28px;
+}
+.moni-action {
+  border: 1px solid #e6c9d9;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 12px 0;
+  background: #fff9fc;
+}
+.moni-action h3 {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+.moni-action button {
+  margin: 8px 8px 0 0;
+}
+.moni-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.moni-panel .moni-primary {
+  background: #a50064;
+  border-color: #a50064;
+  color: #fff;
+}
+.moni-thinking {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.moni-thinking img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  animation: moni-breathe 1.5s ease-in-out infinite alternate;
+}
+@keyframes moni-breathe {
+  to {
+    transform: translateY(-4px);
+  }
+}
+.moni-composer {
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid #eadce4;
+  background: white;
+}
+.moni-composer label {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+.moni-composer > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.moni-composer textarea {
+  min-width: 0;
+  width: 100%;
+  resize: none;
+  font:
+    400 17px/1.5 var(--font-momo),
+    sans-serif;
+  border: 1px solid #d8c6d0;
+  border-radius: 12px;
+  padding: 10px;
+}
+.moni-composer small {
+  display: block;
+  font-size: 14px;
+  margin-top: 6px;
+  color: #66525e;
+}
+.moni-selected {
+  font-size: 15px;
+  max-height: 80px;
+  overflow: auto;
+  margin-bottom: 8px;
+  background: #fff0f7;
+  padding: 6px;
+  border-radius: 10px;
+}
+.moni-selection {
+  position: fixed;
+  right: 24px;
+  bottom: 110px;
+  z-index: 46;
+  box-shadow: 0 4px 15px #33002020;
+  max-width: calc(100vw - 32px);
+}
+@media (max-width: 600px) {
+  .moni-launcher {
+    right: 16px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    width: 68px;
+    height: 68px;
+  }
+  .moni-panel {
+    inset: auto 0 0;
+    width: 100%;
+    height: min(780px, 90dvh);
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+  }
+  .moni-panel::backdrop {
+    background: #30212c40;
+  }
+  .moni-selection {
+    right: 16px;
+    bottom: 100px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moni-thinking img {
+    animation: none;
+  }
+}

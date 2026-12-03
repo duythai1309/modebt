@@ -1,4 +1,6 @@
 "use client";
+import { usePathname } from "next/navigation";
+import { usePageContext } from "@/components/assistant/usePageContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -277,6 +279,21 @@ export function PartyBook({
       window.history.pushState(null, "", a.pathname);
   };
   const selected = picked.id ?? rows[0]?.id ?? all[0]?.id;
+  const pageScope = useRef<HTMLDivElement>(null);
+  const contextPath = usePathname();
+  const contextParty = all.find((c) => c.id === selected);
+  usePageContext({
+    title: contextPath.split("/")[2] && contextParty
+      ? contextParty.name : supplier ? "Nhà cung cấp" : "Khách hàng",
+    view: { filter: activeFilter.label, sort: sortKey, search: q },
+    summary: JSON.stringify({
+      role, filter, shown: rows.length,
+      ...(contextPath.split("/")[2] && contextParty ? {
+        currentParty: { name: contextParty.name, balance: contextParty.balance },
+      } : {}),
+      parties: rows.slice(0, 30).map((c) => ({ name: c.name, balance: c.balance })),
+    }),
+  }, pageScope);
   const shownTotal = rows.reduce((s, r) => s + r.balance, 0);
   // Card có ích lấp chỗ trống dưới bảng (sang cột ngắn hơn, không kéo giãn).
   const fillKeys = supplier ? ["ledger"] : ["promises", "ledger"];
@@ -289,7 +306,7 @@ export function PartyBook({
   });
 
   return (
-    <div className={"pb " + (supplier ? "pb-pay" : "pb-collect")}>
+    <div ref={pageScope} className={"pb " + (supplier ? "pb-pay" : "pb-collect")}>
       <header className="page-header pb-header">
         <div>
           <h1>{supplier ? "Nhà cung cấp" : "Khách hàng nợ tiệm"}</h1>
