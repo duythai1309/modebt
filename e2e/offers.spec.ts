@@ -25,7 +25,12 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
       .first()
       .click();
   }
-  await go("/ask");
+  // /ask không còn trên menu (trang chính là Trợ lý AI): mở bằng router, giữ dữ liệu mẫu.
+  await page.evaluate(() =>
+    (
+      window as unknown as { next: { router: { push(u: string): void } } }
+    ).next.router.push("/ask"),
+  );
   await page
     .getByRole("button", {
       name: "Nhập thêm 8 triệu bánh kẹo Tết được không?",
@@ -61,14 +66,21 @@ test("MoMo offers retain buying context, show terms and dismiss only the chosen 
   ).toHaveCount(1);
   // Paying a supplier reduces the reserve and leaves a qualifying idle balance.
   await go("/suppliers");
-  await page.getByRole("button", { name: "Ghi là đã trả tiền", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Ghi là đã trả tiền", exact: true })
+    .click();
   const sheet = page.getByRole("dialog");
   await sheet.getByLabel("Số tiền", { exact: true }).fill("1200000");
   await sheet.getByTestId("entry-save").click();
   await page
     .getByRole("button", { name: "Đóng thông báo", exact: true })
     .click();
-  await go("/ask");
+  // /ask không còn trên menu (trang chính là Trợ lý AI): mở bằng router, giữ dữ liệu mẫu.
+  await page.evaluate(() =>
+    (
+      window as unknown as { next: { router: { push(u: string): void } } }
+    ).next.router.push("/ask"),
+  );
   await page
     .getByLabel("Câu hỏi của anh/chị")
     .fill("Nhập thêm 8 triệu bánh kẹo Tết được không?");

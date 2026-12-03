@@ -7,6 +7,7 @@ export default defineConfig({
     "e2e-ai/redesign.spec.ts",
     "e2e-ai/ask-back.spec.ts",
     "e2e-ai/history.spec.ts",
+    "e2e-ai/wide.spec.ts",
   ],
   workers: 1,
   timeout: 45000,

@@ -41,16 +41,20 @@ test("navigation, overview, party books, AI and landing have no retired-page lin
   await expect(
     page.locator('nav[aria-label="Menu Modebt"]').first().locator("a"),
   ).toHaveText([
+    "Trợ lý AI",
     "Tổng quan",
     "Khách hàng",
     "Nhà cung cấp",
-    "Hỏi AI",
     "Cài đặt",
   ]);
+  // Trợ lý AI là trang chính: mục đầu menu và logo đều mở /ai.
+  await expect(
+    page.locator('nav[aria-label="Menu Modebt"]').first().locator("a").first(),
+  ).toHaveAttribute("href", "/ai");
   await expect(page.getByText("Báo cáo đầy đủ →", { exact: true })).toHaveCount(
     0,
   );
-  for (const path of ["/customers", "/suppliers", "/ask", "/so"]) {
+  for (const path of ["/customers", "/suppliers", "/so"]) {
     const menu = page.locator(".compact-menu");
     if (
       (await menu.isVisible()) &&

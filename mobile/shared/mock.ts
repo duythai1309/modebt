@@ -251,9 +251,9 @@ export function createMock(now: () => Date = () => new Date()) {
       shop = {
         ...shop,
         name: shop.name === "Sổ mới" ? "Tạp hóa Phú Lộc" : shop.name,
-        bankBin: shop.bankBin ?? "970422",
-        bankAccount: shop.bankAccount ?? "0123456789",
-        bankAccountName: shop.bankAccountName ?? "TAP HOA PHU LOC",
+        bankBin: shop.bankBin ?? "971025",
+        bankAccount: shop.bankAccount ?? "PSP2633718500000117",
+        bankAccountName: shop.bankAccountName ?? "PHAM DUY THAI",
       };
       links.set("demo", customers[2].id);
       return { created: 10 };

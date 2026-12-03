@@ -36,7 +36,7 @@ export type RiskReasonCode = z.infer<typeof RiskReasonCode>;
 export type Shop = {
   id: string;
   name: string;
-  bankBin: string | null; // NAPAS BIN, 6 digits, e.g. "970422" (MB)
+  bankBin: string | null; // NAPAS BIN, 6 digits, e.g. "971025" (Ví MoMo)
   bankAccount: string | null;
   bankAccountName: string | null;
 };
