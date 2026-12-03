@@ -104,14 +104,18 @@ test("Modebt AI: màn trống gọn, ngăn kéo, menu +, ô soạn đổi mic �
   expect(errors).toEqual([]);
 });
 
-test("Modebt AI trên máy tính: cột nội dung giữa ~720px", async ({ page }) => {
+test("Modebt AI trên máy tính: thanh bên 248px, cột nội dung ≤880px giữa vùng còn lại", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto("/");
   const composer = page.getByTestId("composer");
   await expect(composer).toBeVisible();
   const b = (await composer.boundingBox())!;
-  expect(b.width).toBeLessThanOrEqual(720);
-  expect(Math.abs(b.x + b.width / 2 - 640)).toBeLessThan(4);
+  expect(b.width).toBeLessThanOrEqual(880);
+  expect(Math.abs(b.x + b.width / 2 - (248 + (1280 - 248) / 2))).toBeLessThan(
+    4,
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

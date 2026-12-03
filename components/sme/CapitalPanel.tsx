@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useState } from "react";
-import { CheckCircle2, Undo2, X } from "lucide-react";
+import { CheckCircle2, Undo2, Wallet, X } from "lucide-react";
 import type {
   CapitalSource,
   CapitalSummary,
@@ -143,6 +143,9 @@ export function CapitalTile({
         data-testid="capital-tile"
       >
         <span className="ov-kpi-label" id={uid + "-label"}>
+          <span className="ov-ico ov-ico-cap" aria-hidden="true">
+            <Wallet size={22} />
+          </span>
           Tiền vốn của tiệm
         </span>
         {editing ? (

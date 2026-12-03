@@ -2367,3 +2367,98 @@
 /* Phần đầu trang dạng elder (lời chào + 3 thẻ chính + 2 thẻ phụ); nửa dưới giữ giao diện cũ. */
 .ov-elder-top { display: grid; gap: 16px; min-width: 0; }
 .ov-elder-top .ov-head { margin-bottom: 4px; }
+
+/* ===== Biểu tượng tiêu đề thẻ + 2 thẻ phụ nổi bật (2026-12-03) ===== */
+.ov-elder-top .ov-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.ov-elder-top .ov-ico {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.ov-elder-top .ov-ico-cap { background: #f6e8f1; color: var(--brand, #a0185f); }
+.ov-elder-top .ov-ico-in { background: #e3f3e7; color: #1b6b34; }
+.ov-elder-top .ov-ico-out { background: #e2eafc; color: #1d4ed8; }
+.ov-elder-top .ov-ico-week { background: #fdf0d5; color: #8a5300; }
+.ov-elder-top .ov-ico-late { background: #e3f3e7; color: #1b6b34; }
+.ov-elder-top .has-late .ov-ico-late { background: #b42318; color: #fff; }
+
+.ov-elder-top .ov-followup {
+  gap: 12px;
+  padding: 18px 20px;
+  border-left: 6px solid #e0a43a;
+}
+.ov-elder-top .ov-fu-late { border-left-color: #2f8a4c; }
+.ov-elder-top .ov-fu-late.has-late {
+  border-color: #f1b8b2;
+  border-left-color: #b42318;
+  background: #fff6f5;
+}
+.ov-elder-top .ov-fu-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ov-elder-top .ov-fu-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #241d22;
+}
+.ov-elder-top .has-late .ov-fu-title { color: #8f1c13; }
+.ov-elder-top .ov-fu-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ov-elder-top .ov-fu-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+.ov-elder-top .ov-fu-stat {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #ece6ea;
+  min-width: 0;
+}
+.ov-elder-top .ov-fu-stat > span {
+  font-size: 15px;
+  color: #51454e;
+  line-height: 1.35;
+}
+.ov-elder-top .ov-fu-stat > strong {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.ov-elder-top .ov-fu-none {
+  font-size: 17px;
+  font-weight: 600;
+  color: #1b6b34;
+}
+.ov-elder-top .ov-kpi-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+@media (max-width: 420px) {
+  .ov-elder-top .ov-fu-stats { grid-template-columns: 1fr; }
+}
+.ov-elder-top .ov-fu-titles { display: grid; gap: 0; }
+.ov-elder-top .ov-fu-sub { font-size: 15px; color: #51454e; font-weight: 500; }

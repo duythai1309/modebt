@@ -207,7 +207,8 @@ export function ChatPage() {
                   if (
                     e.key === "Enter" &&
                     !e.shiftKey &&
-                    !e.nativeEvent.isComposing
+                    !e.nativeEvent.isComposing &&
+                    e.nativeEvent.keyCode !== 229
                   ) {
                     e.preventDefault();
                     if (draft.trim() && !busy && !failed) send(draft);

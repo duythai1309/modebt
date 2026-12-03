@@ -14,6 +14,14 @@ import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
 import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { calendarToday, shiftDay } from "@/lib/core/calendar";
 import { formatVnd } from "@/lib/core/format";
+import {
+  ArrowRight,
+  CalendarClock,
+  CircleCheck,
+  HandCoins,
+  TriangleAlert,
+  Truck,
+} from "lucide-react";
 import { initials } from "@/lib/client/display";
 import { WelcomeScreen } from "./WelcomeScreen";
 import { DueActions } from "./DueLists";
@@ -615,7 +623,12 @@ function Kpis({
           onSummary={setCapital}
         />
         <Link href="/customers" className="card ov-kpi">
-          <span className="ov-kpi-label">Khách còn nợ tiệm</span>
+          <span className="ov-kpi-label">
+            <span className="ov-ico ov-ico-in" aria-hidden="true">
+              <HandCoins size={22} />
+            </span>
+            Khách còn nợ tiệm
+          </span>
           <strong className="ov-kpi-value ov-in" data-testid="total-receivable">
             {formatVnd(r.totalOutstanding)}
           </strong>
@@ -625,7 +638,12 @@ function Kpis({
           </span>
         </Link>
         <Link href="/suppliers" className="card ov-kpi">
-          <span className="ov-kpi-label">Tiệm còn nợ nhà cung cấp</span>
+          <span className="ov-kpi-label">
+            <span className="ov-ico ov-ico-out" aria-hidden="true">
+              <Truck size={22} />
+            </span>
+            Tiệm còn nợ nhà cung cấp
+          </span>
           <strong className="ov-kpi-value ov-out" data-testid="total-payable">
             {formatVnd(r.totalPayable)}
           </strong>
@@ -642,61 +660,88 @@ function Kpis({
       >
         <button
           type="button"
-          className="card ov-followup"
+          className="card ov-followup ov-fu-week"
           onClick={() => onJump("week")}
         >
-          <span>
-            <b>7 ngày tới:</b> khách hẹn trả{" "}
-            <strong className="ov-in" data-testid="collect-week">
-              {formatVnd(r.collectWithin7Days)}
-            </strong>
-            , tiệm phải trả{" "}
-            <strong className="ov-out" data-testid="pay-week">
-              {formatVnd(r.dueWithin7Days)}
-            </strong>
-            .
+          <span className="ov-fu-head">
+            <span className="ov-ico ov-ico-week" aria-hidden="true">
+              <CalendarClock size={22} />
+            </span>
+            <span className="ov-fu-titles">
+              <span className="ov-fu-title">Sắp đến hạn trả</span>
+              <span className="ov-fu-sub">
+                Từ hôm nay {ddmm(data.today)} đến{" "}
+                {ddmm(shiftDay(data.today, 6))}
+              </span>
+            </span>
           </span>
-          <span className="ov-kpi-cta">Xem các khoản sắp trả</span>
+          <span className="ov-fu-stats">
+            <span className="ov-fu-stat">
+              <span>Khách hẹn sẽ trả tiệm</span>
+              <strong className="ov-in" data-testid="collect-week">
+                {fuMoney(r.collectWithin7Days)}
+              </strong>
+            </span>
+            <span className="ov-fu-stat">
+              <span>Tiệm phải trả nhà cung cấp</span>
+              <strong className="ov-out" data-testid="pay-week">
+                {fuMoney(r.dueWithin7Days)}
+              </strong>
+            </span>
+          </span>
+          <span className="ov-kpi-cta">
+            Xem các khoản sắp trả <ArrowRight size={18} aria-hidden="true" />
+          </span>
         </button>
         <button
           type="button"
-          className="card ov-followup"
+          className={
+            "card ov-followup ov-fu-late" + (od.length ? " has-late" : "")
+          }
           onClick={() => onJump("overdue")}
         >
-          <span>
-            <b>Trễ hẹn:</b>{" "}
-            {od.length ? (
-              <>
-                {od.length} khoản
-                {odC.length > 0 && (
-                  <>
-                    {" "}
-                    — khách còn nợ{" "}
-                    <strong className="ov-in">
-                      {formatVnd(odC.reduce((sum, e) => sum + e.amount, 0))}
-                    </strong>
-                  </>
-                )}
-                {odP.length > 0 && (
-                  <>
-                    , tiệm còn nợ nhà cung cấp{" "}
-                    <strong className="ov-out">
-                      {formatVnd(odP.reduce((sum, e) => sum + e.amount, 0))}
-                    </strong>
-                  </>
-                )}
-                .
-              </>
-            ) : (
-              "Không có khoản nào trễ hẹn."
+          <span className="ov-fu-head">
+            <span className="ov-ico ov-ico-late" aria-hidden="true">
+              {od.length ? (
+                <TriangleAlert size={22} />
+              ) : (
+                <CircleCheck size={22} />
+              )}
+            </span>
+            <span className="ov-fu-title">Trễ hẹn</span>
+            {od.length > 0 && (
+              <span className="ov-fu-badge">{od.length} khoản</span>
             )}
           </span>
-          <span className="ov-kpi-cta">Xem các khoản trễ</span>
+          {od.length ? (
+            <span className="ov-fu-stats">
+              <span className="ov-fu-stat">
+                <span>Khách trễ hẹn, còn nợ</span>
+                <strong className="ov-in">
+                  {fuMoney(odC.reduce((sum, e) => sum + e.amount, 0))}
+                </strong>
+              </span>
+              <span className="ov-fu-stat">
+                <span>Tiệm trễ hạn trả nhà cung cấp</span>
+                <strong className="ov-out">
+                  {fuMoney(odP.reduce((sum, e) => sum + e.amount, 0))}
+                </strong>
+              </span>
+            </span>
+          ) : (
+            <span className="ov-fu-none">Không có khoản nào trễ hẹn.</span>
+          )}
+          <span className="ov-kpi-cta">
+            Xem các khoản trễ <ArrowRight size={18} aria-hidden="true" />
+          </span>
         </button>
       </div>
     </>
   );
 }
+
+// 0đ ở thẻ phụ ghi bằng chữ cho dễ hiểu.
+const fuMoney = (v: number) => (v > 0 ? formatVnd(v) : "Không có");
 
 // ---------------- Calendar ----------------
 type View = "month" | "week";

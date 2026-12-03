@@ -50,7 +50,9 @@ test("same mock shop syncs across phone/desktop and survives a VN midnight", asy
       "Khách hẹn trả hôm nay",
     );
     await expect(
-      b.getByText("Hôm nay ai hẹn trả?", { exact: true }),
+      b
+        .getByTestId("ai-conversation")
+        .getByText("Hôm nay ai hẹn trả?", { exact: true }),
     ).toBeVisible();
     await a.clock.setFixedTime(new Date("2026-12-02T17:01:00Z"));
     await a.reload();

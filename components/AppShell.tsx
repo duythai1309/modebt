@@ -76,11 +76,12 @@ function Shell({ children }: { children: React.ReactNode }) {
   }, [openEntry]);
   const active = (href: string) =>
     href === "/so" ? path === "/so" : path.startsWith(href);
+  // Trang chính là Trợ lý AI (/ai, app Expo xuất tĩnh — mở bằng thẻ <a>, không qua router Next).
   const links = [
+    { href: "/ai", label: "Trợ lý AI", icon: Sparkles },
     { href: "/so", label: "Tổng quan", icon: LayoutDashboard },
     { href: "/customers", label: "Khách hàng", icon: UsersRound },
     { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
-    { href: "/ask", label: "Hỏi AI", icon: Sparkles },
     { href: "/settings", label: "Cài đặt", icon: Settings2 },
   ];
   function navigation() {
@@ -103,23 +104,33 @@ function Shell({ children }: { children: React.ReactNode }) {
           </button>
         )}
         <nav aria-label="Menu Modebt">
-          {links.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active(href) ? "page" : undefined}
-              className={active(href) ? "active" : ""}
-              title={collapsed ? label : undefined}
-              aria-label={collapsed ? label : undefined}
-              onClick={() => {
+          {links.map(({ href, label, icon: Icon }) => {
+            const props = {
+              "aria-current": active(href) ? ("page" as const) : undefined,
+              className: active(href) ? "active" : "",
+              title: collapsed ? label : undefined,
+              "aria-label": collapsed ? label : undefined,
+              onClick: () => {
                 setMenu(false);
                 if (search.current) search.current.open = false;
-              }}
-            >
-              <Icon size={20} aria-hidden="true" />
-              <span className="nav-label">{label}</span>
-            </Link>
-          ))}
+              },
+            };
+            const inner = (
+              <>
+                <Icon size={20} aria-hidden="true" />
+                <span className="nav-label">{label}</span>
+              </>
+            );
+            return href === "/ai" ? (
+              <a key={href} href={href} {...props}>
+                {inner}
+              </a>
+            ) : (
+              <Link key={href} href={href} {...props}>
+                {inner}
+              </Link>
+            );
+          })}
         </nav>
       </>
     );
@@ -138,9 +149,9 @@ function Shell({ children }: { children: React.ReactNode }) {
       <aside className="sidebar">
         <div className="sidebar-inner">
           <div className="sidebar-top">
-            <Link href="/so" aria-label="Modebt">
+            <a href="/ai" aria-label="Modebt">
               <Logo />
-            </Link>
+            </a>
             <button
               type="button"
               className="sidebar-toggle"

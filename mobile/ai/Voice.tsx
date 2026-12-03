@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -214,16 +214,31 @@ export function Composer({
   onImage: (source: "camera" | "library") => void;
 }) {
   const insets = useSafeAreaInsets();
-  const [text, setText] = useState("");
+  const [text, setTextState] = useState("");
+  // Bản mới nhất của ô gõ, không chờ React render lại (Enter đến ngay sau ký tự cuối).
+  const textRef = useRef("");
+  const setText = (value: string) => {
+    textRef.current = value;
+    setTextState(value);
+  };
+  // Chặn cùng một câu bị gửi 2 lần liền (Enter lặp, bấm nút ngay sau Enter).
+  const lastSent = useRef<{ text: string; at: number } | null>(null);
   const [height, setHeight] = useState(24);
   const [menu, setMenu] = useState(false);
   const pick = (source: "camera" | "library") => {
     setMenu(false);
     onImage(source);
   };
-  const send = () => {
-    const t = text.trim();
+  const send = (raw: string = textRef.current) => {
+    const t = raw.trim();
     if (!t || busy) return;
+    const now = Date.now();
+    const last = lastSent.current;
+    if (last && last.text === t && now - last.at < 2000) {
+      setText("");
+      return;
+    }
+    lastSent.current = { text: t, at: now };
     onSend(t);
     setText("");
     setHeight(24);
@@ -271,11 +286,19 @@ export function Composer({
             const ev = e.nativeEvent as unknown as {
               key: string;
               shiftKey?: boolean;
+              isComposing?: boolean;
+              keyCode?: number;
             };
-            if (Platform.OS === "web" && ev.key === "Enter" && !ev.shiftKey) {
-              (e as unknown as { preventDefault(): void }).preventDefault();
-              send();
-            }
+            if (Platform.OS !== "web" || ev.key !== "Enter" || ev.shiftKey)
+              return;
+            // Bộ gõ tiếng Việt (Telex/VNI) dùng Enter để chốt chữ đang gõ dở:
+            // Chrome báo isComposing, Safari báo keyCode 229. Lúc đó chưa gửi,
+            // nếu không câu gửi đi thiếu chữ cuối và chữ đó còn lại trong ô.
+            if (ev.isComposing || ev.keyCode === 229) return;
+            (e as unknown as { preventDefault(): void }).preventDefault();
+            const target = (e as unknown as { target?: { value?: string } })
+              .target;
+            send(typeof target?.value === "string" ? target.value : undefined);
           }}
           multiline
           style={[
@@ -325,7 +348,7 @@ export function Composer({
               accessibilityRole="button"
               accessibilityLabel="Gửi"
               disabled={busy}
-              onPress={send}
+              onPress={() => send()}
               style={({ pressed }) => [
                 iconBtn,
                 { backgroundColor: A.brand },

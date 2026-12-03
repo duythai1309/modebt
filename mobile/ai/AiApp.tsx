@@ -17,15 +17,23 @@ import {
   Pressable,
   ScrollView,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
+  BellRing,
+  CalendarClock,
+  LayoutDashboard,
   MessageSquare,
   Menu,
   Mic,
   ScanText,
+  Settings2,
+  Sparkles,
   SquarePen,
+  Truck,
+  UsersRound,
   X,
 } from "lucide-react-native";
 import { T } from "../components/ui";
@@ -48,6 +56,11 @@ const SPARKLE_STILL = require("../assets/ai/sparkle.png");
 
 /** Cột nội dung giữa màn hình khi mở trên máy tính. */
 const COLUMN = 720;
+/** Màn rộng (máy tính): thanh bên cố định như bản web, cột chat rộng hơn. */
+const WIDE = 1024;
+const WIDE_COLUMN = 880;
+/** Màu thanh bên của bản web (--sidebar trong app/globals.css). */
+const SIDEBAR = "#321a2d";
 
 /** Modebt AI: một màn hội thoại; trợ lý đọc sổ và chuẩn bị thao tác để xác nhận. */
 export function AiApp() {
@@ -59,6 +72,8 @@ export function AiApp() {
   const [drawer, setDrawer] = useState(false);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const turnY = useRef(new Map<string, number>());
+  const { width } = useWindowDimensions();
+  const wide = Platform.OS === "web" && width >= WIDE;
 
   const say = useCallback(
     (text: string, source: "text" | "voice" = "text") =>
@@ -102,23 +117,53 @@ export function AiApp() {
     agent.reset();
   };
 
+  const asked = agent.turns.filter(
+    (t): t is Extract<AgentTurn, { role: "user" }> =>
+      t.role === "user" && !!t.text,
+  );
+  const jumpTo = (id: string) => {
+    setDrawer(false);
+    const y = turnY.current.get(id);
+    if (y !== undefined)
+      list.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
+  };
+
   return (
-    <View style={{ flex: 1, backgroundColor: A.bg }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: A.bg,
+        flexDirection: wide ? "row" : "column",
+      }}
+    >
       <StatusBar style="dark" />
+      {wide && (
+        <WebSidebar
+          onNew={newChat}
+          canReset={agent.turns.length > 0}
+          asked={asked}
+          onJump={jumpTo}
+        />
+      )}
       <View
         style={{
           flex: 1,
           width: "100%",
-          maxWidth: COLUMN,
-          alignSelf: "center",
+          maxWidth: wide ? WIDE_COLUMN : COLUMN,
+          alignSelf: wide ? "stretch" : "center",
+          marginHorizontal: wide ? "auto" : undefined,
         }}
       >
-        <TopBar
-          top={insets.top}
-          onMenu={() => setDrawer(true)}
-          onNew={newChat}
-          canReset={agent.turns.length > 0}
-        />
+        {wide ? (
+          <WideHeader />
+        ) : (
+          <TopBar
+            top={insets.top}
+            onMenu={() => setDrawer(true)}
+            onNew={newChat}
+            canReset={agent.turns.length > 0}
+          />
+        )}
         <AccountAccess />
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -142,8 +187,10 @@ export function AiApp() {
           >
             {agent.turns.length === 0 ? (
               <Welcome
+                wide={wide}
                 onVoice={() => void startVoice()}
                 onImage={(source) => void pickAndSend(source)}
+                onAsk={(q) => say(q)}
               />
             ) : (
               agent.turns.map((t, index) => (
@@ -209,19 +256,11 @@ export function AiApp() {
       </View>
 
       <Drawer
-        open={drawer}
+        open={drawer && !wide}
         onClose={() => setDrawer(false)}
         onNew={newChat}
-        asked={agent.turns.filter(
-          (t): t is Extract<AgentTurn, { role: "user" }> =>
-            t.role === "user" && !!t.text,
-        )}
-        onJump={(id) => {
-          setDrawer(false);
-          const y = turnY.current.get(id);
-          if (y !== undefined)
-            list.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
-        }}
+        asked={asked}
+        onJump={jumpTo}
       />
       <VoiceOverlay
         visible={voiceOpen}
@@ -336,6 +375,7 @@ function Turn({ turn }: { turn: AgentTurn }) {
   if (turn.role === "user")
     return (
       <View
+        testID="ai-user-turn"
         style={{
           alignSelf: "flex-end",
           maxWidth: "85%",
@@ -406,11 +446,15 @@ function Turn({ turn }: { turn: AgentTurn }) {
 
 /** Màn trống: không gợi ý câu hỏi — chỉ làm nổi 2 tính năng AI chính: Giọng nói và Đọc ảnh (OCR). */
 function Welcome({
+  wide = false,
   onVoice,
   onImage,
+  onAsk,
 }: {
+  wide?: boolean;
   onVoice: () => void;
   onImage: (source: "camera" | "library") => void;
+  onAsk?: (question: string) => void;
 }) {
   const { data, refresh } = useLedger();
   const [seeding, setSeeding] = useState(false);
@@ -445,15 +489,15 @@ function Welcome({
           testID="ai-mascot"
           source={reduceMotion ? SPARKLE_STILL : SPARKLE}
           accessibilityLabel="Mascot trợ lý Modebt"
-          style={{ width: 96, height: 96 }}
+          style={wide ? { width: 112, height: 112 } : { width: 96, height: 96 }}
           resizeMode="contain"
         />
         <T
           weight="semi"
           accessibilityRole="header"
           style={{
-            fontSize: 28,
-            lineHeight: 36,
+            fontSize: wide ? 38 : 28,
+            lineHeight: wide ? 48 : 36,
             textAlign: "center",
             color: A.ink,
           }}
@@ -462,8 +506,8 @@ function Welcome({
         </T>
         <T
           style={{
-            fontSize: 16,
-            lineHeight: 24,
+            fontSize: wide ? 19 : 16,
+            lineHeight: wide ? 28 : 24,
             textAlign: "center",
             color: A.muted,
           }}
@@ -472,8 +516,16 @@ function Welcome({
         </T>
       </View>
 
-      <View testID="ai-features" style={{ flexDirection: "row", gap: 10 }}>
+      <View
+        testID="ai-features"
+        style={{
+          flexDirection: "row",
+          flexWrap: wide ? "wrap" : "nowrap",
+          gap: wide ? 14 : 10,
+        }}
+      >
         <FeatureTile
+          wide={wide}
           testID="feature-voice"
           icon={Mic}
           title="Nói để ghi sổ"
@@ -481,12 +533,35 @@ function Welcome({
           onPress={onVoice}
         />
         <FeatureTile
+          wide={wide}
           testID="feature-ocr"
           icon={ScanText}
           title="Chụp hoá đơn"
           hint="AI đọc từng dòng"
           onPress={() => onImage("library")}
         />
+        {wide && onAsk ? (
+          <>
+            <FeatureTile
+              wide
+              testID="feature-remind"
+              icon={BellRing}
+              title="Hôm nay nên nhắc ai trả tiền?"
+              hint="Hỏi trợ lý ngay"
+              onPress={() => onAsk("Hôm nay nên nhắc ai trả tiền?")}
+            />
+            <FeatureTile
+              wide
+              testID="feature-due"
+              icon={CalendarClock}
+              title="Tuần này tiệm phải trả ai?"
+              hint="Hỏi trợ lý ngay"
+              onPress={() =>
+                onAsk("Tuần này tiệm phải trả nhà cung cấp nào, bao nhiêu?")
+              }
+            />
+          </>
+        ) : null}
       </View>
 
       {empty ? (
@@ -556,12 +631,14 @@ function FeatureTile({
   title,
   hint,
   onPress,
+  wide = false,
 }: {
   testID: string;
   icon: typeof Mic;
   title: string;
   hint: string;
   onPress: () => void;
+  wide?: boolean;
 }) {
   return (
     <Pressable
@@ -572,24 +649,46 @@ function FeatureTile({
       onPress={onPress}
       style={({ pressed }) => ({
         flex: 1,
-        minHeight: 56,
-        borderRadius: 16,
+        flexBasis: wide ? "45%" : undefined,
+        minHeight: wide ? 84 : 56,
+        borderRadius: wide ? 18 : 16,
         borderWidth: 1,
         borderColor: A.line,
         backgroundColor: pressed ? A.pressed : A.surface,
-        paddingHorizontal: 12,
-        paddingVertical: 10,
+        paddingHorizontal: wide ? 18 : 12,
+        paddingVertical: wide ? 14 : 10,
         flexDirection: "row",
         alignItems: "center",
-        gap: 10,
+        gap: wide ? 14 : 10,
       })}
     >
-      <Icon size={20} color={A.brand} />
+      {wide ? (
+        <View
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 12,
+            backgroundColor: A.tint,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Icon size={22} color={A.brand} />
+        </View>
+      ) : (
+        <Icon size={20} color={A.brand} />
+      )}
       <View style={{ flex: 1 }}>
-        <T weight="medium" style={{ fontSize: 15, lineHeight: 20 }}>
+        <T
+          weight={wide ? "semi" : "medium"}
+          style={{ fontSize: wide ? 17 : 15, lineHeight: wide ? 24 : 20 }}
+        >
           {title}
         </T>
-        <T numberOfLines={1} style={{ fontSize: 12, color: A.muted }}>
+        <T
+          numberOfLines={1}
+          style={{ fontSize: wide ? 15 : 12, color: A.muted }}
+        >
           {hint}
         </T>
       </View>
@@ -755,5 +854,200 @@ function DrawerRow({
         {label}
       </T>
     </Pressable>
+  );
+}
+
+/** Đầu trang trên máy tính: tên trang rõ ràng, như tiêu đề các trang web khác. */
+function WideHeader() {
+  return (
+    <View style={{ paddingTop: 28, paddingHorizontal: 18, paddingBottom: 4 }}>
+      <T
+        weight="bold"
+        accessibilityRole="header"
+        style={{ fontSize: 30, lineHeight: 38, color: A.ink }}
+      >
+        Trợ lý AI
+      </T>
+      <T style={{ fontSize: 16, lineHeight: 24, color: A.muted }}>
+        Hỏi về sổ, ghi sổ bằng lời hoặc bằng ảnh hoá đơn.
+      </T>
+    </View>
+  );
+}
+
+/** Mở một trang của bản web (Next.js) — tải lại trang, không qua router của app. */
+const openWeb = (href: string) => {
+  if (typeof window !== "undefined") window.location.assign(href);
+};
+
+/** Thanh bên cố định trên máy tính, cùng màu và cùng mục với bản web. */
+function WebSidebar({
+  onNew,
+  canReset,
+  asked,
+  onJump,
+}: {
+  onNew: () => void;
+  canReset: boolean;
+  asked: { id: string; text?: string }[];
+  onJump: (id: string) => void;
+}) {
+  const links: { href: string; label: string; icon: typeof Sparkles }[] = [
+    { href: "/ai", label: "Trợ lý AI", icon: Sparkles },
+    { href: "/so", label: "Tổng quan", icon: LayoutDashboard },
+    { href: "/customers", label: "Khách hàng", icon: UsersRound },
+    { href: "/suppliers", label: "Nhà cung cấp", icon: Truck },
+    { href: "/settings", label: "Cài đặt", icon: Settings2 },
+  ];
+  return (
+    <View
+      testID="ai-web-sidebar"
+      accessibilityRole="navigation"
+      accessibilityLabel="Menu Modebt"
+      style={{
+        width: 248,
+        backgroundColor: SIDEBAR,
+        paddingHorizontal: 16,
+        paddingTop: 20,
+        paddingBottom: 18,
+        gap: 6,
+      }}
+    >
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel="Modebt"
+        onPress={() => openWeb("/ai")}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          paddingHorizontal: 8,
+          paddingBottom: 18,
+        }}
+      >
+        <Image
+          source={{ uri: "/modebt-icon.svg" }}
+          accessibilityIgnoresInvertColors
+          style={{ width: 40, height: 40 }}
+        />
+        <T weight="heavy" style={{ color: "white", fontSize: 21 }}>
+          Modebt
+        </T>
+      </Pressable>
+
+      <Pressable
+        testID="ai-new-chat"
+        accessibilityRole="button"
+        accessibilityLabel="Cuộc trò chuyện mới"
+        disabled={!canReset}
+        onPress={onNew}
+        style={({ pressed }) => ({
+          minHeight: 48,
+          borderRadius: 14,
+          backgroundColor: A.brand,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          paddingHorizontal: 16,
+          marginBottom: 14,
+          opacity: pressed ? 0.85 : canReset ? 1 : 0.7,
+        })}
+      >
+        <SquarePen size={19} color="white" />
+        <T weight="bold" style={{ color: "white", fontSize: 16 }}>
+          Trò chuyện mới
+        </T>
+      </Pressable>
+
+      {links.map(({ href, label, icon: Icon }) => {
+        const active = href === "/ai";
+        return (
+          <Pressable
+            key={href}
+            accessibilityRole="link"
+            accessibilityLabel={label}
+            accessibilityState={{ selected: active }}
+            onPress={() => (active ? undefined : openWeb(href))}
+            style={({ pressed }) => ({
+              minHeight: 46,
+              borderRadius: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+              paddingHorizontal: 14,
+              backgroundColor: active
+                ? "#fbeff5"
+                : pressed
+                  ? "rgba(255,255,255,0.08)"
+                  : "transparent",
+            })}
+          >
+            <Icon size={20} color={active ? A.brand : "#f6eaf1"} />
+            <T
+              weight={active ? "bold" : "medium"}
+              style={{ fontSize: 16, color: active ? A.brand : "#f6eaf1" }}
+            >
+              {label}
+            </T>
+          </Pressable>
+        );
+      })}
+
+      {asked.length > 0 && (
+        <View style={{ marginTop: 18, gap: 2, flexShrink: 1 }}>
+          <T
+            weight="semi"
+            style={{ fontSize: 14, color: "#cdb6c5", paddingHorizontal: 14 }}
+          >
+            Đã hỏi trong cuộc này
+          </T>
+          <ScrollView style={{ flexGrow: 0 }}>
+            {asked
+              .slice()
+              .reverse()
+              .slice(0, 8)
+              .map((t) => (
+                <Pressable
+                  key={t.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={t.text ?? ""}
+                  onPress={() => onJump(t.id)}
+                  style={({ pressed }) => ({
+                    minHeight: 42,
+                    borderRadius: 10,
+                    paddingHorizontal: 14,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                    backgroundColor: pressed
+                      ? "rgba(255,255,255,0.08)"
+                      : "transparent",
+                  })}
+                >
+                  <MessageSquare size={16} color="#cdb6c5" />
+                  <T
+                    numberOfLines={1}
+                    style={{ flex: 1, fontSize: 15, color: "#f6eaf1" }}
+                  >
+                    {t.text}
+                  </T>
+                </Pressable>
+              ))}
+          </ScrollView>
+        </View>
+      )}
+
+      <View style={{ flex: 1 }} />
+      <T
+        style={{
+          fontSize: 13,
+          lineHeight: 19,
+          color: "#cdb6c5",
+          paddingHorizontal: 8,
+        }}
+      >
+        Trợ lý chỉ ghi sổ khi bạn bấm Xác nhận.
+      </T>
+    </View>
   );
 }

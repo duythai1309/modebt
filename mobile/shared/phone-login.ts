@@ -31,5 +31,5 @@ export function phoneLoginNotice(result: PhoneLoginResult) {
   return `Bạn đang dùng sổ của số ${phone}.`;
 }
 export function safeLoginNext(value: string | null) {
-  return value === "/ai" ? "/ai" : "/so";
+  return value === "/so" ? "/so" : "/ai";
 }

@@ -4,9 +4,9 @@ import { balance } from "@/lib/core/ledger";
 
 export const DEMO_SHOP: Omit<Shop, "id"> = {
   name: "Tạp hóa Phú Lộc",
-  bankBin: "970422",
-  bankAccount: "0123456789",
-  bankAccountName: "TAP HOA PHU LOC",
+  bankBin: "971025",
+  bankAccount: "PSP2633718500000117",
+  bankAccountName: "PHAM DUY THAI",
 };
 export type DemoCustomer = Pick<
   Customer,

@@ -38,7 +38,7 @@ for (const width of [1440, 1280, 390]) {
         await expect(book.locator(".pb-upcoming")).toHaveCount(0);
         await expect(book.getByRole("heading", { name: "Tất cả nhà cung cấp", exact: true })).toBeVisible();
         await expect(book.getByRole("button", { name: "Ghi là đã trả tiền", exact: true })).toBeVisible();
-        await expect(book.locator(".pb-mini")).toContainText("Phải trả trong 7 ngày tới");
+        await expect(book.locator(".pb-mini")).toContainText("Sắp đến hạn trả");
         if (width > 1100) {
           await expect.poll(() => book.locator(".pb-sched tbody tr:not(.pb-group-head)").evaluateAll((rows) =>
             Math.max(...rows.map((row) => {

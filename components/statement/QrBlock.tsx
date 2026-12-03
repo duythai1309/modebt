@@ -67,8 +67,7 @@ export function QrBlock({
       <section className="card">
         <h2>Thông tin chuyển khoản</h2>
         <p className="muted">
-          Ngân hàng{" "}
-          {BANKS.find((b) => b.bin === qr.bankBin)?.short ?? qr.bankBin} ·{" "}
+          {BANKS.find((b) => b.bin === qr.bankBin)?.name ?? "Ví MoMo"} ·{" "}
           {qr.bankAccountName}
         </p>
         <h2>{qr.bankAccount}</h2>

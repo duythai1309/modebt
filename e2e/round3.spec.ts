@@ -28,8 +28,11 @@ test("round3 buying advice and incoming confirmation", async ({
     const m = page.locator(".compact-menu");
     if (await m.isVisible()) await m.locator("summary").click();
   };
-  await menu();
-  await navigate("/ask");
+  await page.evaluate(() =>
+    (
+      window as unknown as { next: { router: { push(u: string): void } } }
+    ).next.router.push("/ask"),
+  );
   await page
     .getByRole("button", { name: "Hôm nay nên nhắc khách nào?", exact: true })
     .click();

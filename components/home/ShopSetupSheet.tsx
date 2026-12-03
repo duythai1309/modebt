@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Store, Landmark } from "lucide-react";
 import { UpdateShop } from "@/lib/contracts";
 import { api } from "@/lib/client/api";
-import { BANKS } from "@/lib/client/banks";
+import { MOMO_BIN } from "@/lib/client/banks";
 import { Sheet } from "@/components/ui/Sheet";
 export function ShopSetupSheet({
   onClose,
@@ -37,7 +37,7 @@ export function ShopSetupSheet({
       !result.success ||
       (bank && !skip && (!f.get("bank") || !f.get("account")))
     ) {
-      setError("Bạn điền tên tiệm và kiểm tra thông tin ngân hàng nhé.");
+      setError("Bạn điền tên tiệm và kiểm tra thông tin MoMo nhé.");
       return;
     }
     setBusy(true);
@@ -80,24 +80,20 @@ export function ShopSetupSheet({
           onClick={() => setBank(!bank)}
         >
           <Landmark size={21} aria-hidden="true" />
-          {bank ? "Ẩn thông tin ngân hàng" : "Thêm tài khoản ngân hàng"}
+          {bank ? "Ẩn thông tin MoMo" : "Thêm tài khoản MoMo"}
         </button>
         {bank && (
           <>
+            <input type="hidden" name="bank" value={MOMO_BIN} />
+            <p className="muted">Nhận tiền qua Ví MoMo</p>
             <label>
-              Ngân hàng
-              <select name="bank">
-                <option value="">Chọn ngân hàng</option>
-                {BANKS.map((b) => (
-                  <option key={b.bin} value={b.bin}>
-                    {b.short}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Số tài khoản
-              <input name="account" inputMode="numeric" maxLength={19} />
+              Số tài khoản MoMo
+              <input
+                name="account"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={19}
+              />
             </label>
             <label>
               Tên chủ tài khoản
@@ -110,7 +106,7 @@ export function ShopSetupSheet({
           </>
         )}
         <p className="muted">
-          Có thể thêm ngân hàng sau trong Cài đặt để khách quét QR trả tiền.
+          Có thể thêm tài khoản MoMo sau trong Cài đặt để khách quét QR trả tiền.
         </p>
         {error && (
           <p className="error" role="alert">
