@@ -841,6 +841,10 @@
   gap: 8px;
   border-top: 4px solid var(--pb-accent);
 }
+.pb-collect .pb-money {
+  align-self: stretch;
+  align-content: center;
+}
 .pb-money-big {
   font-size: clamp(30px, 2.8vw, 40px);
   font-weight: 800;

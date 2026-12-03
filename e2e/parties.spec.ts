@@ -36,6 +36,10 @@ test("B1–B5: bỏ khối phụ, thêm tiêu đề, tiền NCC xanh dương và
 
   await go(page, "/suppliers/00000000-0000-4000-8000-000000000007");
   const supplier = page.locator(".pb-pay").filter({ visible: true });
+  await expect(supplier.getByRole("button", { name: "Nhập hàng trả sau", exact: true })).toHaveCount(2);
+  await expect(supplier.locator(".pb-stats")).toContainText("Tổng nhập trả sau");
+  await expect(supplier).not.toContainText("Nhập hàng chịu");
+  await expect(supplier).not.toContainText("Tổng nhập chịu");
   await expect(supplier.getByRole("heading", { name: "Thông tin chi tiết nhà cung cấp", exact: true })).toBeVisible();
   await expect(supplier.locator(".pb-plan, .pb-spark")).toHaveCount(0);
   await expect(supplier).not.toContainText("Lịch trả theo tuần");
@@ -136,6 +140,15 @@ for (const width of [1440, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/customers", "/suppliers"]) {
       await go(page, path);
+      if (path === "/customers") {
+        const overview = page.locator(".pb-collect .pb-hero-grid").filter({ visible: true });
+        await expect(overview.locator(".pb-focus li")).not.toHaveCount(0);
+        await expect.poll(() => overview.evaluate((grid) => {
+          const money = grid.querySelector(".pb-money")!.getBoundingClientRect();
+          const focus = grid.querySelector(".pb-focus")!.getBoundingClientRect();
+          return Math.abs(money.bottom - focus.bottom);
+        })).toBeLessThanOrEqual(1);
+      }
       await expect(
         page
           .locator(".pb-layout")

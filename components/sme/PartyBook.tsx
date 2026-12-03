@@ -321,7 +321,7 @@ export function PartyBook({
               }
             >
               <Plus size={18} aria-hidden="true" />
-              {supplier ? "Nhập hàng chịu" : "Ghi bán chịu"}
+              {supplier ? "Nhập hàng trả sau" : "Ghi bán chịu"}
             </button>
           </div>
         )}
@@ -1124,7 +1124,7 @@ function PartyDetail({
 
   const stats = supplier
     ? [
-        ["Tổng nhập chịu", formatVnd(totalUp)],
+        ["Tổng nhập trả sau", formatVnd(totalUp)],
         ["Đã trả", formatVnd(totalDown)],
         ["Số kỳ chưa trả", String(schedule.length)],
         [
@@ -1241,7 +1241,7 @@ function PartyDetail({
                 Ghi đã trả
               </button>
               <button onClick={() => openEntry("purchase", id)}>
-                Nhập hàng chịu
+                Nhập hàng trả sau
               </button>
             </>
           ) : (
