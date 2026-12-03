@@ -495,6 +495,11 @@ export const PageContext = z.object({
   view: z.record(z.string(), z.string().max(80)).optional(), // bộ lọc/tab đang chọn: { tab: "tuần", range: "2026-12" }
   summary: z.string().trim().max(4000),                 // chữ người dùng đang thấy (đã rút gọn) – không chứa SĐT đầy đủ
   selection: z.string().trim().max(500).optional(),     // đoạn người dùng bôi đen, nếu có
+  window: z.object({                                    // ngữ cảnh cửa sổ dạng chữ (không gửi ảnh chụp)
+    viewport: z.string().trim().max(2000).optional(),   // chữ trong <main> đang nằm trong màn hình
+    dialog: z.string().trim().max(1500).optional(),     // dialog/sheet đang mở (trừ khung Moni)
+    focus: z.string().trim().max(200).optional(),       // nhãn ô đang chọn
+  }).optional(),
 });
 export type PageContext = z.infer<typeof PageContext>;
 export const AgentRequest = z.object({
