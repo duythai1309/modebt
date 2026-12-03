@@ -45,11 +45,12 @@ import { ActionCard } from "./ActionCard";
 import { ResultCard } from "./ResultCards";
 import { InstallHint } from "./InstallHint";
 import { Composer, VoiceOverlay } from "./Voice";
+import { Thinking } from "./Thinking";
 import { A, greeting } from "./theme";
 
-// Mascot "$" (Codex, track-b ff0f7ab): avatar câu trả lời + bản đang nghĩ.
-const MASCOT = require("../assets/ai/mascot.png");
-const MASCOT_THINKING = require("../assets/ai/mascot-thinking.gif");
+// Hình Moni (MoMo) cho avatar câu trả lời + sticker cuối câu trả lời; người dùng đồng ý dùng cho bản dự thi MoMo.
+// Bản đang nghĩ nằm trong Thinking.tsx.
+const MONI = require("../assets/ai/moni.png");
 // Ngôi sao Modebt AI (Codex, track-b 7622dc7): chỉ ở màn trống, GIF nhún lên xuống; ảnh tĩnh khi giảm chuyển động.
 const SPARKLE = require("../assets/ai/sparkle.gif");
 const SPARKLE_STILL = require("../assets/ai/sparkle.png");
@@ -224,7 +225,10 @@ export function AiApp() {
                       })}
                     </T>
                   ) : null}
-                  <Turn turn={t} />
+                  <Turn
+                    turn={t}
+                    last={index === agent.turns.length - 1 && !agent.busy}
+                  />
                 </View>
               ))
             )}
@@ -352,25 +356,7 @@ function IconButton({
 }
 
 /** Mascot đang suy nghĩ khi trợ lý đang xem sổ. */
-function Thinking() {
-  return (
-    <View
-      testID="ai-thinking"
-      accessibilityRole="progressbar"
-      accessibilityLabel="Trợ lý đang xem sổ"
-      style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-    >
-      <Image
-        source={MASCOT_THINKING}
-        style={{ width: 56, height: 56 }}
-        resizeMode="contain"
-      />
-      <T style={{ fontSize: 14, color: A.muted }}>Mình đang xem sổ…</T>
-    </View>
-  );
-}
-
-function Turn({ turn }: { turn: AgentTurn }) {
+function Turn({ turn, last = false }: { turn: AgentTurn; last?: boolean }) {
   const agent = useAgent();
   if (turn.role === "user")
     return (
@@ -412,7 +398,7 @@ function Turn({ turn }: { turn: AgentTurn }) {
     <View style={{ gap: 12 }} testID="ai-reply">
       <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
         <Image
-          source={MASCOT}
+          source={MONI}
           accessibilityElementsHidden
           importantForAccessibility="no"
           style={{ width: 36, height: 36, marginTop: -2, flexShrink: 0 }}
@@ -439,6 +425,98 @@ function Turn({ turn }: { turn: AgentTurn }) {
           onCancel={() => void agent.cancel(a.id)}
           onUndo={() => void agent.undo(a.id)}
         />
+      ))}
+      {last ? <MoniSticker /> : null}
+      {last && r.suggestions?.length ? (
+        <Suggestions
+          items={r.suggestions.slice(0, 3)}
+          onPick={(text) => void agent.send(text, "text")}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** Sticker Moni lớn dưới câu trả lời cuối (như Moni): nảy nhẹ một lần, đứng yên khi giảm chuyển động. */
+function MoniSticker() {
+  const [rise] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    let live = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduce) => {
+        if (!live) return;
+        if (reduce) return rise.setValue(1);
+        Animated.spring(rise, {
+          toValue: 1,
+          friction: 5,
+          tension: 80,
+          useNativeDriver: Platform.OS !== "web",
+        }).start();
+      })
+      .catch(() => rise.setValue(1));
+    return () => {
+      live = false;
+    };
+  }, [rise]);
+  return (
+    <Animated.Image
+      testID="ai-moni-sticker"
+      source={MONI}
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+      resizeMode="contain"
+      style={{
+        width: 120,
+        height: 120,
+        marginLeft: 24,
+        opacity: rise,
+        transform: [
+          {
+            scale: rise.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.6, 1],
+            }),
+          },
+        ],
+      }}
+    />
+  );
+}
+
+/** Gợi ý hỏi tiếp kiểu Moni: pill trắng chữ xanh, canh phải; chỉ dưới câu trả lời cuối. */
+function Suggestions({
+  items,
+  onPick,
+}: {
+  items: string[];
+  onPick: (text: string) => void;
+}) {
+  return (
+    <View
+      testID="ai-suggestions"
+      style={{ alignItems: "flex-end", gap: 8, marginTop: 4 }}
+    >
+      {items.map((s) => (
+        <Pressable
+          key={s}
+          testID="ai-suggestion"
+          accessibilityRole="button"
+          accessibilityLabel={`Hỏi tiếp: ${s}`}
+          onPress={() => onPick(s)}
+          style={({ pressed }) => ({
+            maxWidth: "85%",
+            minHeight: 44,
+            justifyContent: "center",
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 22,
+            backgroundColor: pressed ? A.outSoft : A.surface,
+            borderWidth: 1,
+            borderColor: A.line,
+          })}
+        >
+          <T style={{ fontSize: 16, lineHeight: 22, color: A.out }}>{s}</T>
+        </Pressable>
       ))}
     </View>
   );
