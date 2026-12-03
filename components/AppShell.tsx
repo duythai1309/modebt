@@ -18,6 +18,8 @@ import { useLedgerActions } from "@/lib/client/LedgerContext";
 import { useLedgerLoad } from "@/lib/client/useLedgerLoad";
 import { ensureSession } from "@/lib/client/session";
 import { ensureDevDemo } from "@/lib/client/auto-demo";
+import { PageAssistant } from "./assistant/PageAssistant";
+import { PageContextProvider } from "./assistant/usePageContext";
 import { api } from "@/lib/client/api";
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -187,6 +189,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="compact-links">{navigation()}</div>
       </details>
       <main className="app-main">{children}</main>
+      <PageAssistant />
     </div>
   );
 }
@@ -220,15 +223,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [path, autoDemo]);
   return (
-    <LedgerActionsProvider>
-      <Shell>
-        {autoDemo && demoError && (
-          <p className="error" role="alert">
-            Chưa tạo được dữ liệu mẫu · {demoError}
-          </p>
-        )}
-        {children}
-      </Shell>
-    </LedgerActionsProvider>
+    <PageContextProvider>
+      <LedgerActionsProvider>
+        <Shell>
+          {autoDemo && demoError && (
+            <p className="error" role="alert">
+              Chưa tạo được dữ liệu mẫu · {demoError}
+            </p>
+          )}
+          {children}
+        </Shell>
+      </LedgerActionsProvider>
+    </PageContextProvider>
   );
 }

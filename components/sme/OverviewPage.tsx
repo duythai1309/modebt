@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePageContext } from "@/components/assistant/usePageContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   CapitalSummary,
@@ -263,6 +264,19 @@ export function OverviewPage() {
   const [mainView, setMainViewState] = useState<"calendar" | "list">(() =>
     store.get<"calendar" | "list">("main", "calendar"),
   );
+  const assistantScope = useRef<HTMLDivElement>(null);
+  usePageContext({
+    title: "Tổng quan",
+    view: { tab: mainView, date: selected, filter: listFilter },
+    ...(data ? { summary: JSON.stringify({
+      receivable: data.reports.totalOutstanding,
+      payable: data.reports.totalPayable,
+      collectNext7Days: data.reports.collectWithin7Days,
+      payNext7Days: data.reports.dueWithin7Days,
+      overdueCollect: data.reports.overdueCollect,
+      overduePay: data.reports.overduePay,
+    }) } : {}),
+  }, assistantScope);
   const setMainView = (v: "calendar" | "list") => {
     setMainViewState(v);
     store.set("main", v);
@@ -306,7 +320,7 @@ export function OverviewPage() {
   ).length;
 
   return (
-    <div className="page-content ov">
+    <div ref={assistantScope} className="page-content ov">
       <div className="ov-elder ov-elder-top">
         <header className="ov-head">
           <div>
