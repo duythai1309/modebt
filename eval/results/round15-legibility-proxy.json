@@ -1,0 +1,2343 @@
+{
+  "label": "macOS Vision text recall proxy, not AI/model/field accuracy",
+  "method": "Ground-truth nonzero money fields and invoiceNo, positional matching ignored; allow printed number separators, preserve digits/leading zeros; duplicate targets counted separately. Retention = both-hit targets / original-hit targets.",
+  "images": 81,
+  "targets": 465,
+  "originalHits": 0,
+  "resizedHits": 0,
+  "retainedHits": 0,
+  "originalRecall": 0.0,
+  "resizedRecall": 0.0,
+  "retention": null,
+  "errors": 162,
+  "rows": [
+    {
+      "set": "ocr",
+      "name": "real-vat-handwritten-01.jpg",
+      "originalBytes": 111296,
+      "bytes": 119173,
+      "width": 1000,
+      "height": 645,
+      "uploadBeforeMs": 89.0368,
+      "uploadAfterMs": 95.3384,
+      "targets": [
+        "480701520",
+        "362852693",
+        "117848827",
+        "36285269",
+        "516986789"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/real-vat-handwritten-01.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/real-vat-handwritten-01.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-001.jpg",
+      "originalBytes": 128822,
+      "bytes": 102295,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 103.0576,
+      "uploadAfterMs": 81.836,
+      "targets": [
+        "0001201",
+        "17500",
+        "57000",
+        "74500",
+        "74500"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-001.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-001.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-002.jpg",
+      "originalBytes": 156754,
+      "bytes": 123145,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 125.4032,
+      "uploadAfterMs": 98.516,
+      "targets": [
+        "0001202",
+        "40000",
+        "93000",
+        "168000",
+        "301000",
+        "15050",
+        "316050"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-002.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-002.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-003.jpg",
+      "originalBytes": 139905,
+      "bytes": 110863,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 111.924,
+      "uploadAfterMs": 88.6904,
+      "targets": [
+        "0001203",
+        "67500",
+        "134000",
+        "222500",
+        "55500",
+        "479500",
+        "38360",
+        "517860"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-003.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-003.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-004.jpg",
+      "originalBytes": 89159,
+      "bytes": 73363,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 71.3272,
+      "uploadAfterMs": 58.6904,
+      "targets": [
+        "0001204",
+        "100000",
+        "180000",
+        "280000",
+        "28000",
+        "308000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-004.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-004.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-005.jpg",
+      "originalBytes": 112036,
+      "bytes": 92399,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 89.6288,
+      "uploadAfterMs": 73.9192,
+      "targets": [
+        "0001205",
+        "137500",
+        "38500",
+        "99000",
+        "275000",
+        "275000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-005.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-005.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-006.jpg",
+      "originalBytes": 223348,
+      "bytes": 178763,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 178.6784,
+      "uploadAfterMs": 143.0104,
+      "targets": [
+        "0001206",
+        "30000",
+        "82000",
+        "156000",
+        "252000",
+        "520000",
+        "26000",
+        "546000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-006.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-006.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-007.jpg",
+      "originalBytes": 143400,
+      "bytes": 112022,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 114.72,
+      "uploadAfterMs": 89.6176,
+      "targets": [
+        "0001207",
+        "65000",
+        "130500",
+        "195500",
+        "15640",
+        "211140"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-007.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-007.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-008.jpg",
+      "originalBytes": 57411,
+      "bytes": 82272,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 45.9288,
+      "uploadAfterMs": 65.8176,
+      "targets": [
+        "0001208",
+        "105000",
+        "184000",
+        "285000",
+        "574000",
+        "57400",
+        "631400"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-008.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-008.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-009.jpg",
+      "originalBytes": 142188,
+      "bytes": 113023,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 113.7504,
+      "uploadAfterMs": 90.4184,
+      "targets": [
+        "0001209",
+        "150000",
+        "242500",
+        "59500",
+        "141000",
+        "593000",
+        "593000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-009.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-009.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-010.jpg",
+      "originalBytes": 187803,
+      "bytes": 152405,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 150.2424,
+      "uploadAfterMs": 121.924,
+      "targets": [
+        "0001210",
+        "200000",
+        "51000",
+        "251000",
+        "12550",
+        "263550"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-010.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-010.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-011.jpg",
+      "originalBytes": 138718,
+      "bytes": 109879,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 110.9744,
+      "uploadAfterMs": 87.9032,
+      "targets": [
+        "0001211",
+        "42500",
+        "107000",
+        "193500",
+        "343000",
+        "27440",
+        "370440"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-011.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-011.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-012.jpg",
+      "originalBytes": 165377,
+      "bytes": 129826,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 132.3016,
+      "uploadAfterMs": 103.8608,
+      "targets": [
+        "0001212",
+        "90000",
+        "168000",
+        "268000",
+        "390000",
+        "916000",
+        "91600",
+        "1007600"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-012.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-012.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-013.jpg",
+      "originalBytes": 124397,
+      "bytes": 99035,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 99.5176,
+      "uploadAfterMs": 79.228,
+      "targets": [
+        "0001213",
+        "142500",
+        "234000",
+        "376500",
+        "376500"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-013.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-013.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-014.jpg",
+      "originalBytes": 98972,
+      "bytes": 81160,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 79.1776,
+      "uploadAfterMs": 64.928,
+      "targets": [
+        "0001214",
+        "200000",
+        "305000",
+        "72000",
+        "577000",
+        "28850",
+        "605850"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-014.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-014.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-015.jpg",
+      "originalBytes": 119120,
+      "bytes": 97886,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 95.296,
+      "uploadAfterMs": 78.3088,
+      "targets": [
+        "0001215",
+        "262500",
+        "63500",
+        "149000",
+        "256500",
+        "731500",
+        "58520",
+        "790020"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-015.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-015.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-016.jpg",
+      "originalBytes": 209442,
+      "bytes": 168155,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 167.5536,
+      "uploadAfterMs": 134.524,
+      "targets": [
+        "0001216",
+        "55000",
+        "132000",
+        "187000",
+        "18700",
+        "205700"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-016.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-016.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-017.jpg",
+      "originalBytes": 142225,
+      "bytes": 110732,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 113.78,
+      "uploadAfterMs": 88.5856,
+      "targets": [
+        "0001217",
+        "115000",
+        "205500",
+        "318000",
+        "638500",
+        "638500"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-017.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-017.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-018.jpg",
+      "originalBytes": 57147,
+      "bytes": 81422,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 45.7176,
+      "uploadAfterMs": 65.1376,
+      "targets": [
+        "0001218",
+        "180000",
+        "284000",
+        "410000",
+        "93000",
+        "967000",
+        "967000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-018.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-018.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-019.jpg",
+      "originalBytes": 119376,
+      "bytes": 95203,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 95.5008,
+      "uploadAfterMs": 76.1624,
+      "targets": [
+        "0001219",
+        "250000",
+        "367500",
+        "617500",
+        "617500"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-019.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-019.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-020.jpg",
+      "originalBytes": 183062,
+      "bytes": 148376,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 146.4496,
+      "uploadAfterMs": 118.7008,
+      "targets": [
+        "0001220",
+        "325000",
+        "76000",
+        "174000",
+        "575000",
+        "575000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-020.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-020.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-021.jpg",
+      "originalBytes": 136123,
+      "bytes": 107679,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 108.8984,
+      "uploadAfterMs": 86.1432,
+      "targets": [
+        "0001221",
+        "67500",
+        "157000",
+        "268500",
+        "402000",
+        "895000",
+        "895000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-021.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-021.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-022.jpg",
+      "originalBytes": 136175,
+      "bytes": 107817,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 108.94,
+      "uploadAfterMs": 86.2536,
+      "targets": [
+        "0001222",
+        "140000",
+        "243000",
+        "383000",
+        "383000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-022.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-022.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-023.jpg",
+      "originalBytes": 124802,
+      "bytes": 99092,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 99.8416,
+      "uploadAfterMs": 79.2736,
+      "targets": [
+        "0001223",
+        "217500",
+        "334000",
+        "472500",
+        "1024000",
+        "1024000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-023.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-023.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-024.jpg",
+      "originalBytes": 97203,
+      "bytes": 79454,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 77.7624,
+      "uploadAfterMs": 63.5632,
+      "targets": [
+        "0001224",
+        "300000",
+        "430000",
+        "97000",
+        "216000",
+        "1043000",
+        "1043000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-024.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-024.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-025.jpg",
+      "originalBytes": 100570,
+      "bytes": 83424,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 80.456,
+      "uploadAfterMs": 66.7392,
+      "targets": [
+        "0001225",
+        "387500",
+        "88500",
+        "476000",
+        "476000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-025.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-025.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-026.jpg",
+      "originalBytes": 209455,
+      "bytes": 168192,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 167.564,
+      "uploadAfterMs": 134.5536,
+      "targets": [
+        "0001226",
+        "80000",
+        "182000",
+        "306000",
+        "568000",
+        "568000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-026.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-026.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-027.jpg",
+      "originalBytes": 146313,
+      "bytes": 114027,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 117.0504,
+      "uploadAfterMs": 91.2216,
+      "targets": [
+        "0001227",
+        "165000",
+        "280500",
+        "418000",
+        "577500",
+        "1441000",
+        "1441000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-027.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-027.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-028.jpg",
+      "originalBytes": 50052,
+      "bytes": 71168,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 40.0416,
+      "uploadAfterMs": 56.9344,
+      "targets": [
+        "0001228",
+        "255000",
+        "384000",
+        "639000",
+        "639000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-028.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-028.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-029.jpg",
+      "originalBytes": 126798,
+      "bytes": 100642,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 101.4384,
+      "uploadAfterMs": 80.5136,
+      "targets": [
+        "0001229",
+        "350000",
+        "492500",
+        "109500",
+        "952000",
+        "952000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-029.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-029.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-030.jpg",
+      "originalBytes": 192572,
+      "bytes": 156137,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 154.0576,
+      "uploadAfterMs": 124.9096,
+      "targets": [
+        "0001230",
+        "450000",
+        "101000",
+        "224000",
+        "369000",
+        "1144000",
+        "1144000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-030.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-030.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-031.jpg",
+      "originalBytes": 122512,
+      "bytes": 97034,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 98.0096,
+      "uploadAfterMs": 77.6272,
+      "targets": [
+        "0001231",
+        "92500",
+        "207000",
+        "299500",
+        "299500"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-031.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-031.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-032.jpg",
+      "originalBytes": 143466,
+      "bytes": 113069,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 114.7728,
+      "uploadAfterMs": 90.4552,
+      "targets": [
+        "0001232",
+        "190000",
+        "318000",
+        "468000",
+        "976000",
+        "976000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-032.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-032.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-033.jpg",
+      "originalBytes": 132967,
+      "bytes": 105618,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 106.3736,
+      "uploadAfterMs": 84.4944,
+      "targets": [
+        "0001233",
+        "292500",
+        "434000",
+        "597500",
+        "130500",
+        "1454500",
+        "1454500"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-033.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-033.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-034.jpg",
+      "originalBytes": 85052,
+      "bytes": 70006,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 68.0416,
+      "uploadAfterMs": 56.0048,
+      "targets": [
+        "0001234",
+        "400000",
+        "555000",
+        "955000",
+        "955000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-034.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-034.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-035.jpg",
+      "originalBytes": 103951,
+      "bytes": 85858,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 83.1608,
+      "uploadAfterMs": 68.6864,
+      "targets": [
+        "0001235",
+        "512500",
+        "113500",
+        "249000",
+        "875000",
+        "875000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-035.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-035.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-036.jpg",
+      "originalBytes": 216361,
+      "bytes": 173545,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 173.0888,
+      "uploadAfterMs": 138.836,
+      "targets": [
+        "0001236",
+        "105000",
+        "232000",
+        "381000",
+        "552000",
+        "1270000",
+        "1270000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-036.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-036.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-037.jpg",
+      "originalBytes": 104960,
+      "bytes": 81222,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 83.968,
+      "uploadAfterMs": 64.9776,
+      "targets": [
+        "50000",
+        "120000",
+        "190000",
+        "260000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-037.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-037.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-038.jpg",
+      "originalBytes": 39812,
+      "bytes": 54549,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 31.8496,
+      "uploadAfterMs": 43.6392,
+      "targets": [
+        "65000",
+        "135000",
+        "205000",
+        "275000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-038.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-038.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-039.jpg",
+      "originalBytes": 79003,
+      "bytes": 65315,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 63.2024,
+      "uploadAfterMs": 52.252,
+      "targets": [
+        "80000",
+        "150000",
+        "220000",
+        "290000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-039.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-039.jpg"
+      }
+    },
+    {
+      "set": "ocr",
+      "name": "synthetic-040.jpg",
+      "originalBytes": 158077,
+      "bytes": 128769,
+      "width": 1100,
+      "height": 1500,
+      "uploadBeforeMs": 126.4616,
+      "uploadAfterMs": 103.0152,
+      "targets": [
+        "95000",
+        "165000",
+        "235000",
+        "305000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr/synthetic-040.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr/synthetic-040.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-001.jpg",
+      "originalBytes": 57413,
+      "bytes": 63985,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 45.9304,
+      "uploadAfterMs": 51.188,
+      "targets": [
+        "0171385",
+        "362852693",
+        "362852693",
+        "36285269",
+        "399137962"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-001.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-001.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-002.jpg",
+      "originalBytes": 69667,
+      "bytes": 77832,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 55.7336,
+      "uploadAfterMs": 62.2656,
+      "targets": [
+        "0171386",
+        "243434708",
+        "171717135",
+        "71717573",
+        "8585857",
+        "252020565"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-002.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-002.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-003.jpg",
+      "originalBytes": 67936,
+      "bytes": 75821,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 54.3488,
+      "uploadAfterMs": 60.6568,
+      "targets": [
+        "0171387",
+        "421944204",
+        "383585640",
+        "38358564",
+        "30686851",
+        "452631055"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-003.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-003.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-004.jpg",
+      "originalBytes": 80402,
+      "bytes": 89928,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 64.3216,
+      "uploadAfterMs": 71.9424,
+      "targets": [
+        "0171388",
+        "545214468",
+        "495649517",
+        "49564951",
+        "49564952",
+        "594779420"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-004.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-004.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-005.jpg",
+      "originalBytes": 38794,
+      "bytes": 43336,
+      "width": 600,
+      "height": 800,
+      "uploadBeforeMs": 31.0352,
+      "uploadAfterMs": 34.6688,
+      "targets": [
+        "0171389",
+        "151767187",
+        "151767187",
+        "15176719",
+        "166943906"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-005.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-005.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-006.jpg",
+      "originalBytes": 76672,
+      "bytes": 85694,
+      "width": 805,
+      "height": 1000,
+      "uploadBeforeMs": 61.3376,
+      "uploadAfterMs": 68.5552,
+      "targets": [
+        "0171390",
+        "320631141",
+        "248913568",
+        "71717573",
+        "12445678",
+        "333076819"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-006.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-006.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-007.jpg",
+      "originalBytes": 78998,
+      "bytes": 88334,
+      "width": 816,
+      "height": 1000,
+      "uploadBeforeMs": 63.1984,
+      "uploadAfterMs": 70.6672,
+      "targets": [
+        "0171391",
+        "355517205",
+        "317158641",
+        "38358564",
+        "25372691",
+        "380889896"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-007.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-007.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-008.jpg",
+      "originalBytes": 42893,
+      "bytes": 64467,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 34.3144,
+      "uploadAfterMs": 51.5736,
+      "targets": [
+        "0171392",
+        "705905934",
+        "656340983",
+        "49564951",
+        "65634098",
+        "771540032"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-008.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-008.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-009.jpg",
+      "originalBytes": 57882,
+      "bytes": 64568,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 46.3056,
+      "uploadAfterMs": 51.6544,
+      "targets": [
+        "0171393",
+        "362852693",
+        "362852693",
+        "36285269",
+        "399137962"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-009.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-009.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-010.jpg",
+      "originalBytes": 70449,
+      "bytes": 78839,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 56.3592,
+      "uploadAfterMs": 63.0712,
+      "targets": [
+        "0171394",
+        "243434708",
+        "171717135",
+        "71717573",
+        "8585857",
+        "252020565"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-010.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-010.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-011.jpg",
+      "originalBytes": 67067,
+      "bytes": 74764,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 53.6536,
+      "uploadAfterMs": 59.8112,
+      "targets": [
+        "0171395",
+        "421944204",
+        "383585640",
+        "38358564",
+        "30686851",
+        "452631055"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-011.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-011.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-012.jpg",
+      "originalBytes": 79726,
+      "bytes": 88972,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 63.7808,
+      "uploadAfterMs": 71.1776,
+      "targets": [
+        "0171396",
+        "545214468",
+        "495649517",
+        "49564951",
+        "49564952",
+        "594779420"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-012.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-012.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-013.jpg",
+      "originalBytes": 38482,
+      "bytes": 42923,
+      "width": 600,
+      "height": 800,
+      "uploadBeforeMs": 30.7856,
+      "uploadAfterMs": 34.3384,
+      "targets": [
+        "0171397",
+        "151767187",
+        "151767187",
+        "15176719",
+        "166943906"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-013.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-013.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-014.jpg",
+      "originalBytes": 77627,
+      "bytes": 86940,
+      "width": 805,
+      "height": 1000,
+      "uploadBeforeMs": 62.1016,
+      "uploadAfterMs": 69.552,
+      "targets": [
+        "0171398",
+        "320631141",
+        "248913568",
+        "71717573",
+        "12445678",
+        "333076819"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-014.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-014.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-015.jpg",
+      "originalBytes": 79999,
+      "bytes": 89643,
+      "width": 816,
+      "height": 1000,
+      "uploadBeforeMs": 63.9992,
+      "uploadAfterMs": 71.7144,
+      "targets": [
+        "0171399",
+        "355517205",
+        "317158641",
+        "38358564",
+        "25372691",
+        "380889896"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-015.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-015.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-016.jpg",
+      "originalBytes": 42603,
+      "bytes": 63958,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 34.0824,
+      "uploadAfterMs": 51.1664,
+      "targets": [
+        "0171400",
+        "705905934",
+        "656340983",
+        "49564951",
+        "65634098",
+        "771540032"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-016.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-016.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-017.jpg",
+      "originalBytes": 57364,
+      "bytes": 63952,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 45.8912,
+      "uploadAfterMs": 51.1616,
+      "targets": [
+        "0171401",
+        "362852693",
+        "362852693",
+        "36285269",
+        "399137962"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-017.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-017.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-018.jpg",
+      "originalBytes": 70072,
+      "bytes": 78342,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 56.0576,
+      "uploadAfterMs": 62.6736,
+      "targets": [
+        "0171402",
+        "243434708",
+        "171717135",
+        "71717573",
+        "8585857",
+        "252020565"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-018.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-018.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-019.jpg",
+      "originalBytes": 68358,
+      "bytes": 76370,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 54.6864,
+      "uploadAfterMs": 61.096,
+      "targets": [
+        "0171403",
+        "421944204",
+        "383585640",
+        "38358564",
+        "30686851",
+        "452631055"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-019.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-019.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-020.jpg",
+      "originalBytes": 79927,
+      "bytes": 89353,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 63.9416,
+      "uploadAfterMs": 71.4824,
+      "targets": [
+        "0171404",
+        "545214468",
+        "495649517",
+        "49564951",
+        "49564952",
+        "594779420"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-020.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-020.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-021.jpg",
+      "originalBytes": 38000,
+      "bytes": 42411,
+      "width": 600,
+      "height": 800,
+      "uploadBeforeMs": 30.4,
+      "uploadAfterMs": 33.9288,
+      "targets": [
+        "0171405",
+        "151767187",
+        "151767187",
+        "15176719",
+        "166943906"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-021.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-021.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-022.jpg",
+      "originalBytes": 76971,
+      "bytes": 86143,
+      "width": 805,
+      "height": 1000,
+      "uploadBeforeMs": 61.5768,
+      "uploadAfterMs": 68.9144,
+      "targets": [
+        "0171406",
+        "320631141",
+        "248913568",
+        "71717573",
+        "12445678",
+        "333076819"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-022.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-022.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-023.jpg",
+      "originalBytes": 79333,
+      "bytes": 88811,
+      "width": 816,
+      "height": 1000,
+      "uploadBeforeMs": 63.4664,
+      "uploadAfterMs": 71.0488,
+      "targets": [
+        "0171407",
+        "355517205",
+        "317158641",
+        "38358564",
+        "25372691",
+        "380889896"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-023.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-023.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-024.jpg",
+      "originalBytes": 42941,
+      "bytes": 64745,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 34.3528,
+      "uploadAfterMs": 51.796,
+      "targets": [
+        "0171408",
+        "705905934",
+        "656340983",
+        "49564951",
+        "65634098",
+        "771540032"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-024.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-024.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-025.jpg",
+      "originalBytes": 58511,
+      "bytes": 65388,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 46.8088,
+      "uploadAfterMs": 52.3104,
+      "targets": [
+        "0171409",
+        "362852693",
+        "362852693",
+        "36285269",
+        "399137962"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-025.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-025.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-026.jpg",
+      "originalBytes": 69193,
+      "bytes": 77410,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 55.3544,
+      "uploadAfterMs": 61.928,
+      "targets": [
+        "0171410",
+        "243434708",
+        "171717135",
+        "71717573",
+        "8585857",
+        "252020565"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-026.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-026.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-027.jpg",
+      "originalBytes": 67622,
+      "bytes": 75422,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 54.0976,
+      "uploadAfterMs": 60.3376,
+      "targets": [
+        "0171411",
+        "421944204",
+        "383585640",
+        "38358564",
+        "30686851",
+        "452631055"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-027.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-027.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-028.jpg",
+      "originalBytes": 80210,
+      "bytes": 89570,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 64.168,
+      "uploadAfterMs": 71.656,
+      "targets": [
+        "0171412",
+        "545214468",
+        "495649517",
+        "49564951",
+        "49564952",
+        "594779420"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-028.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-028.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-029.jpg",
+      "originalBytes": 38678,
+      "bytes": 43069,
+      "width": 600,
+      "height": 800,
+      "uploadBeforeMs": 30.9424,
+      "uploadAfterMs": 34.4552,
+      "targets": [
+        "0171413",
+        "151767187",
+        "151767187",
+        "15176719",
+        "166943906"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-029.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-029.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-030.jpg",
+      "originalBytes": 78478,
+      "bytes": 87823,
+      "width": 805,
+      "height": 1000,
+      "uploadBeforeMs": 62.7824,
+      "uploadAfterMs": 70.2584,
+      "targets": [
+        "0171414",
+        "320631141",
+        "248913568",
+        "71717573",
+        "12445678",
+        "333076819"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-030.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-030.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-031.jpg",
+      "originalBytes": 77964,
+      "bytes": 87094,
+      "width": 816,
+      "height": 1000,
+      "uploadBeforeMs": 62.3712,
+      "uploadAfterMs": 69.6752,
+      "targets": [
+        "0171415",
+        "355517205",
+        "317158641",
+        "38358564",
+        "25372691",
+        "380889896"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-031.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-031.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-032.jpg",
+      "originalBytes": 42930,
+      "bytes": 64431,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 34.344,
+      "uploadAfterMs": 51.5448,
+      "targets": [
+        "0171416",
+        "705905934",
+        "656340983",
+        "49564951",
+        "65634098",
+        "771540032"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-032.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-032.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-033.jpg",
+      "originalBytes": 45278,
+      "bytes": 50286,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 36.2224,
+      "uploadAfterMs": 40.2288,
+      "targets": [
+        "171000",
+        "70000",
+        "495000",
+        "656000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-033.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-033.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-034.jpg",
+      "originalBytes": 53388,
+      "bytes": 59699,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 42.7104,
+      "uploadAfterMs": 47.7592,
+      "targets": [
+        "172000",
+        "70000",
+        "496000",
+        "657000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-034.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-034.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-035.jpg",
+      "originalBytes": 52480,
+      "bytes": 59076,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 41.984,
+      "uploadAfterMs": 47.2608,
+      "targets": [
+        "173000",
+        "70000",
+        "497000",
+        "658000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-035.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-035.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-036.jpg",
+      "originalBytes": 58594,
+      "bytes": 65181,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 46.8752,
+      "uploadAfterMs": 52.1448,
+      "targets": [
+        "174000",
+        "70000",
+        "498000",
+        "659000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-036.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-036.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-037.jpg",
+      "originalBytes": 30161,
+      "bytes": 33491,
+      "width": 600,
+      "height": 800,
+      "uploadBeforeMs": 24.1288,
+      "uploadAfterMs": 26.7928,
+      "targets": [
+        "175000",
+        "70000",
+        "499000",
+        "660000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-037.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-037.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-038.jpg",
+      "originalBytes": 56570,
+      "bytes": 62955,
+      "width": 805,
+      "height": 1000,
+      "uploadBeforeMs": 45.256,
+      "uploadAfterMs": 50.364,
+      "targets": [
+        "176000",
+        "70000",
+        "500000",
+        "661000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-038.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-038.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-039.jpg",
+      "originalBytes": 58144,
+      "bytes": 64879,
+      "width": 816,
+      "height": 1000,
+      "uploadBeforeMs": 46.5152,
+      "uploadAfterMs": 51.9032,
+      "targets": [
+        "177000",
+        "70000",
+        "501000",
+        "662000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-039.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-039.jpg"
+      }
+    },
+    {
+      "set": "ocr-hard",
+      "name": "hard-040.jpg",
+      "originalBytes": 31436,
+      "bytes": 46578,
+      "width": 750,
+      "height": 1000,
+      "uploadBeforeMs": 25.1488,
+      "uploadAfterMs": 37.2624,
+      "targets": [
+        "178000",
+        "70000",
+        "502000",
+        "663000"
+      ],
+      "originalHits": 0,
+      "resizedHits": 0,
+      "retainedHits": 0,
+      "original": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/Users/phamduythai/so-no-a/eval/data/ocr-hard/hard-040.jpg"
+      },
+      "resized": {
+        "error": "e5rtError(\"e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed\", 13)",
+        "path": "/tmp/modebt-r15-images/ocr-hard/hard-040.jpg"
+      }
+    }
+  ]
+}
