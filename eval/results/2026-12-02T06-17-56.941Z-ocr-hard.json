@@ -1,0 +1,6976 @@
+[
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "perspective"
+    ],
+    "id": "hard-001",
+    "ms": 13809.822541,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171385",
+        "actual": "0171385",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 36285269,
+        "actual": 36285269,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 399137962,
+        "actual": 399137962,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "actual": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "wrinkled"
+    ],
+    "id": "hard-004",
+    "ms": 15851.481083000002,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171388",
+        "actual": "0171388",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 545214468,
+        "actual": 545214468,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 495649517,
+        "actual": 495649517,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 49564951,
+        "actual": 49564951,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 49564952,
+        "actual": 49564952,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 594779420,
+        "actual": 594779420,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Năm trăm chín mươi bốn triệu bảy trăm bảy mươi chín nghìn bốn trăm hai mươi đồng",
+        "actual": "Năm trăm chín mươi bốn triệu bảy trăm bảy mươi chín nghìn bốn trăm hai mươi đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "shadow"
+    ],
+    "id": "hard-003",
+    "ms": 17196.41975,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171387",
+        "actual": "0171387",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 421944204,
+        "actual": 421944204,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 383585640,
+        "actual": 383585640,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 30686851,
+        "actual": 30686851,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 452631055,
+        "actual": 452631055,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "actual": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi một nghìn không trăm năm mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "glare"
+    ],
+    "id": "hard-002",
+    "ms": 18839.631833,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171386",
+        "actual": "0171386",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 243434708,
+        "actual": 243434708,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 171717135,
+        "actual": 171717135,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 8585857,
+        "actual": 8585857,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 252020565,
+        "actual": 252020565,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "actual": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_header"
+    ],
+    "id": "hard-006",
+    "ms": 12761.031209,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171390",
+        "actual": "0171390",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 320631141,
+        "actual": 320631141,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 248913568,
+        "actual": 248913568,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 12445678,
+        "actual": 12445678,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 333076819,
+        "actual": 333076819,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "actual": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "blurry"
+    ],
+    "id": "hard-005",
+    "ms": 13129.747334000003,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171389",
+        "actual": "0111389",
+        "ok": false
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 15176719,
+        "actual": 15176719,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 166943906,
+        "actual": 166943906,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "actual": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": false
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "jpeg_artifacts"
+    ],
+    "id": "hard-008",
+    "ms": 16084.348749999997,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171392",
+        "actual": "0171392",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 705905934,
+        "actual": 705905934,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 656340983,
+        "actual": 656340983,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 49564951,
+        "actual": 49564951,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 65634098,
+        "actual": 65634098,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 771540032,
+        "actual": 771540032,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bảy trăm bảy mươi mốt triệu năm trăm bốn mươi nghìn không trăm ba mươi hai đồng",
+        "actual": "Bảy trăm bảy mươi mốt triệu năm trăm bốn mươi nghìn không trăm ba mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_footer"
+    ],
+    "id": "hard-007",
+    "ms": 24225.993292,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171391",
+        "actual": "0171391",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 355517205,
+        "actual": 355517205,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 317158641,
+        "actual": 317158641,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 25372691,
+        "actual": 25372691,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 380889896,
+        "actual": 380889896,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "actual": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "glare"
+    ],
+    "id": "hard-010",
+    "ms": 21185.134999999995,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171394",
+        "actual": "0171394",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 243434708,
+        "actual": 243434708,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 171717135,
+        "actual": 171717135,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 8585857,
+        "actual": 8585857,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 252020565,
+        "actual": 252020565,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "actual": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "shadow"
+    ],
+    "id": "hard-011",
+    "ms": 24560.186833,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171395",
+        "actual": "0171395",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 421944204,
+        "actual": 421944204,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 383585640,
+        "actual": 383585640,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 30686851,
+        "actual": 30686851,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 452631055,
+        "actual": 452631055,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "actual": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "wrinkled"
+    ],
+    "id": "hard-012",
+    "ms": 27407.688458999997,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171396",
+        "actual": "0171396",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 545214468,
+        "actual": 545214468,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 495649517,
+        "actual": 495649517,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 49564951,
+        "actual": 49564951,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 49564952,
+        "actual": 49564952,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 594779420,
+        "actual": 594779420,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Năm trăm chín mươi bốn triệu bảy trăm bảy mươi chín nghìn bốn trăm hai mươi đồng",
+        "actual": "Năm trăm chín mươi bốn triệu bảy trăm bảy mươi chín nghìn bốn trăm hai mươi đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "perspective"
+    ],
+    "id": "hard-009",
+    "ms": 29270.981000000007,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171393",
+        "actual": "0171393",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 36285269,
+        "actual": 36285269,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 399137962,
+        "actual": 399137962,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "actual": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_footer"
+    ],
+    "id": "hard-015",
+    "ms": 9649.949208000005,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": false,
+        "ok": false
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171399",
+        "actual": "0171399",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 355517205,
+        "actual": 355517205,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 317158641,
+        "actual": 317158641,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 25372691,
+        "actual": 25372691,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 380889896,
+        "actual": 380889896,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "actual": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 2,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": false
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "blurry"
+    ],
+    "id": "hard-013",
+    "ms": 15590.531082999994,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171397",
+        "actual": "0171397",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 15176719,
+        "actual": 15176719,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 166943906,
+        "actual": 166943906,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "actual": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_header"
+    ],
+    "id": "hard-014",
+    "ms": 16566.051041,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171398",
+        "actual": "0171398",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 320631141,
+        "actual": 320631141,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 248913568,
+        "actual": 248913568,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 12445678,
+        "actual": 12445678,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 333076819,
+        "actual": 333076819,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "actual": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "jpeg_artifacts"
+    ],
+    "id": "hard-016",
+    "ms": 28970.763957999996,
+    "pass": false,
+    "error": "502 {\"error\":\"Chưa đọc được ảnh. Anh/chị thử lại với ảnh rõ hơn nhé.\"}",
+    "checks": []
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "glare"
+    ],
+    "id": "hard-018",
+    "ms": 12689.609540999998,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171402",
+        "actual": "0171402",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 243434708,
+        "actual": 243434708,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 171717135,
+        "actual": 171717135,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 8585857,
+        "actual": 8585857,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 252020565,
+        "actual": 252020565,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "actual": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "perspective"
+    ],
+    "id": "hard-017",
+    "ms": 15356.148541000002,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171401",
+        "actual": "0171401",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1–7",
+        "ok": false
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 36285269,
+        "actual": 36285269,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 399137962,
+        "actual": 399137962,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "actual": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": false
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "shadow"
+    ],
+    "id": "hard-019",
+    "ms": 18028.778250000003,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171403",
+        "actual": "0171403",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 421944204,
+        "actual": 421944204,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 383585640,
+        "actual": 383585640,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 30686851,
+        "actual": 30686851,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 452631055,
+        "actual": 452631055,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "actual": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "wrinkled"
+    ],
+    "id": "hard-020",
+    "ms": 28605.514125,
+    "pass": false,
+    "error": "502 {\"error\":\"Chưa đọc được ảnh. Anh/chị thử lại với ảnh rõ hơn nhé.\"}",
+    "checks": []
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "blurry"
+    ],
+    "id": "hard-021",
+    "ms": 12221.679166000016,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171405",
+        "actual": "0171405",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 15176719,
+        "actual": 15176719,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 166943906,
+        "actual": 166943906,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "actual": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "jpeg_artifacts"
+    ],
+    "id": "hard-024",
+    "ms": 13931.945750000014,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171408",
+        "actual": "0171408",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 705905934,
+        "actual": 705905934,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 656340983,
+        "actual": 656340983,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 49564951,
+        "actual": 49564951,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 65634098,
+        "actual": 65634098,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 771540032,
+        "actual": 771540032,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bảy trăm bảy mươi mốt triệu năm trăm bốn mươi nghìn không trăm ba mươi hai đồng",
+        "actual": "Bảy trăm bảy mươi một triệu năm trăm bốn mươi nghìn không trăm ba mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_footer"
+    ],
+    "id": "hard-023",
+    "ms": 13937.935541999992,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171407",
+        "actual": "0171407",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 355517205,
+        "actual": 355517205,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 317158641,
+        "actual": 317158641,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 25372691,
+        "actual": 25372691,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 380889896,
+        "actual": 380889896,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "actual": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_header"
+    ],
+    "id": "hard-022",
+    "ms": 14378.199250000005,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171406",
+        "actual": "0171406",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa Ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 320631141,
+        "actual": 320631141,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 248913568,
+        "actual": 248913568,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 12445678,
+        "actual": 12445678,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 333076819,
+        "actual": 333076819,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "actual": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "perspective"
+    ],
+    "id": "hard-025",
+    "ms": 12756.767666,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171409",
+        "actual": "0171409",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 362852693,
+        "actual": 362852693,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 36285269,
+        "actual": 36285269,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 399137962,
+        "actual": 399137962,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "actual": "Ba trăm chín mươi chín triệu một trăm ba mươi bảy nghìn chín trăm sáu mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "glare"
+    ],
+    "id": "hard-026",
+    "ms": 12860.287708000018,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171410",
+        "actual": "0171410",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 243434708,
+        "actual": 243434708,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 171717135,
+        "actual": 171717135,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 8585857,
+        "actual": 8585857,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 252020565,
+        "actual": 252020565,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "actual": "Hai trăm năm mươi hai triệu không trăm hai mươi nghìn năm trăm sáu mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "wrinkled"
+    ],
+    "id": "hard-028",
+    "ms": 13353.209750000009,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171412",
+        "actual": "0171412",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 545214468,
+        "actual": 545214468,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 495649517,
+        "actual": 495649517,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 49564951,
+        "actual": 49564951,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 49564952,
+        "actual": 49564952,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 594779420,
+        "actual": 594779420,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Năm trăm chín mươi bốn triệu bảy trăm bảy mươi chín nghìn bốn trăm hai mươi đồng",
+        "actual": "Năm trăm chín mươi bốn triệu bảy trăm bảy mươi chín nghìn bốn trăm hai mươi đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "shadow"
+    ],
+    "id": "hard-027",
+    "ms": 13604.096374999994,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171411",
+        "actual": "0171411",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 421944204,
+        "actual": 421944204,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 383585640,
+        "actual": 383585640,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 30686851,
+        "actual": 30686851,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 452631055,
+        "actual": 452631055,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "actual": "Bốn trăm năm mươi hai triệu sáu trăm ba mươi mốt nghìn không trăm năm mươi lăm đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_footer"
+    ],
+    "id": "hard-031",
+    "ms": 11860.733666000015,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171415",
+        "actual": "0171415",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 355517205,
+        "actual": 355517205,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 317158641,
+        "actual": 317158641,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 38358564,
+        "actual": 38358564,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.08,
+        "actual": 0.08,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 25372691,
+        "actual": 25372691,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 380889896,
+        "actual": 380889896,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "actual": "Ba trăm tám mươi triệu tám trăm tám mươi chín nghìn tám trăm chín mươi sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "jpeg_artifacts"
+    ],
+    "id": "hard-032",
+    "ms": 13048.280916999996,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171416",
+        "actual": "0171416",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 705905934,
+        "actual": 705905934,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 656340983,
+        "actual": 656340983,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 49564951,
+        "actual": 49564951,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 65634098,
+        "actual": 65634098,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 771540032,
+        "actual": 771540032,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Bảy trăm bảy mươi mốt triệu năm trăm bốn mươi nghìn không trăm ba mươi hai đồng",
+        "actual": "Bảy trăm bảy mươi mốt triệu năm trăm bốn mươi nghìn không trăm ba mươi hai đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "blurry"
+    ],
+    "id": "hard-029",
+    "ms": 14401.46083300002,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171413",
+        "actual": "0171413",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 151767187,
+        "actual": 151767187,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 0,
+        "actual": 0,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.1,
+        "actual": 0.1,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 15176719,
+        "actual": 15176719,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 166943906,
+        "actual": 166943906,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "actual": "Một trăm sáu mươi sáu triệu chín trăm bốn mươi ba nghìn chín trăm lẻ sáu đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "vat_invoice",
+      "large_amounts",
+      "non_taxable_part",
+      "in_which",
+      "cropped_header"
+    ],
+    "id": "hard-030",
+    "ms": 15824.137374999991,
+    "checks": [
+      {
+        "field": "docType",
+        "expected": "vat_invoice",
+        "actual": "vat_invoice",
+        "ok": true
+      },
+      {
+        "field": "handwritten",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "invoiceNo",
+        "expected": "0171414",
+        "actual": "0171414",
+        "ok": true
+      },
+      {
+        "field": "issueDate",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "seller.name",
+        "expected": "Công ty Địa ốc Thuận Phát",
+        "actual": "Công ty Địa ốc Thuận Phát",
+        "ok": true
+      },
+      {
+        "field": "seller.taxCode",
+        "expected": "0312345678",
+        "actual": "0312345678",
+        "ok": true
+      },
+      {
+        "field": "buyer.name",
+        "expected": "Tạp hóa Phú Lộc",
+        "actual": "Tạp hóa Phú Lộc",
+        "ok": true
+      },
+      {
+        "field": "buyer.taxCode",
+        "expected": "0311111111",
+        "actual": "0311111111",
+        "ok": true
+      },
+      {
+        "field": "items[0].name",
+        "expected": "Doanh thu nhượng bán căn hộ E1-7",
+        "actual": "Doanh thu nhượng bán căn hộ E1-7",
+        "ok": true
+      },
+      {
+        "field": "items[0].unit",
+        "expected": "Căn",
+        "actual": "Căn",
+        "ok": true
+      },
+      {
+        "field": "items[0].qty",
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      {
+        "field": "items[0].amount",
+        "expected": 320631141,
+        "actual": 320631141,
+        "ok": true
+      },
+      {
+        "field": "items.length",
+        "ok": true
+      },
+      {
+        "field": "subtotal",
+        "expected": 248913568,
+        "actual": 248913568,
+        "ok": true
+      },
+      {
+        "field": "nonTaxable",
+        "expected": 71717573,
+        "actual": 71717573,
+        "ok": true
+      },
+      {
+        "field": "vatRate",
+        "expected": 0.05,
+        "actual": 0.05,
+        "ok": true
+      },
+      {
+        "field": "vatAmount",
+        "expected": 12445678,
+        "actual": 12445678,
+        "ok": true
+      },
+      {
+        "field": "total",
+        "expected": 333076819,
+        "actual": 333076819,
+        "ok": true
+      },
+      {
+        "field": "totalInWords",
+        "expected": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "actual": "Ba trăm ba mươi ba triệu không trăm bảy mươi sáu nghìn tám trăm mười chín đồng",
+        "ok": true
+      },
+      {
+        "field": "ledgerRole",
+        "expected": "supplier",
+        "actual": "supplier",
+        "ok": true
+      },
+      {
+        "field": "checks.vat_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.total_math",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      },
+      {
+        "field": "checks.words_match",
+        "expected": true,
+        "actual": true,
+        "ok": true
+      }
+    ],
+    "modelCalls": 15,
+    "docChecks": [
+      {
+        "rule": "items_sum",
+        "ok": true,
+        "detail": "Tổng dòng hàng phải bằng tiền hàng (+ phần không chịu thuế)."
+      },
+      {
+        "rule": "vat_math",
+        "ok": true,
+        "detail": "Thuế = cơ sở tính thuế × thuế suất."
+      },
+      {
+        "rule": "total_math",
+        "ok": true,
+        "detail": "Tiền hàng + không chịu thuế + thuế = tổng."
+      },
+      {
+        "rule": "words_match",
+        "ok": true,
+        "detail": "Số tiền bằng chữ phải khớp tổng."
+      },
+      {
+        "rule": "date_valid",
+        "ok": true,
+        "detail": "Ngày chứng từ phải hợp lệ."
+      },
+      {
+        "rule": "tax_code_valid",
+        "ok": true,
+        "detail": "MST gồm 10 hoặc 10–3 chữ số."
+      }
+    ],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "shadow"
+    ],
+    "id": "hard-035",
+    "ms": 8589.206707999983,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 173000,
+        "actual": 173000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 497000,
+        "actual": 497000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 658000,
+        "actual": 658000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "perspective"
+    ],
+    "id": "hard-033",
+    "ms": 9247.51683400001,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 171000,
+        "actual": 171000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 495000,
+        "actual": 495000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 656000,
+        "actual": 656000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "wrinkled"
+    ],
+    "id": "hard-036",
+    "ms": 9473.027999999991,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 174000,
+        "actual": 174000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 498000,
+        "actual": 498000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 659000,
+        "actual": 659000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "glare"
+    ],
+    "id": "hard-034",
+    "ms": 10405.309875000006,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 172000,
+        "actual": 172000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 496000,
+        "actual": 496000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 657000,
+        "actual": 657000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Sriracha",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "cropped_footer"
+    ],
+    "id": "hard-039",
+    "ms": 7865.553165999998,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 177000,
+        "actual": 177000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 501000,
+        "actual": 501000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 662000,
+        "actual": 662000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Mali",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "cropped_header"
+    ],
+    "id": "hard-038",
+    "ms": 7933.995166999986,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 176000,
+        "actual": 176000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 500000,
+        "actual": 500000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 661000,
+        "actual": 661000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Patrick_Hand",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "blurry"
+    ],
+    "id": "hard-037",
+    "ms": 9414.770583000005,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 175000,
+        "actual": 775000,
+        "ok": false
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 499000,
+        "actual": 499000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 660000,
+        "actual": 660000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": false
+  },
+  {
+    "suite": "ocr",
+    "set": "hard",
+    "tags": [
+      "hard",
+      "synthetic",
+      "handwritten",
+      "font_Dancing_Script",
+      "glyph_jitter",
+      "low_resolution",
+      "digit_confusion",
+      "messy_book",
+      "crossed_out",
+      "margin_notes",
+      "jpeg_artifacts"
+    ],
+    "id": "hard-040",
+    "ms": 15318.338707999996,
+    "checks": [
+      {
+        "field": "[0].partyName",
+        "expected": "Tạp hóa Chị Lan",
+        "actual": "Tạp hóa Chị Lan",
+        "ok": true
+      },
+      {
+        "field": "[0].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[0].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[0].amount",
+        "expected": 178000,
+        "actual": 178000,
+        "ok": true
+      },
+      {
+        "field": "[0].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[1].partyName",
+        "expected": "Quán cơm Bình Dân",
+        "actual": "Quán cơm Bình Dân",
+        "ok": true
+      },
+      {
+        "field": "[1].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[1].kind",
+        "expected": "payment",
+        "actual": "payment",
+        "ok": true
+      },
+      {
+        "field": "[1].amount",
+        "expected": 70000,
+        "actual": 70000,
+        "ok": true
+      },
+      {
+        "field": "[1].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[2].partyName",
+        "expected": "Anh Tuấn giao hàng",
+        "actual": "Anh Tuấn giao hàng",
+        "ok": true
+      },
+      {
+        "field": "[2].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[2].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[2].amount",
+        "expected": 502000,
+        "actual": 502000,
+        "ok": true
+      },
+      {
+        "field": "[2].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": "[3].partyName",
+        "expected": "Quán cà phê Góc Phố",
+        "actual": "Quán cà phê Góc Phố",
+        "ok": true
+      },
+      {
+        "field": "[3].role",
+        "expected": "customer",
+        "actual": "customer",
+        "ok": true
+      },
+      {
+        "field": "[3].kind",
+        "expected": "credit",
+        "actual": "credit",
+        "ok": true
+      },
+      {
+        "field": "[3].amount",
+        "expected": 663000,
+        "actual": 663000,
+        "ok": true
+      },
+      {
+        "field": "[3].date",
+        "expected": "2026-12-02",
+        "actual": "2026-12-02",
+        "ok": true
+      },
+      {
+        "field": ".length",
+        "ok": true
+      }
+    ],
+    "modelCalls": 12,
+    "docChecks": [],
+    "pass": true
+  }
+]
