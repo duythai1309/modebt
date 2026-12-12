@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Modebt – Hướng dẫn sử dụng</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#1f1f29;font-size:9.2pt;line-height:1.34}
+.page{width:210mm;height:297mm;padding:7mm 12mm 6mm;display:flex;flex-direction:column;gap:2.2mm;overflow:hidden}
+header{display:flex;gap:6mm;align-items:center;border-bottom:2px solid #a50064;padding-bottom:2.6mm}
+header .t{flex:1}
+.kicker{color:#a50064;font-weight:700;font-size:8.2pt;letter-spacing:.06em;text-transform:uppercase}
+h1{margin:.6mm 0 1mm;font-size:18pt;line-height:1.15}
+.sub{margin:0;color:#555}
+.qr{text-align:center;font-size:7.8pt;color:#555;line-height:1.25}
+.qr img{width:27mm;height:27mm;display:block;border:1px solid #ddd;border-radius:2mm;padding:1mm;margin-bottom:1mm}
+.links{display:flex;gap:2.4mm;margin-top:1.8mm}
+.lk{flex:1;display:block;border:1px solid #e4d3dc;background:#fff;border-radius:2mm;padding:1.2mm 3mm;font-weight:700;font-size:11pt;color:#a50064;text-decoration:none;line-height:1.25}
+.lk span{display:block;font-size:7.8pt;font-weight:600;color:#6b5560}
+.lk.main{background:#fdf0f7;border-color:#e9a9c9}
+.link{display:inline-block;margin-top:1.6mm;background:#fdf0f7;border:1px solid #f3c6de;border-radius:2mm;padding:1mm 3mm;font-weight:700;font-size:11.5pt;color:#a50064;text-decoration:none}
+h2{font-size:11pt;margin:0 0 1.4mm;color:#a50064}
+.box{border:1px solid #e4e4ea;border-radius:2.5mm;padding:2.4mm 3.4mm}
+.install{border:2px solid #a50064;background:#fdf3f8;border-radius:3mm;padding:2.6mm 3.4mm}
+.install h2 .tag{background:#a50064;color:#fff;border-radius:1.2mm;padding:.2mm 1.6mm;font-size:8.4pt;margin-left:1.5mm;vertical-align:1px}
+.why{margin:0 0 2mm;color:#4b3341}
+.irow{display:flex;gap:2.4mm;align-items:flex-start}
+.ic{display:flex;flex-direction:column;gap:1.2mm;min-width:0}
+.ic img{width:100%;height:auto;border-radius:2mm;border:1px solid #d9c3cf;display:block}
+.step{display:flex;gap:1.4mm;align-items:flex-start;font-size:8.3pt;line-height:1.28}
+.n{flex:none;width:4.8mm;height:4.8mm;border-radius:50%;background:#a50064;color:#fff;font-weight:700;font-size:7.8pt;display:flex;align-items:center;justify-content:center;margin-top:.1mm}
+.phones{display:grid;grid-template-columns:repeat(4,1fr);gap:3.4mm}
+.ph{display:flex;flex-direction:column;gap:1.3mm}
+.ph img{height:64mm;width:auto;max-width:100%;object-fit:contain;align-self:center;border:1px solid #d9d9e0;border-radius:3.5mm;display:block}
+ul{margin:0;padding-left:4.4mm}
+li{margin:.4mm 0}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:3mm}
+code,.say{background:#f1f1f5;border-radius:1mm;padding:0 1.1mm;font-family:inherit;font-weight:600}
+.muted{color:#666;font-size:8.1pt}
+.land{width:100%;border:1px solid #e4e4ea;border-radius:2mm;display:block;margin-top:1.6mm}
+.warn{background:#fff6e5;border-left:3px solid #e0a100;padding:1.2mm 2.4mm;border-radius:1mm;font-size:8.4pt;margin-top:1.8mm}
+footer{margin-top:auto;border-top:1px solid #e4e4ea;padding-top:1.8mm;font-size:8pt;color:#666;display:flex;justify-content:space-between}
+</style></head><body><div class="page">
+<header>
+  <div class="t">
+    <div class="kicker">MoMo Techday · Hướng dẫn sử dụng sản phẩm</div>
+    <h1>Modebt AI – Trợ lý ghi sổ chịu trên iPhone</h1>
+    <p class="sub">Ghi bán chịu, nhập hàng trả sau, hỏi ai chưa thanh toán bằng <b>giọng nói</b>, <b>ảnh hoá đơn</b>, tin nhắn.</p>
+    <div class="links">
+      <a class="lk main" href="https://tomorrow.io.vn/ai"><span>Bản cài trên điện thoại (iPhone)</span>tomorrow.io.vn/ai</a>
+      <a class="lk" href="https://tomorrow.io.vn"><span>Bản web app trên máy tính</span>tomorrow.io.vn</a>
+    </div>
+  </div>
+  <div class="qr"><img src="qr.png" alt="Mã QR tới tomorrow.io.vn">Quét bằng Camera iPhone<br>rồi mở bằng <b>Safari</b></div>
+</header>
+
+<section class="install">
+  <h2>Bước 1 · Cài Modebt AI ra màn hình iPhone<span class="tag">Nên làm trước khi demo</span></h2>
+  <p class="why">Mở từ màn hình chính, Modebt AI chạy <b>toàn màn hình như app thật</b>, micro và camera ổn định.</p>
+  <div class="irow">
+    <div class="ic" style="flex:0.811 1 0"><img src="img/ip-menu.jpg" alt="Menu Safari"><div class="step"><span class="n">a</span><span>Quét QR → <b>“Dùng Trợ lý AI”</b>. Bấm nút <b>≡</b> bên trái ô địa chỉ → <b>Chia sẻ</b>.</span></div></div>
+    <div class="ic" style="flex:1.447 1 0"><img src="img/ip-share.jpg" alt="Bảng chia sẻ"><div class="step"><span class="n">b</span><span>Kéo bảng lên, chọn <b>“Thêm vào Màn hình chính”</b>.</span></div></div>
+    <div class="ic" style="flex:1.512 1 0"><img src="img/ip-dialog.jpg" alt="Hộp thêm vào màn hình chính"><div class="step"><span class="n">c</span><span>Giữ <b>“Mở dưới dạng ứng dụng web”</b> đang bật → bấm <b>Thêm</b>. Biểu tượng <b>Modebt AI</b> xuất hiện trên màn hình chính.</span></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Bước 2–5 · Dùng thử trong app</h2>
+  <div class="phones">
+    <div class="ph">
+      <img src="img/ip-login.jpg" alt="Màn hình vào sổ">
+      <div class="step"><span class="n">2</span><span><b>Mở Modebt AI từ màn hình chính</b>, nhập <b>một số điện thoại bất kỳ</b> → <b>Vào sổ</b> (hoặc <b>“Tiếp tục với sổ tạm”</b>).</span></div>
+    </div>
+    <div class="ph">
+      <img src="img/ip-empty.jpg" alt="Sổ trống và nút dữ liệu mẫu">
+      <div class="step"><span class="n">3</span><span>Bấm <b>“Xem thử với dữ liệu mẫu”</b>, chờ khoảng 30 giây để có tiệm mẫu với 40 khách, 12 nhà cung cấp.</span></div>
+    </div>
+    <div class="ph">
+      <img src="img/ip-write.jpg" alt="Thẻ đề xuất ghi sổ">
+      <div class="step"><span class="n">4</span><span><b>Ghi sổ:</b> bấm micro, nói <span class="say">“Chị Ngọc lấy 2 thùng mì 250 nghìn”</span>, hoặc bấm <b>+</b> chụp hoá đơn → kiểm tra → <b>Xác nhận</b>.</span></div>
+    </div>
+    <div class="ph">
+      <img src="img/ip-ask.jpg" alt="Hỏi sổ">
+      <div class="step"><span class="n">5</span><span><b>Hỏi sổ như nhắn tin:</b> <span class="say">“Hôm nay ai hẹn trả?”</span>, <span class="say">“Tổng kết tuần này”</span>.</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="grid">
+  <section class="box">
+    <h2>Tài khoản dùng thử</h2>
+    <ul>
+      <li><b>Không đăng ký, không mật khẩu, không OTP.</b> Chỉ cần một số điện thoại bất kỳ; số mới sẽ tạo sổ mới.</li>
+      <li><b>Xem cùng sổ trên máy tính:</b> nhập <b>đúng số điện thoại đã dùng trên iPhone</b>.</li>
+      <li>AI chỉ <b>đề xuất</b>; bấm <b>Xác nhận</b> mới ghi sổ, có thể <b>Hoàn tác</b>.</li>
+    </ul>
+  </section>
+  <section class="box">
+    <h2>Bản web app trên máy tính</h2>
+    <div>Mở <a href="https://tomorrow.io.vn" style="color:#a50064;font-weight:700">https://tomorrow.io.vn</a> trên máy tính →  <b>“Xem dashboard trên web”</b>: <b>Tổng quan</b>, <b>Khách hàng</b>, <b>Nhà cung cấp</b>, <b>Cài đặt</b>.</div>
+    <img class="land" src="img/landing.jpg" alt="Trang chủ tomorrow.io.vn">
+    <p class="muted" style="margin:1mm 0 0">Trang chủ <b>tomorrow.io.vn</b> → <b>“Xem dashboard trên web”</b>.</p>
+  </section>
+</div>
+
+<footer><span>Modebt · MoMo Techday 2026 · Ảnh chụp trên iPhone và tomorrow.io.vn với dữ liệu mẫu</span><span>Trang chủ: https://tomorrow.io.vn</span></footer>
+</div></body></html>
