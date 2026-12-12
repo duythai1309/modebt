@@ -29,6 +29,7 @@ Cách dùng thử và tài khoản cho Ban giám khảo nằm trong tài liệu 
 | `e2e/`, `mobile/e2e*/` | Test end-to-end Playwright (chạy với dữ liệu giả lập) |
 | `eval/` | Bộ đánh giá chất lượng AI (giọng nói, đọc hoá đơn, agent) |
 | `design/`, `docs/` | Thiết kế, đặc tả, kế hoạch và ảnh chụp màn hình trong quá trình làm |
+| `video/` | Video giới thiệu Modebt dựng bằng HyperFrames (HTML → video); bản dựng cuối ở `video/renders/` |
 
 ## 2. Cách chạy
 
