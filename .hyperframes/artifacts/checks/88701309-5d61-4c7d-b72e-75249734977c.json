@@ -1,0 +1,209 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 310 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 14
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 2,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 41.097,
+        "selector": "#s04-sheet",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1262,
+          "top": 872,
+          "right": 1622,
+          "bottom": 1081,
+          "width": 360,
+          "height": 209
+        },
+        "containerSelector": "#s04-ph > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1262,
+          "top": 82,
+          "right": 1622,
+          "bottom": 861,
+          "width": 360,
+          "height": 779
+        },
+        "overflow": {
+          "bottom": 220
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1262,
+          "y": 872,
+          "width": 360,
+          "height": 209
+        },
+        "firstSeen": 41.097,
+        "lastSeen": 41.097,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          41.097
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 41.097,
+        "selector": "#s04-sheet > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1262,
+          "top": 868,
+          "right": 1622,
+          "bottom": 1076.61,
+          "width": 360,
+          "height": 208.61
+        },
+        "containerSelector": "#s04-sheet",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1262,
+          "top": 872,
+          "right": 1622,
+          "bottom": 1081,
+          "width": 360,
+          "height": 209
+        },
+        "overflow": {
+          "top": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-8",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1262,
+          "y": 868,
+          "width": 360,
+          "height": 208.61
+        },
+        "firstSeen": 41.097,
+        "lastSeen": 41.097,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          41.097
+        ]
+      }
+    ],
+    "duration": 147.95,
+    "samples": [
+      8.219,
+      24.658,
+      41.097,
+      57.536,
+      73.975,
+      90.414,
+      106.853,
+      123.292,
+      139.731
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 2,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      8.219,
+      41.097,
+      73.975,
+      106.853,
+      139.731
+    ],
+    "checked": 21,
+    "passed": 21
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "step": 0.2469999999999999,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

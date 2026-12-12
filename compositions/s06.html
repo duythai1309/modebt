@@ -1,0 +1,59 @@
+<template>
+  <style>
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-400.ttf');font-weight:400}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-600.ttf');font-weight:600}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-800.ttf');font-weight:800}
+
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Momo Trust Sans',sans-serif;color:#24161f}
+.bg{position:absolute;inset:0}
+.title{position:absolute;left:120px;top:84px;font-weight:800;font-size:72px;line-height:1.08;letter-spacing:-0.02em;white-space:nowrap}
+.title .acc{color:#a50064}
+.dark .title{color:#fff} .dark .title .acc{color:#f28dbe}
+.kicker{position:absolute;left:122px;top:52px;font-weight:600;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#a50064}
+.dark .kicker{color:#f28dbe}
+.phone{position:absolute;width:384px;height:803px;border-radius:58px;background:#17101b;padding:12px;box-shadow:0 40px 80px rgba(46,26,44,.28),0 0 0 2px rgba(255,255,255,.06) inset}
+.screen{position:relative;width:360px;height:779px;border-radius:46px;overflow:hidden;background:#f6f4f1}
+.cam{position:absolute;left:0;top:0;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;display:block}
+.win{position:absolute;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(20,8,18,.35)}
+.win .bar{height:40px;background:#efe9ee;display:flex;align-items:center;gap:8px;padding:0 16px}
+.win .bar i{width:12px;height:12px;border-radius:50%;background:#d9cdd6;display:block}
+.win .url{margin-left:18px;flex:1;max-width:440px;height:26px;border-radius:13px;background:#fff;font-size:20px;font-weight:600;color:#6b5560;display:flex;align-items:center;padding:0 14px}
+.win .view{position:relative;overflow:hidden}
+.ring{position:absolute;border:5px solid #a50064;border-radius:16px;opacity:0;box-shadow:0 0 0 6px rgba(165,0,100,.15)}
+.cursor{position:absolute;left:0;top:0;width:60px;height:60px;opacity:0;z-index:50}
+.cursor svg{width:60px;height:60px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.ripple{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid #a50064;opacity:0;z-index:49}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;font-weight:600;font-size:30px;white-space:nowrap;background:#fff;box-shadow:0 14px 30px rgba(46,26,44,.14)}
+.callout{position:absolute;background:#fff;border-radius:22px;padding:20px 28px;box-shadow:0 20px 44px rgba(46,26,44,.18);white-space:nowrap}
+.callout small{display:block;font-size:28px;font-weight:600;color:#7a6470;margin-bottom:6px}
+.callout b{display:block;font-size:40px;font-weight:800;color:#24161f}
+.callout b.green{color:#1d7a3a} .callout b.blue{color:#1d4ed8}
+#s06-bg{background:#2e1a2c}</style>
+  <div id="root" data-composition-id="s06" data-width="1920" data-height="1080"><div class="dark" style="position:absolute;inset:0">
+    <div class="bg" id="s06-bg"></div>
+    <div class="kicker" id="s06-t-k" style="opacity:0">19:30 · Web trên máy tính</div>
+    <div class="title" id="s06-t" style="opacity:0">Ghi ở quầy, <span class="acc">xem ở nhà</span></div>
+    <div class="win" id="s06-br" style="opacity:0;left:460px;top:190px;width:1180px">
+      <div class="bar"><i></i><i></i><i></i><div class="url" id="s06-br-url" data-layout-ignore>tomorrow.io.vn/so</div></div>
+      <div class="view" style="width:1180px;height:737.5px"><div class="cam" id="s06-br-cam"><img id="s06-a" src="assets/shots/web-so-evening.png" style="width:1180px;height:737.5px;opacity:1" /><img id="s06-b" src="assets/shots/web-so-day.png" style="width:1180px;height:737.5px;opacity:0" /><div class="ring" id="s06-r1" style="left:534.2777777777777px;top:104.06944444444444px;width:324.5px;height:185.19444444444443px;border-width:3px"></div><div class="ring" id="s06-r2" style="left:909.5833333333333px;top:281.88888888888886px;width:258.94444444444446px;height:226.16666666666666px;border-width:3px"></div></div></div>
+    </div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s06-t-k",{"clipPath": "inset(0% 100% 0% 0%)", "opacity": 1},{"clipPath": "inset(0% 0% 0% 0%)", "opacity": 1, "duration": 0.55, "ease": "power3.out", "immediateRender": false},0.15);
+    tl.fromTo("#s06-t",{"clipPath": "inset(0% 100% 0% 0%)", "opacity": 1},{"clipPath": "inset(0% 0% 0% 0%)", "opacity": 1, "duration": 0.6, "ease": "power3.out", "immediateRender": false},0.25);
+    tl.set("#s06-br-cam",{"x": 0, "y": 0, "scale": 1},0);
+    tl.fromTo("#s06-br",{"y": 80, "scale": 0.94, "opacity": 0},{"y": 0, "scale": 1, "opacity": 1, "duration": 0.7, "ease": "power3.out", "immediateRender": false},0.2);
+    tl.fromTo("#s06-br-cam",{"x": 0.0, "y": 0.0, "scale": 1.0},{"x": -448.6, "y": 0, "scale": 1.5, "duration": 0.55, "ease": "power3.inOut", "immediateRender": false},4.1);
+    tl.fromTo("#s06-r1",{"opacity": 0, "scale": 1.15},{"opacity": 1, "scale": 1, "duration": 0.35, "ease": "back.out(2)", "immediateRender": false},4.6);
+    tl.fromTo("#s06-r1",{"opacity": 1},{"opacity": 0, "duration": 0.25, "ease": "power2.in", "immediateRender": false},6.42);
+    tl.fromTo("#s06-b",{"opacity": 0},{"opacity": 1, "duration": 0.3, "ease": "power1.inOut", "immediateRender": false},6.52);
+    tl.fromTo("#s06-a",{"opacity": 1},{"opacity": 0, "duration": 0.01, "immediateRender": false},6.82);
+    tl.fromTo("#s06-br-cam",{"x": -448.6, "y": 0, "scale": 1.5},{"x": -304.8, "y": -295.0, "scale": 1.4, "duration": 0.55, "ease": "power3.inOut", "immediateRender": false},6.62);
+    tl.fromTo("#s06-br-cam",{"x": -304.8, "y": -295.0, "scale": 1.4},{"x": -649.0, "y": -342.5, "scale": 1.55, "duration": 0.55, "ease": "power3.inOut", "immediateRender": false},11.06);
+    tl.fromTo("#s06-r2",{"opacity": 0, "scale": 1.15},{"opacity": 1, "scale": 1, "duration": 0.35, "ease": "back.out(2)", "immediateRender": false},11.66);
+    tl.set({}, {}, 14.3);
+    window.__timelines["s06"] = tl;
+  </script>
+</template>

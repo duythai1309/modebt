@@ -1,0 +1,726 @@
+{
+ "budget": 1.0,
+ "entries": [
+  {
+   "t": "19:16:05",
+   "kind": "tts",
+   "item": "test-coral.wav",
+   "usd": 0.0055,
+   "note": "10.70s voice=coral (corrected header)"
+  },
+  {
+   "t": "19:16:27",
+   "kind": "tts",
+   "item": "test-nova.wav",
+   "usd": 0.0052,
+   "note": "10.20s voice=nova"
+  },
+  {
+   "t": "19:16:30",
+   "kind": "stt",
+   "item": "test-coral.wav",
+   "usd": 0.0011,
+   "note": "10.70s"
+  },
+  {
+   "t": "19:16:32",
+   "kind": "stt",
+   "item": "test-nova.wav",
+   "usd": 0.001,
+   "note": "10.20s"
+  },
+  {
+   "t": "19:16:43",
+   "kind": "tts",
+   "item": "s01.wav",
+   "usd": 0.0054,
+   "note": "10.45s voice=coral"
+  },
+  {
+   "t": "19:16:46",
+   "kind": "stt",
+   "item": "s01.wav",
+   "usd": 0.001,
+   "note": "10.45s"
+  },
+  {
+   "t": "19:16:49",
+   "kind": "tts",
+   "item": "s02.wav",
+   "usd": 0.006,
+   "note": "11.60s voice=coral"
+  },
+  {
+   "t": "19:16:52",
+   "kind": "stt",
+   "item": "s02.wav",
+   "usd": 0.0012,
+   "note": "11.60s"
+  },
+  {
+   "t": "19:16:54",
+   "kind": "tts",
+   "item": "s03.wav",
+   "usd": 0.0068,
+   "note": "13.30s voice=coral"
+  },
+  {
+   "t": "19:16:58",
+   "kind": "stt",
+   "item": "s03.wav",
+   "usd": 0.0013,
+   "note": "13.30s"
+  },
+  {
+   "t": "19:17:01",
+   "kind": "tts",
+   "item": "s04.wav",
+   "usd": 0.0072,
+   "note": "14.05s voice=coral"
+  },
+  {
+   "t": "19:17:05",
+   "kind": "stt",
+   "item": "s04.wav",
+   "usd": 0.0014,
+   "note": "14.05s"
+  },
+  {
+   "t": "19:17:07",
+   "kind": "tts",
+   "item": "s05.wav",
+   "usd": 0.0063,
+   "note": "12.25s voice=coral"
+  },
+  {
+   "t": "19:17:10",
+   "kind": "stt",
+   "item": "s05.wav",
+   "usd": 0.0012,
+   "note": "12.25s"
+  },
+  {
+   "t": "19:17:13",
+   "kind": "tts",
+   "item": "s06.wav",
+   "usd": 0.0074,
+   "note": "14.45s voice=coral"
+  },
+  {
+   "t": "19:17:16",
+   "kind": "stt",
+   "item": "s06.wav",
+   "usd": 0.0014,
+   "note": "14.45s"
+  },
+  {
+   "t": "19:17:17",
+   "kind": "tts",
+   "item": "s07.wav",
+   "usd": 0.0038,
+   "note": "7.35s voice=coral"
+  },
+  {
+   "t": "19:17:20",
+   "kind": "stt",
+   "item": "s07.wav",
+   "usd": 0.0007,
+   "note": "7.35s"
+  },
+  {
+   "t": "19:17:22",
+   "kind": "tts",
+   "item": "s08.wav",
+   "usd": 0.0041,
+   "note": "7.85s voice=coral"
+  },
+  {
+   "t": "19:17:24",
+   "kind": "stt",
+   "item": "s08.wav",
+   "usd": 0.0008,
+   "note": "7.85s"
+  },
+  {
+   "t": "19:17:27",
+   "kind": "tts",
+   "item": "s09.wav",
+   "usd": 0.0066,
+   "note": "12.75s voice=coral"
+  },
+  {
+   "t": "19:17:29",
+   "kind": "stt",
+   "item": "s09.wav",
+   "usd": 0.0013,
+   "note": "12.75s"
+  },
+  {
+   "t": "19:17:33",
+   "kind": "tts",
+   "item": "s10.wav",
+   "usd": 0.011,
+   "note": "21.40s voice=coral"
+  },
+  {
+   "t": "19:17:36",
+   "kind": "stt",
+   "item": "s10.wav",
+   "usd": 0.0021,
+   "note": "21.40s"
+  },
+  {
+   "t": "19:17:38",
+   "kind": "tts",
+   "item": "s11.wav",
+   "usd": 0.0031,
+   "note": "6.10s voice=coral"
+  },
+  {
+   "t": "19:17:40",
+   "kind": "stt",
+   "item": "s11.wav",
+   "usd": 0.0006,
+   "note": "6.10s"
+  },
+  {
+   "t": "19:17:42",
+   "kind": "tts",
+   "item": "s12.wav",
+   "usd": 0.0042,
+   "note": "8.20s voice=coral"
+  },
+  {
+   "t": "19:17:45",
+   "kind": "stt",
+   "item": "s12.wav",
+   "usd": 0.0008,
+   "note": "8.20s"
+  },
+  {
+   "t": "19:18:02",
+   "kind": "stt",
+   "item": "s02 (gpt-4o-transcribe check)",
+   "usd": 0.0012,
+   "note": ""
+  },
+  {
+   "t": "19:18:05",
+   "kind": "stt",
+   "item": "s04 (gpt-4o-transcribe check)",
+   "usd": 0.0014,
+   "note": ""
+  },
+  {
+   "t": "19:18:06",
+   "kind": "stt",
+   "item": "s06 (gpt-4o-transcribe check)",
+   "usd": 0.0014,
+   "note": ""
+  },
+  {
+   "t": "19:18:07",
+   "kind": "stt",
+   "item": "s07 (gpt-4o-transcribe check)",
+   "usd": 0.0007,
+   "note": ""
+  },
+  {
+   "t": "19:18:21",
+   "kind": "tts",
+   "item": "try-marin-s06.wav",
+   "usd": 0.0065,
+   "note": "12.55s voice=marin"
+  },
+  {
+   "t": "19:18:22",
+   "kind": "stt",
+   "item": "try-marin-s06.wav check",
+   "usd": 0.0013,
+   "note": ""
+  },
+  {
+   "t": "19:18:24",
+   "kind": "tts",
+   "item": "try-marin-s02.wav",
+   "usd": 0.0049,
+   "note": "9.55s voice=marin"
+  },
+  {
+   "t": "19:18:26",
+   "kind": "stt",
+   "item": "try-marin-s02.wav check",
+   "usd": 0.001,
+   "note": ""
+  },
+  {
+   "t": "19:18:29",
+   "kind": "tts",
+   "item": "try-nova-s06.wav",
+   "usd": 0.0068,
+   "note": "13.20s voice=nova"
+  },
+  {
+   "t": "19:18:30",
+   "kind": "stt",
+   "item": "try-nova-s06.wav check",
+   "usd": 0.0013,
+   "note": ""
+  },
+  {
+   "t": "19:18:33",
+   "kind": "tts",
+   "item": "try-nova-s02.wav",
+   "usd": 0.0046,
+   "note": "8.90s voice=nova"
+  },
+  {
+   "t": "19:18:34",
+   "kind": "stt",
+   "item": "try-nova-s02.wav check",
+   "usd": 0.0009,
+   "note": ""
+  },
+  {
+   "t": "19:18:45",
+   "kind": "tts",
+   "item": "s01.wav",
+   "usd": 0.0054,
+   "note": "10.50s voice=nova"
+  },
+  {
+   "t": "19:18:47",
+   "kind": "stt",
+   "item": "s01.wav",
+   "usd": 0.001,
+   "note": "10.50s"
+  },
+  {
+   "t": "19:18:50",
+   "kind": "tts",
+   "item": "s02.wav",
+   "usd": 0.005,
+   "note": "9.65s voice=nova"
+  },
+  {
+   "t": "19:18:54",
+   "kind": "stt",
+   "item": "s02.wav",
+   "usd": 0.001,
+   "note": "9.65s"
+  },
+  {
+   "t": "19:18:56",
+   "kind": "tts",
+   "item": "s03.wav",
+   "usd": 0.0061,
+   "note": "11.85s voice=nova"
+  },
+  {
+   "t": "19:19:00",
+   "kind": "stt",
+   "item": "s03.wav",
+   "usd": 0.0012,
+   "note": "11.85s"
+  },
+  {
+   "t": "19:19:03",
+   "kind": "tts",
+   "item": "s04.wav",
+   "usd": 0.0071,
+   "note": "13.85s voice=nova"
+  },
+  {
+   "t": "19:19:07",
+   "kind": "stt",
+   "item": "s04.wav",
+   "usd": 0.0014,
+   "note": "13.85s"
+  },
+  {
+   "t": "19:19:09",
+   "kind": "tts",
+   "item": "s05.wav",
+   "usd": 0.0003,
+   "note": "0.30s voice=nova"
+  },
+  {
+   "t": "19:19:11",
+   "kind": "stt",
+   "item": "s05.wav",
+   "usd": 0.0,
+   "note": "0.30s"
+  },
+  {
+   "t": "19:19:14",
+   "kind": "tts",
+   "item": "s06.wav",
+   "usd": 0.0068,
+   "note": "13.10s voice=nova"
+  },
+  {
+   "t": "19:19:16",
+   "kind": "stt",
+   "item": "s06.wav",
+   "usd": 0.0013,
+   "note": "13.10s"
+  },
+  {
+   "t": "19:19:19",
+   "kind": "tts",
+   "item": "s07.wav",
+   "usd": 0.0036,
+   "note": "6.85s voice=nova"
+  },
+  {
+   "t": "19:19:23",
+   "kind": "stt",
+   "item": "s07.wav",
+   "usd": 0.0007,
+   "note": "6.85s"
+  },
+  {
+   "t": "19:19:25",
+   "kind": "tts",
+   "item": "s08.wav",
+   "usd": 0.0045,
+   "note": "8.75s voice=nova"
+  },
+  {
+   "t": "19:19:27",
+   "kind": "stt",
+   "item": "s08.wav",
+   "usd": 0.0009,
+   "note": "8.75s"
+  },
+  {
+   "t": "19:19:29",
+   "kind": "tts",
+   "item": "s09.wav",
+   "usd": 0.0069,
+   "note": "13.35s voice=nova"
+  },
+  {
+   "t": "19:19:31",
+   "kind": "stt",
+   "item": "s09.wav",
+   "usd": 0.0013,
+   "note": "13.35s"
+  },
+  {
+   "t": "19:19:35",
+   "kind": "tts",
+   "item": "s10.wav",
+   "usd": 0.0098,
+   "note": "19.05s voice=nova"
+  },
+  {
+   "t": "19:19:37",
+   "kind": "stt",
+   "item": "s10.wav",
+   "usd": 0.0019,
+   "note": "19.05s"
+  },
+  {
+   "t": "19:19:39",
+   "kind": "tts",
+   "item": "s11.wav",
+   "usd": 0.0027,
+   "note": "5.30s voice=nova"
+  },
+  {
+   "t": "19:19:43",
+   "kind": "stt",
+   "item": "s11.wav",
+   "usd": 0.0005,
+   "note": "5.30s"
+  },
+  {
+   "t": "19:19:45",
+   "kind": "tts",
+   "item": "s12.wav",
+   "usd": 0.0043,
+   "note": "8.30s voice=nova"
+  },
+  {
+   "t": "19:19:47",
+   "kind": "stt",
+   "item": "s12.wav",
+   "usd": 0.0008,
+   "note": "8.30s"
+  },
+  {
+   "t": "19:20:32",
+   "kind": "tts",
+   "item": "s05.wav",
+   "usd": 0.0055,
+   "note": "10.60s voice=nova"
+  },
+  {
+   "t": "19:20:36",
+   "kind": "stt",
+   "item": "s05.wav",
+   "usd": 0.0011,
+   "note": "10.60s"
+  },
+  {
+   "t": "19:20:38",
+   "kind": "stt",
+   "item": "s05.wav check",
+   "usd": 0.0011,
+   "note": ""
+  },
+  {
+   "t": "19:29:52",
+   "kind": "tts",
+   "item": "s01.wav",
+   "usd": 0.0053,
+   "note": "10.25s voice=nova"
+  },
+  {
+   "t": "19:29:55",
+   "kind": "stt",
+   "item": "s01.wav",
+   "usd": 0.001,
+   "note": "10.25s"
+  },
+  {
+   "t": "19:29:57",
+   "kind": "stt",
+   "item": "s01.wav check",
+   "usd": 0.001,
+   "note": ""
+  },
+  {
+   "t": "19:30:00",
+   "kind": "tts",
+   "item": "s04.wav",
+   "usd": 0.0064,
+   "note": "12.35s voice=nova"
+  },
+  {
+   "t": "19:30:03",
+   "kind": "stt",
+   "item": "s04.wav",
+   "usd": 0.0012,
+   "note": "12.35s"
+  },
+  {
+   "t": "19:30:05",
+   "kind": "stt",
+   "item": "s04.wav check",
+   "usd": 0.0012,
+   "note": ""
+  },
+  {
+   "t": "19:30:08",
+   "kind": "tts",
+   "item": "s09.wav",
+   "usd": 0.0055,
+   "note": "10.60s voice=nova"
+  },
+  {
+   "t": "19:30:10",
+   "kind": "stt",
+   "item": "s09.wav",
+   "usd": 0.0011,
+   "note": "10.60s"
+  },
+  {
+   "t": "19:30:13",
+   "kind": "stt",
+   "item": "s09.wav check",
+   "usd": 0.0011,
+   "note": ""
+  },
+  {
+   "t": "19:30:17",
+   "kind": "tts",
+   "item": "s10.wav",
+   "usd": 0.011,
+   "note": "21.35s voice=nova"
+  },
+  {
+   "t": "19:30:20",
+   "kind": "stt",
+   "item": "s10.wav",
+   "usd": 0.0021,
+   "note": "21.35s"
+  },
+  {
+   "t": "19:30:22",
+   "kind": "stt",
+   "item": "s10.wav check",
+   "usd": 0.0021,
+   "note": ""
+  },
+  {
+   "t": "19:30:31",
+   "kind": "tts",
+   "item": "s09-b.wav",
+   "usd": 0.0059,
+   "note": "11.40s voice=nova"
+  },
+  {
+   "t": "19:30:33",
+   "kind": "stt",
+   "item": "s09-b.wav check",
+   "usd": 0.0011,
+   "note": ""
+  },
+  {
+   "t": "19:30:37",
+   "kind": "tts",
+   "item": "s10-b.wav",
+   "usd": 0.0116,
+   "note": "22.65s voice=nova"
+  },
+  {
+   "t": "19:30:39",
+   "kind": "stt",
+   "item": "s10-b.wav check",
+   "usd": 0.0023,
+   "note": ""
+  },
+  {
+   "t": "19:30:41",
+   "kind": "tts",
+   "item": "s04-b.wav",
+   "usd": 0.0059,
+   "note": "11.35s voice=nova"
+  },
+  {
+   "t": "19:30:43",
+   "kind": "stt",
+   "item": "s04-b.wav check",
+   "usd": 0.0011,
+   "note": ""
+  },
+  {
+   "t": "19:30:53",
+   "kind": "tts",
+   "item": "s09.wav",
+   "usd": 0.0063,
+   "note": "12.10s voice=nova"
+  },
+  {
+   "t": "19:30:55",
+   "kind": "stt",
+   "item": "s09.wav check",
+   "usd": 0.0012,
+   "note": ""
+  },
+  {
+   "t": "19:30:59",
+   "kind": "stt",
+   "item": "s04.wav",
+   "usd": 0.0011,
+   "note": "11.35s"
+  },
+  {
+   "t": "19:31:01",
+   "kind": "stt",
+   "item": "s09.wav",
+   "usd": 0.0012,
+   "note": "12.10s"
+  },
+  {
+   "t": "19:31:03",
+   "kind": "stt",
+   "item": "s10.wav",
+   "usd": 0.0023,
+   "note": "22.65s"
+  },
+  {
+   "t": "20:37:54",
+   "kind": "tts",
+   "item": "marin.wav",
+   "usd": 0.0052,
+   "note": "10.10s voice=marin"
+  },
+  {
+   "t": "20:37:55",
+   "kind": "stt",
+   "item": "marin.wav check",
+   "usd": 0.001,
+   "note": ""
+  },
+  {
+   "t": "20:37:57",
+   "kind": "tts",
+   "item": "cedar.wav",
+   "usd": 0.0048,
+   "note": "9.35s voice=cedar"
+  },
+  {
+   "t": "20:37:58",
+   "kind": "stt",
+   "item": "cedar.wav check",
+   "usd": 0.0009,
+   "note": ""
+  },
+  {
+   "t": "20:38:01",
+   "kind": "tts",
+   "item": "shimmer.wav",
+   "usd": 0.0045,
+   "note": "8.65s voice=shimmer"
+  },
+  {
+   "t": "20:38:03",
+   "kind": "stt",
+   "item": "shimmer.wav check",
+   "usd": 0.0009,
+   "note": ""
+  },
+  {
+   "t": "20:38:06",
+   "kind": "tts",
+   "item": "sage.wav",
+   "usd": 0.0054,
+   "note": "10.50s voice=sage"
+  },
+  {
+   "t": "20:38:07",
+   "kind": "stt",
+   "item": "sage.wav check",
+   "usd": 0.001,
+   "note": ""
+  },
+  {
+   "t": "20:38:10",
+   "kind": "tts",
+   "item": "ash.wav",
+   "usd": 0.0043,
+   "note": "8.35s voice=ash"
+  },
+  {
+   "t": "20:38:11",
+   "kind": "stt",
+   "item": "ash.wav check",
+   "usd": 0.0008,
+   "note": ""
+  },
+  {
+   "t": "20:48:19",
+   "kind": "tts",
+   "item": "s09.wav",
+   "usd": 0.0049,
+   "note": "9.55s voice=nova"
+  },
+  {
+   "t": "20:51:31",
+   "kind": "stt",
+   "item": "s09.wav check",
+   "usd": 0.001,
+   "note": ""
+  },
+  {
+   "t": "20:51:34",
+   "kind": "stt",
+   "item": "s09.wav",
+   "usd": 0.001,
+   "note": "9.55s"
+  }
+ ]
+}

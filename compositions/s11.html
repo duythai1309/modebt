@@ -1,0 +1,48 @@
+<template>
+  <style>
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-400.ttf');font-weight:400}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-600.ttf');font-weight:600}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-800.ttf');font-weight:800}
+
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Momo Trust Sans',sans-serif;color:#24161f}
+.bg{position:absolute;inset:0}
+.title{position:absolute;left:120px;top:84px;font-weight:800;font-size:72px;line-height:1.08;letter-spacing:-0.02em;white-space:nowrap}
+.title .acc{color:#a50064}
+.dark .title{color:#fff} .dark .title .acc{color:#f28dbe}
+.kicker{position:absolute;left:122px;top:52px;font-weight:600;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#a50064}
+.dark .kicker{color:#f28dbe}
+.phone{position:absolute;width:384px;height:803px;border-radius:58px;background:#17101b;padding:12px;box-shadow:0 40px 80px rgba(46,26,44,.28),0 0 0 2px rgba(255,255,255,.06) inset}
+.screen{position:relative;width:360px;height:779px;border-radius:46px;overflow:hidden;background:#f6f4f1}
+.cam{position:absolute;left:0;top:0;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;display:block}
+.win{position:absolute;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(20,8,18,.35)}
+.win .bar{height:40px;background:#efe9ee;display:flex;align-items:center;gap:8px;padding:0 16px}
+.win .bar i{width:12px;height:12px;border-radius:50%;background:#d9cdd6;display:block}
+.win .url{margin-left:18px;flex:1;max-width:440px;height:26px;border-radius:13px;background:#fff;font-size:20px;font-weight:600;color:#6b5560;display:flex;align-items:center;padding:0 14px}
+.win .view{position:relative;overflow:hidden}
+.ring{position:absolute;border:5px solid #a50064;border-radius:16px;opacity:0;box-shadow:0 0 0 6px rgba(165,0,100,.15)}
+.cursor{position:absolute;left:0;top:0;width:60px;height:60px;opacity:0;z-index:50}
+.cursor svg{width:60px;height:60px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.ripple{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid #a50064;opacity:0;z-index:49}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;font-weight:600;font-size:30px;white-space:nowrap;background:#fff;box-shadow:0 14px 30px rgba(46,26,44,.14)}
+.callout{position:absolute;background:#fff;border-radius:22px;padding:20px 28px;box-shadow:0 20px 44px rgba(46,26,44,.18);white-space:nowrap}
+.callout small{display:block;font-size:28px;font-weight:600;color:#7a6470;margin-bottom:6px}
+.callout b{display:block;font-size:40px;font-weight:800;color:#24161f}
+.callout b.green{color:#1d7a3a} .callout b.blue{color:#1d4ed8}
+#s11-bg{background:#a50064}
+.big{position:absolute;left:0;right:0;text-align:center;font-weight:800;font-size:150px;letter-spacing:-0.03em;color:#fff;opacity:0}
+.big span{color:#ffd3ea}
+</style>
+  <div id="root" data-composition-id="s11" data-width="1920" data-height="1080"><div class="" style="position:absolute;inset:0">
+    <div class="bg" id="s11-bg"></div>
+    <div class="big" id="s11-l1" style="top:250px">Bán chịu dễ ghi.</div>
+    <div class="big" id="s11-l2" style="top:470px">Đến hẹn <span>dễ nhớ.</span></div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s11-l1",{"clipPath": "inset(0% 100% 0% 0%)", "opacity": 1},{"clipPath": "inset(0% 0% 0% 0%)", "opacity": 1, "duration": 0.7, "ease": "power3.out", "immediateRender": false},0.3);
+    tl.fromTo("#s11-l2",{"clipPath": "inset(0% 100% 0% 0%)", "opacity": 1},{"clipPath": "inset(0% 0% 0% 0%)", "opacity": 1, "duration": 0.7, "ease": "power3.out", "immediateRender": false},3.16);
+    tl.set({}, {}, 6.7);
+    window.__timelines["s11"] = tl;
+  </script>
+</template>
