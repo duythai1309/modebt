@@ -1,0 +1,59 @@
+<template>
+  <style>
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-400.ttf');font-weight:400}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-600.ttf');font-weight:600}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-800.ttf');font-weight:800}
+
+#root{position:absolute;inset:0;overflow:hidden;font-family:'Momo Trust Sans',sans-serif;color:#24161f}
+.bg{position:absolute;inset:0}
+.title{position:absolute;left:120px;top:84px;font-weight:800;font-size:72px;line-height:1.08;letter-spacing:-0.02em;white-space:nowrap}
+.title .acc{color:#a50064}
+.dark .title{color:#fff} .dark .title .acc{color:#f28dbe}
+.kicker{position:absolute;left:122px;top:52px;font-weight:600;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#a50064}
+.dark .kicker{color:#f28dbe}
+.phone{position:absolute;width:384px;height:803px;border-radius:58px;background:#17101b;padding:12px;box-shadow:0 40px 80px rgba(46,26,44,.28),0 0 0 2px rgba(255,255,255,.06) inset}
+.screen{position:relative;width:360px;height:779px;border-radius:46px;overflow:hidden;background:#f6f4f1}
+.cam{position:absolute;left:0;top:0;transform-origin:0 0}
+.cam img{position:absolute;left:0;top:0;display:block}
+.win{position:absolute;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(20,8,18,.35)}
+.win .bar{height:40px;background:#efe9ee;display:flex;align-items:center;gap:8px;padding:0 16px}
+.win .bar i{width:12px;height:12px;border-radius:50%;background:#d9cdd6;display:block}
+.win .url{margin-left:18px;flex:1;max-width:440px;height:26px;border-radius:13px;background:#fff;font-size:20px;font-weight:600;color:#6b5560;display:flex;align-items:center;padding:0 14px}
+.win .view{position:relative;overflow:hidden}
+.ring{position:absolute;border:5px solid #a50064;border-radius:16px;opacity:0;box-shadow:0 0 0 6px rgba(165,0,100,.15)}
+.cursor{position:absolute;left:0;top:0;width:60px;height:60px;opacity:0;z-index:50}
+.cursor svg{width:60px;height:60px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.ripple{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid #a50064;opacity:0;z-index:49}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;font-weight:600;font-size:30px;white-space:nowrap;background:#fff;box-shadow:0 14px 30px rgba(46,26,44,.14)}
+.callout{position:absolute;background:#fff;border-radius:22px;padding:20px 28px;box-shadow:0 20px 44px rgba(46,26,44,.18);white-space:nowrap}
+.callout small{display:block;font-size:28px;font-weight:600;color:#7a6470;margin-bottom:6px}
+.callout b{display:block;font-size:40px;font-weight:800;color:#24161f}
+.callout b.green{color:#1d7a3a} .callout b.blue{color:#1d4ed8}
+#s01-bg{background:#f7f1ea}
+#s01-art{position:absolute;left:40px;top:150px;width:1080px}
+#s01-clock{position:absolute;left:1180px;top:170px;font-weight:800;font-size:210px;line-height:1;color:#a50064;letter-spacing:-0.04em}
+#s01-shop{position:absolute;left:1188px;top:400px;font-weight:800;font-size:64px;color:#2e1a2c}
+#s01-sub{position:absolute;left:1190px;top:485px;font-weight:600;font-size:32px;color:#7a6470}
+#s01-bubble{position:absolute;left:1150px;top:600px;background:#fff;border-radius:34px;padding:30px 40px;font-size:44px;font-weight:600;line-height:1.25;box-shadow:0 24px 50px rgba(46,26,44,.16);opacity:0;transform-origin:10% 100%}
+#s01-bubble:after{content:'';position:absolute;left:-18px;bottom:34px;border:18px solid transparent;border-right-color:#fff;border-left:0}
+#s01-bubble em{font-style:normal;color:#a50064}
+</style>
+  <div id="root" data-composition-id="s01" data-width="1920" data-height="1080"><div class="" style="position:absolute;inset:0">
+    <div class="bg" id="s01-bg"></div>
+    <img id="s01-art" src="assets/img/so-no-handover.webp" />
+    <div id="s01-clock">7:00</div><div id="s01-shop">Tạp hóa Phú Lộc</div><div id="s01-sub">Buổi sáng · khách đông</div>
+    <div class="chip" id="s01-c1" style="left:420px;top:300px;opacity:0">2 gói mì</div>
+    <div class="chip" id="s01-c2" style="left:300px;top:390px;opacity:0">1 chai nước mắm</div>
+    <div id="s01-bubble">“Cô ghi sổ giùm,<br/>cuối tuần <em>con gửi</em>.”</div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#s01-art",{"scale": 1.0, "x": 0},{"scale": 1.06, "x": -20, "duration": 11.55, "ease": "none", "immediateRender": false},0.0);
+    tl.fromTo("#s01-clock",{"scale": 1.08, "opacity": 1},{"scale": 1, "duration": 0.8, "ease": "power3.out", "immediateRender": false},0.0);
+    tl.fromTo("#s01-c1",{"scale": 0.6, "opacity": 0},{"scale": 1, "opacity": 1, "duration": 0.45, "ease": "back.out(1.8)", "immediateRender": false},5.76);
+    tl.fromTo("#s01-c2",{"scale": 0.6, "opacity": 0},{"scale": 1, "opacity": 1, "duration": 0.45, "ease": "back.out(1.8)", "immediateRender": false},6.76);
+    tl.fromTo("#s01-bubble",{"scale": 0.8, "opacity": 0},{"scale": 1, "opacity": 1, "duration": 0.5, "ease": "back.out(1.8)", "immediateRender": false},8.52);
+    tl.set({}, {}, 11.55);
+    window.__timelines["s01"] = tl;
+  </script>
+</template>

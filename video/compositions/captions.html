@@ -1,0 +1,313 @@
+<template>
+  <style>
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-400.ttf');font-weight:400}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-600.ttf');font-weight:600}
+@font-face{font-family:'Momo Trust Sans';src:url('assets/fonts/momo-trust-sans-800.ttf');font-weight:800}
+
+#root{position:absolute;inset:0;font-family:'Momo Trust Sans',sans-serif}
+.cap{position:absolute;left:0;right:0;bottom:46px;text-align:center;opacity:0;visibility:hidden}
+.cap span{display:inline-block;max-width:1500px;background:rgba(28,14,26,.86);color:#fff;font-weight:600;font-size:46px;line-height:1.25;padding:10px 30px 12px;border-radius:16px}
+</style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div class="cap" id="cap0"><span>Bảy giờ sáng</span></div>
+    <div class="cap" id="cap1"><span>tạp hóa Phú Lộc của cô Ba đã đông khách.</span></div>
+    <div class="cap" id="cap2"><span>Chị Hoa lấy hai gói mì</span></div>
+    <div class="cap" id="cap3"><span>một chai nước mắm</span></div>
+    <div class="cap" id="cap4"><span>Cô ghi sổ giùm</span></div>
+    <div class="cap" id="cap5"><span>cuối tuần con gửi.</span></div>
+    <div class="cap" id="cap6"><span>Ghi sổ giấy thì nhanh.</span></div>
+    <div class="cap" id="cap7"><span>Nhưng tới cuối tháng</span></div>
+    <div class="cap" id="cap8"><span>ai đã thanh toán ai chưa</span></div>
+    <div class="cap" id="cap9"><span>nhà cung cấp nào sắp tới hạn</span></div>
+    <div class="cap" id="cap10"><span>cô Ba không còn nhớ nổi.</span></div>
+    <div class="cap" id="cap11"><span>Vì vậy có Modebt</span></div>
+    <div class="cap" id="cap12"><span>sổ công nợ cho cửa hàng nhỏ.</span></div>
+    <div class="cap" id="cap13"><span>Trên điện thoại khi đứng quầy</span></div>
+    <div class="cap" id="cap14"><span>trên máy tính khi ngồi tính sổ.</span></div>
+    <div class="cap" id="cap15"><span>Không cần cài app</span></div>
+    <div class="cap" id="cap16"><span>và miễn phí.</span></div>
+    <div class="cap" id="cap17"><span>Đông khách</span></div>
+    <div class="cap" id="cap18"><span>cô Ba chỉ cần nói</span></div>
+    <div class="cap" id="cap19"><span>Chị Hoa mua chịu 85.000đ.</span></div>
+    <div class="cap" id="cap20"><span>Modebt tự tách tên khách và số tiền.</span></div>
+    <div class="cap" id="cap21"><span>Bấm Xác nhận mới ghi</span></div>
+    <div class="cap" id="cap22"><span>lỡ sai thì có nút Hoàn tác.</span></div>
+    <div class="cap" id="cap23"><span>Hàng nhập chịu cũng ghi chung một sổ.</span></div>
+    <div class="cap" id="cap24"><span>Chụp hoá đơn nhà cung cấp</span></div>
+    <div class="cap" id="cap25"><span>trợ lý AI đọc và chuẩn bị sẵn từng dòng</span></div>
+    <div class="cap" id="cap26"><span>cô Ba xác nhận rồi mới ghi.</span></div>
+    <div class="cap" id="cap27"><span>Tối về</span></div>
+    <div class="cap" id="cap28"><span>cô Ba mở Modebt trên máy tính.</span></div>
+    <div class="cap" id="cap29"><span>Những gì ghi ở quầy đã có sẵn.</span></div>
+    <div class="cap" id="cap30"><span>Lịch thu – trả cho thấy ngày nào có tiền về</span></div>
+    <div class="cap" id="cap31"><span>ngày nào phải chi</span></div>
+    <div class="cap" id="cap32"><span>và việc nên làm hôm nay được xếp sẵn.</span></div>
+    <div class="cap" id="cap33"><span>Trang khách hàng xếp ai cần nhắc trước</span></div>
+    <div class="cap" id="cap34"><span>tiền đang nằm ở khách bao lâu</span></div>
+    <div class="cap" id="cap35"><span>và khách nào giữ nhiều tiền của tiệm nhất.</span></div>
+    <div class="cap" id="cap36"><span>Trang nhà cung cấp lên sẵn kế hoạch trả</span></div>
+    <div class="cap" id="cap37"><span>khoản nào trong tuần này</span></div>
+    <div class="cap" id="cap38"><span>khoản nào tuần sau</span></div>
+    <div class="cap" id="cap39"><span>và tiền trong tiệm có đủ hay không.</span></div>
+    <div class="cap" id="cap40"><span>Muốn biết gì</span></div>
+    <div class="cap" id="cap41"><span>cô Ba hỏi Trợ lý AI như nhắn tin.</span></div>
+    <div class="cap" id="cap42"><span>Bảy ngày tới</span></div>
+    <div class="cap" id="cap43"><span>tiệm cần chuẩn bị 1.450.000đ để trả nhà cung cấp.</span></div>
+    <div class="cap" id="cap44"><span>Muốn nhắc chị Hoa</span></div>
+    <div class="cap" id="cap45"><span>cô Ba gửi sổ cho khách</span></div>
+    <div class="cap" id="cap46"><span>xem bằng một đường link.</span></div>
+    <div class="cap" id="cap47"><span>Chị Hoa mở ra thấy từng lần mua chịu</span></div>
+    <div class="cap" id="cap48"><span>có ngày giờ rõ ràng</span></div>
+    <div class="cap" id="cap49"><span>và chỉ thấy sổ của riêng mình.</span></div>
+    <div class="cap" id="cap50"><span>Mã thanh toán điền sẵn số tiền</span></div>
+    <div class="cap" id="cap51"><span>chị mở MoMo quét là xong.</span></div>
+    <div class="cap" id="cap52"><span>Tiền về</span></div>
+    <div class="cap" id="cap53"><span>cô Ba bấm Nhận tiền</span></div>
+    <div class="cap" id="cap54"><span>sổ hai bên cùng khớp.</span></div>
+    <div class="cap" id="cap55"><span>Từ lúc bán chịu đến khi nhận tiền</span></div>
+    <div class="cap" id="cap56"><span>tất cả nằm trong một cuốn sổ.</span></div>
+    <div class="cap" id="cap57"><span>Dùng trên máy tính tại tomorrow.io.vn</span></div>
+    <div class="cap" id="cap58"><span>hoặc thêm Modebt AI vào màn hình iPhone.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+        tl.set("#cap0",{visibility:"visible"},0.52);
+    tl.fromTo("#cap0",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},0.52);
+    tl.to("#cap0",{opacity:0,duration:0.1,ease:"power2.in"},1.81);
+    tl.set("#cap0",{opacity:0,visibility:"hidden"},1.91);
+    tl.set("#cap1",{visibility:"visible"},2.22);
+    tl.fromTo("#cap1",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},2.22);
+    tl.to("#cap1",{opacity:0,duration:0.1,ease:"power2.in"},4.79);
+    tl.set("#cap1",{opacity:0,visibility:"hidden"},4.89);
+    tl.set("#cap2",{visibility:"visible"},5.46);
+    tl.fromTo("#cap2",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},5.46);
+    tl.to("#cap2",{opacity:0,duration:0.1,ease:"power2.in"},6.6);
+    tl.set("#cap2",{opacity:0,visibility:"hidden"},6.7);
+    tl.set("#cap3",{visibility:"visible"},6.64);
+    tl.fromTo("#cap3",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},6.64);
+    tl.to("#cap3",{opacity:0,duration:0.1,ease:"power2.in"},8.07);
+    tl.set("#cap3",{opacity:0,visibility:"hidden"},8.17);
+    tl.set("#cap4",{visibility:"visible"},8.62);
+    tl.fromTo("#cap4",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},8.62);
+    tl.to("#cap4",{opacity:0,duration:0.1,ease:"power2.in"},9.86);
+    tl.set("#cap4",{opacity:0,visibility:"hidden"},9.96);
+    tl.set("#cap5",{visibility:"visible"},9.9);
+    tl.fromTo("#cap5",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},9.9);
+    tl.to("#cap5",{opacity:0,duration:0.1,ease:"power2.in"},10.89);
+    tl.set("#cap5",{opacity:0,visibility:"hidden"},10.99);
+    tl.set("#cap6",{visibility:"visible"},11.97);
+    tl.fromTo("#cap6",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},11.97);
+    tl.to("#cap6",{opacity:0,duration:0.1,ease:"power2.in"},13.96);
+    tl.set("#cap6",{opacity:0,visibility:"hidden"},14.06);
+    tl.set("#cap7",{visibility:"visible"},14.59);
+    tl.fromTo("#cap7",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},14.59);
+    tl.to("#cap7",{opacity:0,duration:0.1,ease:"power2.in"},15.66);
+    tl.set("#cap7",{opacity:0,visibility:"hidden"},15.76);
+    tl.set("#cap8",{visibility:"visible"},16.03);
+    tl.fromTo("#cap8",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},16.03);
+    tl.to("#cap8",{opacity:0,duration:0.1,ease:"power2.in"},17.8);
+    tl.set("#cap8",{opacity:0,visibility:"hidden"},17.9);
+    tl.set("#cap9",{visibility:"visible"},18.13);
+    tl.fromTo("#cap9",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},18.13);
+    tl.to("#cap9",{opacity:0,duration:0.1,ease:"power2.in"},19.88);
+    tl.set("#cap9",{opacity:0,visibility:"hidden"},19.98);
+    tl.set("#cap10",{visibility:"visible"},20.21);
+    tl.fromTo("#cap10",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},20.21);
+    tl.to("#cap10",{opacity:0,duration:0.1,ease:"power2.in"},21.62);
+    tl.set("#cap10",{opacity:0,visibility:"hidden"},21.72);
+    tl.set("#cap11",{visibility:"visible"},22.52);
+    tl.fromTo("#cap11",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},22.52);
+    tl.to("#cap11",{opacity:0,duration:0.1,ease:"power2.in"},25.08);
+    tl.set("#cap11",{opacity:0,visibility:"hidden"},25.18);
+    tl.set("#cap12",{visibility:"visible"},25.12);
+    tl.fromTo("#cap12",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},25.12);
+    tl.to("#cap12",{opacity:0,duration:0.1,ease:"power2.in"},26.91);
+    tl.set("#cap12",{opacity:0,visibility:"hidden"},27.01);
+    tl.set("#cap13",{visibility:"visible"},27.68);
+    tl.fromTo("#cap13",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},27.68);
+    tl.to("#cap13",{opacity:0,duration:0.1,ease:"power2.in"},29.07);
+    tl.set("#cap13",{opacity:0,visibility:"hidden"},29.17);
+    tl.set("#cap14",{visibility:"visible"},29.64);
+    tl.fromTo("#cap14",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},29.64);
+    tl.to("#cap14",{opacity:0,duration:0.1,ease:"power2.in"},31.35);
+    tl.set("#cap14",{opacity:0,visibility:"hidden"},31.45);
+    tl.set("#cap15",{visibility:"visible"},32.16);
+    tl.fromTo("#cap15",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},32.16);
+    tl.to("#cap15",{opacity:0,duration:0.1,ease:"power2.in"},33.05);
+    tl.set("#cap15",{opacity:0,visibility:"hidden"},33.15);
+    tl.set("#cap16",{visibility:"visible"},33.46);
+    tl.fromTo("#cap16",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},33.46);
+    tl.to("#cap16",{opacity:0,duration:0.1,ease:"power2.in"},34.39);
+    tl.set("#cap16",{opacity:0,visibility:"hidden"},34.49);
+    tl.set("#cap17",{visibility:"visible"},35.57);
+    tl.fromTo("#cap17",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},35.57);
+    tl.to("#cap17",{opacity:0,duration:0.1,ease:"power2.in"},36.37);
+    tl.set("#cap17",{opacity:0,visibility:"hidden"},36.47);
+    tl.set("#cap18",{visibility:"visible"},36.63);
+    tl.fromTo("#cap18",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},36.63);
+    tl.to("#cap18",{opacity:0,duration:0.1,ease:"power2.in"},37.63);
+    tl.set("#cap18",{opacity:0,visibility:"hidden"},37.73);
+    tl.set("#cap19",{visibility:"visible"},37.67);
+    tl.fromTo("#cap19",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},37.67);
+    tl.to("#cap19",{opacity:0,duration:0.1,ease:"power2.in"},39.77);
+    tl.set("#cap19",{opacity:0,visibility:"hidden"},39.87);
+    tl.set("#cap20",{visibility:"visible"},39.81);
+    tl.fromTo("#cap20",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},39.81);
+    tl.to("#cap20",{opacity:0,duration:0.1,ease:"power2.in"},42.86);
+    tl.set("#cap20",{opacity:0,visibility:"hidden"},42.96);
+    tl.set("#cap21",{visibility:"visible"},42.99);
+    tl.fromTo("#cap21",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},42.99);
+    tl.to("#cap21",{opacity:0,duration:0.1,ease:"power2.in"},44.57);
+    tl.set("#cap21",{opacity:0,visibility:"hidden"},44.67);
+    tl.set("#cap22",{visibility:"visible"},44.61);
+    tl.fromTo("#cap22",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},44.61);
+    tl.to("#cap22",{opacity:0,duration:0.1,ease:"power2.in"},46.76);
+    tl.set("#cap22",{opacity:0,visibility:"hidden"},46.86);
+    tl.set("#cap23",{visibility:"visible"},48.12);
+    tl.fromTo("#cap23",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},48.12);
+    tl.to("#cap23",{opacity:0,duration:0.1,ease:"power2.in"},51.27);
+    tl.set("#cap23",{opacity:0,visibility:"hidden"},51.37);
+    tl.set("#cap24",{visibility:"visible"},51.68);
+    tl.fromTo("#cap24",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},51.68);
+    tl.to("#cap24",{opacity:0,duration:0.1,ease:"power2.in"},53.11);
+    tl.set("#cap24",{opacity:0,visibility:"hidden"},53.21);
+    tl.set("#cap25",{visibility:"visible"},53.58);
+    tl.fromTo("#cap25",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},53.58);
+    tl.to("#cap25",{opacity:0,duration:0.1,ease:"power2.in"},56.41);
+    tl.set("#cap25",{opacity:0,visibility:"hidden"},56.51);
+    tl.set("#cap26",{visibility:"visible"},56.78);
+    tl.fromTo("#cap26",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},56.78);
+    tl.to("#cap26",{opacity:0,duration:0.1,ease:"power2.in"},58.71);
+    tl.set("#cap26",{opacity:0,visibility:"hidden"},58.81);
+    tl.set("#cap27",{visibility:"visible"},59.92);
+    tl.fromTo("#cap27",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},59.92);
+    tl.to("#cap27",{opacity:0,duration:0.1,ease:"power2.in"},60.73);
+    tl.set("#cap27",{opacity:0,visibility:"hidden"},60.83);
+    tl.set("#cap28",{visibility:"visible"},61.2);
+    tl.fromTo("#cap28",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},61.2);
+    tl.to("#cap28",{opacity:0,duration:0.1,ease:"power2.in"},63.05);
+    tl.set("#cap28",{opacity:0,visibility:"hidden"},63.15);
+    tl.set("#cap29",{visibility:"visible"},63.6);
+    tl.fromTo("#cap29",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},63.6);
+    tl.to("#cap29",{opacity:0,duration:0.1,ease:"power2.in"},65.87);
+    tl.set("#cap29",{opacity:0,visibility:"hidden"},65.97);
+    tl.set("#cap30",{visibility:"visible"},66.12);
+    tl.fromTo("#cap30",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},66.12);
+    tl.to("#cap30",{opacity:0,duration:0.1,ease:"power2.in"},69.25);
+    tl.set("#cap30",{opacity:0,visibility:"hidden"},69.35);
+    tl.set("#cap31",{visibility:"visible"},69.56);
+    tl.fromTo("#cap31",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},69.56);
+    tl.to("#cap31",{opacity:0,duration:0.1,ease:"power2.in"},70.51);
+    tl.set("#cap31",{opacity:0,visibility:"hidden"},70.61);
+    tl.set("#cap32",{visibility:"visible"},70.76);
+    tl.fromTo("#cap32",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},70.76);
+    tl.to("#cap32",{opacity:0,duration:0.1,ease:"power2.in"},73.03);
+    tl.set("#cap32",{opacity:0,visibility:"hidden"},73.13);
+    tl.set("#cap33",{visibility:"visible"},74.22);
+    tl.fromTo("#cap33",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},74.22);
+    tl.to("#cap33",{opacity:0,duration:0.1,ease:"power2.in"},76.89);
+    tl.set("#cap33",{opacity:0,visibility:"hidden"},76.99);
+    tl.set("#cap34",{visibility:"visible"},77.3);
+    tl.fromTo("#cap34",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},77.3);
+    tl.to("#cap34",{opacity:0,duration:0.1,ease:"power2.in"},78.71);
+    tl.set("#cap34",{opacity:0,visibility:"hidden"},78.81);
+    tl.set("#cap35",{visibility:"visible"},79.0);
+    tl.fromTo("#cap35",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},79.0);
+    tl.to("#cap35",{opacity:0,duration:0.1,ease:"power2.in"},81.07);
+    tl.set("#cap35",{opacity:0,visibility:"hidden"},81.17);
+    tl.set("#cap36",{visibility:"visible"},82.27);
+    tl.fromTo("#cap36",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},82.27);
+    tl.to("#cap36",{opacity:0,duration:0.1,ease:"power2.in"},85.28);
+    tl.set("#cap36",{opacity:0,visibility:"hidden"},85.38);
+    tl.set("#cap37",{visibility:"visible"},85.69);
+    tl.fromTo("#cap37",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},85.69);
+    tl.to("#cap37",{opacity:0,duration:0.1,ease:"power2.in"},86.92);
+    tl.set("#cap37",{opacity:0,visibility:"hidden"},87.02);
+    tl.set("#cap38",{visibility:"visible"},87.39);
+    tl.fromTo("#cap38",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},87.39);
+    tl.to("#cap38",{opacity:0,duration:0.1,ease:"power2.in"},88.48);
+    tl.set("#cap38",{opacity:0,visibility:"hidden"},88.58);
+    tl.set("#cap39",{visibility:"visible"},88.85);
+    tl.fromTo("#cap39",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},88.85);
+    tl.to("#cap39",{opacity:0,duration:0.1,ease:"power2.in"},90.88);
+    tl.set("#cap39",{opacity:0,visibility:"hidden"},90.98);
+    tl.set("#cap40",{visibility:"visible"},92.22);
+    tl.fromTo("#cap40",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},92.22);
+    tl.to("#cap40",{opacity:0,duration:0.1,ease:"power2.in"},93.29);
+    tl.set("#cap40",{opacity:0,visibility:"hidden"},93.39);
+    tl.set("#cap41",{visibility:"visible"},93.52);
+    tl.fromTo("#cap41",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},93.52);
+    tl.to("#cap41",{opacity:0,duration:0.1,ease:"power2.in"},95.96);
+    tl.set("#cap41",{opacity:0,visibility:"hidden"},96.06);
+    tl.set("#cap42",{visibility:"visible"},96.0);
+    tl.fromTo("#cap42",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},96.0);
+    tl.to("#cap42",{opacity:0,duration:0.1,ease:"power2.in"},97.69);
+    tl.set("#cap42",{opacity:0,visibility:"hidden"},97.79);
+    tl.set("#cap43",{visibility:"visible"},97.98);
+    tl.fromTo("#cap43",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},97.98);
+    tl.to("#cap43",{opacity:0,duration:0.1,ease:"power2.in"},101.85);
+    tl.set("#cap43",{opacity:0,visibility:"hidden"},101.95);
+    tl.set("#cap44",{visibility:"visible"},102.97);
+    tl.fromTo("#cap44",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},102.97);
+    tl.to("#cap44",{opacity:0,duration:0.1,ease:"power2.in"},104.78);
+    tl.set("#cap44",{opacity:0,visibility:"hidden"},104.88);
+    tl.set("#cap45",{visibility:"visible"},105.39);
+    tl.fromTo("#cap45",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},105.39);
+    tl.to("#cap45",{opacity:0,duration:0.1,ease:"power2.in"},106.51);
+    tl.set("#cap45",{opacity:0,visibility:"hidden"},106.61);
+    tl.set("#cap46",{visibility:"visible"},106.55);
+    tl.fromTo("#cap46",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},106.55);
+    tl.to("#cap46",{opacity:0,duration:0.1,ease:"power2.in"},108.26);
+    tl.set("#cap46",{opacity:0,visibility:"hidden"},108.36);
+    tl.set("#cap47",{visibility:"visible"},109.21);
+    tl.fromTo("#cap47",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},109.21);
+    tl.to("#cap47",{opacity:0,duration:0.1,ease:"power2.in"},111.79);
+    tl.set("#cap47",{opacity:0,visibility:"hidden"},111.89);
+    tl.set("#cap48",{visibility:"visible"},111.83);
+    tl.fromTo("#cap48",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},111.83);
+    tl.to("#cap48",{opacity:0,duration:0.1,ease:"power2.in"},113.14);
+    tl.set("#cap48",{opacity:0,visibility:"hidden"},113.24);
+    tl.set("#cap49",{visibility:"visible"},113.49);
+    tl.fromTo("#cap49",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},113.49);
+    tl.to("#cap49",{opacity:0,duration:0.1,ease:"power2.in"},115.64);
+    tl.set("#cap49",{opacity:0,visibility:"hidden"},115.74);
+    tl.set("#cap50",{visibility:"visible"},116.49);
+    tl.fromTo("#cap50",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},116.49);
+    tl.to("#cap50",{opacity:0,duration:0.1,ease:"power2.in"},118.4);
+    tl.set("#cap50",{opacity:0,visibility:"hidden"},118.5);
+    tl.set("#cap51",{visibility:"visible"},118.95);
+    tl.fromTo("#cap51",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},118.95);
+    tl.to("#cap51",{opacity:0,duration:0.1,ease:"power2.in"},120.88);
+    tl.set("#cap51",{opacity:0,visibility:"hidden"},120.98);
+    tl.set("#cap52",{visibility:"visible"},121.35);
+    tl.fromTo("#cap52",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},121.35);
+    tl.to("#cap52",{opacity:0,duration:0.1,ease:"power2.in"},122.15);
+    tl.set("#cap52",{opacity:0,visibility:"hidden"},122.25);
+    tl.set("#cap53",{visibility:"visible"},122.31);
+    tl.fromTo("#cap53",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},122.31);
+    tl.to("#cap53",{opacity:0,duration:0.1,ease:"power2.in"},123.56);
+    tl.set("#cap53",{opacity:0,visibility:"hidden"},123.66);
+    tl.set("#cap54",{visibility:"visible"},124.01);
+    tl.fromTo("#cap54",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},124.01);
+    tl.to("#cap54",{opacity:0,duration:0.1,ease:"power2.in"},125.24);
+    tl.set("#cap54",{opacity:0,visibility:"hidden"},125.34);
+    tl.set("#cap55",{visibility:"visible"},127.12);
+    tl.fromTo("#cap55",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},127.12);
+    tl.to("#cap55",{opacity:0,duration:0.1,ease:"power2.in"},130.11);
+    tl.set("#cap55",{opacity:0,visibility:"hidden"},130.21);
+    tl.set("#cap56",{visibility:"visible"},130.46);
+    tl.fromTo("#cap56",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},130.46);
+    tl.to("#cap56",{opacity:0,duration:0.1,ease:"power2.in"},132.29);
+    tl.set("#cap56",{opacity:0,visibility:"hidden"},132.39);
+    tl.set("#cap57",{visibility:"visible"},133.82);
+    tl.fromTo("#cap57",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},133.82);
+    tl.to("#cap57",{opacity:0,duration:0.1,ease:"power2.in"},138.22);
+    tl.set("#cap57",{opacity:0,visibility:"hidden"},138.32);
+    tl.set("#cap58",{visibility:"visible"},138.26);
+    tl.fromTo("#cap58",{opacity:0},{opacity:1,duration:0.12,ease:"power2.out"},138.26);
+    tl.to("#cap58",{opacity:0,duration:0.1,ease:"power2.in"},141.45);
+    tl.set("#cap58",{opacity:0,visibility:"hidden"},141.55);
+    tl.set({}, {}, 145.4);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

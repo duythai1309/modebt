@@ -1,0 +1,1936 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 19,
+    "warningCount": 27,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 345 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/captions.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s02-q\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s02-q",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s02-q\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s03-logo\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s03-logo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.25s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s03-tag\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s03-tag",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s03-tag\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s03-lab1\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s03-lab1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s03-lab1\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s03-lab2\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s03-lab2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s03-lab2\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_timeline_set_initial_hide",
+        "severity": "warning",
+        "message": "Initial hidden state for \"#s03-ph\" is set via tl.set(...) at position 0 inside the paused timeline. A zero-duration set at 0 does not render while the playhead sits exactly at 0, so frame 0 shows the un-hidden state.",
+        "selector": "#s03-ph",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Use gsap.set(...) (immediate, outside the timeline) for initial states, or author the hidden state directly in CSS/attributes."
+      },
+      {
+        "code": "gsap_timeline_set_initial_hide",
+        "severity": "warning",
+        "message": "Initial hidden state for \"#s03-br\" is set via tl.set(...) at position 0 inside the paused timeline. A zero-duration set at 0 does not render while the playhead sits exactly at 0, so frame 0 shows the un-hidden state.",
+        "selector": "#s03-br",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Use gsap.set(...) (immediate, outside the timeline) for initial states, or author the hidden state directly in CSS/attributes."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-cur\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-cur",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.28s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-dim\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-dim",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.93s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-sheet\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-sheet",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.93s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-b\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-b",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 4.5600000000000005s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-r1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 5.56s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-r2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-r2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 6.36s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-k1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-k1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 5.5600000000000005s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-k2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-k2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 6.36s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s04-cur2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s04-cur2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 7.84s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s04-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s04-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s04-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s04-sheet\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s04-sheet",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s04.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s04-sheet\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s05-cur\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s05-cur",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s05.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 3.38s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s05-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s05-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s05.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s05-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s06-r1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s06-r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s06.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 4.6s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s06-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s06-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s06.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s06-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "subcomposition_root_styled_by_class",
+        "severity": "error",
+        "message": "Root element has class=\"dark\" and is styled by 3 rule(s) keyed off that class (e.g. .dark .title, .dark .title .acc, .dark .kicker). At render, every sub-composition rule is scoped to [data-composition-id=\"s06\"] <selector>, so a selector whose leftmost part is the ROOT's own class becomes a descendant selector that cannot match the scoped element itself. Since #1886 the producer preserves the authored root as an inner wrapper, so this no longer renders the scene unstyled, but #root is the shape the scoper special-cases and the registry blocks model. Use it so preview, render, and Studio agree.",
+        "selector": ".dark .title, .dark .title .acc, .dark .kicker",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s06.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Give the root id=\"root\" and style it with `#root { ... }` plus plain descendant selectors (`.kicker`, `#hero`). The runtime already scopes each sub-composition by data-composition-id, so a class namespace on the root is redundant."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s07-r1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s07-r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 3.8s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s07-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s07-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s07-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "subcomposition_root_styled_by_class",
+        "severity": "error",
+        "message": "Root element has class=\"dark\" and is styled by 3 rule(s) keyed off that class (e.g. .dark .title, .dark .title .acc, .dark .kicker). At render, every sub-composition rule is scoped to [data-composition-id=\"s07\"] <selector>, so a selector whose leftmost part is the ROOT's own class becomes a descendant selector that cannot match the scoped element itself. Since #1886 the producer preserves the authored root as an inner wrapper, so this no longer renders the scene unstyled, but #root is the shape the scoper special-cases and the registry blocks model. Use it so preview, render, and Studio agree.",
+        "selector": ".dark .title, .dark .title .acc, .dark .kicker",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s07.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Give the root id=\"root\" and style it with `#root { ... }` plus plain descendant selectors (`.kicker`, `#hero`). The runtime already scopes each sub-composition by data-composition-id, so a class namespace on the root is redundant."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s08-r1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s08-r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s08.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 4.14s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s08-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s08-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s08.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s08-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "subcomposition_root_styled_by_class",
+        "severity": "error",
+        "message": "Root element has class=\"dark\" and is styled by 3 rule(s) keyed off that class (e.g. .dark .title, .dark .title .acc, .dark .kicker). At render, every sub-composition rule is scoped to [data-composition-id=\"s08\"] <selector>, so a selector whose leftmost part is the ROOT's own class becomes a descendant selector that cannot match the scoped element itself. Since #1886 the producer preserves the authored root as an inner wrapper, so this no longer renders the scene unstyled, but #root is the shape the scoper special-cases and the registry blocks model. Use it so preview, render, and Studio agree.",
+        "selector": ".dark .title, .dark .title .acc, .dark .kicker",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s08.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Give the root id=\"root\" and style it with `#root { ... }` plus plain descendant selectors (`.kicker`, `#hero`). The runtime already scopes each sub-composition by data-composition-id, so a class namespace on the root is redundant."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s09-r1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s09-r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s09.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 6.24s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s09-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s09-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s09.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s09-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "subcomposition_root_styled_by_class",
+        "severity": "error",
+        "message": "Root element has class=\"dark\" and is styled by 3 rule(s) keyed off that class (e.g. .dark .title, .dark .title .acc, .dark .kicker). At render, every sub-composition rule is scoped to [data-composition-id=\"s09\"] <selector>, so a selector whose leftmost part is the ROOT's own class becomes a descendant selector that cannot match the scoped element itself. Since #1886 the producer preserves the authored root as an inner wrapper, so this no longer renders the scene unstyled, but #root is the shape the scoper special-cases and the registry blocks model. Use it so preview, render, and Studio agree.",
+        "selector": ".dark .title, .dark .title .acc, .dark .kicker",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s09.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Give the root id=\"root\" and style it with `#root { ... }` plus plain descendant selectors (`.kicker`, `#hero`). The runtime already scopes each sub-composition by data-composition-id, so a class namespace on the root is redundant."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "3 tl.fromTo() calls target \"#s10-br\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-br",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-cur\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-cur",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 1.7s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-r1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 4.2s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-art\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-art",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 6.36s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-pr1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-pr1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 11.44s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-k1\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-k1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 11.44s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-k2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-k2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 14.34s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s10-cur2\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s10-cur2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 19.86s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s10-t\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s10-t",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s10-t\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s10-scan\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s10-scan",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s10.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s10-scan\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_repeated_fromto_without_baseline",
+        "severity": "warning",
+        "message": "2 tl.fromTo() calls target \"#s12-logo\" with no stable baseline. The last-authored fromTo \"from\" values become the element's resting state for any seek before the first tween actually runs, because GSAP applies fromTo from-values at authoring time (immediateRender), not at tween position.",
+        "selector": "#s12-logo",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s12.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `immediateRender: false` to every fromTo except the earliest-positioned one (at 0.1s), so pre-first-tween seeks keep its \"from\" values. A hiding `tl.set(..., 0)` baseline trips gsap_timeline_set_initial_hide, and a `gsap.set` authored before the fromTo calls is overwritten by them."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s12-tag\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s12-tag",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s12.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s12-tag\" so every seek path establishes the visible end state explicitly."
+      },
+      {
+        "code": "gsap_cold_seek_hidden_fromto_missing_reveal",
+        "severity": "error",
+        "message": "\"#s12-qrl\" starts hidden, but its gsap.fromTo() makes it visible only in the from-vars and omits opacity/autoAlpha from the destination. Cold render workers restore the hidden authored state, so the encoded element can stay invisible even when sequential snapshots look correct.",
+        "selector": "#s12-qrl",
+        "dataAttributes": {},
+        "sourceFile": "/Users/phamduythai/modebt-video/compositions/s12.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add `opacity: 1` (or `autoAlpha: 1`) to the destination vars for \"#s12-qrl\" so every seek path establishes the visible end state explicitly."
+      }
+    ],
+    "filesScanned": 14
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 11,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 106.853,
+        "selector": "#s10-cur2",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1470,
+          "top": 1161.15,
+          "right": 1530,
+          "bottom": 1221.15,
+          "width": 60,
+          "height": 60
+        },
+        "containerSelector": "#s10 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "bottom": 141.15
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 1470,
+          "y": 1161.15,
+          "width": 60,
+          "height": 60
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 123.292,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          106.853,
+          123.292
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "warning",
+        "time": 106.853,
+        "selector": "#s10-cur2",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": 1470,
+          "top": 1161.15,
+          "right": 1530,
+          "bottom": 1221.15,
+          "width": 60,
+          "height": 60
+        },
+        "containerSelector": "#s10 > div:nth-of-type(1)",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 1470,
+          "y": 1161.15,
+          "width": 60,
+          "height": 60
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 123.292,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          106.853,
+          123.292
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 3.306,
+        "selector": "#cap1 > span:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 734.41,
+          "top": 962.5,
+          "right": 1185.58,
+          "bottom": 1022.5,
+          "width": 451.17,
+          "height": 60
+        },
+        "containerSelector": "#cap2 > span:nth-of-type(1)",
+        "text": "tạp hóa Phú Lộc của",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/captions.html",
+        "bbox": {
+          "x": 734.41,
+          "y": 962.5,
+          "width": 451.17,
+          "height": 60
+        },
+        "firstSeen": 3.306,
+        "lastSeen": 3.306,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          3.306
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 41.097,
+        "selector": "#s04-cur2",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1929.85,
+          "top": 967.85,
+          "right": 1989.85,
+          "bottom": 1027.85,
+          "width": 60,
+          "height": 60
+        },
+        "containerSelector": "#s04 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "right": 69.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1929.85,
+          "y": 967.85,
+          "width": 60,
+          "height": 60
+        },
+        "firstSeen": 41.097,
+        "lastSeen": 41.097,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          41.097
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 41.097,
+        "selector": "#s04-sheet",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1262,
+          "top": 872,
+          "right": 1622,
+          "bottom": 1081,
+          "width": 360,
+          "height": 209
+        },
+        "containerSelector": "#s04-ph > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1262,
+          "top": 82,
+          "right": 1622,
+          "bottom": 861,
+          "width": 360,
+          "height": 779
+        },
+        "overflow": {
+          "bottom": 220
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1262,
+          "y": 872,
+          "width": 360,
+          "height": 209
+        },
+        "firstSeen": 41.097,
+        "lastSeen": 41.097,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          41.097
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 41.097,
+        "selector": "#s04-sheet > img:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1262,
+          "top": 868,
+          "right": 1622,
+          "bottom": 1076.61,
+          "width": 360,
+          "height": 208.61
+        },
+        "containerSelector": "#s04-sheet",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1262,
+          "top": 872,
+          "right": 1622,
+          "bottom": 1081,
+          "width": 360,
+          "height": 209
+        },
+        "overflow": {
+          "top": 4
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "hf-media-8",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 1262,
+          "y": 868,
+          "width": 360,
+          "height": 208.61
+        },
+        "firstSeen": 41.097,
+        "lastSeen": 41.097,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          41.097
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-br-url",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 606.56,
+          "top": 230.76,
+          "right": 778.08,
+          "bottom": 248.24,
+          "width": 171.52,
+          "height": 17.48
+        },
+        "containerSelector": "#s10-k2",
+        "text": "tomorrow.io.vn/customers",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.56,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 606.56,
+          "y": 230.76,
+          "width": 171.52,
+          "height": 17.48
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-k1 > small:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 717.75,
+          "top": 238,
+          "right": 819.29,
+          "bottom": 257.2,
+          "width": 101.54,
+          "height": 19.2
+        },
+        "containerSelector": "#s10-k2",
+        "text": "Khách chỉ xem",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.89,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 717.75,
+          "y": 238,
+          "width": 101.54,
+          "height": 19.2
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-k1 > b:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 717.75,
+          "top": 260.8,
+          "right": 927.01,
+          "bottom": 292,
+          "width": 209.26,
+          "height": 31.2
+        },
+        "containerSelector": "#s10-k2",
+        "text": "Sổ của riêng mình",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.44,
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 717.75,
+          "y": 260.8,
+          "width": 209.26,
+          "height": 31.2
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-art",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -50,
+          "top": 150,
+          "right": 522.98,
+          "bottom": 890,
+          "width": 572.98,
+          "height": 740
+        },
+        "containerSelector": "#s10 > div:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1920,
+          "bottom": 1080,
+          "width": 1920,
+          "height": 1080
+        },
+        "overflow": {
+          "left": 50
+        },
+        "dataAttributes": {
+          "data-hf-render-id": "s10-art",
+          "data-hf-authored-opacity": ""
+        },
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": -50,
+          "y": 150,
+          "width": 572.98,
+          "height": 740
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-br-url",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 606.56,
+          "top": 230.76,
+          "right": 778.08,
+          "bottom": 248.24,
+          "width": 171.52,
+          "height": 17.48
+        },
+        "containerSelector": "#s10-k2 > small:nth-of-type(1)",
+        "text": "tomorrow.io.vn/customers",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 606.56,
+          "y": 230.76,
+          "width": 171.52,
+          "height": 17.48
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-k1 > small:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 717.75,
+          "top": 238,
+          "right": 819.29,
+          "bottom": 257.2,
+          "width": 101.54,
+          "height": 19.2
+        },
+        "containerSelector": "#s10-k2 > small:nth-of-type(1)",
+        "text": "Khách chỉ xem",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 717.75,
+          "y": 238,
+          "width": 101.54,
+          "height": 19.2
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 106.853,
+        "selector": "#s10-k1 > b:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 717.75,
+          "top": 260.8,
+          "right": 927.01,
+          "bottom": 292,
+          "width": 209.26,
+          "height": 31.2
+        },
+        "containerSelector": "#s10-k2 > b:nth-of-type(1)",
+        "text": "Sổ của riêng mình",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 717.75,
+          "y": 260.8,
+          "width": 209.26,
+          "height": 31.2
+        },
+        "firstSeen": 106.853,
+        "lastSeen": 106.853,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          106.853
+        ]
+      }
+    ],
+    "duration": 147.95,
+    "samples": [
+      8.219,
+      24.658,
+      41.097,
+      57.536,
+      73.975,
+      90.414,
+      106.853,
+      123.292,
+      139.731
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 13,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      8.219,
+      41.097,
+      73.975,
+      106.853,
+      139.731
+    ],
+    "checked": 29,
+    "passed": 29
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"Đối tác\" at 24 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Đối tác",
+        "selector": "#s04-k1 > small:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s04.html",
+        "bbox": {
+          "x": 854.82,
+          "y": 318.17,
+          "width": 86.38,
+          "height": 33.3
+        },
+        "time": 41.001,
+        "times": [
+          41.001,
+          41.742,
+          45.447
+        ],
+        "fontPx": 24,
+        "floorPx": 28,
+        "seconds": 1.729,
+        "elements": [
+          {
+            "selector": "#s04-k1 > small:nth-of-type(1)",
+            "text": "Đối tác",
+            "fontPx": 24,
+            "time": 41.001,
+            "seconds": 1.729
+          },
+          {
+            "selector": "#s04-k2 > small:nth-of-type(1)",
+            "text": "Số tiền",
+            "fontPx": 24,
+            "time": 41.742,
+            "seconds": 0.988
+          },
+          {
+            "selector": "#s04-k3 > small:nth-of-type(1)",
+            "text": "Lỡ sai?",
+            "fontPx": 24,
+            "time": 45.447,
+            "seconds": 2.47
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"Nước giải khát · 2 thùng\" at 21 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Nước giải khát · 2 thùng",
+        "selector": "#s05-k3 > small:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 514.06,
+          "y": 616.3,
+          "width": 235.21,
+          "height": 27.52
+        },
+        "time": 55.574,
+        "times": [
+          54.092,
+          54.833,
+          55.574
+        ],
+        "fontPx": 20.64,
+        "floorPx": 28,
+        "seconds": 3.952,
+        "elements": [
+          {
+            "selector": "#s05-k3 > small:nth-of-type(1)",
+            "text": "Nước giải khát · 2 thùng",
+            "fontPx": 20.64,
+            "time": 55.574,
+            "seconds": 3.952
+          },
+          {
+            "selector": "#s05-k2 > small:nth-of-type(1)",
+            "text": "Bên bán",
+            "fontPx": 21.6,
+            "time": 54.833,
+            "seconds": 4.693
+          },
+          {
+            "selector": "#s05-k1 > small:nth-of-type(1)",
+            "text": "Hoá đơn GTGT",
+            "fontPx": 22.89,
+            "time": 54.092,
+            "seconds": 5.434
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Chưa ghi gì cho tới khi bạn xác nhận\" (9 words) is on screen 2.33 s (±0.01 s), under its 2.40 s floor: hold it about 0.5 s + 0.3 s a word (3.20 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Chưa ghi gì cho tới khi bạn xác nhận",
+        "selector": "#s05-k4",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s05.html",
+        "bbox": {
+          "x": 153.98,
+          "y": 803.25,
+          "width": 540.57,
+          "height": 40.5
+        },
+        "time": 57.18,
+        "words": 9,
+        "seconds": 2.331,
+        "floorSeconds": 2.4,
+        "measured": [
+          {
+            "time": 56.562,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 56.809,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.056,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 57.303,
+            "opacity": 1,
+            "heightPx": 41
+          },
+          {
+            "time": 57.55,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 57.797,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 58.044,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 58.538,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 58.785,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 59.032,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 59.279,
+            "opacity": 1,
+            "heightPx": 39
+          },
+          {
+            "time": 59.526,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 59.773,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 60.02,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"tomorrow.io.vn/so\" renders at 15 px for 13.83 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "tomorrow.io.vn/so",
+        "selector": "#s06-br-url",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s06.html",
+        "bbox": {
+          "x": 571.08,
+          "y": 211.45,
+          "width": 126.89,
+          "height": 18.88
+        },
+        "time": 60.02,
+        "times": [
+          60.02
+        ],
+        "fontPx": 14.9,
+        "floorPx": 28,
+        "seconds": 13.832,
+        "elements": [
+          {
+            "selector": "#s06-br-url",
+            "text": "tomorrow.io.vn/so",
+            "fontPx": 14.9,
+            "time": 60.02,
+            "seconds": 13.832
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"tomorrow.io.vn/customers\" renders at 15 px for 8.15 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "tomorrow.io.vn/customers",
+        "selector": "#s07-br-url",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s07.html",
+        "bbox": {
+          "x": 568,
+          "y": 200.5,
+          "width": 186.44,
+          "height": 19
+        },
+        "time": 73.852,
+        "times": [
+          73.852
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 8.15,
+        "elements": [
+          {
+            "selector": "#s07-br-url",
+            "text": "tomorrow.io.vn/customers",
+            "fontPx": 15,
+            "time": 73.852,
+            "seconds": 8.15
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"tomorrow.io.vn/suppliers\" renders at 15 px for 9.88 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "tomorrow.io.vn/suppliers",
+        "selector": "#s08-br-url",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s08.html",
+        "bbox": {
+          "x": 568,
+          "y": 200.5,
+          "width": 177.19,
+          "height": 19
+        },
+        "time": 82.002,
+        "times": [
+          82.002
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 9.88,
+        "elements": [
+          {
+            "selector": "#s08-br-url",
+            "text": "tomorrow.io.vn/suppliers",
+            "fontPx": 15,
+            "time": 82.002,
+            "seconds": 9.88
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"tomorrow.io.vn/ask\" renders at 15 px for 13.34 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "tomorrow.io.vn/ask",
+        "selector": "#s09-br-url",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s09.html",
+        "bbox": {
+          "x": 568,
+          "y": 200.5,
+          "width": 136.22,
+          "height": 19
+        },
+        "time": 91.882,
+        "times": [
+          91.882
+        ],
+        "fontPx": 15,
+        "floorPx": 28,
+        "seconds": 13.338,
+        "elements": [
+          {
+            "selector": "#s09-br-url",
+            "text": "tomorrow.io.vn/ask",
+            "fontPx": 15,
+            "time": 91.882,
+            "seconds": 13.338
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"tomorrow.io.vn/customers\" at 15 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "tomorrow.io.vn/customers",
+        "selector": "#s10-br-url",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s10.html",
+        "bbox": {
+          "x": 568,
+          "y": 203.35,
+          "width": 186.44,
+          "height": 19
+        },
+        "time": 105.467,
+        "times": [
+          105.467,
+          116.829,
+          119.546
+        ],
+        "fontPx": 14.97,
+        "floorPx": 28,
+        "seconds": 6.175,
+        "elements": [
+          {
+            "selector": "#s10-br-url",
+            "text": "tomorrow.io.vn/customers",
+            "fontPx": 14.97,
+            "time": 105.467,
+            "seconds": 6.175
+          },
+          {
+            "selector": "#s10-k2 > small:nth-of-type(1)",
+            "text": "Điền sẵn số tiền",
+            "fontPx": 21.47,
+            "time": 119.546,
+            "seconds": 4.198
+          },
+          {
+            "selector": "#s10-k1 > small:nth-of-type(1)",
+            "text": "Khách chỉ xem",
+            "fontPx": 24,
+            "time": 116.829,
+            "seconds": 2.47
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.2469999999999999,
+    "samples": 599
+  },
+  "audio": {
+    "ok": false,
+    "errorCount": 12,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s01.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s01",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0.6,
+        "timeRange": [
+          0.6,
+          10.85
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s02.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s02",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 12.05,
+        "timeRange": [
+          12.05,
+          21.700000000000003
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s03.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s03",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 22.6,
+        "timeRange": [
+          22.6,
+          34.45
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s04.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s04",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 35.65,
+        "timeRange": [
+          35.65,
+          47
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s05.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s05",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 48.2,
+        "timeRange": [
+          48.2,
+          58.800000000000004
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s06.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s06",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 60,
+        "timeRange": [
+          60,
+          73.1
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s07.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s07",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 74.3,
+        "timeRange": [
+          74.3,
+          81.14999999999999
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s08.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s08",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 82.35,
+        "timeRange": [
+          82.35,
+          91.1
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s09.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s09",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 92.3,
+        "timeRange": [
+          92.3,
+          104.39999999999999
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s10.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s10",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 105.6,
+        "timeRange": [
+          105.6,
+          128.25
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s11.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s11",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 129.75,
+        "timeRange": [
+          129.75,
+          135.05
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      },
+      {
+        "code": "audio_source_unreadable",
+        "severity": "error",
+        "message": "assets/voice/s12.wav cannot be read as audio ([FFmpeg] ffprobe not found. Please install FFmpeg.), so the render's audio mix fails and the render stops.",
+        "selector": "#vo-s12",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 136.45,
+        "timeRange": [
+          136.45,
+          144.75
+        ],
+        "fixHint": "Point src at a file with an audio track, or re-export this one."
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

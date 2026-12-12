@@ -1,0 +1,37 @@
+import { chromium } from "/Users/phamduythai/so-no-video/node_modules/playwright/index.mjs";
+const OUT = "/Users/phamduythai/modebt-video/capture/";
+const BOXES = {};
+const boxes = async (name, texts) => { const r = {}; for (const t of texts) { const loc = (t.startsWith("role:") ? p.getByRole("button", { name: t.slice(5) }) : p.getByText(t, { exact: false })); const n = await loc.count(); for (let i = 0; i < n; i++) { const b = await loc.nth(i).boundingBox(); if (b && b.width > 0 && b.y > -50 && b.y < (p.viewportSize().height)) { r[t] = [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)]; break; } } } BOXES[name] = r; };
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: "vi-VN" });
+await p.clock.setFixedTime(new Date("2026-12-03T12:30:00Z"));
+await p.route(/^https?:\/\//, (r) => new URL(r.request().url()).hostname === "localhost" ? r.continue() : r.abort());
+await p.addInitScript(() => document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "nextjs-portal{display:none!important}"; document.head.appendChild(s); }));
+const go = async (x) => { await p.evaluate((y) => window.next.router.push(y), x); await p.waitForURL("**" + x); await p.waitForTimeout(1800); };
+await p.goto("http://localhost:3140/so", { waitUntil: "networkidle" });
+await p.getByRole("button", { name: "Xem thử với dữ liệu mẫu", exact: true }).click();
+await p.getByTestId("total-receivable").waitFor();
+await p.waitForTimeout(1500);
+// overview: scroll calendar into view and click a day with events
+await p.getByText("Lịch thu – trả").first().scrollIntoViewIfNeeded();
+await p.mouse.wheel(0, 250); await p.waitForTimeout(800);
+  await boxes("web-so-cal", ["Lịch thu – trả", "Việc nên làm hôm", "Tháng 12, 2026"]);
+await p.screenshot({ path: OUT + "web-so-cal.png" });
+const day = p.locator('[aria-label="Lịch thu trả"] button').filter({ hasText: "6" }).first();
+  await boxes("web-so-day", ["Chủ nhật, 06/12", "Việc nên làm hôm", "Tháng 12, 2026", "Lịch thu – trả"]);
+try { await day.click({ timeout: 5000 }); await p.waitForTimeout(1000); await p.screenshot({ path: OUT + "web-so-day.png" }); console.log("day ok"); } catch (e) { console.log("day fail", e.message.split("\n")[0]); }
+await p.keyboard.press("Escape");
+await go("/ask");
+const box = p.getByPlaceholder("Hỏi về cửa hàng của mình…");
+await box.fill("Tuần này mình cần trả nhà cung cấp bao nhiêu?");
+  await boxes("web-ask-typed", ["Tuần này mình cần trả nhà cung cấp bao nhiêu?", "Số liệu đang dùng"]);
+await p.screenshot({ path: OUT + "web-ask-typed.png" });
+await box.press("Enter"); await p.waitForTimeout(4000);
+  await boxes("web-ask", ["Mình thấy anh/chị", "Xem Đại lý nước giải khát Thành Công", "Số liệu đang dùng", "Cần trả 7 ngày"]);
+await p.screenshot({ path: OUT + "web-ask.png" });
+console.log((await p.locator("main").innerText()).slice(-800));
+await go("/suppliers");
+await boxes("web-suppliers", ["Tiệm còn nợ nhà cung cấp:", "Trong tuần này", "Tiền tiệm có đủ trả hết", "Sắp đến hạn trả", "Tiền tiệm đang có", "Còn 3 ngày", "Tuần sau"]);
+await p.waitForTimeout(800); await p.screenshot({ path: OUT + "web-suppliers.png" });
+console.log("BOXES " + JSON.stringify(BOXES));
+await b.close();
