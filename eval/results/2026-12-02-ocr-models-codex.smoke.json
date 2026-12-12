@@ -1,0 +1,1105 @@
+{
+  "sourceCommit": "197ad89",
+  "transport": "codex exec; ChatGPT auth; no API key",
+  "smoke": true,
+  "startedAt": "2026-12-02T16:34:40.124Z",
+  "rows": [
+    {
+      "model": "gpt-6.2-sol",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "group": "printed",
+      "firstMs": 13868.995208,
+      "finalMs": 13868.995208,
+      "modelCalls": 4,
+      "warnings": [],
+      "checks": [
+        {
+          "field": "docType",
+          "expected": "vat_invoice",
+          "actual": "vat_invoice",
+          "ok": true
+        },
+        {
+          "field": "handwritten",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        {
+          "field": "formNo",
+          "expected": "01GTKT0/001",
+          "actual": "01GTKT0/001",
+          "ok": true
+        },
+        {
+          "field": "series",
+          "expected": "MD/26E",
+          "actual": "MD/26E",
+          "ok": true
+        },
+        {
+          "field": "invoiceNo",
+          "expected": "0001201",
+          "actual": "0001201",
+          "ok": true
+        },
+        {
+          "field": "issueDate",
+          "expected": "2026-12-02",
+          "actual": "2026-12-02",
+          "ok": true
+        },
+        {
+          "field": "seller.name",
+          "expected": "Đại lý nước giải khát Thành Công",
+          "actual": "Đại lý nước giải khát Thành Công",
+          "ok": true
+        },
+        {
+          "field": "seller.taxCode",
+          "expected": "0312345678",
+          "actual": "0312345678",
+          "ok": true
+        },
+        {
+          "field": "seller.address",
+          "expected": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+          "actual": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+          "ok": true
+        },
+        {
+          "field": "seller.phone",
+          "expected": "0901234567",
+          "actual": "0901234567",
+          "ok": true
+        },
+        {
+          "field": "seller.bankAccount",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "buyer.name",
+          "expected": "Tạp hóa Phú Lộc",
+          "actual": "Tạp hóa Phú Lộc",
+          "ok": true
+        },
+        {
+          "field": "buyer.taxCode",
+          "expected": "0311111111",
+          "actual": "0311111111",
+          "ok": true
+        },
+        {
+          "field": "buyer.address",
+          "expected": "12 Lê Lợi, TP. Hồ Chí Minh",
+          "actual": "12 Lê Lợi, TP. Hồ Chí Minh",
+          "ok": true
+        },
+        {
+          "field": "buyer.phone",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "buyer.bankAccount",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "paymentMethod",
+          "expected": "TM",
+          "actual": "TM",
+          "ok": true
+        },
+        {
+          "field": "items[0].name",
+          "expected": "Nước giải khát",
+          "actual": "Nước giải khát",
+          "ok": true
+        },
+        {
+          "field": "items[0].unit",
+          "expected": "Thùng",
+          "actual": "Thùng",
+          "ok": true
+        },
+        {
+          "field": "items[0].qty",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "field": "items[0].unitPrice",
+          "expected": 17500,
+          "actual": 17500,
+          "ok": true
+        },
+        {
+          "field": "items[0].amount",
+          "expected": 17500,
+          "actual": 17500,
+          "ok": true
+        },
+        {
+          "field": "items[0].note",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "items[1].name",
+          "expected": "Gạo thơm",
+          "actual": "Gạo thơm",
+          "ok": true
+        },
+        {
+          "field": "items[1].unit",
+          "expected": "Túi",
+          "actual": "Túi",
+          "ok": true
+        },
+        {
+          "field": "items[1].qty",
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        {
+          "field": "items[1].unitPrice",
+          "expected": 28500,
+          "actual": 28500,
+          "ok": true
+        },
+        {
+          "field": "items[1].amount",
+          "expected": 57000,
+          "actual": 57000,
+          "ok": true
+        },
+        {
+          "field": "items[1].note",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "items.length",
+          "ok": true
+        },
+        {
+          "field": "subtotal",
+          "expected": 74500,
+          "actual": 74500,
+          "ok": true
+        },
+        {
+          "field": "nonTaxable",
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "field": "vatRate",
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "field": "vatAmount",
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "field": "total",
+          "expected": 74500,
+          "actual": 74500,
+          "ok": true
+        },
+        {
+          "field": "totalInWords",
+          "expected": "Bảy mươi bốn nghìn năm trăm đồng",
+          "actual": "Bảy mươi bốn nghìn năm trăm đồng",
+          "ok": true
+        },
+        {
+          "field": "ledgerRole",
+          "expected": "supplier",
+          "actual": "supplier",
+          "ok": true
+        },
+        {
+          "field": "checks.items_sum",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.total_math",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.words_match",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.date_valid",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.tax_code_valid",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.vat_math",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "actual": {
+        "docType": "vat_invoice",
+        "formNo": {
+          "value": "01GTKT0/001",
+          "confidence": 0.99
+        },
+        "series": {
+          "value": "MD/26E",
+          "confidence": 0.99
+        },
+        "invoiceNo": {
+          "value": "0001201",
+          "confidence": 0.99
+        },
+        "issueDate": {
+          "value": "2026-12-02",
+          "confidence": 0.99
+        },
+        "seller": {
+          "name": {
+            "value": "Đại lý nước giải khát Thành Công",
+            "confidence": 0.99
+          },
+          "taxCode": {
+            "value": "0312345678",
+            "confidence": 0.99
+          },
+          "address": {
+            "value": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+            "confidence": 1
+          },
+          "phone": {
+            "value": "0901234567",
+            "confidence": 1
+          },
+          "bankAccount": {
+            "value": null,
+            "confidence": 1
+          }
+        },
+        "buyer": {
+          "name": {
+            "value": "Tạp hóa Phú Lộc",
+            "confidence": 0.99
+          },
+          "taxCode": {
+            "value": "0311111111",
+            "confidence": 0.99
+          },
+          "address": {
+            "value": "12 Lê Lợi, TP. Hồ Chí Minh",
+            "confidence": 1
+          },
+          "phone": {
+            "value": null,
+            "confidence": 1
+          },
+          "bankAccount": {
+            "value": null,
+            "confidence": 1
+          }
+        },
+        "paymentMethod": {
+          "value": "TM",
+          "confidence": 1
+        },
+        "items": [
+          {
+            "name": "Nước giải khát",
+            "unit": "Thùng",
+            "qty": 1,
+            "unitPrice": 17500,
+            "amount": 17500,
+            "confidence": 1,
+            "note": null
+          },
+          {
+            "name": "Gạo thơm",
+            "unit": "Túi",
+            "qty": 2,
+            "unitPrice": 28500,
+            "amount": 57000,
+            "confidence": 1,
+            "note": null
+          }
+        ],
+        "subtotal": {
+          "value": 74500,
+          "confidence": 0.99
+        },
+        "nonTaxable": {
+          "value": 0,
+          "confidence": 0.99
+        },
+        "vatRate": {
+          "value": 0,
+          "confidence": 0.99
+        },
+        "vatAmount": {
+          "value": 0,
+          "confidence": 0.99
+        },
+        "total": {
+          "value": 74500,
+          "confidence": 0.99
+        },
+        "totalInWords": {
+          "value": "Bảy mươi bốn nghìn năm trăm đồng",
+          "confidence": 0.99
+        },
+        "handwritten": false,
+        "checks": {
+          "items_sum": true,
+          "vat_math": true,
+          "total_math": true,
+          "words_match": true,
+          "date_valid": true,
+          "tax_code_valid": true
+        },
+        "ledgerRole": "supplier",
+        "pending": []
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "group": "printed",
+      "firstMs": 11018.833083000001,
+      "finalMs": 11018.833083000001,
+      "modelCalls": 4,
+      "warnings": [],
+      "checks": [
+        {
+          "field": "docType",
+          "expected": "vat_invoice",
+          "actual": "vat_invoice",
+          "ok": true
+        },
+        {
+          "field": "handwritten",
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        {
+          "field": "formNo",
+          "expected": "01GTKT0/001",
+          "actual": "01GTKT0/001",
+          "ok": true
+        },
+        {
+          "field": "series",
+          "expected": "MD/26E",
+          "actual": "MD/26E",
+          "ok": true
+        },
+        {
+          "field": "invoiceNo",
+          "expected": "0001201",
+          "actual": "0001201",
+          "ok": true
+        },
+        {
+          "field": "issueDate",
+          "expected": "2026-12-02",
+          "actual": "2026-12-02",
+          "ok": true
+        },
+        {
+          "field": "seller.name",
+          "expected": "Đại lý nước giải khát Thành Công",
+          "actual": "Đại lý nước giải khát Thành Công",
+          "ok": true
+        },
+        {
+          "field": "seller.taxCode",
+          "expected": "0312345678",
+          "actual": "0312345678",
+          "ok": true
+        },
+        {
+          "field": "seller.address",
+          "expected": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+          "actual": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+          "ok": true
+        },
+        {
+          "field": "seller.phone",
+          "expected": "0901234567",
+          "actual": "0901234567",
+          "ok": true
+        },
+        {
+          "field": "seller.bankAccount",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "buyer.name",
+          "expected": "Tạp hóa Phú Lộc",
+          "actual": "Tạp hóa Phú Lộc",
+          "ok": true
+        },
+        {
+          "field": "buyer.taxCode",
+          "expected": "0311111111",
+          "actual": "0311111111",
+          "ok": true
+        },
+        {
+          "field": "buyer.address",
+          "expected": "12 Lê Lợi, TP. Hồ Chí Minh",
+          "actual": "12 Lê Lợi, TP. Hồ Chí Minh",
+          "ok": true
+        },
+        {
+          "field": "buyer.phone",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "buyer.bankAccount",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "paymentMethod",
+          "expected": "TM",
+          "actual": "TM",
+          "ok": true
+        },
+        {
+          "field": "items[0].name",
+          "expected": "Nước giải khát",
+          "actual": "Nước giải khát",
+          "ok": true
+        },
+        {
+          "field": "items[0].unit",
+          "expected": "Thùng",
+          "actual": "Thùng",
+          "ok": true
+        },
+        {
+          "field": "items[0].qty",
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        {
+          "field": "items[0].unitPrice",
+          "expected": 17500,
+          "actual": 17500,
+          "ok": true
+        },
+        {
+          "field": "items[0].amount",
+          "expected": 17500,
+          "actual": 17500,
+          "ok": true
+        },
+        {
+          "field": "items[0].note",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "items[1].name",
+          "expected": "Gạo thơm",
+          "actual": "Gạo thơm",
+          "ok": true
+        },
+        {
+          "field": "items[1].unit",
+          "expected": "Túi",
+          "actual": "Túi",
+          "ok": true
+        },
+        {
+          "field": "items[1].qty",
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        {
+          "field": "items[1].unitPrice",
+          "expected": 28500,
+          "actual": 28500,
+          "ok": true
+        },
+        {
+          "field": "items[1].amount",
+          "expected": 57000,
+          "actual": 57000,
+          "ok": true
+        },
+        {
+          "field": "items[1].note",
+          "expected": null,
+          "actual": null,
+          "ok": true
+        },
+        {
+          "field": "items.length",
+          "ok": true
+        },
+        {
+          "field": "subtotal",
+          "expected": 74500,
+          "actual": 74500,
+          "ok": true
+        },
+        {
+          "field": "nonTaxable",
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "field": "vatRate",
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "field": "vatAmount",
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        {
+          "field": "total",
+          "expected": 74500,
+          "actual": 74500,
+          "ok": true
+        },
+        {
+          "field": "totalInWords",
+          "expected": "Bảy mươi bốn nghìn năm trăm đồng",
+          "actual": "Bảy mươi bốn nghìn năm trăm đồng",
+          "ok": true
+        },
+        {
+          "field": "ledgerRole",
+          "expected": "supplier",
+          "actual": "supplier",
+          "ok": true
+        },
+        {
+          "field": "checks.items_sum",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.total_math",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.words_match",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.date_valid",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.tax_code_valid",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        {
+          "field": "checks.vat_math",
+          "expected": true,
+          "actual": true,
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "actual": {
+        "docType": "vat_invoice",
+        "formNo": {
+          "value": "01GTKT0/001",
+          "confidence": 0.99
+        },
+        "series": {
+          "value": "MD/26E",
+          "confidence": 0.99
+        },
+        "invoiceNo": {
+          "value": "0001201",
+          "confidence": 0.99
+        },
+        "issueDate": {
+          "value": "2026-12-02",
+          "confidence": 0.99
+        },
+        "seller": {
+          "name": {
+            "value": "Đại lý nước giải khát Thành Công",
+            "confidence": 0.99
+          },
+          "taxCode": {
+            "value": "0312345678",
+            "confidence": 0.99
+          },
+          "address": {
+            "value": "25 Nguyễn Trãi, TP. Hồ Chí Minh",
+            "confidence": 0.98
+          },
+          "phone": {
+            "value": "0901234567",
+            "confidence": 0.99
+          },
+          "bankAccount": {
+            "value": null,
+            "confidence": 1
+          }
+        },
+        "buyer": {
+          "name": {
+            "value": "Tạp hóa Phú Lộc",
+            "confidence": 0.99
+          },
+          "taxCode": {
+            "value": "0311111111",
+            "confidence": 0.99
+          },
+          "address": {
+            "value": "12 Lê Lợi, TP. Hồ Chí Minh",
+            "confidence": 0.98
+          },
+          "phone": {
+            "value": null,
+            "confidence": 1
+          },
+          "bankAccount": {
+            "value": null,
+            "confidence": 1
+          }
+        },
+        "paymentMethod": {
+          "value": "TM",
+          "confidence": 0.99
+        },
+        "items": [
+          {
+            "name": "Nước giải khát",
+            "unit": "Thùng",
+            "qty": 1,
+            "unitPrice": 17500,
+            "amount": 17500,
+            "confidence": 0.99,
+            "note": null
+          },
+          {
+            "name": "Gạo thơm",
+            "unit": "Túi",
+            "qty": 2,
+            "unitPrice": 28500,
+            "amount": 57000,
+            "confidence": 0.99,
+            "note": null
+          }
+        ],
+        "subtotal": {
+          "value": 74500,
+          "confidence": 0.99
+        },
+        "nonTaxable": {
+          "value": 0,
+          "confidence": 0.99
+        },
+        "vatRate": {
+          "value": 0,
+          "confidence": 0.99
+        },
+        "vatAmount": {
+          "value": 0,
+          "confidence": 0.99
+        },
+        "total": {
+          "value": 74500,
+          "confidence": 0.99
+        },
+        "totalInWords": {
+          "value": "Bảy mươi bốn nghìn năm trăm đồng",
+          "confidence": 0.99
+        },
+        "handwritten": false,
+        "checks": {
+          "items_sum": true,
+          "vat_math": true,
+          "total_math": true,
+          "words_match": true,
+          "date_valid": true,
+          "tax_code_valid": true
+        },
+        "ledgerRole": "supplier",
+        "pending": []
+      }
+    }
+  ],
+  "calls": [
+    {
+      "modelUnderTest": "gpt-6.2-sol",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6.2-sol",
+      "schema": "classification",
+      "detail": "low",
+      "queueMs": 3.5085000000000264,
+      "ms": 6864.732416,
+      "status": "ok",
+      "usage": {
+        "input_tokens": 19456,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 21,
+        "reasoning_output_tokens": 0
+      },
+      "toolEvents": []
+    },
+    {
+      "modelUnderTest": "gpt-6.2-sol",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6.2-sol",
+      "schema": "document_summary",
+      "detail": "high",
+      "queueMs": 1.9979170000000295,
+      "ms": 13842.016541,
+      "status": "ok",
+      "usage": {
+        "input_tokens": 20309,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329,
+        "reasoning_output_tokens": 0
+      },
+      "toolEvents": []
+    },
+    {
+      "modelUnderTest": "gpt-6.2-sol",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6.2-sol",
+      "schema": "document_details",
+      "detail": "high",
+      "queueMs": 0.8964579999999387,
+      "ms": 12352.803333,
+      "status": "ok",
+      "usage": {
+        "input_tokens": 20073,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 293,
+        "reasoning_output_tokens": 0
+      },
+      "toolEvents": []
+    },
+    {
+      "modelUnderTest": "gpt-6.2-sol",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6.2-sol",
+      "schema": "money_regions",
+      "detail": "high",
+      "queueMs": 6866.108583,
+      "ms": 7004.729584,
+      "status": "aborted"
+    },
+    {
+      "modelUnderTest": "gpt-6-luna",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6-luna",
+      "schema": "classification",
+      "detail": "low",
+      "queueMs": 8.22808299999997,
+      "ms": 7263.197667,
+      "status": "ok",
+      "usage": {
+        "input_tokens": 17326,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 21,
+        "reasoning_output_tokens": 0
+      },
+      "toolEvents": []
+    },
+    {
+      "modelUnderTest": "gpt-6-luna",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6-luna",
+      "schema": "document_summary",
+      "detail": "high",
+      "queueMs": 6.923416999999972,
+      "ms": 10992.180083000001,
+      "status": "ok",
+      "usage": {
+        "input_tokens": 17845,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 237,
+        "reasoning_output_tokens": 0
+      },
+      "toolEvents": []
+    },
+    {
+      "modelUnderTest": "gpt-6-luna",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6-luna",
+      "schema": "document_details",
+      "detail": "high",
+      "queueMs": 4.445791000000099,
+      "ms": 10783.305166999999,
+      "status": "ok",
+      "usage": {
+        "input_tokens": 17682,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 0
+      },
+      "toolEvents": []
+    },
+    {
+      "modelUnderTest": "gpt-6-luna",
+      "set": "ocr",
+      "id": "synthetic-001",
+      "model": "gpt-6-luna",
+      "schema": "money_regions",
+      "detail": "high",
+      "queueMs": 7265.323458000001,
+      "ms": 0,
+      "status": "starting"
+    }
+  ],
+  "stopReason": null,
+  "finishedAt": "2026-12-02T16:35:05.017Z",
+  "peakChildren": 3,
+  "summaries": {
+    "gpt-6.2-sol": {
+      "overall": {
+        "n": 1,
+        "pass": 1,
+        "fields": 43,
+        "correct": 43,
+        "money": 5,
+        "moneyCorrect": 5,
+        "errors": 0,
+        "firstP50": 13869,
+        "firstP95": 13869,
+        "finalP50": 13869,
+        "finalP95": 13869,
+        "callsMean": 4
+      },
+      "ocr": {
+        "n": 1,
+        "pass": 1,
+        "fields": 43,
+        "correct": 43,
+        "money": 5,
+        "moneyCorrect": 5,
+        "errors": 0,
+        "firstP50": 13869,
+        "firstP95": 13869,
+        "finalP50": 13869,
+        "finalP95": 13869,
+        "callsMean": 4
+      },
+      "ocr-hard": {
+        "n": 0,
+        "pass": 0,
+        "fields": 0,
+        "correct": 0,
+        "money": 0,
+        "moneyCorrect": 0,
+        "errors": 0,
+        "firstP50": null,
+        "firstP95": null,
+        "finalP50": null,
+        "finalP95": null,
+        "callsMean": null
+      },
+      "printed": {
+        "n": 1,
+        "pass": 1,
+        "fields": 43,
+        "correct": 43,
+        "money": 5,
+        "moneyCorrect": 5,
+        "errors": 0,
+        "firstP50": 13869,
+        "firstP95": 13869,
+        "finalP50": 13869,
+        "finalP95": 13869,
+        "callsMean": 4
+      },
+      "handwritten": {
+        "n": 0,
+        "pass": 0,
+        "fields": 0,
+        "correct": 0,
+        "money": 0,
+        "moneyCorrect": 0,
+        "errors": 0,
+        "firstP50": null,
+        "firstP95": null,
+        "finalP50": null,
+        "finalP95": null,
+        "callsMean": null
+      },
+      "book": {
+        "n": 0,
+        "pass": 0,
+        "fields": 0,
+        "correct": 0,
+        "money": 0,
+        "moneyCorrect": 0,
+        "errors": 0,
+        "firstP50": null,
+        "firstP95": null,
+        "finalP50": null,
+        "finalP95": null,
+        "callsMean": null
+      }
+    },
+    "gpt-6-luna": {
+      "overall": {
+        "n": 1,
+        "pass": 1,
+        "fields": 43,
+        "correct": 43,
+        "money": 5,
+        "moneyCorrect": 5,
+        "errors": 0,
+        "firstP50": 11019,
+        "firstP95": 11019,
+        "finalP50": 11019,
+        "finalP95": 11019,
+        "callsMean": 4
+      },
+      "ocr": {
+        "n": 1,
+        "pass": 1,
+        "fields": 43,
+        "correct": 43,
+        "money": 5,
+        "moneyCorrect": 5,
+        "errors": 0,
+        "firstP50": 11019,
+        "firstP95": 11019,
+        "finalP50": 11019,
+        "finalP95": 11019,
+        "callsMean": 4
+      },
+      "ocr-hard": {
+        "n": 0,
+        "pass": 0,
+        "fields": 0,
+        "correct": 0,
+        "money": 0,
+        "moneyCorrect": 0,
+        "errors": 0,
+        "firstP50": null,
+        "firstP95": null,
+        "finalP50": null,
+        "finalP95": null,
+        "callsMean": null
+      },
+      "printed": {
+        "n": 1,
+        "pass": 1,
+        "fields": 43,
+        "correct": 43,
+        "money": 5,
+        "moneyCorrect": 5,
+        "errors": 0,
+        "firstP50": 11019,
+        "firstP95": 11019,
+        "finalP50": 11019,
+        "finalP95": 11019,
+        "callsMean": 4
+      },
+      "handwritten": {
+        "n": 0,
+        "pass": 0,
+        "fields": 0,
+        "correct": 0,
+        "money": 0,
+        "moneyCorrect": 0,
+        "errors": 0,
+        "firstP50": null,
+        "firstP95": null,
+        "finalP50": null,
+        "finalP95": null,
+        "callsMean": null
+      },
+      "book": {
+        "n": 0,
+        "pass": 0,
+        "fields": 0,
+        "correct": 0,
+        "money": 0,
+        "moneyCorrect": 0,
+        "errors": 0,
+        "firstP50": null,
+        "firstP95": null,
+        "finalP50": null,
+        "finalP95": null,
+        "callsMean": null
+      }
+    }
+  }
+}
